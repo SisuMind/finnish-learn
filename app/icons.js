@@ -27,6 +27,7 @@
     trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
     play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+    mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 7.5l9 6 9-6"/>',
     volume: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
     // iOS-style speaker with two waves; used wherever a pronunciation button
     // replaced its "发音" label with an icon.

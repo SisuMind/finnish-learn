@@ -3349,6 +3349,8 @@
       persist: () => persist(),
       navigate,
       setPref,
+      /** Repaint after a preference that changes copy (the language toggle). */
+      rerender: () => render(),
       toast: (msg) => toast(msg),
       /** Open a word entry from the top-bar search; prev/next walk the hits. */
       openWord: (id, pool) => openCodexDetail(id, pool),

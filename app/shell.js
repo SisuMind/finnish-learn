@@ -13,6 +13,7 @@
   const FI = (window.FI = window.FI || {})
   const TABS = ['today', 'codex', 'articles', 'games', 'me']
   const REPO = 'https://github.com/eelisteng/finnish-learn'
+  const CONTACT = 'eelis.teng@gmail.com'
   const SEARCH_LIMIT = 8
 
   let hooks = null
@@ -56,6 +57,7 @@
         </div>
         <button class="shell-ico" data-shell="bgm" id="shell-bgm">${FI.icon('music')}</button>
         <button class="shell-ico" data-shell="theme" id="shell-theme">${FI.icon('theme')}</button>
+        <button class="shell-ico" data-shell="lang" id="shell-lang">${FI.icon('globe')}</button>
         <button class="shell-ico" data-shell="github" id="shell-github">${FI.icon('github')}</button>
       </div>
     </div>`
@@ -83,6 +85,7 @@
       pop: top.querySelector('#shell-pop'),
       bgm: top.querySelector('#shell-bgm'),
       theme: top.querySelector('#shell-theme'),
+      lang: top.querySelector('#shell-lang'),
       github: top.querySelector('#shell-github'),
     }
   }
@@ -108,6 +111,8 @@
     els.bgm.title = t('shell.bgm.title', { name: p.bgm ? trackName(p.bgmTrack) : t('shell.bgm.muted') })
     els.bgm.setAttribute('aria-pressed', String(p.bgm === true))
     els.theme.title = t('shell.theme.title', { name: themeName(p.theme) })
+    els.lang.title = t('shell.lang.title')
+    els.lang.setAttribute('aria-label', t('shell.lang.title'))
     els.github.title = t('shell.github.title')
     document.body.classList.toggle('shell-focus', ui.mode === 'focus')
     document.body.classList.toggle('shell-browse', ui.mode !== 'focus')
@@ -243,6 +248,12 @@
       <p>${th('about.desc')}</p>
       <a class="about-repo" href="${REPO}" target="_blank" rel="noopener noreferrer">
         ${FI.icon('github')}<span>${th('about.repo')}</span><em>${REPO.replace('https://', '')}</em>${FI.icon('external')}</a>
+      <div class="pref-group">
+        <div class="pref-title">${th('about.contact.title')}</div>
+        <p class="tip">${th('about.contact.desc')}</p>
+        <a class="about-repo" href="mailto:${CONTACT}">
+          ${FI.icon('mail')}<span>${th('about.contact.mail')}</span><em>${CONTACT}</em></a>
+      </div>
       <div class="pref-group">
         <div class="pref-title">${th('about.download.title')}</div>
         <div class="about-links">
@@ -402,6 +413,10 @@
         const cur = FI.THEMES.includes(pref().theme) ? pref().theme : 'light'
         const next = FI.THEMES[(FI.THEMES.indexOf(cur) + 1) % FI.THEMES.length]
         hooks.setPref('theme', next)
+      } else if (act === 'lang') {
+        FI.Sfx?.play('tap')
+        hooks.setPref('uiLang', pref().uiLang === 'en' ? 'zh' : 'en')
+        hooks.rerender?.()
       } else if (act === 'github') {
         FI.Sfx?.play('tap')
         showAbout()
