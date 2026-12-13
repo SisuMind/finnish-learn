@@ -1768,6 +1768,50 @@
   }
 
   /* ── 今日 tab ─────────────────────────────────────────────── */
+  /** Local calendar day number: constant for the whole local day, so the
+      "word of the day" and "reading of the day" never change on refresh. */
+  function dayNumber() {
+    const now = new Date()
+    return Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000)
+  }
+  function todayGreeting() {
+    const h = new Date().getHours()
+    return h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 18 ? 'afternoon' : 'evening'
+  }
+  function todayDateLine() {
+    const now = new Date()
+    if (uiLang() === 'en') {
+      const date = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+      return `${date} · ${now.toLocaleDateString('en-US', { weekday: 'long' })}`
+    }
+    return `${now.getMonth() + 1}月${now.getDate()}日 · 星期${'日一二三四五六'[now.getDay()]}`
+  }
+  /** Today's word: cycles through the target level's unlearned words, so it is
+      always something new until the level is finished. */
+  function todayWord() {
+    const level = pref().targetLevel ?? 'A1'
+    const learned = new Set()
+    for (const [gid, rec] of Object.entries(state.groups)) {
+      if (rec?.status !== 'completed') continue
+      const g = groupById.get(gid)
+      if (g?.kind !== 'word') continue
+      for (const id of g.itemIds) learned.add(id)
+    }
+    const inLevel = pack.words.filter((w) => w.cefr === level)
+    const fresh = inLevel.filter((w) => !learned.has(w.id))
+    const list = fresh.length ? fresh : inLevel
+    return list.length ? list[dayNumber() % list.length] : null
+  }
+  /** Today's reading: cycles through the library texts that are not read yet. */
+  function todayText() {
+    const all = libTexts()
+    if (!all.length) return null
+    const unread = all.filter((t) => !state.library.read[t.id])
+    const list = unread.length ? unread : all
+    return list[dayNumber() % list.length]
+  }
+  const clipText = (str, n) => (str.length > n ? `${str.slice(0, n)}…` : str)
+
   function renderToday() {
     const target = todayTarget()
     const doneToday = FI.Store.todayGroups(state)
@@ -1775,13 +1819,9 @@
     const completed = completedGroupCount()
     const mistakes = Object.keys(state.mistakes).length
     const words = learnedWordCount()
-    const wordGroups = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'word')
-    const sentenceGroups = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'sentence')
-
-    const levelTabs = FI.CEFR.map((l) => {
-      const info = groupIndex.levels.find((x) => x.level === l)
-      return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups })}</span></button>`
-    }).join('')
+    const slot = todayGreeting()
+    const word = todayWord()
+    const text = todayText()
 
     let task = ''
     if (target) {
@@ -1800,7 +1840,6 @@
       task = `<section class="today-card">
         <div class="today-head">
           <div>
-            <p class="today-kicker">${th('today.hello')}</p>
             <h2>${th('today.task.title')}</h2>
             <p class="today-meta">${th('today.task.meta', { level: g.level, id: g.id, title: groupTitle(g) })}</p>
           </div>
@@ -1821,8 +1860,44 @@
       </section>`
     }
 
+    const wordCard = word ? (() => {
+      const s = word.senses[0]
+      return `<section class="today-pick" data-act="open-word" data-id="${esc(word.id)}" role="button" tabindex="0">
+        <p class="today-pick-title">${th('today.word.title')}</p>
+        <div class="today-word">
+          ${picture(s.image, word.id, 'today-word-pic', imageAlt(s.image))}
+          <div class="today-word-body">
+            <p class="today-word-lemma fi">${esc(word.lemma)}<button class="btn sm only-ico" data-act="speak" data-text="${esc(word.lemma)}" data-audio="${esc(FI.itemAudio(word) ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
+            <p class="today-word-ipa">${esc(word.ipa)}</p>
+            <p class="today-word-mean">${esc(s.zh)} · ${esc(s.en)}</p>
+            <p class="today-pick-go">${th('today.word.card')} ›</p>
+          </div>
+        </div>
+      </section>`
+    })() : ''
+
+    const readCard = text ? (() => {
+      const chapter = libChapterOf(text.id)
+      const preview = text.lines.slice(0, 2)
+        .map((l) => clipText(`${l.speaker ? `${l.speaker}: ` : ''}${l.text}`, 84))
+      return `<section class="today-pick" data-act="open-text" data-id="${esc(text.id)}" role="button" tabindex="0">
+        <p class="today-pick-title">${th('today.read.title')}</p>
+        <h3 class="today-read-title">${esc(text.title)}</h3>
+        <p class="today-read-src">${esc(LIB.title)} · ${esc(chapter?.title ?? '')}</p>
+        ${preview.map((line) => `<p class="today-read-line">${esc(line)}</p>`).join('')}
+        <p class="today-pick-go">${th('today.read.go')} ›</p>
+      </section>`
+    })() : ''
+
+    const levelGroups = groupIndex.groups.filter((g) => g.level === ui.level)
+    const doneInLevel = levelGroups.filter((g) => state.groups[g.id]?.status === 'completed').length
+
     app.innerHTML = `<div class="wrap">
       ${state.contentMismatch ? `<div class="resume"><p>${th('home.mismatch', { from: state.contentVersion, to: pack.version })}</p></div>` : ''}
+      <header class="today-hero">
+        <p class="today-date">${esc(todayDateLine())}</p>
+        <h1 class="today-greet">${th(`today.greet.${slot}`)}<span class="pill teal">${th(`today.greet.fi.${slot}`)}</span></h1>
+      </header>
       ${task}
 
       <div class="stats">
@@ -1832,15 +1907,53 @@
         <button class="stat stat-btn" data-act="mistakes" title="${th('mistake.entry.title')}"><span>${th('today.stat.mistakes')}</span><b>${mistakes}<small>${th('home.stat.unit')}</small></b></button>
       </div>
 
-      <div class="section-head"><h3>${th('today.all.title')}</h3><span>${th('today.all.tip')}</span></div>
+      ${wordCard}
+      ${readCard}
+
+      <button class="today-entry" data-act="go-groups">
+        <span class="today-entry-body">
+          <b>${th('today.all.title')}</b>
+          <small>${th('today.entry.meta', { level: ui.level, n: levelGroups.length, done: doneInLevel })}</small>
+        </span>
+        <span class="today-entry-arrow">›</span>
+      </button>
+    </div>`
+  }
+
+  /** The full catalogue lives on its own page; the home page only links to it.
+      Parked and in-progress groups float to the top so "continue" is one tap. */
+  function renderGroups() {
+    const wordGroups = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'word')
+    const sentenceGroups = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'sentence')
+    const rank = (g) => {
+      if (state.session && currentGroup(state.session)?.id === g.id) return 0
+      const status = state.groups[g.id]?.status
+      return status === 'in-progress' ? 1 : status === 'completed' ? 3 : 2
+    }
+    const ordered = (list) => list
+      .map((g, i) => ({ g, i }))
+      .sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i)
+      .map((x) => x.g)
+    const levelTabs = FI.CEFR.map((l) => {
+      const info = groupIndex.levels.find((x) => x.level === l)
+      return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups })}</span></button>`
+    }).join('')
+
+    app.innerHTML = `<div class="wrap">
+      <div class="page-head">
+        <h2>${th('today.all.title')}</h2>
+        <span class="spacer"></span>
+        <button class="btn sm" data-act="go-today">${FI.icon('arrowLeft')}<span>${th('groups.back')}</span></button>
+      </div>
+      <p class="tip">${th('today.all.tip')}</p>
       <div class="leveltabs">${levelTabs}</div>
 
       <div class="section-head sub"><h4>${th('today.words')}</h4></div>
-      <div class="group-grid">${wordGroups.map(groupCard).join('')}</div>
+      <div class="group-grid">${ordered(wordGroups).map(groupCard).join('')}</div>
 
       <div class="section-head sub"><h4>${th('today.sentences')}</h4></div>
       ${sentenceGroups.length
-        ? `<div class="group-grid">${sentenceGroups.map(groupCard).join('')}</div>`
+        ? `<div class="group-grid">${ordered(sentenceGroups).map(groupCard).join('')}</div>`
         : `<div class="empty">${th('home.empty', { level: ui.level, size: FI.GROUP_SIZE })}</div>`}
     </div>`
   }
@@ -1872,6 +1985,8 @@
   function libMarkRead(id) {
     if (state.library.read[id]) return
     state.library.read[id] = new Date().toISOString()
+    // Reading counts as studying: finishing a text marks the study day.
+    FI.Streak.markStudyDay(state)
     persist()
   }
   /** Words worth highlighting: plain words and short phrases only. Grammar
@@ -2712,7 +2827,7 @@
   /* Which tab owns a view. Practice and games are "focus" views: the shell
      hides the tab bar and the search box so a stray tap cannot leave a round. */
   const TAB_OF_VIEW = {
-    today: 'today', mistakes: 'today', learn: 'today',
+    today: 'today', mistakes: 'today', learn: 'today', groups: 'today',
     codex: 'codex', codexDetail: 'codex',
     articles: 'articles',
     games: 'games', gameplay: 'games',
@@ -2727,6 +2842,7 @@
     // and hides the group line under the sticky focus bar on phones.
     const wasFocus = document.body.classList.contains('shell-focus')
     if (view === 'today') renderToday()
+    else if (view === 'groups') renderGroups()
     else if (view === 'games') renderGames()
     else if (view === 'gameplay') renderGameplay()
     else if (view === 'mistakes') renderMistakes()
@@ -2903,6 +3019,10 @@
       case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null); break
       case 'home': navigate('today'); break
       case 'settings': navigate('me'); break
+      case 'go-groups': ui.view = 'groups'; stopTimers(); render(); break
+      case 'go-today': ui.view = 'today'; stopTimers(); render(); break
+      case 'open-word': openCodexDetail(el.dataset.id, pack.words); break
+      case 'open-text': libStop(); libUi.textId = el.dataset.id; libUi.level = 'read'; ui.view = 'articles'; stopTimers(); render(); break
       case 'go-level': navigate('me'); requestAnimationFrame(() => document.getElementById('me-level')?.scrollIntoView({ block: 'center' })); break
       case 'start-game': startGame(el.dataset.game, el.dataset.variant || (FI.gameVariants(el.dataset.game)[0] ?? null)); break
       case 'game-exit': exitGame(); break

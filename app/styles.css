@@ -990,3 +990,27 @@ body.intro-open{overflow:hidden}
   .lib-vocab li{grid-template-columns:1fr;gap:4px}
   .lib-book{flex-wrap:wrap}
 }
+
+/* ── 今日: header, daily picks, catalogue entry ─────────────────── */
+.today-hero{margin:4px 0 14px}
+.today-date{margin:0 0 2px;font-size:12px;color:var(--muted)}
+.today-greet{margin:0;font-size:22px;font-weight:650;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.today-pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.today-pick:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+.today-pick-title{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.today-word{display:flex;gap:14px;align-items:center}
+.today-word-pic{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+.today-word-body{min-width:0;display:grid;gap:2px}
+.today-word-lemma{margin:0;font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.today-word-ipa{margin:0;font-size:12px;color:var(--muted)}
+.today-word-mean{margin:0;font-size:13px}
+.today-pick-go{margin:6px 0 0;font-size:12px;color:var(--blue)}
+.today-read-title{margin:0 0 2px;font-size:15px;font-weight:600}
+.today-read-src{margin:0 0 8px;font-size:11px;color:var(--muted)}
+.today-read-line{margin:0 0 4px;font-size:13px;line-height:1.6}
+.today-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.today-entry:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+.today-entry-body{flex:1;min-width:0;display:grid;gap:2px}
+.today-entry-body b{font-size:15px;font-weight:600}
+.today-entry-body small{font-size:12px;color:var(--muted)}
+.today-entry-arrow{flex:0 0 auto;font-size:18px;color:var(--muted)}

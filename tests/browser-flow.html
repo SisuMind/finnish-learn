@@ -58,6 +58,10 @@
   const $ = (s) => document.querySelector(s)
   const $$ = (s) => [...document.querySelectorAll(s)]
   const click = (s) => { const el = $(s); if (!el) { out.push('FAIL missing ' + s); return false } el.click(); return true }
+  // The full catalogue now lives on its own page, so a group that is no longer
+  // the recommended one (or is already completed) is started from there.
+  const openCatalogue = () => click('.today-entry')
+  const startFromCatalogue = (id) => { openCatalogue(); click(`[data-act="start-group"][data-id="${id}"]`) }
   // The Today page no longer shows a Discard button. Harnesses still need a
   // clean slate between scenarios, so dispatch the app's programmatic reset.
   const clearSession = () => {
@@ -302,8 +306,14 @@
       $('.today-foot [data-act="start-group"]')?.textContent.includes('开始学习'))
     ok('today: level and streak chips are shown', $$('.today-chips .chip-pill').length === 2)
     ok('today: four statistics', $$('.stats .stat').length === 4)
-    ok('today: six level tabs', $$('.leveltab').length === 6)
-    ok('today: A1 lists the reviewed first group', $$('.gcard').length >= 5 && $$('.gcard .gid')[0]?.textContent === 'A1-W-01')
+    ok('today: the header shows the date, weekday and greeting',
+      /月\d+日 · 星期/.test($('.today-date')?.textContent ?? '') &&
+      ['早上好', '下午好', '晚上好'].includes($('.today-greet')?.firstChild?.textContent ?? '') &&
+      ($('.today-greet .pill')?.textContent ?? '').startsWith('Hyvää'))
+    ok('today: word of the day and reading of the day are offered',
+      $$('.today-pick').length === 2 && Boolean($('.today-word-lemma')) && Boolean($('.today-read-title')))
+    ok('today: the catalogue is an entry card, not a grid',
+      Boolean($('.today-entry')) && $$('.gcard').length === 0 && $$('.leveltab').length === 0)
     ok('today: data management is not on the homepage',
       !$('[data-act="me-export"]') && !$('[data-act="me-import"]') && !$('[data-act="me-clear"]'))
     ok('today: the streak chip opens the day panel', (() => {
@@ -312,12 +322,21 @@
       click('[data-modal="cancel"]')
       return good && $('.modal') === null
     })())
-    ok('today: browsing another level leaves the start level alone', (() => {
+    ok('today: the entry opens the full catalogue', (() => {
+      click('.today-entry')
+      const good = $$('.leveltab').length === 6 && $$('.gcard').length >= 5 &&
+        $$('.gcard .gid')[0]?.textContent === 'A1-W-01'
+      click('[data-act="go-today"]')
+      return good && Boolean($('.today-hero'))
+    })())
+    ok('groups: browsing another level leaves the start level alone', (() => {
+      click('.today-entry')
       const before = window.FI.Store.load().preferences.targetLevel
       $$('.leveltab').find((b) => b.dataset.level === 'B1').click()
       const ids = $$('.gid').map((x) => x.textContent)
       const kept = window.FI.Store.load().preferences.targetLevel === before
       $$('.leveltab').find((b) => b.dataset.level === 'A1').click()
+      click('[data-act="go-today"]')
       return ids.some((x) => x === 'B1-S-01') && ids.some((x) => x?.startsWith('B1-W-')) && kept
     })())
 
@@ -943,7 +962,12 @@
     ok('complete: next group offered', $('[data-act="complete-next"]')?.textContent.includes('A1-W-02'))
     ok('complete: pause offered', $('[data-act="complete-pause"]') !== null)
     click('[data-act="complete-pause"]')
-    ok('home: group marked completed', $('.gcard.done') !== null && $('.gcard.done .gid')?.textContent === 'A1-W-01')
+    ok('home: group marked completed', (() => {
+      click('.today-entry')
+      const good = $('.gcard.done') !== null && $('.gcard.done .gid')?.textContent === 'A1-W-01'
+      click('[data-act="go-today"]')
+      return good
+    })())
     ok('home: stats show 1 completed', $('.stat b')?.textContent.includes('1'))
 
     const st = window.FI.Store.load()
@@ -984,8 +1008,12 @@
     ok('pause: no separate resume banner on Today', $('.resume') === null)
     ok('pause: the Today task card offers Continue',
       $('.today-foot [data-act="resume"]')?.textContent.includes('继续学习'))
-    ok('pause: the grid card resumes instead of restarting the group',
-      $$('.gcard [data-act="resume"]').some((b) => b.dataset.id === 'A1-W-02'))
+    ok('pause: the grid card resumes instead of restarting the group', (() => {
+      click('.today-entry')
+      const good = $$('.gcard [data-act="resume"]').some((b) => b.dataset.id === 'A1-W-02')
+      click('[data-act="go-today"]')
+      return good
+    })())
     click('[data-act="resume"]')
     ok('resume: back in memorize at card 2', headIs('背词模式') && $('.stage-head .pill')?.textContent.includes('2 / 5'))
     click('[data-act="focus-close"]')
@@ -1022,14 +1050,19 @@
     ok('uiLang: the shell tabs are English',
       $$('.shell-tabs .tab').map((b) => b.textContent.trim()).join(',') === 'Today,Codex,Library,Games,Me',
       $$('.shell-tabs .tab').map((b) => b.textContent.trim()).join(','))
-    ok('uiLang: group titles are English', $('.gcard h4')?.textContent.includes('Places & objects'))
+    ok('uiLang: group titles are English', (() => {
+      click('.today-entry')
+      const good = $$('.gcard h4').some((h) => h.textContent.includes('Places & objects'))
+      click('[data-act="go-today"]')
+      return good
+    })())
     tab('me')
     ok('uiLang: the Me page is English', $('#me-level .card-title h3')?.textContent === 'Starting level' &&
       $('#app')?.textContent.includes('Auto-play pronunciation'))
     ok('uiLang: music track names are English', $('.bgm-tracks')?.textContent.includes('Still Lake') &&
       !$('.bgm-tracks')?.textContent.includes('静湖'))
     tab('today')
-    click('[data-act="start-group"][data-id="A1-W-01"]')
+    startFromCatalogue('A1-W-01')
     ok('uiLang: memorize chrome is English', $('.stage-head h3')?.textContent.includes('Memorise') &&
       $('.kv')?.textContent.includes('Singular') && $('.kv')?.textContent.includes('Plural'))
     ok('uiLang: meanings are still controlled by meaningLang',
@@ -1041,9 +1074,10 @@
     ok('uiLang: switching back returns the tabs to Chinese',
       window.FI.Store.load().preferences.uiLang === 'zh' &&
       $$('.shell-tabs .tab').map((b) => b.textContent.trim()).join(',') === '今日,图鉴,文库,游戏,我的')
-    click('[data-act="start-group"][data-id="A1-W-01"]')
+    startFromCatalogue('A1-W-01')
     click('[data-act="focus-close"]')
     const playsBeforeResume = window.__audioCalls.length + window.__ttsCalls.length
+    openCatalogue()
     click('[data-act="resume"]')
     ok('audio: resuming a paused card auto-reads once again',
       window.__audioCalls.length + window.__ttsCalls.length === playsBeforeResume + 1,
@@ -1062,7 +1096,7 @@
     const modeOrders = new Set(), itemOrders = new Set()
     let shapeOk = true, cardOk = true
     for (let i = 0; i < 12; i++) {
-      click('[data-act="start-group"][data-id="A1-W-01"]')
+      startFromCatalogue('A1-W-01')
       const s = window.FI.Store.load().session
       modeOrders.add(s.pipeline.join(','))
       itemOrders.add(s.round.scopeIds.join(','))
@@ -1080,12 +1114,13 @@
       `got ${[...modeOrders].join(' | ')}`)
     ok('flow: item order still changes between groups', itemOrders.size > 1, `got ${itemOrders.size}`)
 
-    click('[data-act="start-group"][data-id="A1-W-01"]')
+    startFromCatalogue('A1-W-01')
     const s0 = window.FI.Store.load().session
     const pipeline0 = s0.pipeline.join(',')
     const order0 = s0.round.scopeIds.join(',')
     ok('flow: the first practice stage is choice, not a random mode', s0.pipeline[1] === 'choice')
     click('[data-act="focus-close"]')
+    openCatalogue()
     click('[data-act="resume"]')
     const s1 = window.FI.Store.load().session
     ok('flow: pause/resume keeps the same mode + item order',
@@ -1097,7 +1132,7 @@
     clearSession()
 
     /* ── one whole group, always in the fixed order ──────────── */
-    click('[data-act="start-group"][data-id="A1-W-01"]')
+    startFromCatalogue('A1-W-01')
     const fixedModes = window.FI.Store.load().session.pipeline.slice(1, -1)
     ok('flow: the six practice modes appear in difficulty order',
       fixedModes.join(',') === window.FI.DEFAULT_MODES.join(','))
