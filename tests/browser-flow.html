@@ -337,10 +337,21 @@
     click('.lib-line .lib-w')
     ok('library: tapping a highlighted word opens its gloss', Boolean($('.lib-pop')) &&
       ($('.lib-pop-zh')?.textContent ?? '').length > 0)
+    ok('library: the gloss pronunciation button is an icon with no label',
+      Boolean($('.lib-pop [data-modal="lib-say"] svg')) &&
+      ($('.lib-pop [data-modal="lib-say"]')?.textContent ?? '').trim() === '')
     click('.lib-pop [data-modal="cancel"]')
     ok('library: the gloss closes again', $('.lib-pop') === null)
     click('[data-act="lib-vocab"]')
     ok('library: the chapter word list expands', $$('.lib-vocab li').length === 38)
+    click('[data-act="lib-play"]')
+    ok('library: play-all starts on the first line', $('.lib-line.playing')?.dataset.i === '0')
+    await wait(300)
+    ok('library: play-all marks the text read once it finishes',
+      Boolean(window.FI.Store.load().library.read['ch1-hei-ja-tervetuloa']))
+    click('.lib-line[data-i="2"]')
+    ok('library: tapping a line plays that line only',
+      String(window.__audioCalls.at(-1)?.src).includes('ch1-hei-ja-tervetuloa-03'))
     click('[data-act="lib-back"]')
     ok('library: back returns to the contents', $$('.lib-chapter').length === 10)
     click('[data-act="lib-back"]')

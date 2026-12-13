@@ -249,7 +249,7 @@
     // speaker button. Provenance notes live in the ⓘ panel, not on the card.
     return `<div class="example">
       <div class="example-head"><b>${th('mem.example')}</b></div>
-      <div class="example-fi fi">${exampleSentence(ex)} <button class="btn sm ex-speak" data-act="speak" data-text="${esc(ex.fi)}" data-audio="${esc(ex.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}">${th('audio.pronounce')}</button></div>
+      <div class="example-fi fi">${exampleSentence(ex)} <button class="btn sm ex-speak only-ico" data-act="speak" data-text="${esc(ex.fi)}" data-audio="${esc(ex.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></div>
       <div class="example-meaning">${meaningLines(ex.zh, ex.en)}</div>
     </div>`
   }
@@ -337,8 +337,8 @@
     if (hasClip || finnishVoice() || !window.speechSynthesis) return ''
     return `<p class="hintline">${th('audio.voiceWarning')}</p>`
   }
-  function ttsSpeak(text, slow) {
-    if (!window.speechSynthesis) { toast(t('toast.audioUnsupported')); return }
+  function ttsSpeak(text, slow, onDone) {
+    if (!window.speechSynthesis) { toast(t('toast.audioUnsupported')); onDone?.(); return }
     try {
       window.speechSynthesis.cancel()
       const raw = String(text)
@@ -359,12 +359,16 @@
   }
   /** One clip, no queue handling. `speak` and `speakSequence` both go through
       here so the clip-first / TTS-fallback logic exists exactly once. */
-  function play(text, speed, audioPath) {
+  function play(text, speed, audioPath, onDone) {
     const slow = speed === 'slow'
     const token = ++playToken
     stopClip()
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel() } catch { /* noop */ } }
-    const fallback = () => { if (token === playToken) ttsSpeak(text, slow) }
+    // `done` fires at most once and only for the clip that is still current,
+    // so a stale `ended` from a superseded clip can never advance a sequence.
+    let fired = false
+    const done = () => { if (!fired && token === playToken) { fired = true; onDone?.() } }
+    const fallback = () => { if (token === playToken) ttsSpeak(text, slow, done) }
     // Browser regression stubs window.Audio, so this path is exercised there
     // without touching the network or a real sound device.
     if (!audioPath) return fallback()
@@ -374,6 +378,7 @@
       clipEl.playbackRate = slow ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
       clipEl.preservesPitch = true
       clipEl.onerror = fallback
+      clipEl.onended = done
       const playing = clipEl.play()
       if (playing && typeof playing.catch === 'function') playing.catch(fallback)
     } catch { fallback() }
@@ -1673,7 +1678,7 @@
           </span>
         </label>
         ${x.image?.path ? `<img class="mistake-thumb" src="${esc(x.image.path)}" alt="${esc(imageAlt(x.image))}" loading="lazy">` : ''}
-        <button class="btn sm icon" data-act="mistake-speak" data-text="${esc(x.label)}" data-audio="${esc(x.audio ?? '')}" title="${th('audio.pronounceTitle')}">${th('audio.pronounce')}</button>
+        <button class="btn sm icon only-ico" data-act="mistake-speak" data-text="${esc(x.label)}" data-audio="${esc(x.audio ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>
         <button class="btn sm ghost" data-act="mistake-remove" data-id="${esc(x.id)}">${th('mistake.remove')}</button>
       </div>`
     }).join('')
@@ -1854,6 +1859,11 @@
     if (libTimer) { clearTimeout(libTimer); libTimer = null }
     libUi.playing = null
     document.querySelectorAll('.lib-line.playing').forEach((el) => el.classList.remove('playing'))
+    // Stopping the sequence has to stop the sound too, and bump the play token
+    // so a late `ended` from the clip we just cut cannot advance anything.
+    playToken++
+    stopClip()
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel() } catch { /* noop */ } }
   }
   function libTexts() { return LIB ? LIB.chapters.flatMap((c) => c.texts) : [] }
   function libText(id) { return libTexts().find((t) => t.id === id) ?? null }
@@ -2005,16 +2015,39 @@
     if (libUi.level === 'toc') return renderLibToc()
     return renderLibShelf()
   }
+  /** Keep the speaking line inside the readable band. The sticky top bar and
+      the mobile tab bar both cover part of the viewport, so "nearest" is not
+      enough: a line resting at the very bottom would sit under the tab bar. */
+  function libReveal(el) {
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const top = 120
+    const bottom = innerHeight - 104
+    if (r.top >= top && r.bottom <= bottom) return
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    scrollTo({ top: Math.max(0, scrollY + r.top - Math.round(innerHeight * 0.3)), behavior: smooth ? 'smooth' : 'auto' })
+  }
+  const LIB_GAP = FAST ? 6 : 180
   function libPlayFrom(text, i) {
     const line = text.lines[i]
     if (!line) { libStop(); libMarkRead(text.id); render(); return }
     libUi.playing = text.id
     document.querySelectorAll('.lib-line.playing').forEach((el) => el.classList.remove('playing'))
     const el = document.querySelector(`.lib-line[data-i="${i}"]`)
-    if (el) { el.classList.add('playing'); el.scrollIntoView({ block: 'nearest' }) }
-    play(line.text, 'normal', line.audio?.path ?? null)
-    const sec = line.audio?.durationSec || 1.5
-    libTimer = setTimeout(() => libPlayFrom(text, i + 1), Math.round((sec / FI.SPEECH_RATE.normal) * 1000) + 260)
+    if (el) { el.classList.add('playing'); libReveal(el) }
+    // The next line waits for this clip's own `ended`, so a slow or stalled
+    // clip can never be cut off. The timeout is only a safety net for a stubbed
+    // Audio (the regression suites) that never fires `ended`.
+    let advanced = false
+    const advance = () => {
+      if (advanced) return
+      advanced = true
+      clearTimeout(libTimer)
+      libTimer = setTimeout(() => libPlayFrom(text, i + 1), LIB_GAP)
+    }
+    play(line.text, 'normal', line.audio?.path ?? null, advance)
+    const declared = Math.round(((line.audio?.durationSec || 1.5) / FI.SPEECH_RATE.normal) * 1000)
+    libTimer = setTimeout(advance, FAST ? 6 : declared + 1500)
   }
   function libShowWord(term) {
     const chapter = libChapterOf(libUi.textId)
@@ -2026,7 +2059,7 @@
       <p class="lib-pop-zh">${esc(entry.zh)}</p>
       ${entry.standard ? `<p class="lib-pop-std">${th('lib.standard')}：<b>${esc(entry.standard)}</b></p>` : ''}
       <div class="actions">
-        <button class="btn sm" data-modal="lib-say" data-text="${esc(entry.fi)}" data-id="${esc(entry.wordId ?? '')}">${FI.icon('play')}<span>${th('audio.pronounce')}</span></button>
+        <button class="btn sm only-ico" data-modal="lib-say" data-text="${esc(entry.fi)}" data-id="${esc(entry.wordId ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>
         ${entry.wordId ? `<button class="btn primary sm" data-modal="lib-card" data-id="${esc(entry.wordId)}">${th('lib.word.card')}</button>` : ''}
       </div>
     </div>`, 'info-modal')
@@ -2303,7 +2336,7 @@
       ${picture(s.image, item.id, 'mem-pic')}
       <div>
         <p class="lemma">${esc(item.lemma)}</p>
-        <p class="ipa">${esc(item.ipa)} <button class="btn sm ghost" data-act="speak" data-text="${esc(item.lemma)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}">${th('audio.pronounce')}</button></p>
+        <p class="ipa">${esc(item.ipa)} <button class="btn sm ghost only-ico" data-act="speak" data-text="${esc(item.lemma)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
         <div class="badges"><span class="badge blue">${esc(item.cefr)}</span><span class="badge">${esc(FI.posText(item, uiLang()))}</span>${verbBadge}</div>
         <dl class="kv">${numberBlock}<dt>${th('mem.morphClass')}</dt><dd>${isVerb ? th('mem.kotus', { n: item.verb.kotusType ?? '—' }) : esc(FI.declText(item.nominal.declensionClass, uiLang()))}</dd></dl>
         <div class="gloss-box">${meaningLines(s.zh, s.en)}</div>

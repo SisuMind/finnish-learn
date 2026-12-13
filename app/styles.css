@@ -74,6 +74,8 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(24,95,165,.35);o
 .btn.ghost{background:transparent}
 .btn.danger{border-color:var(--no-soft);color:var(--no-text)}
 .btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+/* Icon-only buttons: square, no label. */
+.btn.only-ico{padding:6px;min-width:32px;min-height:32px}
 .btn.icon.on{border-color:var(--teal-line);background:var(--teal-soft);color:var(--teal)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 

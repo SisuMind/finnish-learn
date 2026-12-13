@@ -58,7 +58,6 @@
     'import.err.noField': '缺少 data.{{key}}',
 
     'audio.voiceWarning': '⚠ 本机未检测到 fi-FI 语音，当前是系统合成音回退，长短音与 ä/ö/å 可能不准；可在设置里查看',
-    'audio.pronounce': '🔊 发音',
     'audio.pronounceTitle': '朗读',
     'audio.normal': '🔊 正常语速',
     'audio.slow': '🐢 慢速 · 0.5×',
@@ -616,7 +615,6 @@
     'import.err.noField': 'Missing data.{{key}}',
 
     'audio.voiceWarning': '⚠ No fi-FI voice found on this device; the system fallback may mispronounce long vowels and ä/ö/å. See Settings for details.',
-    'audio.pronounce': '🔊 Play',
     'audio.pronounceTitle': 'Play pronunciation',
     'audio.normal': '🔊 Normal speed',
     'audio.slow': '🐢 Slow · 0.5×',

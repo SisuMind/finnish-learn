@@ -28,6 +28,9 @@
     refresh: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
     play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
     volume: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
+    // iOS-style speaker with two waves; used wherever a pronunciation button
+    // replaced its "发音" label with an icon.
+    speaker: '<path d="M3.5 9.8v4.4a1.3 1.3 0 0 0 1.3 1.3h2.4l3.6 3a.9.9 0 0 0 1.4-.7V6.2a.9.9 0 0 0-1.4-.7l-3.6 3H4.8a1.3 1.3 0 0 0-1.3 1.3z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/>',
     sparkles: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     book: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
     trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',
