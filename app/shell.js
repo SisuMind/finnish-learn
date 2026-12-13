@@ -12,7 +12,7 @@
 (function () {
   const FI = (window.FI = window.FI || {})
   const TABS = ['today', 'codex', 'articles', 'games', 'me']
-  const REPO = 'https://github.com/eelisteng/finnish-learn'
+  const REPO = 'https://github.com/SisuMind/finnish-learn'
   const CONTACT = 'eelis.teng@gmail.com'
   const SEARCH_LIMIT = 8
 

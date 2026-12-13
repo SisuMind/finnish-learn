@@ -288,7 +288,7 @@
     ok('about: the GitHub icon opens the project dialog', Boolean($('.modal.about')))
     ok('about: the MIT licence is stated', $('.modal.about')?.textContent.includes('MIT'))
     ok('about: the repository URL is shown',
-      $('.about-repo')?.getAttribute('href') === 'https://github.com/eelisteng/finnish-learn')
+      $('.about-repo')?.getAttribute('href') === 'https://github.com/SisuMind/finnish-learn')
     ok('about: the word bank is downloadable',
       $$('.about-links a[download]').map((a) => a.getAttribute('href')).join(',') === 'data/words.csv,data/sentences.csv,app/data.js')
     ok('about: the download labels carry the real counts',
