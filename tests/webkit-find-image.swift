@@ -22,7 +22,11 @@ import WebKit
 let width = CommandLine.arguments.count > 1 ? Int(CommandLine.arguments[1]) ?? 390 : 390
 let height = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2]) ?? 844 : 844
 let isLong = CommandLine.arguments.contains("--long")
-var root = URL(fileURLWithPath: "/Users/eelisteng/Workspaces/finnish-learn", isDirectory: true)
+/* Derive the checkout root from this source file so the harness keeps working
+   wherever the project directory lives (FI_REPO below still wins). */
+var root = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()
+    .deletingLastPathComponent()
 
 /* Allow the harness to live in a checkout at any path. */
 let repoFromEnv = ProcessInfo.processInfo.environment["FI_REPO"]

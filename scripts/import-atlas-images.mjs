@@ -34,9 +34,18 @@ import { WORD_COLS, readCsvFiles, serializeCSV } from './csv-pack.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const WORDS_CSV = join(root, 'data', 'words.csv')
-const ATLAS_IMG = join(root, '..', 'word-atlas-main', 'public', 'atlas', 'img')
-const ATLAS_THUMB = join(root, '..', 'word-atlas-main', 'public', 'atlas', 'thumb')
-const ATLAS_DATA = join(root, '..', 'word-atlas-main', 'data', 'word-atlas.json')
+/* Word Atlas is a sibling project. It may sit next to this checkout or one
+   level up (the project directory was moved under SisuMind/). Set
+   FI_WORD_ATLAS to an explicit path if it lives somewhere else entirely. */
+const atlasCandidates = [
+  join(root, '..', 'word-atlas-main'),
+  join(root, '..', '..', 'word-atlas-main'),
+]
+const ATLAS_ROOT = process.env.FI_WORD_ATLAS || atlasCandidates
+  .find((p) => existsSync(join(p, 'public', 'atlas', 'img'))) || atlasCandidates[0]
+const ATLAS_IMG = join(ATLAS_ROOT, 'public', 'atlas', 'img')
+const ATLAS_THUMB = join(ATLAS_ROOT, 'public', 'atlas', 'thumb')
+const ATLAS_DATA = join(ATLAS_ROOT, 'data', 'word-atlas.json')
 const OUT_DIR = join(root, 'assets', 'illustrations')
 const IMAGE_DIR = 'assets/illustrations/'
 const REPORT = join(root, 'data', 'import', 'atlas-image-report.json')

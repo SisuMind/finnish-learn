@@ -117,6 +117,8 @@ Keep image and audio metadata in the CSV, not in `app/*.js` or `data/content-sou
 
 Every one of the 980 headwords has one `<id>.webp` (980 files, all distinct) sourced from the sibling **Word Atlas** project's `word-atlas-main/public/atlas/img/` (**CC BY 4.0**), mapped and copied by `scripts/import-atlas-images.mjs`. **No image-generation service is called and no credits are spent.** These 512 x 512 full-colour paintings are richer and higher-quality than the previous vector icons:
 
+The importer looks for Word Atlas in `../word-atlas-main` and then `../../word-atlas-main` (the latter matches after moving the project under `SisuMind/`), or at an explicit `FI_WORD_ATLAS=/path/to/word-atlas-main` — no code changes needed.
+
 ```bash
 node scripts/import-atlas-images.mjs          # replace all art by meaning + rewrite CSV + report + review page
 node scripts/import-atlas-images.mjs --check  # verify only (uniqueness / files / byte drift)

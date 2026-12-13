@@ -117,6 +117,8 @@ node scripts/build-content.mjs && node scripts/build-groups.mjs && node scripts/
 
 `assets/illustrations/` 里每个词条各有一张 `<id>.webp`（共 980 张、互不重复），来自兄弟项目 **Word Atlas** 的 `word-atlas-main/public/atlas/img/`（**CC BY 4.0**），全部由 `scripts/import-atlas-images.mjs` 按词义映射并复制，**不调用任何生图服务、不消耗积分**。这批 512 × 512 全彩插画比之前的矢量图标质量更高、画面更丰富：
 
+导入脚本会依次在 `../word-atlas-main`、`../../word-atlas-main` 查找 Word Atlas 目录（项目目录移到 `SisuMind/` 下后由第二条命中），也可用 `FI_WORD_ATLAS=/path/to/word-atlas-main` 显式指定，无需改代码。
+
 ```bash
 node scripts/import-atlas-images.mjs          # 按词义替换全部配图 + 回写 CSV + 报告 + 审阅页
 node scripts/import-atlas-images.mjs --check  # 只校验（唯一性 / 文件存在 / 字节漂移），不写文件
