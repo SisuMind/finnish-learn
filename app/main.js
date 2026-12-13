@@ -1867,8 +1867,8 @@
         <div class="today-word">
           ${picture(s.image, word.id, 'today-word-pic', imageAlt(s.image))}
           <div class="today-word-body">
-            <p class="today-word-lemma fi">${esc(word.lemma)}<button class="btn sm only-ico" data-act="speak" data-text="${esc(word.lemma)}" data-audio="${esc(FI.itemAudio(word) ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
-            <p class="today-word-ipa">${esc(word.ipa)}</p>
+            <p class="today-word-lemma fi">${esc(word.lemma)}</p>
+            <p class="today-word-ipa">${esc(word.ipa)}<button class="btn sm only-ico" data-act="speak" data-text="${esc(word.lemma)}" data-audio="${esc(FI.itemAudio(word) ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
             <p class="today-word-mean">${esc(s.zh)} · ${esc(s.en)}</p>
             <p class="today-pick-go">${th('today.word.card')} ›</p>
           </div>
@@ -2451,7 +2451,7 @@
       ${picture(s.image, item.id, 'mem-pic')}
       <div>
         <p class="lemma">${esc(item.lemma)}</p>
-        <p class="ipa">${esc(item.ipa)} <button class="btn sm ghost only-ico" data-act="speak" data-text="${esc(item.lemma)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
+        <p class="ipa">${esc(item.ipa)}<button class="btn sm ghost only-ico" data-act="speak" data-text="${esc(item.lemma)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
         <div class="badges"><span class="badge blue">${esc(item.cefr)}</span><span class="badge">${esc(FI.posText(item, uiLang()))}</span>${verbBadge}</div>
         <dl class="kv">${numberBlock}<dt>${th('mem.morphClass')}</dt><dd>${isVerb ? th('mem.kotus', { n: item.verb.kotusType ?? '—' }) : esc(FI.declText(item.nominal.declensionClass, uiLang()))}</dd></dl>
         <div class="gloss-box">${meaningLines(s.zh, s.en)}</div>
@@ -2463,7 +2463,7 @@
 
   function memorizeSentence(item) {
     return `<div class="cloze-q" style="text-align:left">
-        <div class="fi" style="font-size:26px">${esc(item.fiText)} <button class="btn sm ghost" data-act="speak" data-text="${esc(item.fiText)}" data-audio="${esc(item.audio?.path ?? '')}">🔊</button></div>
+        <div class="fi" style="font-size:26px">${esc(item.fiText)} <button class="btn sm ghost only-ico" data-act="speak" data-text="${esc(item.fiText)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></div>
         ${meaningLines(item.zhText, item.enText)}
       </div>
       <div class="badges"><span class="badge blue">${esc(item.cefr)}</span>${item.grammarPoints.map((c) => `<span class="badge amber">${esc(FI.caseName(c, uiLang()))}</span>`).join('')}</div>

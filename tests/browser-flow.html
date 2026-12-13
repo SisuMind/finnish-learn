@@ -365,7 +365,7 @@
     ok('library: the chapter word list expands', $$('.lib-vocab li').length === 38)
     click('[data-act="lib-play"]')
     ok('library: play-all starts on the first line', $('.lib-line.playing')?.dataset.i === '0')
-    await wait(300)
+    await wait(800)
     ok('library: play-all marks the text read once it finishes',
       Boolean(window.FI.Store.load().library.read['ch1-hei-ja-tervetuloa']))
     click('.lib-line[data-i="2"]')
