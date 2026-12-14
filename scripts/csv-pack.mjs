@@ -511,6 +511,10 @@ function selfTest() {
     example_audio_file: stubPath, example_audio_source: 'tts', example_audio_license: 'own',
     example_audio_duration: '1.2', example_audio_reviewStatus: 'human-verified',
   })
+  const clearAudioRow = (r, prefix = 'audio_') => {
+    for (const column of audioColsFor(prefix)) r[column] = ''
+    return r
+  }
 
   try {
     const cases = [
@@ -525,7 +529,7 @@ function selfTest() {
       ['ready image without file', (c) => { c.w[0].image_status = 'ready'; c.w[0].image_path = '' }, 'ready image needs'],
       ['image review status', (c) => { c.w[0].image_reviewStatus = 'approved' }, 'image_reviewStatus'],
       ['image source missing', (c) => { c.w[0].image_source = '' }, 'image_source missing'],
-      ['half-filled audio row', (c) => { c.w[0].audio_source = 'tts' }, 'audio_file missing but'],
+      ['half-filled audio row', (c) => { clearAudioRow(c.w[0]); c.w[0].audio_source = 'tts' }, 'audio_file missing but'],
       ['audio file not found', (c) => { audioRow(c.w[0]); c.w[0].audio_file = 'assets/audio/missing.mp3' }, 'audio file not found'],
       ['audio source invalid', (c) => { audioRow(c.w[0]); c.w[0].audio_source = 'radio' }, 'audio_source'],
       ['audio licence missing', (c) => { audioRow(c.w[0]); c.w[0].audio_license = '' }, 'audio_license'],
@@ -533,7 +537,7 @@ function selfTest() {
       ['audio duration invalid', (c) => { audioRow(c.w[0]); c.w[0].audio_duration = 'long' }, 'audio_duration'],
       ['audio outside the audio directory', (c) => { audioRow(c.w[0]); c.w[0].audio_file = 'assets/illustrations/talo.png' }, 'audio_file must'],
       ['sentence audio file not found', (c) => { audioRow(c.s[0]); c.s[0].audio_file = 'assets/audio/missing.mp3' }, 'audio file not found'],
-      ['half-filled example audio row', (c) => { c.w[0].example_audio_source = 'tts' }, 'example_audio_file missing but'],
+      ['half-filled example audio row', (c) => { clearAudioRow(c.w[0], EXAMPLE_AUDIO_PREFIX); c.w[0].example_audio_source = 'tts' }, 'example_audio_file missing but'],
       ['example audio file not found', (c) => { exampleAudioRow(c.w[0]); c.w[0].example_audio_file = 'assets/audio/missing.mp3' }, 'audio file not found'],
       ['example audio licence missing', (c) => { exampleAudioRow(c.w[0]); c.w[0].example_audio_license = '' }, 'example_audio_license'],
       ['example audio review status invalid', (c) => { exampleAudioRow(c.w[0]); c.w[0].example_audio_reviewStatus = 'approved' }, 'example_audio_reviewStatus'],

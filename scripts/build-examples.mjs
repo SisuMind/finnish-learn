@@ -6,8 +6,9 @@
  *   2. a sentence from the existing sentence bank that contains this word
  *   3. a deterministic template built from the word's own paradigm
  *
- * A row already marked `example_source=manual` is never overwritten: this
- * keeps words.csv usable as the human proofreading layer.
+ * A row already marked `example_source=manual` or `example_reviewStatus`
+ * `human-reviewed` is never overwritten: curated examples stay authoritative
+ * in words.csv even when the deterministic generator's ranking changes.
  *
  *   node scripts/build-examples.mjs
  *   node scripts/build-examples.mjs --check   # fail if the CSV would drift
@@ -142,7 +143,7 @@ for (const r of workbook) {
 
 const tally = { workbook: 0, sentence: 0, template: 0, manual: 0 }
 const rows = words.rows.map((row) => {
-  if (row.example_fi && row.example_source === 'manual') {
+  if (row.example_fi && (row.example_source === 'manual' || row.example_reviewStatus === 'human-reviewed')) {
     tally.manual++
     return row
   }
@@ -192,6 +193,19 @@ if (check) {
   const current = readFileSync(WORDS_CSV, 'utf8')
   if (current !== text) {
     console.error('FAIL examples drift: run node scripts/build-examples.mjs')
+    const currentRows = parseCSV(current).rows
+    const fields = ['example_fi', 'example_zh', 'example_en', 'example_token', 'example_source', 'example_reviewStatus']
+    let shown = 0
+    for (let i = 0; i < rows.length && shown < 20; i++) {
+      const before = currentRows[i]
+      const after = rows[i]
+      const changed = fields.filter((field) => String(before?.[field] ?? '') !== String(after?.[field] ?? ''))
+      if (!changed.length) continue
+      console.error(`  ${after.id}: ${changed.map((field) => `${field} ${JSON.stringify(before?.[field] ?? '')} -> ${JSON.stringify(after[field] ?? '')}`).join('; ')}`)
+      shown++
+    }
+    if (!shown) console.error('  CSV differs outside the example fields or row order')
+    else if (shown === 20) console.error('  … more differences omitted')
     process.exitCode = 1
   } else {
     console.log('Examples up to date')
