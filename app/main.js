@@ -2512,6 +2512,12 @@
     </div>`, 'info-modal')
   }
 
+  function answerMarker(state) {
+    if (!state) return ''
+    const correct = state !== 'incorrect'
+    return `<span class="answer-marker ${correct ? 'is-correct' : 'is-incorrect'}" aria-hidden="true">${correct ? '✓' : '×'}</span><span class="sr-only">${th(`answer.${state}`)}</span>`
+  }
+
   function renderMemorize(g) {
     const r = session.round
     const index = r?.index ?? 0
@@ -2537,11 +2543,17 @@
     const fb = r.feedback
     const opts = q.options.map((o, i) => {
       let cls = 'opt'
+      let answerState = ''
       if (fb) {
-        if (i === fb.idx) cls += fb.correct ? ' correct' : ' wrong'
-        else if (!fb.correct && i === fb.correctIdx) cls += ' reveal'
+        if (i === fb.idx) {
+          cls += fb.correct ? ' correct' : ' wrong'
+          answerState = fb.correct ? 'correct' : 'incorrect'
+        } else if (!fb.correct && i === fb.correctIdx) {
+          cls += ' reveal'
+          answerState = 'answer'
+        }
       }
-      return `<button class="${cls}" data-act="pick" data-idx="${i}" ${fb ? 'disabled' : ''}><span class="num">${i + 1}</span> ${esc(o.label)}</button>`
+      return `<button class="${cls}" data-act="pick" data-idx="${i}" ${fb ? 'disabled' : ''}><span class="num">${i + 1}</span> ${esc(o.label)}${answerMarker(answerState)}</button>`
     }).join('')
     return `<div class="stage">
       ${stageHead(esc(modeLabel('choice')), 'choice', `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}
@@ -2550,6 +2562,7 @@
         ${meaningLines(q.promptZh, q.promptEn)}
       </div>
       <div class="opts">${opts}</div>
+      <div class="sr-only" role="status" aria-live="polite">${fb ? th(fb.correct ? 'answer.correct' : 'answer.incorrect', { answer: q.options[fb.correctIdx]?.label ?? '' }) : ''}</div>
     </div>`
   }
 
@@ -2561,9 +2574,15 @@
     const isFind = mode === 'findImage'
     const cards = q.options.map((o, i) => {
       let cls = 'optcard'
+      let answerState = ''
       if (fb) {
-        if (i === fb.idx) cls += fb.correct ? ' correct' : ' wrong'
-        else if (!fb.correct && i === fb.correctIdx) cls += ' reveal'
+        if (i === fb.idx) {
+          cls += fb.correct ? ' correct' : ' wrong'
+          answerState = fb.correct ? 'correct' : 'incorrect'
+        } else if (!fb.correct && i === fb.correctIdx) {
+          cls += ' reveal'
+          answerState = 'answer'
+        }
       }
       // Listen: picture + meaning, never the Finnish word. Showing the word
       // would let learners match sound→spelling without understanding it.
@@ -2593,6 +2612,7 @@
         : `<span class="flip-inner">${flipped ? back : front}</span>`
       return `<button class="${cls}" data-act="pick" data-idx="${i}" ${fb ? 'disabled' : ''}>
         ${isListen ? `<span class="num">${i + 1}</span>` : ''}${body}
+        ${answerMarker(answerState)}
       </button>`
     }).join('')
     const prompt = isListen
@@ -2611,6 +2631,7 @@
       ${stageHead(esc(modeLabel(mode)), mode, `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}
       ${prompt}
       <div class="optcards ${isListen ? 'with-meaning' : 'find-image'}">${cards}</div>
+      <div class="sr-only" role="status" aria-live="polite">${fb ? th(fb.correct ? 'answer.correct' : 'answer.incorrect', { answer: q.options[fb.correctIdx]?.label ?? '' }) : ''}</div>
     </div>`
   }
 

@@ -152,6 +152,8 @@ node scripts/test-mobile.mjs                   # 找图模式手机适配（需 
 node scripts/test-webkit.mjs                   # 全 6 种练习模式 + 6 个游戏变体 + 错词本真实 WebKit 回归（需 macOS + swiftc）
 ```
 
+GitHub Actions 会在推送到 `main`、针对 `main` 的 Pull Request 或手动触发时，自动运行形态、词库、CSV、例句和学习流程检查（见 `.github/workflows/quality.yml`）。
+
 可复现性自检：依次重跑 `export-sheets.mjs → build-en-glosses.mjs → import-a1-b1.mjs → import-atlas-images.mjs → build-examples.mjs → build-content.mjs → build-groups.mjs`，`git diff` 应为空（生成文件不含时间戳）。若出现差异，说明输入快照或推导规则被改过，需要复核。
 
 浏览器端到端回归：用 headless Chrome 打开 `tests/browser-flow.html`，页面内会输出逐项断言结果。

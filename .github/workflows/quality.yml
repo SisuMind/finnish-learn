@@ -1,0 +1,38 @@
+name: Quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Content and learning-flow checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Finnish morphology rules
+        run: node scripts/fi-morphology.mjs --self-test
+      - name: Check content pack and groups
+        run: node scripts/validate-content.mjs --self-test
+      - name: Check CSV bridge
+        run: node scripts/csv-pack.mjs --self-test
+      - name: Check generated examples
+        run: node scripts/build-examples.mjs --check
+      - name: Check learning flow and progress store
+        run: node scripts/test-flow.mjs

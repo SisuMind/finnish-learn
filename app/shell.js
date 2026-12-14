@@ -165,13 +165,14 @@
     const out = []
     for (const w of words) {
       const lemma = fold(w.lemma)
-      const zh = fold(w.senses?.[0]?.zh)
-      const en = fold(w.senses?.[0]?.en)
+      const senses = w.senses ?? []
+      const meaningMatch = senses.some((sense) =>
+        fold(sense.zh).includes(needle) || fold(sense.en).includes(needle))
       let rank = -1
       if (lemma === needle) rank = 0
       else if (lemma.startsWith(needle)) rank = 1
       else if (lemma.includes(needle)) rank = 2
-      else if (zh.includes(needle) || en.includes(needle)) rank = 3
+      else if (meaningMatch) rank = 3
       if (rank >= 0) out.push({ w, rank })
     }
     out.sort((a, b) => a.rank - b.rank || a.w.lemma.localeCompare(b.w.lemma, 'fi'))
@@ -184,7 +185,9 @@
       return `<div class="pop-empty">${FI.icon('search')}<span>${th('shell.search.none')}</span></div>`
     }
     const rows = shown.map((w, i) => {
-      const s = w.senses?.[0] ?? {}
+      const needle = fold(ui.q)
+      const s = w.senses?.find((sense) =>
+        fold(sense.zh).includes(needle) || fold(sense.en).includes(needle)) ?? w.senses?.[0] ?? {}
       const meaning = pref().meaningLang === 'en' ? s.en : pref().meaningLang === 'zh' ? s.zh : `${s.zh ?? ''} · ${s.en ?? ''}`
       return `<button class="pop-item${i === ui.sel ? ' sel' : ''}" role="option" aria-selected="${i === ui.sel}" data-shell="pick" data-id="${esc(w.id)}">
         <b class="fi">${esc(w.lemma)}</b><span>${esc(meaning)}</span><em>${esc(w.cefr)}</em></button>`

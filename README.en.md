@@ -152,6 +152,8 @@ node scripts/test-mobile.mjs                   # find-image on phones (needs Nod
 node scripts/test-webkit.mjs                   # all 6 modes + 6 game variants + the mistake book in real WebKit (needs macOS + swiftc)
 ```
 
+GitHub Actions runs the morphology, content, CSV, example and learning-flow checks on pushes to `main`, pull requests targeting `main`, and manual dispatches (see `.github/workflows/quality.yml`).
+
 Reproducibility check: rerun `export-sheets.mjs -> build-en-glosses.mjs -> import-a1-b1.mjs -> import-atlas-images.mjs -> build-examples.mjs -> build-content.mjs -> build-groups.mjs`; `git diff` should be empty because no generated file contains a timestamp. Any diff means an input snapshot or derivation rule changed and needs review.
 
 For the browser end-to-end regression, open `tests/browser-flow.html` in headless Chrome; the page prints each assertion result.
