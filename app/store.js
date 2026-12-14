@@ -410,14 +410,48 @@
     // `errorKey` is resolved through the interface dictionary in main.js;
     // `error` keeps the legacy Chinese text for callers without i18n.
     const fail = (key, legacy) => ({ ok: false, errorKey: key, error: legacy })
+    if (typeof text !== 'string' || text.length > 10 * 1024 * 1024) {
+      return fail('import.err.tooLarge', '进度文件超过 10 MB')
+    }
     let file
     try { file = JSON.parse(text) } catch { return fail('import.err.notJson', '不是合法的 JSON 文件') }
+    if (!file || typeof file !== 'object' || Array.isArray(file)) return fail('import.err.invalid', '进度文件结构无效')
     if (file.format !== 'finnish-learn-progress') return fail('import.err.format', '不是本产品的进度文件（format 不匹配）')
-    if (!file.data || typeof file.data !== 'object') return fail('import.err.noData', '缺少 data 字段')
+    if (file.schema !== 1) return fail('import.err.schema', '不支持的进度文件版本')
+    const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+    if (!isRecord(file.data)) return fail('import.err.noData', '缺少 data 字段')
+    const data = file.data
+    const unsafeKey = (obj) => Object.keys(obj).some((key) => ['__proto__', 'prototype', 'constructor'].includes(key))
     for (const key of ['groups', 'mistakes', 'eventLog']) {
-      if (!file.data[key] || typeof file.data[key] !== 'object') {
-        return { ok: false, errorKey: 'import.err.noField', errorParams: { key }, error: `缺少 data.${key}` }
+      const valid = key === 'eventLog' ? Array.isArray(data[key]) : isRecord(data[key])
+      if (!valid) {
+        return { ok: false, errorKey: 'import.err.noField', errorParams: { key }, error: `data.${key} 缺失或格式无效` }
       }
+    }
+    if (Object.keys(data.groups).length > 10000 || Object.keys(data.mistakes).length > 10000 || data.eventLog.length > 2000) {
+      return fail('import.err.invalid', '进度文件记录数量超出上限')
+    }
+    if (unsafeKey(data.groups) || unsafeKey(data.mistakes)) return fail('import.err.invalid', '进度文件包含无效记录标识')
+    for (const group of Object.values(data.groups)) {
+      if (!isRecord(group) || !['not-started', 'in-progress', 'completed'].includes(group.status) ||
+          !Number.isFinite(Number(group.bestScore ?? 0)) || Number(group.bestScore ?? 0) < 0 || Number(group.bestScore ?? 0) > 100 ||
+          !Number.isFinite(Number(group.attempts ?? 0)) || Number(group.attempts ?? 0) < 0 ||
+          (group.wrongIds != null && !Array.isArray(group.wrongIds))) {
+        return fail('import.err.invalid', '分组进度记录格式无效')
+      }
+    }
+    for (const mistake of Object.values(data.mistakes)) {
+      if (!isRecord(mistake) || !Number.isFinite(Number(mistake.count))) {
+        return fail('import.err.invalid', '错词记录格式无效')
+      }
+    }
+    if (data.games != null && (!isRecord(data.games) || unsafeKey(data.games))) return fail('import.err.invalid', '游戏进度格式无效')
+    if (data.library != null && (!isRecord(data.library) || (data.library.read != null && (!isRecord(data.library.read) || unsafeKey(data.library.read))))) {
+      return fail('import.err.invalid', '阅读进度格式无效')
+    }
+    if (data.preferences != null && !isRecord(data.preferences)) return fail('import.err.invalid', '偏好设置格式无效')
+    if (data.eventLog.some((event) => !isRecord(event) || typeof event.type !== 'string')) {
+      return fail('import.err.invalid', '学习事件记录格式无效')
     }
     return { ok: true, file }
   }

@@ -182,6 +182,7 @@ app/main.js                   界面与流程控制
 app/styles.css                亮 / 暗 / 冷 / 暖四套配色 + 外壳、导览、今日与我的样式
 app/bgm.js                    背景音乐：5 首轻柔音轨的实时合成（泛音、铺底、混响、压缩、音量节点）与试听/切换
 app/share-card.js             1080×1440 分享卡片的 Canvas 绘制、预览与 PNG 导出
+app/share-preview.js          分享预览界面；仅打开预览时才加载缩略图包
 app/card-thumbs.js            构建期生成的 980 张 180px WebP base64 缩略图（供离线卡片使用）
 data/                         词包、分组、CSV、主题映射、素材清单
 data/import/                  原始 XLSX、六份 CSV 快照、英文缓存、Kotus 词表、导入报告
@@ -214,7 +215,7 @@ tests/webkit-find-image.swift WKWebView 几何探针（由 test-webkit.mjs 编�
 - **导入行的 IPA、英文释义、词干、6 个基本格、动词主干形式全部是 `auto-derived` 规则推导，未经芬兰语专家校对，不可直接当教材发布。** 800/930 个词条有 Kotus 类号，其余按词形猜测或标 `paradigm pending`。工作簿的等级只是建议值，CEFR / YKI 并无官方词表。
 - 句子目前只提供逐词 chip，没有 `senseId` / 格标注（工作簿未给逐词注解），因此句子的 CEFR 门槛不会由 gloss 反推。
 -  workbook 的「日常口语（Puhekieli）」「常见搭配」「语法目录」暂存在 `data/import/*.csv`，尚未进入运行时数据模型。
-- A1 一屏会列出 83 张分组卡（69 词组 + 14 句组）；数据规模上来后建议加分页或「只显示未学」，目前仍是全量平铺。
+- 分组目录按类别每次显示 20 组，可逐步加载更多，也可筛选未完成组，避免 A1 的 83 组（69 词组 + 14 句组）一次铺满页面。
 - 5 首背景音乐是浏览器实时合成的轻音乐（和弦进行与分解和弦型固定，旋律音与力度带随机），不是录好的乐曲：离线、无文件、无版权，但每次听到的细节略有不同，音色取决于设备。`FI.Bgm.renderOffline()` 可离线渲染并返回峰值 / RMS，测试用它确认既不爆音也不静音；离线渲染始终按 100% 音量进行，测的是曲子本身而非滑块位置。音量走独立的 `GainNode`，`setVolume()` 用 `setTargetAtTime` 平滑过渡，不与淡入的 master 增益互相打断。若日后要换成真实录音，把文件放进 `assets/bgm/`，再把 `app/bgm.js` 的合成图换成 `<audio loop>` 播放即可，`FI.BGM_TRACKS` 的曲目清单与设置 UI 无需改动。
 - `app/card-thumbs.js` 由 `python3 scripts/build-card-thumbs.py` 生成（需要 Pillow），把 980 张插画缩成 180px WebP 并以 data URL 内嵌；这样 `file://` 下 Canvas 不会被本地图片污染，分享卡片始终能导出。词包或插画更新后要重跑该脚本。
 - 分享卡片上的插画沿用 Word Atlas CC BY 4.0，卡片底部保留署名；句子组没有专属插画，统一用语音气泡图形代替。

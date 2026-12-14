@@ -95,6 +95,9 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(24,95,165,.35);o
 .leveltab{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 15px;font-size:13px;font-weight:500}
 .leveltab.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .levelhint{font-size:12px;color:var(--muted);margin:0 0 14px}
+.group-tools{display:flex;align-items:center;gap:10px;margin:10px 0 2px}
+.group-tools>span{font-size:12px;color:var(--muted);margin-left:auto}
+.group-more{display:flex;justify-content:center;margin-top:12px}
 .section-head{display:flex;align-items:baseline;gap:10px;margin:22px 0 12px}
 .section-head h3{font-size:15px;font-weight:600;margin:0}
 .section-head span{font-size:12px;color:var(--muted)}

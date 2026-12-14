@@ -55,10 +55,10 @@
             aria-label="Search" aria-expanded="false" aria-controls="shell-pop">
           <div class="shell-pop" id="shell-pop" hidden role="listbox"></div>
         </div>
-        <button class="shell-ico" data-shell="bgm" id="shell-bgm">${FI.icon('music')}</button>
-        <button class="shell-ico" data-shell="theme" id="shell-theme">${FI.icon('theme')}</button>
-        <button class="shell-ico" data-shell="lang" id="shell-lang">${FI.icon('globe')}</button>
-        <button class="shell-ico" data-shell="github" id="shell-github">${FI.icon('github')}</button>
+        <button class="shell-ico" data-shell="bgm" id="shell-bgm" aria-label="Background music">${FI.icon('music')}</button>
+        <button class="shell-ico" data-shell="theme" id="shell-theme" aria-label="Theme">${FI.icon('theme')}</button>
+        <button class="shell-ico" data-shell="lang" id="shell-lang" aria-label="Interface language">${FI.icon('globe')}</button>
+        <button class="shell-ico" data-shell="github" id="shell-github" aria-label="About Finnish Learn">${FI.icon('github')}</button>
       </div>
     </div>`
 
@@ -109,11 +109,14 @@
     els.q.placeholder = t('shell.search.placeholder')
     els.bgm.classList.toggle('on', p.bgm === true)
     els.bgm.title = t('shell.bgm.title', { name: p.bgm ? trackName(p.bgmTrack) : t('shell.bgm.muted') })
+    els.bgm.setAttribute('aria-label', els.bgm.title)
     els.bgm.setAttribute('aria-pressed', String(p.bgm === true))
     els.theme.title = t('shell.theme.title', { name: themeName(p.theme) })
+    els.theme.setAttribute('aria-label', els.theme.title)
     els.lang.title = t('shell.lang.title')
     els.lang.setAttribute('aria-label', t('shell.lang.title'))
     els.github.title = t('shell.github.title')
+    els.github.setAttribute('aria-label', els.github.title)
     document.body.classList.toggle('shell-focus', ui.mode === 'focus')
     document.body.classList.toggle('shell-browse', ui.mode !== 'focus')
     document.body.dataset.tab = ui.active
@@ -237,6 +240,7 @@
 
   /* ── about / GitHub dialog ────────────────────────────────── */
   function showAbout() {
+    const returnFocus = document.activeElement
     const words = window.FI_DATA?.pack?.words?.length ?? 0
     const sentences = window.FI_DATA?.pack?.sentences?.length ?? 0
     els.modalRoot.innerHTML = `<div class="modal-mask" data-shell="modal-close"><div class="modal about" role="dialog" aria-modal="true">
@@ -268,8 +272,19 @@
         <button class="btn ghost" data-shell="modal-close">${th('common.close')}</button>
       </div>
     </div></div>`
+    els.aboutReturnFocus = returnFocus
+    els.modal = els.modalRoot.querySelector('[role="dialog"]')
+    const heading = els.modal.querySelector('h3')
+    if (heading) { heading.id = 'about-dialog-title'; els.modal.setAttribute('aria-labelledby', heading.id) }
+    els.aboutClose = els.modal.querySelector('[data-shell="modal-close"]')
+    els.aboutClose?.focus()
   }
-  function closeAbout() { els.modalRoot.innerHTML = '' }
+  function closeAbout() {
+    els.modalRoot.innerHTML = ''
+    els.aboutReturnFocus?.focus?.()
+    els.aboutReturnFocus = null
+    els.modal = null
+  }
 
   /* ── intro: daily splash + feature tour ──────────────────── */
   const TOUR_STEPS = 5
@@ -445,7 +460,19 @@
     els.introRoot.addEventListener('click', onIntroClick)
     document.addEventListener('keydown', (e) => {
       if (intro) { onIntroKey(e); return }
-      if (els.modalRoot.firstChild && e.key === 'Escape') closeAbout()
+      if (!els.modalRoot.firstChild) return
+      if (e.key === 'Escape') { closeAbout(); return }
+      if (e.key !== 'Tab' || !els.modal) return
+      const focusable = [...els.modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.getClientRects().length)
+      if (!focusable.length) { e.preventDefault(); els.modal.focus(); return }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && (document.activeElement === first || !els.modal.contains(document.activeElement))) {
+        e.preventDefault(); last.focus()
+      } else if (!e.shiftKey && (document.activeElement === last || !els.modal.contains(document.activeElement))) {
+        e.preventDefault(); first.focus()
+      }
     })
   }
 

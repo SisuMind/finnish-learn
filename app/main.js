@@ -69,6 +69,7 @@
     view: 'today', level: state.preferences.targetLevel ?? 'A1', timer: null, token: 0,
     transition: false, modal: false,
     mistakeKind: 'word', mistakeLevel: 'all', mistakeSelected: [], confirmMistakeClear: false,
+    groupCatalogLimit: 20, groupsUnfinishedOnly: false,
     // Codex (图鉴): a read-only browse layer over every word in the pack. It
     // never touches practice progress, the mistake book or the fixed pipeline.
     // `shown` caps the flat (ungrouped) list; `shownBy` caps each group
@@ -77,6 +78,7 @@
     codex: { q: '', level: 'all', topic: 'all', group: 'level', detailId: null, shown: CODEX_PAGE, shownBy: {}, pool: null, returnView: 'codex' },
   }
   let pendingImport = null
+  let modalReturnFocus = null
   let lastSlot = null
   let celebrateTimer = null
 
@@ -268,8 +270,13 @@
     // While learning, keep the paused session untouched so Today's Continue
     // button survives level switches, imports and exports.
     if (ui.view === 'learn') state.session = session && session.phase !== 'complete' ? session : null
-    FI.Store.save(state)
+    const saved = FI.Store.save(state)
+    if (!saved && !storageWarningShown) {
+      storageWarningShown = true
+      toast(t('toast.storageFailed'))
+    } else if (saved) storageWarningShown = false
   }
+  let storageWarningShown = false
   function toast(msg) {
     toastEl.textContent = msg
     toastEl.classList.add('show')
@@ -1923,8 +1930,11 @@
   /** The full catalogue lives on its own page; the home page only links to it.
       Parked and in-progress groups float to the top so "continue" is one tap. */
   function renderGroups() {
-    const wordGroups = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'word')
-    const sentenceGroups = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'sentence')
+    const sentenceTotal = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'sentence').length
+    const isVisible = (g) => g.level === ui.level &&
+      (!ui.groupsUnfinishedOnly || state.groups[g.id]?.status !== 'completed')
+    const wordGroups = groupIndex.groups.filter((g) => g.kind === 'word' && isVisible(g))
+    const sentenceGroups = groupIndex.groups.filter((g) => g.kind === 'sentence' && isVisible(g))
     const rank = (g) => {
       if (state.session && currentGroup(state.session)?.id === g.id) return 0
       const status = state.groups[g.id]?.status
@@ -1938,6 +1948,8 @@
       const info = groupIndex.levels.find((x) => x.level === l)
       return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups })}</span></button>`
     }).join('')
+    const visibleWords = ordered(wordGroups).slice(0, ui.groupCatalogLimit)
+    const visibleSentences = ordered(sentenceGroups).slice(0, ui.groupCatalogLimit)
 
     app.innerHTML = `<div class="wrap">
       <div class="page-head">
@@ -1947,14 +1959,19 @@
       </div>
       <p class="tip">${th('today.all.tip')}</p>
       <div class="leveltabs">${levelTabs}</div>
+      <div class="group-tools">
+        <button class="btn sm${ui.groupsUnfinishedOnly ? ' primary' : ''}" data-act="groups-filter" aria-pressed="${ui.groupsUnfinishedOnly}">${th(ui.groupsUnfinishedOnly ? 'groups.showAll' : 'groups.showUnfinished')}</button>
+        <span>${th('groups.visibleCount', { n: Math.min(ui.groupCatalogLimit, wordGroups.length) + Math.min(ui.groupCatalogLimit, sentenceGroups.length), total: wordGroups.length + sentenceGroups.length })}</span>
+      </div>
 
       <div class="section-head sub"><h4>${th('today.words')}</h4></div>
-      <div class="group-grid">${ordered(wordGroups).map(groupCard).join('')}</div>
+      ${wordGroups.length ? `<div class="group-grid">${visibleWords.map(groupCard).join('')}</div>` : `<div class="empty">${th('groups.none')}</div>`}
+      ${wordGroups.length > visibleWords.length ? `<div class="group-more"><button class="btn sm" data-act="groups-more">${th('groups.more', { n: wordGroups.length - visibleWords.length })}</button></div>` : ''}
 
       <div class="section-head sub"><h4>${th('today.sentences')}</h4></div>
       ${sentenceGroups.length
-        ? `<div class="group-grid">${ordered(sentenceGroups).map(groupCard).join('')}</div>`
-        : `<div class="empty">${th('home.empty', { level: ui.level, size: FI.GROUP_SIZE })}</div>`}
+        ? `<div class="group-grid">${visibleSentences.map(groupCard).join('')}</div>${sentenceGroups.length > visibleSentences.length ? `<div class="group-more"><button class="btn sm" data-act="groups-more">${th('groups.more', { n: sentenceGroups.length - visibleSentences.length })}</button></div>` : ''}`
+        : `<div class="empty">${th(ui.groupsUnfinishedOnly && sentenceTotal ? 'groups.none' : 'home.empty', { level: ui.level, size: FI.GROUP_SIZE })}</div>`}
     </div>`
   }
 
@@ -2714,9 +2731,6 @@
   }
 
   /* ── completed-group share card ─────────────────────────────── */
-  let sharePreviewUrl = null
-  let sharePreviewName = ''
-
   function shareAccuracy() {
     const scores = Object.values(session.results ?? {})
       .map((r) => Number(r?.percent))
@@ -2725,8 +2739,7 @@
     return scores.reduce((sum, n) => sum + n, 0) / scores.length
   }
 
-  async function openSharePreview() {
-    if (!FI.ShareCard?.available) { toast(t('share.failed')); return }
+  function openSharePreview() {
     const g = currentGroup(session)
     const streak = FI.Streak.streakStats(state)
     const items = (session.itemIds ?? []).map((id) => {
@@ -2737,7 +2750,7 @@
         id,
         label: FI.itemLabel(item, session.kind),
         meaning: `${meaning.zh} · ${meaning.en}`,
-        imageSrc: window.FI_CARD_THUMBS?.[id] ?? null,
+        imageSrc: null,
       }
     }).filter(Boolean)
     const data = {
@@ -2752,36 +2765,25 @@
       streak: streak.current,
       totalDays: streak.total,
     }
-    showModal(`<div class="share-preview"><h3>${th('share.title')}</h3><p class="tip">${th('share.generating')}</p></div>`)
-    try {
-      const built = await FI.ShareCard.build(data, (key, vars) => t(key, vars))
-      if (!built?.dataUrl) throw new Error('share canvas unavailable')
-      sharePreviewUrl = built.dataUrl
-      sharePreviewName = FI.ShareCard.fileName(data)
-      modalRoot.innerHTML = `<div class="modal-mask"><div class="modal">
-        <h3>${th('share.title')}</h3>
-        <div class="share-preview"><img src="${sharePreviewUrl}" alt="${esc(t('share.previewAlt'))}"></div>
-        <div class="actions">
-          <button class="btn primary" data-modal="share-download">${FI.icon('download')}${th('share.download')}</button>
-          <button class="btn ghost" data-modal="cancel">${th('common.cancel')}</button>
-        </div>
-      </div></div>`
-    } catch {
-      sharePreviewUrl = null
-      modalRoot.innerHTML = `<div class="modal-mask"><div class="modal">
-        <h3>${th('share.title')}</h3><p class="tip">${th('share.failed')}</p>
-        <div class="actions"><button class="btn primary" data-modal="cancel">${th('common.ok')}</button></div>
-      </div></div>`
-    }
+    FI.SharePreview.open(data, {
+      t, th, esc, toast, showModal,
+      setModal: (html) => {
+        modalRoot.innerHTML = html
+        const dialog = modalRoot.querySelector('.modal')
+        dialog?.setAttribute('role', 'dialog')
+        dialog?.setAttribute('aria-modal', 'true')
+        dialog?.setAttribute('tabindex', '-1')
+        const heading = dialog?.querySelector('h1, h2, h3')
+        if (heading) { heading.id ||= 'app-dialog-title'; dialog.setAttribute('aria-labelledby', heading.id) }
+        const first = dialog?.querySelector('button, a[href], input:not([disabled])')
+        if (first) first.focus()
+        else dialog?.focus()
+      },
+    })
   }
 
   function downloadShareCard() {
-    if (!sharePreviewUrl) return
-    const a = document.createElement('a')
-    a.href = sharePreviewUrl
-    a.download = sharePreviewName
-    document.body.appendChild(a); a.click(); a.remove()
-    toast(t('share.saved'))
+    FI.SharePreview.download(() => toast(t('share.saved')))
   }
 
   function renderComplete(g) {
@@ -2889,18 +2891,30 @@
     render()
   }
   function showModal(html, cls = '') {
+    modalReturnFocus = document.activeElement
     modalRoot.innerHTML = `<div class="modal-mask"><div class="modal ${cls}">${html}</div></div>`
+    const dialog = modalRoot.querySelector('.modal')
+    dialog?.setAttribute('role', 'dialog')
+    dialog?.setAttribute('aria-modal', 'true')
+    dialog?.setAttribute('tabindex', '-1')
+    const heading = dialog?.querySelector('h1, h2, h3')
+    if (heading) { heading.id ||= 'app-dialog-title'; dialog.setAttribute('aria-labelledby', heading.id) }
     ui.modal = true
+    const first = dialog?.querySelector('button, a[href], input:not([disabled])')
+    if (first) first.focus()
+    else dialog?.focus()
   }
   function closeModal() {
     FI.Bgm?.endPreview?.()
     modalRoot.innerHTML = ''
     ui.modal = false
     pendingImport = null
-    sharePreviewUrl = null
-    sharePreviewName = ''
+    FI.SharePreview?.reset()
+    modalReturnFocus?.focus?.()
+    modalReturnFocus = null
   }
   async function handleImportFile(file) {
+    if (file.size > 10 * 1024 * 1024) { toast(t('import.err.tooLarge')); return }
     const text = await file.text()
     const parsed = FI.Store.parseImport(text)
     if (!parsed.ok) { toast(parsed.errorKey ? t(parsed.errorKey, parsed.errorParams) : parsed.error); return }
@@ -2944,7 +2958,15 @@
     if (!el || el.disabled) return
     const act = el.dataset.act
     switch (act) {
-      case 'level': ui.level = el.dataset.level; render(); break
+      case 'level': ui.level = el.dataset.level; ui.groupCatalogLimit = 20; render(); break
+      case 'groups-filter': ui.groupsUnfinishedOnly = !ui.groupsUnfinishedOnly; ui.groupCatalogLimit = 20; render(); break
+      case 'groups-more': {
+        const scrollY = window.scrollY
+        ui.groupCatalogLimit += 20
+        render()
+        requestAnimationFrame(() => window.scrollTo(0, scrollY))
+        break
+      }
       case 'start-group': startGroup(el.dataset.id); break
       case 'games': navigate('games'); break
       case 'codex': navigate('codex'); break
@@ -3255,7 +3277,22 @@
     dismissCelebration()
   }, true)
   document.addEventListener('keydown', (e) => {
-    if (ui.modal) { if (e.key === 'Escape') closeModal(); return }
+    if (ui.modal) {
+      if (e.key === 'Escape') { closeModal(); return }
+      if (e.key === 'Tab') {
+        const dialog = modalRoot.querySelector('[role="dialog"]')
+        const focusable = [...(dialog?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [])]
+          .filter((el) => el.getClientRects().length)
+        if (!focusable.length) { e.preventDefault(); dialog?.focus(); return }
+        const first = focusable[0], last = focusable[focusable.length - 1]
+        if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+          e.preventDefault(); last.focus()
+        } else if (!e.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+          e.preventDefault(); first.focus()
+        }
+      }
+      return
+    }
     if (celebrateRoot.firstChild && e.key === 'Escape') { dismissCelebration(); return }
     // Codex detail: ← / → walk the current list, Esc goes back to where the
     // entry was opened from.
