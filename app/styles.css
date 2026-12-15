@@ -4,7 +4,7 @@
   --amber:#A86B12;--amber-soft:#FAEED9;--amber-line:#EED9B2;
   --ok-bg:#DCF3E4;--ok-line:#2E9E63;--ok-text:#1B6E45;
   --no-bg:#FCE4E2;--no-line:#D9483F;--no-text:#A32E28;--no-soft:#E7C4C0;
-  --pic-bg:#F8FAFC;--toast-bg:#1C2B3A;
+  --pic-bg:#F8FAFC;--toast-bg:#1C2B3A;--focus-ring:#123B5D;
   --shadow:0 2px 10px rgba(28,43,58,.05),0 12px 32px rgba(28,43,58,.05);
   color-scheme:light;
 }
@@ -16,7 +16,7 @@
   --amber:#E5B96B;--amber-soft:#3A2E1B;--amber-line:#5A4626;
   --ok-bg:#173A2A;--ok-line:#3FB77A;--ok-text:#8DE3B4;
   --no-bg:#3A1F1E;--no-line:#E0736B;--no-text:#F3A29C;--no-soft:#5A3230;
-  --pic-bg:#22303E;--toast-bg:#263646;
+  --pic-bg:#22303E;--toast-bg:#263646;--focus-ring:#A6D4FF;
   --shadow:0 2px 10px rgba(0,0,0,.24),0 12px 32px rgba(0,0,0,.3);
   color-scheme:dark;
 }
@@ -30,7 +30,7 @@
   --amber:#86681D;--amber-soft:#F2EAD5;--amber-line:#E2D2AA;
   --ok-bg:#D8F0E5;--ok-line:#2A9876;--ok-text:#135F49;
   --no-bg:#FBE2E0;--no-line:#CE5149;--no-text:#9C2D27;--no-soft:#E8C4C0;
-  --pic-bg:#F1F7FC;--toast-bg:#13283B;
+  --pic-bg:#F1F7FC;--toast-bg:#13283B;--focus-ring:#174A70;
   --shadow:0 2px 10px rgba(19,40,59,.06),0 12px 32px rgba(19,40,59,.06);
   color-scheme:light;
 }
@@ -40,7 +40,7 @@
   --amber:#97690F;--amber-soft:#FBEED4;--amber-line:#EDD6A8;
   --ok-bg:#E2F0DB;--ok-line:#4C8D44;--ok-text:#2E6128;
   --no-bg:#FBE3DD;--no-line:#C7503E;--no-text:#942F1F;--no-soft:#EAC6BC;
-  --pic-bg:#FBF3E6;--toast-bg:#32251A;
+  --pic-bg:#FBF3E6;--toast-bg:#32251A;--focus-ring:#6C3715;
   --shadow:0 2px 10px rgba(50,37,26,.06),0 12px 32px rgba(50,37,26,.06);
   color-scheme:light;
 }
@@ -57,7 +57,7 @@
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid rgba(24,95,165,.35);outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .wrap{max-width:1040px;margin:0 auto;padding:22px 18px 64px}
 
@@ -369,11 +369,12 @@ table.cases td.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .slot.fixed{display:grid;place-items:center;border-bottom-color:var(--muted);color:var(--blue)}
 .slot.ok{border-bottom-color:var(--ok-line);color:var(--ok-text)}
 .slot.no{border-bottom-color:var(--no-line);color:var(--no-text)}
-.slot:focus{outline:none;background:var(--blue-soft);border-bottom-width:3px}
+.slot:focus{background:var(--blue-soft);border-bottom-width:3px}
+.slot:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
 /* Visual stand-in for focus after a letter-key tap. The <input> is NOT
    focused (that would open the mobile IME over the letter keyboard), so the
    next blank is marked here and keeps the same highlight as :focus. */
-.slot.cursor{background:var(--blue-soft);border-bottom-width:3px}
+.slot.cursor{background:var(--blue-soft);border-bottom-width:3px;box-shadow:0 0 0 2px var(--focus-ring)}
 .slot:disabled{opacity:1}
 /* 12 clickable Finnish letters: one fixed 6-column grid, so every question
    gets exactly two even rows of large, easy-to-tap keys on desktop and phone. */
@@ -687,9 +688,10 @@ body{--shell-pad:0}
 .shell-search input{width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px 0 34px;font-size:13.5px;outline:none;transition:border-color .15s,background .15s}
 .shell-search input::placeholder{color:var(--muted)}
 .shell-search input:focus{border-color:var(--blue);background:var(--surface)}
+.shell-search input:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
 .shell-search input::-webkit-search-cancel-button{display:none}
 .shell-pop{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,92vw);max-height:min(60vh,440px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:60}
-.pop-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:10px;padding:9px 10px;text-align:left;font-size:13px}
+.pop-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:10px;padding:9px 10px;text-align:left;font-size:13px;cursor:pointer}
 .pop-item b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:600;flex:0 0 auto}
 .pop-item span{flex:1;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop-item em{font-style:normal;font-size:10px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 6px}
@@ -1011,7 +1013,7 @@ body.intro-open{overflow:hidden}
 .today-hero{margin:4px 0 14px}
 .today-date{margin:0 0 2px;font-size:12px;color:var(--muted)}
 .today-greet{margin:0;font-size:22px;font-weight:650;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.today-pick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.today-pick{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
 .today-pick:hover{border-color:var(--blue);box-shadow:var(--shadow)}
 .today-pick-title{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
 .today-word{display:flex;gap:14px;align-items:center}
@@ -1020,7 +1022,7 @@ body.intro-open{overflow:hidden}
 .today-word-lemma{margin:0;font-size:18px;font-weight:600}
 .today-word-ipa{margin:0;font-size:13px;color:var(--blue)}
 .today-word-mean{margin:0;font-size:13px}
-.today-pick-go{margin:6px 0 0;font-size:12px;color:var(--blue)}
+.today-pick-go{display:block;margin:6px 0 0;padding:0;border:0;background:none;text-align:left;font-size:12px;color:var(--blue);cursor:pointer}
 .today-read-title{margin:0 0 2px;font-size:15px;font-weight:600}
 .today-read-src{margin:0 0 8px;font-size:11px;color:var(--muted)}
 .today-read-line{margin:0 0 4px;font-size:13px;line-height:1.6}
@@ -1030,3 +1032,7 @@ body.intro-open{overflow:hidden}
 .today-entry-body b{font-size:15px;font-weight:600}
 .today-entry-body small{font-size:12px;color:var(--muted)}
 .today-entry-arrow{flex:0 0 auto;font-size:18px;color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

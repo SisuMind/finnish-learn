@@ -53,7 +53,7 @@ python3 -m http.server 8000
 | 释义语言 | 只中文 / 只英文 / 中英都显示；与界面语言互相独立 |
 | 外观与音乐 | 亮 / 暗 / 冷 / 暖四套配色（顶栏图标循环切换，「我的」里另有「跟随系统」）；背景音乐默认关闭，可选 **5 首轻柔纯音乐**：薄雾（毛毡钢琴分解和弦）/ 落雪（八音盒铃音）/ 极光（长音铺底 + 长笛旋律）/ 静湖（卡林巴拨音）/ 林间（钢琴 + 木笛）。**点顶栏或专注控制条上的音乐图标，都会在 薄雾 → 落雪 → 极光 → 静湖 → 林间 → 静音 之间轮流切换**，图标提示与弹出提示会显示当前音轨；「我的」里可逐首试听 12 秒再切换，音轨选择随进度 JSON 导出导入。音量和音轨各有独立偏好：`bgmVolume` 为 0–100、默认 100（即曲目原响度，只做衰减），拖动时实时生效、松手才写入存档，试听也跟随音量；0% 只是听不见，不会自动关掉开关。每首都是四小节和弦进行（maj7 / m7 / 6 和弦）+ 分解和弦 + 稀疏旋律 + 暖色长音铺底，全部由 Web Audio 实时合成（泛音衰减、程序化混响、压缩器、独立音量节点），无音频文件、无需联网、无版权问题 |
 | 界面音效 | 点击、切换标签、答对、答错、完成各有短促提示音，全部由 Web Audio 实时合成（`app/sfx.js`），60ms 内重复触发会去重；「我的 → 界面音效」可关闭，默认打开。浏览器不支持 Web Audio 时静默降级，绝不报错 |
-| 进度 | `localStorage` 保存分组进度、错词本、事件日志（上限 2000）与游戏得分；导出 JSON 带校验和、差异预览、合并 / 覆盖两种导入方式，`anonId + clientSeq` 去重。词包版本变化时加载时自动把 `contentVersion` 迁移到当前版本、旧版本留作 `previousContentVersion`，只弹一次提示，全部分组 / 错词 / 连续天数 / 事件保留，不再出现无法关闭的常驻横幅 |
+| 进度 | `localStorage` 保存分组进度、错词、间隔复习计划、事件日志（上限 2000）与游戏得分；完整走完一组后，未答错的词条次日进入复习队列，连续复习正确后按 1 / 3 / 7 / 14 / 30 天拉长间隔。到期卡片与错题可分批复习，进度 JSON 会携带复习计划并支持合并 / 覆盖导入。词包升级时自动迁移版本并保留旧进度 |
 
 界面语言（`preferences.uiLang`，默认 `zh`）与释义语言（`meaningLang`）是两套独立设置，都保存在本机并随进度 JSON 一起导出 / 导入。`app/i18n.js` 的 `zh` / `en` 字典键一一对应（领域测试会校验），新增界面文案必须同时补两种语言；芬兰语词条、中英释义、IPA、例句属于内容，不参与翻译。
 
@@ -185,12 +185,13 @@ app/styles.css                亮 / 暗 / 冷 / 暖四套配色 + 外壳、导�
 app/bgm.js                    背景音乐：5 首轻柔音轨的实时合成（泛音、铺底、混响、压缩、音量节点）与试听/切换
 app/share-card.js             1080×1440 分享卡片的 Canvas 绘制、预览与 PNG 导出
 app/share-preview.js          分享预览界面；仅打开预览时才加载缩略图包
+app/review-view.js             错题与间隔复习队列视图模板
 app/card-thumbs.js            构建期生成的 980 张 180px WebP base64 缩略图（供离线卡片使用）
 data/                         词包、分组、CSV、主题映射、素材清单
 data/import/                  原始 XLSX、六份 CSV 快照、英文缓存、Kotus 词表、导入报告
 assets/illustrations/         成品插画（980 张 Word Atlas WebP，一词一画）
 assets/ui/                    界面配图（开屏湖夜极光、短文占位插画，AI 生成）
-assets/audio/                 预录音频（当前为空，按 CSV 声明填充）
+assets/audio/                 词条、例句与句库录音（由 Google Cloud TTS 生成）
 tools/illustration-review.html  980 张 WebP 的可搜索自包含审阅页
 scripts/xlsx-read.mjs         零依赖 XLSX 解析（inlineStr / sharedStrings）
 scripts/export-sheets.mjs     工作簿 → 六份 CSV 快照
@@ -213,7 +214,7 @@ tests/webkit-find-image.swift WKWebView 几何探针（由 test-webkit.mjs 编�
 ## 已知限制
 
 - 980 条配图现在全部是成品 Word Atlas WebP（512 × 512 全彩插画，一词一画），不再是几何占位图；但**全部 `image_reviewStatus` 仍是 `pending`**，需用 `tools/illustration-review.html` 逐张人工复核语义与观感后才能标记为 `human-verified`。数字、代词、功能词用最接近的近似图（语义可能不精确，审阅页可按匹配方式 `override` / `topic` 筛选重点复核）。
-- 词包目前 0 条预录音频，全部走浏览器语音合成；多数设备没有 `fi-FI` 语音，长短音与 `ä/ö/å` 会失真。补齐 CSV 的 `audio_*` 列并放入文件后会自动切换为预录播放。
+- 当前词包引用 2111 条 Google Cloud TTS 录音（980 个词条、980 条例句、151 个句子），文件均已随仓库提供，但 `audio_reviewStatus` 全部仍为 `pending`，需要逐条听审后才能标记为 `human-verified`。未声明录音的内容仍回退到浏览器语音合成。
 - **导入行的 IPA、英文释义、词干、6 个基本格、动词主干形式全部是 `auto-derived` 规则推导，未经芬兰语专家校对，不可直接当教材发布。** 800/930 个词条有 Kotus 类号，其余按词形猜测或标 `paradigm pending`。工作簿的等级只是建议值，CEFR / YKI 并无官方词表。
 - 句子目前只提供逐词 chip，没有 `senseId` / 格标注（工作簿未给逐词注解），因此句子的 CEFR 门槛不会由 gloss 反推。
 -  workbook 的「日常口语（Puhekieli）」「常见搭配」「语法目录」暂存在 `data/import/*.csv`，尚未进入运行时数据模型。

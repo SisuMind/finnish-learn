@@ -5,6 +5,7 @@
   const KEY = 'finnish-learn:v1'
   const RANK = { 'not-started': 0, 'in-progress': 1, completed: 2 }
   const MAX_STREAK_DAYS = 400
+  const REVIEW_INTERVALS = [1, 3, 7, 14, 30]
 
   let memoryFallback = null
   let contentMigrationNotice = null
@@ -117,6 +118,7 @@
       library: { read: {} },
       games: {},
       mistakes: {},
+      reviews: {},
       streak: { days: [], longest: 0, lastDay: null },
       eventLog: [],
       clientSeq: 0,
@@ -138,6 +140,7 @@
     state.library = { read: {}, ...(state.library ?? {}) }
     state.games = state.games ?? {}
     state.mistakes = state.mistakes ?? {}
+    state.reviews = state.reviews ?? {}
     state.streak = normalizeStreak(state.streak)
     state.eventLog = Array.isArray(state.eventLog) ? state.eventLog : []
     if (!state.anonId) state.anonId = base.anonId
@@ -231,6 +234,35 @@
     return state
   }
 
+  function dueReviewIds(state, now = Date.now()) {
+    const time = now instanceof Date ? now.getTime() : typeof now === 'number' ? now : Date.parse(now)
+    return Object.entries(state?.reviews ?? {})
+      .filter(([, review]) => Number.isFinite(Date.parse(review?.dueAt)) && Date.parse(review.dueAt) <= time)
+      .sort((a, b) => String(a[1].dueAt).localeCompare(String(b[1].dueAt)) || a[0].localeCompare(b[0]))
+      .map(([id]) => id)
+  }
+  function reviewQueueIds(state, now = Date.now()) {
+    return [...new Set([...Object.keys(state?.mistakes ?? {}), ...dueReviewIds(state, now)])]
+  }
+  function resetReviewAfterMiss(state, id, now = new Date()) {
+    const prior = state.reviews?.[id]
+    if (!prior) return
+    const at = now.toISOString()
+    state.reviews[id] = { ...prior, repetitions: 0, intervalDays: 0, dueAt: at, relearning: true }
+  }
+  function seedReviews(state, ids, now = new Date()) {
+    state.reviews = state.reviews ?? {}
+    for (const id of new Set(ids ?? [])) {
+      if (state.mistakes?.[id] || state.reviews[id]) continue
+      const at = now.toISOString()
+      state.reviews[id] = {
+        repetitions: 0, intervalDays: REVIEW_INTERVALS[0],
+        dueAt: new Date(now.getTime() + REVIEW_INTERVALS[0] * 86400000).toISOString(),
+        lastReviewedAt: at, relearning: false,
+      }
+    }
+  }
+
   function touchGroup(state, groupId, patch) {
     const prev = state.groups[groupId] ?? { status: 'not-started', bestScore: 0, attempts: 0, completedAt: null, wrongIds: [] }
     state.groups[groupId] = { ...prev, ...patch }
@@ -243,6 +275,7 @@
     for (const id of r.wrongIds) {
       const m = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: session.groupId }
       state.mistakes[id] = { ...m, count: m.count + 1, lastWrongAt: new Date().toISOString(), groupId: session.groupId }
+      resetReviewAfterMiss(state, id)
     }
     // Mistake-review sessions use a virtual group id. They feed the shared
     // mistake book and event log, but must never create group progress.
@@ -297,6 +330,7 @@
     for (const id of result.wrongIds ?? []) {
       const m = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: key }
       state.mistakes[id] = { ...m, count: m.count + 1, lastWrongAt: new Date().toISOString(), groupId: key }
+      resetReviewAfterMiss(state, id)
     }
     event(state, 'game_round', {
       game, variant: variant ?? null,
@@ -306,25 +340,51 @@
     return state.games[key]
   }
 
-  /** Entries answered correctly in every stage of a review session are
-      mastered: remove them from the shared mistake book. */
+  /** Correct review cards leave the mistake book and get their next interval. */
   function resolveMistakes(state, ids, source = 'review') {
+    const completed = []
     const removed = []
-    for (const id of ids ?? []) {
+    const now = new Date()
+    state.reviews = state.reviews ?? {}
+    for (const id of new Set(ids ?? [])) {
       if (Object.prototype.hasOwnProperty.call(state.mistakes, id)) {
         delete state.mistakes[id]
         removed.push(id)
       }
+      const prior = state.reviews[id]
+      const repetitions = prior?.relearning ? 0 : Math.max(0, Number(prior?.repetitions ?? 0) + (prior ? 1 : 0))
+      const intervalDays = REVIEW_INTERVALS[Math.min(repetitions, REVIEW_INTERVALS.length - 1)]
+      const at = now.toISOString()
+      state.reviews[id] = {
+        repetitions, intervalDays,
+        dueAt: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
+        lastReviewedAt: at, relearning: false,
+      }
+      completed.push(id)
     }
     if (removed.length) event(state, 'mistake_resolved', { source, ids: removed })
-    return removed
+    if (completed.length) event(state, 'review_scheduled', {
+      source, ids: completed,
+      intervals: Object.fromEntries(completed.map((id) => [id, state.reviews[id].intervalDays])),
+    })
+    return completed
   }
 
   function clearMistakes(state) {
-    const ids = Object.keys(state.mistakes)
+    const due = new Set(dueReviewIds(state))
+    const ids = [...new Set([...Object.keys(state.mistakes), ...due])]
     state.mistakes = {}
+    for (const id of due) delete state.reviews[id]
     if (ids.length) event(state, 'mistake_cleared', { ids })
     return ids
+  }
+
+  function removeReviewItem(state, id) {
+    const existed = Boolean(state.mistakes?.[id] || state.reviews?.[id])
+    delete state.mistakes[id]
+    if (state.reviews) delete state.reviews[id]
+    if (existed) event(state, 'review_removed', { id })
+    return existed
   }
 
   /** Groups finished on the current local day. The log rolls over by itself,
@@ -353,6 +413,7 @@
         wrongIds: session.lastWrongIds ?? [],
       })
       logToday(state, session.groupId)
+      seedReviews(state, session.itemIds)
       event(state, 'group_completed', {
         groupId: session.groupId,
         choicePercent: perMode.choice?.percent ?? session.choicePercent ?? 0,
@@ -375,6 +436,7 @@
       library: state.library ?? { read: {} },
       games: state.games ?? {},
       mistakes: state.mistakes,
+      reviews: state.reviews ?? {},
       streak: normalizeStreak(state.streak),
       eventLog: state.eventLog,
       clientSeq: state.clientSeq,
@@ -428,6 +490,9 @@
         return { ok: false, errorKey: 'import.err.noField', errorParams: { key }, error: `data.${key} 缺失或格式无效` }
       }
     }
+    if (data.reviews != null && (!isRecord(data.reviews) || Object.keys(data.reviews).length > 10000 || unsafeKey(data.reviews))) {
+      return fail('import.err.invalid', '间隔复习记录格式无效')
+    }
     if (Object.keys(data.groups).length > 10000 || Object.keys(data.mistakes).length > 10000 || data.eventLog.length > 2000) {
       return fail('import.err.invalid', '进度文件记录数量超出上限')
     }
@@ -443,6 +508,14 @@
     for (const mistake of Object.values(data.mistakes)) {
       if (!isRecord(mistake) || !Number.isFinite(Number(mistake.count))) {
         return fail('import.err.invalid', '错词记录格式无效')
+      }
+    }
+    for (const review of Object.values(data.reviews ?? {})) {
+      if (!isRecord(review) || !Number.isInteger(Number(review.repetitions)) || Number(review.repetitions) < 0 ||
+          !Number.isInteger(Number(review.intervalDays)) || ![0, ...REVIEW_INTERVALS].includes(Number(review.intervalDays)) ||
+          !Number.isFinite(Date.parse(review.dueAt)) || !Number.isFinite(Date.parse(review.lastReviewedAt)) ||
+          (review.relearning != null && typeof review.relearning !== 'boolean')) {
+        return fail('import.err.invalid', '间隔复习记录格式无效')
       }
     }
     if (data.games != null && (!isRecord(data.games) || unsafeKey(data.games))) return fail('import.err.invalid', '游戏进度格式无效')
@@ -478,6 +551,7 @@
       incomingGroups: Object.keys(incoming).length,
       newEvents: events.filter((e) => !seen.has(e.id ?? `${e.anonId}:${e.clientSeq}`)).length,
       mistakeItems: Object.keys(file.data.mistakes ?? {}).length,
+      reviewItems: Object.keys(file.data.reviews ?? {}).length,
       contentMismatch: file.contentVersion !== state.contentVersion,
     }
   }
@@ -510,6 +584,22 @@
         ? { ...local, count: Math.max(Number(local.count ?? 0), Number(m.count ?? 0)), lastWrongAt: [local.lastWrongAt, m.lastWrongAt].filter(Boolean).sort().pop() ?? null }
         : { ...m }
     }
+    state.reviews = state.reviews ?? {}
+    for (const [id, rec] of Object.entries(data.reviews ?? {})) {
+      const local = state.reviews[id]
+      if (!local || Date.parse(rec.lastReviewedAt) > Date.parse(local.lastReviewedAt)) {
+        state.reviews[id] = { ...rec }
+      }
+    }
+    for (const [id, mistake] of Object.entries(state.mistakes)) {
+      const reviewedAt = Date.parse(state.reviews[id]?.lastReviewedAt)
+      const missedAt = Date.parse(mistake.lastWrongAt)
+      if (Number.isFinite(reviewedAt) && Number.isFinite(missedAt) && reviewedAt >= missedAt) {
+        delete state.mistakes[id]
+      } else if (state.reviews[id]) {
+        resetReviewAfterMiss(state, id)
+      }
+    }
     for (const id of Object.keys(data.library?.read ?? {})) {
       if (!state.library.read[id]) state.library.read[id] = data.library.read[id]
     }
@@ -529,6 +619,7 @@
     state.library = { read: {}, ...(data.library ?? {}) }
     state.games = JSON.parse(JSON.stringify(data.games ?? {}))
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))
+    state.reviews = JSON.parse(JSON.stringify(data.reviews ?? {}))
     state.streak = normalizeStreak(data.streak)
     state.eventLog = JSON.parse(JSON.stringify(Array.isArray(data.eventLog) ? data.eventLog : []))
     state.clientSeq = state.eventLog.reduce((m, e) => Math.max(m, Number(e.clientSeq ?? 0)), 0)
@@ -543,5 +634,5 @@
     return state
   }
 
-  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
+  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
 })()

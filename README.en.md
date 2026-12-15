@@ -53,7 +53,7 @@ python3 -m http.server 8000
 | Gloss language | Chinese only / English only / both — independent of the interface language |
 | Appearance & music | Four palettes — Light / Dark / Cool / Warm — cycled from the top-bar icon, plus "System" in Me. Background music is off by default and offers **five gentle instrumental pieces**: Morning Mist (felt-piano arpeggios) / Snowfall (music-box bells) / Northern Lights (warm pad with a flute melody) / Still Lake (kalimba plucks) / Woodland (piano with a wooden flute). **The music icon in either the top bar or the focus strip cycles Morning Mist → Snowfall → Northern Lights → Still Lake → Woodland → Muted**, and the tooltip plus a toast name the current track; Me can still preview each for 12 seconds, and the choice travels with the exported progress JSON. Track and volume are separate preferences: `bgmVolume` is 0–100 and defaults to 100 (the tracks' tuned level; the slider only attenuates), changes apply live while dragging and are saved on release, and previews follow the slider. 0% is simply inaudible and does not switch the music off. Every piece is a four-bar chord progression (maj7 / m7 / 6 chords) played as an arpeggio with a sparse melody over a warm pad, synthesised live with Web Audio (decaying partials, procedural reverb, compressor and an independent volume node), with no audio files, no network and no licensing |
 | Interface sounds | Short cues for taps, tab switches, correct and wrong answers and completion, synthesised live with Web Audio (`app/sfx.js`), with duplicate triggers within 60ms suppressed. **Me → Interface sounds** turns them off; it defaults to on. Browsers without Web Audio degrade silently and never throw |
-| Progress | `localStorage` holds group progress, a mistake book, an event log (capped at 2000) and game scores. JSON export includes a checksum and a diff preview; import supports merge or overwrite and deduplicates by `anonId + clientSeq`. When the content-pack version changes, loading migrates `contentVersion` to the current version, keeps the old one as `previousContentVersion`, shows a one-time toast, and preserves every group, mistake, streak day and event — no permanent uncloseable banner |
+| Progress | `localStorage` holds group progress, mistakes, spaced-review schedules, an event log (capped at 2000) and game scores. Completing a group schedules items with no misses for the next day; successful reviews expand the interval to 1 / 3 / 7 / 14 / 30 days. Due cards and mistakes can be reviewed in batches, and schedules travel in progress exports and merge / overwrite imports. Content-pack upgrades preserve learner progress |
 
 `preferences.uiLang` (default `zh`) and `meaningLang` are independent settings; both stay on the device and travel with the exported progress file. The `zh` and `en` dictionaries in `app/i18n.js` must have identical keys (checked by the domain tests), so any new interface string needs both languages. Finnish lemmas, glosses, IPA and example sentences are content and are never translated here.
 
@@ -184,12 +184,13 @@ app/styles.css                Light / Dark / Cool / Warm palettes plus the shell
 app/bgm.js                    live synthesis (partials, pad, reverb, compressor, volume node), preview and switching of the five gentle tracks
 app/share-card.js             1080x1440 Canvas share card, preview and PNG export
 app/share-preview.js          share preview UI; loads thumbnails only when opened
+app/review-view.js             review queue and spaced-review view template
 app/card-thumbs.js            build-time bundle of 980 embedded 180px WebP data URLs
 data/                         content pack, groups, CSV files, topic map, source inventory
 data/import/                  source XLSX, six CSV snapshots, en cache, Kotus list, import report
 assets/illustrations/         finished illustrations (980 Word Atlas WebP, one per word)
 assets/ui/                    interface artwork (splash lakeside aurora, article placeholder — AI-generated)
-assets/audio/                 pre-recorded clips (empty for now; declared in CSV)
+assets/audio/                 word, example and sentence clips (Google Cloud TTS)
 tools/illustration-review.html  searchable self-contained review page for all 980 WebP images
 scripts/xlsx-read.mjs         dependency-free XLSX reader (inlineStr / sharedStrings)
 scripts/export-sheets.mjs     workbook -> six CSV snapshots
@@ -212,7 +213,7 @@ tests/webkit-find-image.swift WKWebView geometry probe (compiled by test-webkit.
 ## Known limitations
 
 - All 980 illustrations are finished Word Atlas WebP paintings (512 x 512 full-colour, one distinct image per word); geometric placeholders are gone. **All are still `image_reviewStatus: pending`** and need a human pass in `tools/illustration-review.html` before being marked `human-verified`. Numbers, pronouns and function words use the closest approximation (filter the review page by `override` / `topic` to focus on those), so their semantics may be imprecise.
-- The pack declares 0 audio clips, so every item currently uses browser speech synthesis. Most devices lack a `fi-FI` voice, which distorts long/short vowels and `ä/ö/å`. Filling the `audio_*` columns and adding the files automatically switches playback to the recordings.
+- The current pack references 2,111 Google Cloud TTS clips (980 words, 980 examples and 151 sentences). The files ship with the repository, but every clip is still marked `audio_reviewStatus: pending` and needs a listening review before it can be marked `human-verified`. Items without a declared recording fall back to browser speech synthesis.
 - **On imported rows the IPA, English glosses, stems, six basic cases and verb principal parts are all `auto-derived` rule output and have NOT been checked by a Finnish linguist — do not publish them as teaching material.** 800/930 imported lemmas had a Kotus class; the rest were inferred from word shape or marked `paradigm pending`. The workbook's levels are suggestions only.
 - Imported sentences carry token chips without `senseId` / case annotation (the workbook has no interlinear glosses), so no CEFR gate is inferred from glosses.
 - Colloquial (Puhekieli) variants, collocations and the grammar index are preserved in `data/import/*.csv` but not yet surfaced in the app.

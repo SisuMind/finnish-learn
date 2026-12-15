@@ -645,13 +645,60 @@ const removed = FI.Store.resolveMistakes(reviewState, ['talo', 'koti'], 'review'
 ok('mastered entries leave the book',
   removed.length === 2 && !reviewState.mistakes.talo && !reviewState.mistakes.koti)
 ok('mastery emits a mistake_resolved event',
-  reviewState.eventLog.at(-1).type === 'mistake_resolved' &&
-  reviewState.eventLog.at(-1).payload.ids.join(',') === 'talo,koti')
+  reviewState.eventLog.some((e) => e.type === 'mistake_resolved' && e.payload.ids.join(',') === 'talo,koti'))
+ok('mastery schedules the next spaced review',
+  reviewState.reviews.talo.intervalDays === 1 && reviewState.reviews.koti.intervalDays === 1 &&
+  reviewState.eventLog.at(-1).type === 'review_scheduled')
+const spacedState = FI.Store.load()
+FI.Store.recordComplete(spacedState, {
+  review: false, groupId: 'A1-W-01', itemIds: ['talo', 'koti'],
+  results: {}, choicePercent: 100, clozePercent: 100, lastWrongIds: [],
+})
+ok('a completed group seeds a one-day spaced review',
+  spacedState.reviews.talo?.intervalDays === 1 && spacedState.reviews.koti?.repetitions === 0)
+ok('spaced cards stay hidden until their due date', FI.Store.reviewQueueIds(spacedState).length === 0)
+const dueAt = spacedState.reviews.talo.dueAt
+ok('due review cards join the focused review queue',
+  FI.Store.reviewQueueIds(spacedState, dueAt).length === 2 && FI.Store.dueReviewIds(spacedState, dueAt).length === 2)
+FI.Store.resolveMistakes(spacedState, ['talo', 'koti'], 'review')
+ok('a successful scheduled review advances to three days',
+  spacedState.reviews.talo.repetitions === 1 && spacedState.reviews.talo.intervalDays === 3)
+const spacedExport = await FI.Store.buildExport(spacedState)
+const spacedParsed = FI.Store.parseImport(JSON.stringify(spacedExport.file))
+ok('spaced review schedules travel in progress exports',
+  spacedParsed.ok && spacedParsed.file.data.reviews.talo.intervalDays === 3)
+const syncState = FI.Store.load()
+syncState.mistakes.talo = { count: 1, lastWrongAt: '2020-01-01T00:00:00.000Z', groupId: 'old-device' }
+FI.Store.merge(syncState, spacedExport.file)
+ok('merge keeps the newer successful review over an older mistake',
+  !syncState.mistakes.talo && syncState.reviews.talo.intervalDays === 3)
+const missState = FI.Store.load()
+FI.Store.recordComplete(missState, {
+  review: false, groupId: 'A1-W-01', itemIds: ['talo'],
+  results: {}, choicePercent: 100, clozePercent: 100, lastWrongIds: [],
+})
+FI.Store.recordRound(missState, { groupId: 'MISTAKE-REVIEW' }, {
+  mode: 'choice', total: 1, correct: 0, wrongIds: ['talo'], percent: 0, fullRound: true,
+})
+ok('a missed scheduled card becomes immediately due',
+  missState.reviews.talo.relearning === true && FI.Store.dueReviewIds(missState).includes('talo'))
+FI.Store.resolveMistakes(missState, ['talo'], 'review')
+ok('a relearned card returns to the one-day interval',
+  missState.reviews.talo.intervalDays === 1 && missState.reviews.talo.relearning === false)
+const oldExport = { ...spacedExport.file, data: { ...spacedExport.file.data } }
+delete oldExport.data.reviews
+delete oldExport.checksum
+ok('older progress exports without review schedules still import', FI.Store.parseImport(JSON.stringify(oldExport)).ok)
 const clearState = FI.Store.load()
 clearState.mistakes = { talo: { count: 1 }, koti: { count: 1 } }
+clearState.reviews = {
+  talo: { repetitions: 1, intervalDays: 3, dueAt: new Date().toISOString(), lastReviewedAt: new Date().toISOString() },
+  koti: { repetitions: 1, intervalDays: 3, dueAt: new Date(Date.now() + 5 * 86400000).toISOString(), lastReviewedAt: new Date().toISOString() },
+}
 FI.Store.clearMistakes(clearState)
 ok('clear empties the book and logs the removal',
   Object.keys(clearState.mistakes).length === 0 &&
+  !clearState.reviews.talo && clearState.reviews.koti?.intervalDays === 3 &&
   clearState.eventLog.at(-1).type === 'mistake_cleared')
 
 // An old saved content version is adopted on load; every learner record stays.

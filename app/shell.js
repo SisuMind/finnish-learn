@@ -47,13 +47,17 @@
         <span class="brand-mark">${FI.icon('sparkles')}</span>
         <span class="brand-text"><b>Finnish Learn</b><i id="shell-sub"></i></span>
       </button>
-      <nav class="shell-tabs" id="shell-tabs-top" aria-label="Main"></nav>
+      <nav class="shell-tabs" id="shell-tabs-top"></nav>
       <div class="shell-tools">
         <div class="shell-search">
           <span class="shell-search-ico">${FI.icon('search')}</span>
           <input id="shell-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
-            aria-label="Search" aria-expanded="false" aria-controls="shell-pop">
-          <div class="shell-pop" id="shell-pop" hidden role="listbox"></div>
+            role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="shell-results">
+          <div class="shell-pop" id="shell-pop" hidden>
+            <div id="shell-results" role="listbox"></div>
+            <div id="shell-pop-status" class="pop-empty" role="status" aria-live="polite" hidden></div>
+            <div id="shell-pop-footer"></div>
+          </div>
         </div>
         <button class="shell-ico" data-shell="bgm" id="shell-bgm" aria-label="Background music">${FI.icon('music')}</button>
         <button class="shell-ico" data-shell="theme" id="shell-theme" aria-label="Theme">${FI.icon('theme')}</button>
@@ -65,7 +69,6 @@
     const bar = document.createElement('nav')
     bar.id = 'shell-tabs'
     bar.className = 'shell-tabbar'
-    bar.setAttribute('aria-label', 'Main')
 
     const introRoot = document.createElement('div')
     introRoot.id = 'shell-intro'
@@ -83,6 +86,9 @@
       tabsTop: top.querySelector('#shell-tabs-top'),
       q: top.querySelector('#shell-q'),
       pop: top.querySelector('#shell-pop'),
+      results: top.querySelector('#shell-results'),
+      popStatus: top.querySelector('#shell-pop-status'),
+      popFooter: top.querySelector('#shell-pop-footer'),
       bgm: top.querySelector('#shell-bgm'),
       theme: top.querySelector('#shell-theme'),
       lang: top.querySelector('#shell-lang'),
@@ -103,10 +109,15 @@
   function sync() {
     if (!els) return
     const p = pref()
+    document.documentElement.lang = lang() === 'en' ? 'en' : 'zh-CN'
     els.tabsTop.innerHTML = tabsHTML()
     els.bar.innerHTML = tabsHTML()
+    els.tabsTop.setAttribute('aria-label', t('shell.nav.label'))
+    els.bar.setAttribute('aria-label', t('shell.nav.label'))
     els.sub.textContent = t('brand.subtitle')
     els.q.placeholder = t('shell.search.placeholder')
+    els.q.setAttribute('aria-label', t('shell.search.label'))
+    els.results.setAttribute('aria-label', t('shell.search.results'))
     els.bgm.classList.toggle('on', p.bgm === true)
     els.bgm.title = t('shell.bgm.title', { name: p.bgm ? trackName(p.bgmTrack) : t('shell.bgm.muted') })
     els.bgm.setAttribute('aria-label', els.bgm.title)
@@ -181,27 +192,34 @@
 
   function popHTML() {
     const shown = ui.matches.slice(0, SEARCH_LIMIT)
-    if (!shown.length) {
-      return `<div class="pop-empty">${FI.icon('search')}<span>${th('shell.search.none')}</span></div>`
-    }
+    if (!shown.length) return ''
     const rows = shown.map((w, i) => {
       const needle = fold(ui.q)
       const s = w.senses?.find((sense) =>
         fold(sense.zh).includes(needle) || fold(sense.en).includes(needle)) ?? w.senses?.[0] ?? {}
       const meaning = pref().meaningLang === 'en' ? s.en : pref().meaningLang === 'zh' ? s.zh : `${s.zh ?? ''} · ${s.en ?? ''}`
-      return `<button class="pop-item${i === ui.sel ? ' sel' : ''}" role="option" aria-selected="${i === ui.sel}" data-shell="pick" data-id="${esc(w.id)}">
-        <b class="fi">${esc(w.lemma)}</b><span>${esc(meaning)}</span><em>${esc(w.cefr)}</em></button>`
+      return `<div class="pop-item${i === ui.sel ? ' sel' : ''}" id="shell-result-${i}" role="option" aria-selected="${i === ui.sel}" data-shell="pick" data-id="${esc(w.id)}">
+        <b class="fi">${esc(w.lemma)}</b><span>${esc(meaning)}</span><em>${esc(w.cefr)}</em></div>`
     }).join('')
-    const more = ui.matches.length > SEARCH_LIMIT
-      ? `<button class="pop-all" data-shell="all">${th('shell.search.all', { n: ui.matches.length })}</button>` : ''
-    return rows + more
+    return rows
   }
 
   function paintPop() {
     const show = ui.open && ui.q.trim().length > 0
     els.pop.hidden = !show
     els.q.setAttribute('aria-expanded', String(show))
-    if (show) els.pop.innerHTML = popHTML()
+    const hasResults = show && ui.matches.length > 0
+    els.results.hidden = !hasResults
+    els.results.innerHTML = hasResults ? popHTML() : ''
+    els.results.querySelectorAll('.fi').forEach((node) => node.setAttribute('lang', 'fi'))
+    els.popStatus.hidden = !show || hasResults
+    els.popStatus.textContent = show && !hasResults ? t('shell.search.none') : ''
+    els.popFooter.innerHTML = show && ui.matches.length > SEARCH_LIMIT
+      ? `<button class="pop-all" data-shell="all">${th('shell.search.all', { n: ui.matches.length })}</button>` : ''
+    const active = hasResults && ui.sel >= 0 && ui.sel < Math.min(ui.matches.length, SEARCH_LIMIT)
+      ? `shell-result-${ui.sel}` : ''
+    if (active) els.q.setAttribute('aria-activedescendant', active)
+    else els.q.removeAttribute('aria-activedescendant')
   }
 
   function closePop() {

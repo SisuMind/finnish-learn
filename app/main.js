@@ -12,10 +12,8 @@
    preference. Display preferences are local-only and travel with the
    portable progress file.
 
-   Feedback is intentionally colour-only: a correct option turns green, a
-   wrong one turns red (and the right option is highlighted). No status label
-   is printed under the options, and the stage itself no longer flashes.
-   Find-image adds one extra, non-textual reward: the correctly picked word
+   Answer feedback uses colour, a visible check/cross, and a persistent live
+   announcement. Find-image adds one extra reward: the correctly picked word
    card flips over to its illustration and the word is read aloud once. */
 (function () {
   const FI = window.FI
@@ -26,6 +24,13 @@
   const modalRoot = document.getElementById('modal-root')
   const celebrateRoot = document.getElementById('celebrate-root')
   const toastEl = document.getElementById('toast')
+  const liveStatus = document.getElementById('live-status') ?? (() => {
+    const el = document.createElement('div')
+    el.id = 'live-status'; el.className = 'sr-only'
+    el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true')
+    document.body.append(el)
+    return el
+  })()
 
   // Codex cards are rendered in pages. 980 words with 980 WebP illustrations
   // would otherwise build one enormous DOM in a single innerHTML write.
@@ -76,6 +81,7 @@
     // separately so one group's "more" never expands the others. `pool` is
     // the ordered hit list when a word was opened from the top-bar search.
     codex: { q: '', level: 'all', topic: 'all', group: 'level', detailId: null, shown: CODEX_PAGE, shownBy: {}, pool: null, returnView: 'codex' },
+    renderedView: null,
   }
   let pendingImport = null
   let modalReturnFocus = null
@@ -108,10 +114,40 @@
   const LETTER_MODES = ['cloze', 'dictation']
   const pref = () => state.preferences
 
+  /** Keep the content note tied to the shipped pack so it stays accurate as
+      reviewed assets are added or content grows. */
+  function contentReviewCounts() {
+    const examples = pack.words.map((word) => word.example).filter(Boolean)
+      .concat(pack.sentences ?? [])
+    const images = pack.words.flatMap((word) => word.senses ?? [])
+      .map((sense) => sense.image).filter(Boolean)
+    const audio = [
+      ...pack.words.flatMap((word) => [word.audio, word.example?.audio]),
+      ...(pack.sentences ?? []).map((sentence) => sentence.audio),
+    ].filter(Boolean)
+    return {
+      words: pack.words.length,
+      examplesReviewed: examples.filter((item) => item.reviewStatus === 'human-reviewed').length,
+      autoDerived: pack.words.filter((word) => word.provenance?.reviewStatus !== 'human-verified').length,
+      imagesPending: images.filter((image) => image.reviewStatus !== 'human-verified').length,
+      audioPending: audio.filter((clip) => clip.reviewStatus !== 'human-verified').length,
+    }
+  }
+
   /* ── localised text helpers ────────────────────────────────── */
   const uiLang = () => pref().uiLang
   const t = (key, vars) => FI.tr(uiLang(), key, vars)            // plain text
   const th = (key, vars) => FI.trHtml(uiLang(), key, vars)        // HTML-safe
+  let liveStatusFrame = 0
+  function announce(key, vars) {
+    const message = t(key, vars)
+    liveStatus.textContent = ''
+    cancelAnimationFrame(liveStatusFrame)
+    liveStatusFrame = requestAnimationFrame(() => { liveStatus.textContent = message })
+  }
+  function tagFinnish(root) {
+    root.querySelectorAll('.fi').forEach((node) => node.setAttribute('lang', 'fi'))
+  }
   const modeLabel = (m) => FI.modeLabel(m, uiLang())
   const modeShort = (m) => FI.modeShort(m, uiLang())
   const modeDesc = (m) => FI.modeDesc(m, uiLang())
@@ -599,6 +635,7 @@
     const itemIds = ids.slice(0, FI.GROUP_SIZE)
     if (!itemIds.length) return
     const kind = source('word').has(itemIds[0]) ? 'word' : 'sentence'
+    if (itemIds.some((id) => !source(kind).has(id))) { toast(t('mistake.sameKind')); return }
     const levels = [...new Set(itemIds.map((id) => source(kind).get(id)?.cefr).filter(Boolean))]
     const g = {
       id: 'MISTAKE-REVIEW',
@@ -618,6 +655,7 @@
     session.phase = mode
     session.lastResult = null
     session.round = makeRound(mode, scope, isRetry)
+    announce('practice.progress', { mode: modeLabel(mode), pos: 1, total: session.round.questions?.length ?? scope.length })
     ui.transition = false
     stopTimers()
     persist()
@@ -691,6 +729,7 @@
       perfect: retryIds.length === 0,
       fullRound: r.scopeIds.length === session.itemIds.length,
     }
+    announce('result.score', { correct, total })
     // A review entry is mastered only when every stage answered it correctly.
     // One wrong answer in any mode keeps it in the mistake book.
     if (session.review) {
@@ -784,6 +823,7 @@
       r.hintRevealed = []
       r.lastInput = ''
       if (LETTER_MODES.includes(r.mode)) r.slots = initSlots(r.questions[r.index])
+      announce('practice.progress', { mode: modeLabel(r.mode), pos: r.index + 1, total: r.questions.length })
       lastSlot = null
       persist()
       render()
@@ -800,6 +840,8 @@
     const correct = opt.id === q.itemId
     r.answers.push({ itemId: q.itemId, chosenId: opt.id, correct, hintUsed: false })
     r.feedback = { idx, correct, correctIdx: q.options.findIndex((o) => o.id === q.itemId) }
+    const answer = q.options[r.feedback.correctIdx]?.label ?? ''
+    announce(correct ? 'answer.correct' : 'answer.incorrect', { answer })
     sfx(correct ? 'correct' : 'wrong')
     let hold = DELAY.feedback
     if (session.phase === 'choice') {
@@ -848,6 +890,7 @@
     r.lastInput = val
     r.answers.push({ itemId: q.itemId, correct, hintUsed: r.hintsUsed > 0 })
     r.feedback = { correct, answer: q.answer, val }
+    announce(correct ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })
     sfx(correct ? 'correct' : 'wrong')
     persist()
     render()
@@ -899,12 +942,14 @@
     if (leftId === rightId) {
       r.matched.push(leftId)
       r.answers.push({ itemId: leftId, correct: true, hintUsed: false })
+      announce(r.matched.length === r.scopeIds.length ? 'match.done' : 'match.pairDone')
       persist()
       render()
       if (r.matched.length === r.scopeIds.length) later(finishRound, DELAY.matchClear)
     } else {
       r.flash = { side, id, firstSide: first.side, firstId: first.id }
       r.mismatches.push(leftId, rightId)
+      announce('match.mismatch', { n: r.mismatches.length })
       persist()
       render()
       later(() => { r.flash = null; persist(); render() }, DELAY.matchWrong)
@@ -1071,6 +1116,7 @@
       s.index++
       s.feedback = null
       s.chunks = []
+      announce('game.progress', { pos: s.index + 1, total: gameTotal(s) })
       render()
       autoPlayGame()
     } else finishGame()
@@ -1096,6 +1142,7 @@
       total, correct, percent, wrongIds, best: best.best,
       newBest: percent > prevBest, moves: s.moves, reviewed,
     }
+    announce('game.result.score', { correct, total, percent })
     persist()
     sfx('complete')
     render()
@@ -1111,6 +1158,9 @@
     const correctIdx = q.options.findIndex((o) => s.game === 'soundPic' ? o.id === q.itemId : o.correct === true)
     s.answers.push({ itemId: q.itemId, correct })
     s.feedback = { idx, correct, correctIdx }
+    announce(correct ? 'answer.correct' : 'answer.incorrect', {
+      answer: q.options[correctIdx]?.label ?? q.options[correctIdx]?.text ?? q.answer ?? '',
+    })
     sfx(correct ? 'correct' : 'wrong')
     if (s.game === 'soundPic') speak(q.audioText, 'normal', q.audioFile)
     render()
@@ -1133,9 +1183,10 @@
       s.answers.push({ itemId: ca.id, correct: true })
       s.flips = []
       render()
-      toast(t('game.toast.match'))
+      toast(t(s.matched.length === 5 ? 'game.toast.allMatched' : 'game.toast.match'))
       if (s.matched.length === 5) later(finishGame, DELAY.matchClear)
     } else {
+      announce('game.toast.miss')
       s.feedback = { miss: [a, b] }
       s.flipLock = true
       s.missIds.push(ca.id, cb.id)
@@ -1155,6 +1206,7 @@
     const s = gameSession
     if (!s || s.game !== 'flashcard' || s.result || s.flipped) return
     s.flipped = true
+    announce('game.flashcard.answerShown')
     render()
   }
   function flashRate(known) {
@@ -1165,18 +1217,26 @@
     s.answers.push({ itemId: card.itemId, correct: known === true })
     s.flipped = false
     gameNext()
+    if (s.result) announce('game.result.score', { correct: s.result.correct, total: s.result.total, percent: s.result.percent })
+    else announce('game.flashcard.progress', {
+        known: s.answers.filter((answer) => answer.correct).length,
+        again: s.answers.filter((answer) => !answer.correct).length,
+        pos: s.index + 1, total: gameTotal(s),
+      })
   }
 
   function puzzlePick(at) {
     const s = gameSession
     if (!s || s.game !== 'sentencePuzzle' || s.feedback || s.chunks.includes(at)) return
     s.chunks.push(at)
+    announce('game.puzzle.added', { chunk: s.data.questions[s.index].chunks[at]?.text ?? '' })
     render()
   }
   function puzzleUndo() {
     const s = gameSession
     if (!s || s.game !== 'sentencePuzzle' || s.feedback) return
-    s.chunks.pop()
+    const removed = s.chunks.pop()
+    announce('game.puzzle.removed', { chunk: s.data.questions[s.index].chunks[removed]?.text ?? '' })
     render()
   }
   function puzzleCheck() {
@@ -1187,6 +1247,7 @@
     const built = s.chunks.map((i) => q.chunks[i].text).join(' ')
     const fold = (x) => String(x).replace(/\s+/g, ' ').trim().toLocaleLowerCase('fi')
     const correct = fold(built) === fold(q.text)
+    announce(correct ? 'game.toast.correct' : 'answer.incorrect', { answer: q.text })
     s.answers.push({ itemId: q.itemId, correct })
     s.feedback = { correct, built, answer: q.text }
     sfx(correct ? 'correct' : 'wrong')
@@ -1320,12 +1381,12 @@
       <div class="flash-meta"><span class="pill">${th('game.round', { pos: s.index + 1, total: gameTotal(s) })}</span>
         ${knownMistake ? `<span class="tip">${th('game.flashcard.mistakeFirst')}</span>` : ''}</div>
       <div class="flash-card${s.flipped ? ' revealed' : ''}" data-item-id="${esc(card.itemId)}">
-        <div class="flash-face front${s.flipped ? '' : ' active'}" aria-hidden="${s.flipped ? 'true' : 'false'}">
+        <div class="flash-face front${s.flipped ? '' : ' active'}" aria-hidden="${s.flipped ? 'true' : 'false'}" ${s.flipped ? 'inert' : ''}>
           ${front}
           <div class="flash-actions"><button class="btn primary" data-act="flash-flip">${th('game.flashcard.flip')}</button>
             <button class="btn sm ghost" data-act="speak" data-text="${esc(card.audioText)}" data-audio="${esc(card.audioFile ?? '')}">${th('game.sound.replay')}</button></div>
         </div>
-        <div class="flash-face back${s.flipped ? ' active' : ''}" aria-hidden="${s.flipped ? 'false' : 'true'}">
+        <div class="flash-face back${s.flipped ? ' active' : ''}" aria-hidden="${s.flipped ? 'false' : 'true'}" ${s.flipped ? '' : 'inert'}>
           <span class="tip">${th('game.flashcard.answer')}</span>${back}
           <div class="actions"><button class="btn" data-act="flash-rate" data-known="0">${th('game.flashcard.again')}</button>
             <button class="btn primary" data-act="flash-rate" data-known="1">${th('game.flashcard.known')}</button></div>
@@ -1386,7 +1447,7 @@
       else if (s.game === 'flashcard') body = renderFlashcard(s)
       else body = renderPuzzle(s)
       const round = s.game === 'memory' ? '' : th('game.round', { pos: s.index + 1, total: gameTotal(s) })
-      stage = `<div class="stage game-stage"><div class="stage-head"><h3>${esc(name)}${esc(variant)}</h3><span class="spacer"></span>${round ? `<span class="pill">${round}</span>` : ''}</div>${body}</div>`
+      stage = `<div class="stage game-stage"><div class="stage-head"><h3 id="stage-heading" tabindex="-1">${esc(name)}${esc(variant)}</h3><span class="spacer"></span>${round ? `<span class="pill">${round}</span>` : ''}</div>${body}</div>`
     }
     app.innerHTML = `${focusBar({ ...gameProgress(s), closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${stage}</div></div>`
   }
@@ -1397,13 +1458,14 @@
      is never written for these virtual sessions.                        */
   function mistakeEntries() {
     const out = []
-    for (const [id, rec] of Object.entries(state.mistakes)) {
+    for (const id of FI.Store.reviewQueueIds(state)) {
       const kind = maps.words.has(id) ? 'word' : maps.sentences.has(id) ? 'sentence' : null
       if (!kind) continue
+      const rec = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: null }
       const item = source(kind).get(id)
       const meaning = FI.itemMeaning(item, kind)
       out.push({
-        id, rec, kind, item,
+        id, rec, kind, item, schedule: state.reviews?.[id] ?? null,
         label: FI.itemLabel(item, kind),
         meaning,
         level: item.cefr ?? 'mixed',
@@ -1413,6 +1475,7 @@
     }
     out.sort((a, b) =>
       (Number(b.rec.count) || 0) - (Number(a.rec.count) || 0) ||
+      String(a.schedule?.dueAt ?? '').localeCompare(String(b.schedule?.dueAt ?? '')) ||
       String(b.rec.lastWrongAt ?? '').localeCompare(String(a.rec.lastWrongAt ?? '')))
     return out
   }
@@ -1660,56 +1723,11 @@
       (ui.mistakeLevel === 'all' || x.level === ui.mistakeLevel))
     const visible = new Set(filtered.map((x) => x.id))
     ui.mistakeSelected = ui.mistakeSelected.filter((id) => visible.has(id))
-    const selected = ui.mistakeSelected
-
-    const kindTabs = [
-      ['all', t('mistake.all')], ['word', t('mistake.kind.word')], ['sentence', t('mistake.kind.sentence')],
-    ].map(([v, label]) => `<button class="leveltab ${ui.mistakeKind === v ? 'active' : ''}" data-act="mistake-kind" data-kind="${v}">${esc(label)}</button>`).join('')
-    const levels = [...new Set(all.map((x) => x.level))].sort()
-    const levelTabs = ['all', ...levels].map((v) => `<button class="leveltab ${ui.mistakeLevel === v ? 'active' : ''}" data-act="mistake-level" data-level="${v}">${v === 'all' ? esc(t('mistake.all')) : esc(v)}</button>`).join('')
-
-    const rows = filtered.map((x) => {
-      const chosen = selected.includes(x.id)
-      const date = x.rec.lastWrongAt
-        ? new Date(x.rec.lastWrongAt).toLocaleDateString(uiLang() === 'en' ? 'en-GB' : 'zh-CN')
-        : '—'
-      const meta = [x.level, kindName(x.kind), th('mistake.count', { n: x.rec.count ?? 1 }),
-        th('mistake.last', { d: date }), th('mistake.source', { s: x.rec.groupId ?? '—' })].join(' · ')
-      return `<div class="mistake-row ${chosen ? 'selected' : ''}">
-        <label class="mistake-pick">
-          <input type="checkbox" data-act="mistake-toggle" data-id="${esc(x.id)}" ${chosen ? 'checked' : ''}>
-          <span class="mistake-main">
-            <span class="mistake-label">${esc(x.label)}</span>
-            <span class="mistake-meaning">${meaningInline(x.meaning.zh, x.meaning.en)}</span>
-            <span class="mistake-meta">${meta}</span>
-          </span>
-        </label>
-        ${x.image?.path ? `<img class="mistake-thumb" src="${esc(x.image.path)}" alt="${esc(imageAlt(x.image))}" loading="lazy">` : ''}
-        <button class="btn sm icon only-ico" data-act="mistake-speak" data-text="${esc(x.label)}" data-audio="${esc(x.audio ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>
-        <button class="btn sm ghost" data-act="mistake-remove" data-id="${esc(x.id)}">${th('mistake.remove')}</button>
-      </div>`
-    }).join('')
-
-    const tooMany = selected.length > FI.GROUP_SIZE
-    app.innerHTML = `<div class="wrap">
-      <div class="page-head">
-        <h2>${th('mistake.title')}</h2>
-        <button class="btn sm" data-act="mistakes-back">${FI.icon('arrowLeft')}<span>${th('mistake.back')}</span></button>
-      </div>
-      <div class="hero"><p>${th('mistake.desc', { size: FI.GROUP_SIZE })}</p></div>
-      <div class="mistake-tabs">${kindTabs}</div>
-      <div class="mistake-tabs">${levelTabs}</div>
-      ${all.length ? (filtered.length
-        ? `<div class="mistake-list">${rows}</div>`
-        : `<div class="empty">${th('mistake.emptyFilter')}</div>`)
-        : `<div class="empty">${th('mistake.empty')}</div>`}
-      <div class="mistake-tools">
-        <button class="btn sm" data-act="mistake-pick-five" ${filtered.length ? '' : 'disabled'}>${th('mistake.pickFive')}</button>
-        <button class="btn primary" data-act="mistake-review" ${selected.length && !tooMany ? '' : 'disabled'}>${th('mistake.review', { n: selected.length })}</button>
-        ${tooMany ? `<span class="tip">${th('mistake.tooMany', { n: FI.GROUP_SIZE })}</span>` : ''}
-        <button class="btn sm danger" data-act="mistake-clear" ${all.length ? '' : 'disabled'}>${th(ui.confirmMistakeClear ? 'mistake.clearConfirm' : 'mistake.clear')}</button>
-      </div>
-    </div>`
+    app.innerHTML = FI.ReviewView.render({
+      all, filtered, selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
+      confirmClear: ui.confirmMistakeClear, groupSize: FI.GROUP_SIZE, t, th, esc, kindName,
+      meaningInline, imageAlt, uiLang: uiLang(),
+    })
   }
 
   /* ── shared pieces of the tab views ───────────────────────── */
@@ -1824,7 +1842,7 @@
     const doneToday = FI.Store.todayGroups(state)
     const streakInfo = FI.Streak.streakStats(state)
     const completed = completedGroupCount()
-    const mistakes = Object.keys(state.mistakes).length
+    const mistakes = FI.Store.reviewQueueIds(state).length
     const words = learnedWordCount()
     const slot = todayGreeting()
     const word = todayWord()
@@ -1869,7 +1887,7 @@
 
     const wordCard = word ? (() => {
       const s = word.senses[0]
-      return `<section class="today-pick" data-act="open-word" data-id="${esc(word.id)}" role="button" tabindex="0">
+      return `<section class="today-pick">
         <p class="today-pick-title">${th('today.word.title')}</p>
         <div class="today-word">
           ${picture(s.image, word.id, 'today-word-pic', imageAlt(s.image))}
@@ -1877,7 +1895,7 @@
             <p class="today-word-lemma fi">${esc(word.lemma)}</p>
             <p class="today-word-ipa">${esc(word.ipa)}<button class="btn sm only-ico" data-act="speak" data-text="${esc(word.lemma)}" data-audio="${esc(FI.itemAudio(word) ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
             <p class="today-word-mean">${esc(s.zh)} · ${esc(s.en)}</p>
-            <p class="today-pick-go">${th('today.word.card')} ›</p>
+            <button class="today-pick-go" data-act="open-word" data-id="${esc(word.id)}">${th('today.word.card')} ›</button>
           </div>
         </div>
       </section>`
@@ -1887,13 +1905,13 @@
       const chapter = libChapterOf(text.id)
       const preview = text.lines.slice(0, 2)
         .map((l) => clipText(`${l.speaker ? `${l.speaker}: ` : ''}${l.text}`, 84))
-      return `<section class="today-pick" data-act="open-text" data-id="${esc(text.id)}" role="button" tabindex="0">
+      return `<a class="today-pick" href="#" data-act="open-text" data-id="${esc(text.id)}">
         <p class="today-pick-title">${th('today.read.title')}</p>
         <h3 class="today-read-title">${esc(text.title)}</h3>
         <p class="today-read-src">${esc(LIB.title)} · ${esc(chapter?.title ?? '')}</p>
         ${preview.map((line) => `<p class="today-read-line">${esc(line)}</p>`).join('')}
         <p class="today-pick-go">${th('today.read.go')} ›</p>
-      </section>`
+      </a>`
     })() : ''
 
     const levelGroups = groupIndex.groups.filter((g) => g.level === ui.level)
@@ -2203,7 +2221,7 @@
     const streakInfo = FI.Streak.streakStats(state)
     const completed = completedGroupCount()
     const words = learnedWordCount()
-    const mistakes = Object.keys(state.mistakes).length
+    const mistakes = FI.Store.reviewQueueIds(state).length
     const doneToday = FI.Store.todayGroups(state)
     const levels = groupIndex.levels
     const seg = (key, list, labels) => list.map((v) =>
@@ -2327,6 +2345,9 @@
       <section class="card">
         <div class="card-title">${FI.icon('info')}<h3>${th('me.about.title')}</h3></div>
         <p class="tip">${th('about.desc')}</p>
+        <div class="card-title tight"><h4>${th('about.content.title')}</h4></div>
+        <p class="tip">${th('about.content.status', contentReviewCounts())}</p>
+        <p class="tip">${th('about.content.note')}</p>
         <div class="actions"><button class="btn sm" data-act="me-github">${FI.icon('github')}<span>${th('about.title')}</span></button></div>
       </section>
     </div>`
@@ -2498,7 +2519,7 @@
     return `<button class="info-btn" data-act="info" data-mode="${mode}" aria-label="${label}" title="${label}">${FI.icon('info')}</button>`
   }
   function stageHead(title, mode, pills = '') {
-    return `<div class="stage-head"><h3>${title}</h3>${mode ? infoButton(mode) : ''}<span class="spacer"></span>${pills}</div>`
+    return `<div class="stage-head"><h3 id="stage-heading" tabindex="-1">${title}</h3>${mode ? infoButton(mode) : ''}<span class="spacer"></span>${pills}</div>`
   }
   function showInfo(mode) {
     if (!INFO_MODES.includes(mode)) return
@@ -2562,7 +2583,6 @@
         ${meaningLines(q.promptZh, q.promptEn)}
       </div>
       <div class="opts">${opts}</div>
-      <div class="sr-only" role="status" aria-live="polite">${fb ? th(fb.correct ? 'answer.correct' : 'answer.incorrect', { answer: q.options[fb.correctIdx]?.label ?? '' }) : ''}</div>
     </div>`
   }
 
@@ -2631,7 +2651,6 @@
       ${stageHead(esc(modeLabel(mode)), mode, `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}
       ${prompt}
       <div class="optcards ${isListen ? 'with-meaning' : 'find-image'}">${cards}</div>
-      <div class="sr-only" role="status" aria-live="polite">${fb ? th(fb.correct ? 'answer.correct' : 'answer.incorrect', { answer: q.options[fb.correctIdx]?.label ?? '' }) : ''}</div>
     </div>`
   }
 
@@ -2647,7 +2666,7 @@
       const label = side === 'right' && x.zh !== undefined
         ? FI.formatMeaning(x.zh, x.en, pref().meaningLang, ' · ')
         : x.label
-      return `<button class="${cls}" data-act="match-${side}" data-id="${esc(x.id)}">${esc(label)}</button>`
+      return `<button class="${cls}" data-act="match-${side}" data-id="${esc(x.id)}" aria-pressed="${selected}">${esc(label)}</button>`
     }
     const done = r.matched.length === r.scopeIds.length
     return `<div class="stage">
@@ -2655,7 +2674,7 @@
       <div class="match-row">${alive('left').map((x) => tile('left', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
       <div class="match-row">${alive('right').map((x) => tile('right', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
       ${r.mismatches.length ? `<p class="tip" style="margin-top:12px;color:var(--no-text)">${th('match.mismatch', { n: r.mismatches.length })}</p>` : ''}
-      ${done ? `<div class="feedback ok" role="status">${th('match.done')}</div>` : ''}
+      ${done ? `<div class="feedback ok">${th('match.done')}</div>` : ''}
     </div>`
   }
 
@@ -2858,8 +2877,41 @@
   }
   const FOCUS_VIEWS = ['learn', 'gameplay']
 
+  function captureFocus() {
+    const active = document.activeElement
+    if (!active || !app.contains(active)) return null
+    if (active.id) return { id: active.id }
+    const anchor = active.closest?.('[data-act], [data-slot]')
+    if (!anchor) return null
+    const keys = ['act', 'id', 'idx', 'side', 'letter', 'slot', 'mode', 'key', 'level', 'kind', 'game', 'variant', 'preset']
+    const data = Object.fromEntries(keys.filter((key) => anchor.dataset[key] != null)
+      .map((key) => [key, anchor.dataset[key]]))
+    return { data }
+  }
+  function focusPageHeading(view) {
+    const target = view === 'learn' || view === 'gameplay'
+      ? app.querySelector('#stage-heading') ?? app.querySelector('h1, h2, h3')
+      : app.querySelector('h1, h2, h3')
+    if (!target) return
+    if (target.tabIndex < 0) target.tabIndex = -1
+    target.focus({ preventScroll: true })
+  }
+  function restoreFocus(spec, view) {
+    if (!spec) return
+    let target = null
+    if (spec.id) target = [...app.querySelectorAll('[id]')].find((node) => node.id === spec.id) ?? null
+    else if (spec.data) {
+      target = [...app.querySelectorAll('[data-act], [data-slot]')].find((node) =>
+        Object.entries(spec.data).every(([key, value]) => node.dataset[key] === value)) ?? null
+    }
+    if (target && !target.disabled) target.focus({ preventScroll: true })
+    else focusPageHeading(view)
+  }
+
   function render() {
     const view = ui.view
+    const focusSpec = captureFocus()
+    const viewChanged = ui.renderedView !== null && ui.renderedView !== view
     // Entering practice starts at the top of the new single-page view. Without
     // this, a scroll position left in 我的 (or a long result page) carries over
     // and hides the group line under the sticky focus bar on phones.
@@ -2874,10 +2926,14 @@
     else if (view === 'articles') renderArticles()
     else if (view === 'me') renderMe()
     else renderLearn()
+    tagFinnish(app)
     SHELL?.setActive(TAB_OF_VIEW[view] ?? 'today')
     const focus = FOCUS_VIEWS.includes(view)
     SHELL?.setMode(focus ? 'focus' : 'browse')
     if (focus && !wasFocus) window.scrollTo(0, 0)
+    if (viewChanged) focusPageHeading(view)
+    else restoreFocus(focusSpec, view)
+    ui.renderedView = view
   }
 
   /** Leave the current view for a tab. A practice round is paused, never
@@ -2948,7 +3004,7 @@
       <div class="diff">
         ${th('import.diff', {
           newGroups: d.newGroups, upgraded: d.upgraded, conflicts: d.conflicts,
-          newEvents: d.newEvents, mistakeItems: d.mistakeItems, incomingGroups: d.incomingGroups,
+          newEvents: d.newEvents, mistakeItems: d.mistakeItems, reviewItems: d.reviewItems, incomingGroups: d.incomingGroups,
           mismatch: th(d.contentMismatch ? 'import.mismatch' : 'import.match'),
         })}
       </div>
@@ -2977,6 +3033,7 @@
     }
     const el = e.target.closest('[data-act]')
     if (!el || el.disabled) return
+    if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault()
     const act = el.dataset.act
     switch (act) {
       case 'level': ui.level = el.dataset.level; ui.groupCatalogLimit = 20; render(); break
@@ -3035,7 +3092,8 @@
         const available = mistakeEntries().filter((x) =>
           (ui.mistakeKind === 'all' || x.kind === ui.mistakeKind) &&
           (ui.mistakeLevel === 'all' || x.level === ui.mistakeLevel))
-        ui.mistakeSelected = available.slice(0, FI.GROUP_SIZE).map((x) => x.id)
+        const kind = ui.mistakeKind === 'all' ? available[0]?.kind : ui.mistakeKind
+        ui.mistakeSelected = available.filter((x) => !kind || x.kind === kind).slice(0, FI.GROUP_SIZE).map((x) => x.id)
         render()
         break
       }
@@ -3045,8 +3103,7 @@
         break
       }
       case 'mistake-remove': {
-        delete state.mistakes[el.dataset.id]
-        FI.Store.event(state, 'mistake_removed', { id: el.dataset.id })
+        FI.Store.removeReviewItem(state, el.dataset.id)
         ui.mistakeSelected = ui.mistakeSelected.filter((id) => id !== el.dataset.id)
         persist(); render(); toast(t('mistake.toast.removed'))
         break
@@ -3199,6 +3256,13 @@
         break
       }
     }
+  })
+  app.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const el = e.target.closest?.('[data-act][role="button"]')
+    if (!el || ['BUTTON', 'A'].includes(el.tagName)) return
+    e.preventDefault()
+    el.click()
   })
   app.addEventListener('error', (e) => {
     const img = e.target

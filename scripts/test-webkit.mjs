@@ -38,7 +38,7 @@ function cleanup(code) {
 }
 
 try {
-  execFileSync(SWIFTC, ['-O', join(ROOT, 'tests/webkit-find-image.swift'), '-o', bin],
+  execFileSync(SWIFTC, ['-module-cache-path', join(tmp, 'module-cache'), '-O', join(ROOT, 'tests/webkit-find-image.swift'), '-o', bin],
     { stdio: 'pipe', timeout: 180000 })
 } catch (err) {
   console.error('FAIL WebKit regression: could not compile the WKWebView probe')
