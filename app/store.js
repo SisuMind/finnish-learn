@@ -113,8 +113,8 @@
       // Groups finished on the current local day; reset when the day rolls over.
       todayLog: { day: null, groups: [] },
       groups: {},
-      // 文库 reading progress: { read: { [textId]: isoDate } }. Deliberately
-      // separate from groups so reading never touches practice progress.
+      // 文库 stores read dates and the optional last position independently
+      // of practice groups. Reading vocabulary is scheduled in reviews.
       library: { read: {} },
       games: {},
       mistakes: {},
@@ -244,6 +244,28 @@
   function reviewQueueIds(state, now = Date.now()) {
     return [...new Set([...Object.keys(state?.mistakes ?? {}), ...dueReviewIds(state, now)])]
   }
+  // A saved reading expression is due immediately. Keep it separate from
+  // the dictionary lemma, which may have a different sense or schedule.
+  function addReadingCard(state, id, lineId) {
+    if (state.reviews[id]) return false
+    const at = new Date().toISOString()
+    state.reviews[id] = {
+      repetitions: 0, intervalDays: 0, dueAt: at, lastReviewedAt: at,
+      relearning: false, lineId,
+    }
+    event(state, 'reading_card_added', { id, lineId })
+    return true
+  }
+  function rateReadingCard(state, id, known) {
+    if (!state.reviews[id]) return
+    if (known) resolveMistakes(state, [id], 'library')
+    else {
+      resetReviewAfterMiss(state, id)
+      state.reviews[id].lastReviewedAt = state.reviews[id].dueAt
+      event(state, 'reading_card_again', { id })
+    }
+    markStudyDay(state)
+  }
   function resetReviewAfterMiss(state, id, now = new Date()) {
     const prior = state.reviews?.[id]
     if (!prior) return
@@ -352,10 +374,12 @@
         removed.push(id)
       }
       const prior = state.reviews[id]
-      const repetitions = prior?.relearning ? 0 : Math.max(0, Number(prior?.repetitions ?? 0) + (prior ? 1 : 0))
+      const repetitions = prior && !prior.relearning && Number(prior.intervalDays) > 0
+        ? Number(prior.repetitions) + 1 : 0
       const intervalDays = REVIEW_INTERVALS[Math.min(repetitions, REVIEW_INTERVALS.length - 1)]
       const at = now.toISOString()
       state.reviews[id] = {
+        ...(prior?.lineId ? { lineId: prior.lineId } : {}),
         repetitions, intervalDays,
         dueAt: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
         lastReviewedAt: at, relearning: false,
@@ -370,11 +394,14 @@
     return completed
   }
 
-  function clearMistakes(state) {
+  function clearMistakes(state, visibleIds = null) {
     const due = new Set(dueReviewIds(state))
     const ids = [...new Set([...Object.keys(state.mistakes), ...due])]
-    state.mistakes = {}
-    for (const id of due) delete state.reviews[id]
+      .filter(id => !visibleIds || visibleIds.has(id))
+    for (const id of ids) {
+      delete state.mistakes[id]
+      if (due.has(id)) delete state.reviews[id]
+    }
     if (ids.length) event(state, 'mistake_cleared', { ids })
     return ids
   }
@@ -512,6 +539,7 @@
     }
     for (const review of Object.values(data.reviews ?? {})) {
       if (!isRecord(review) || !Number.isInteger(Number(review.repetitions)) || Number(review.repetitions) < 0 ||
+          (review.lineId != null && typeof review.lineId !== 'string') ||
           !Number.isInteger(Number(review.intervalDays)) || ![0, ...REVIEW_INTERVALS].includes(Number(review.intervalDays)) ||
           !Number.isFinite(Date.parse(review.dueAt)) || !Number.isFinite(Date.parse(review.lastReviewedAt)) ||
           (review.relearning != null && typeof review.relearning !== 'boolean')) {
@@ -521,6 +549,11 @@
     if (data.games != null && (!isRecord(data.games) || unsafeKey(data.games))) return fail('import.err.invalid', '游戏进度格式无效')
     if (data.library != null && (!isRecord(data.library) || (data.library.read != null && (!isRecord(data.library.read) || unsafeKey(data.library.read))))) {
       return fail('import.err.invalid', '阅读进度格式无效')
+    }
+    const position = data.library?.position
+    if (position != null && (!isRecord(position) || typeof position.textId !== 'string' ||
+        typeof position.lineId !== 'string' || !Number.isFinite(Date.parse(position.updatedAt)))) {
+      return fail('import.err.invalid', '阅读位置格式无效')
     }
     if (data.preferences != null && !isRecord(data.preferences)) return fail('import.err.invalid', '偏好设置格式无效')
     if (data.eventLog.some((event) => !isRecord(event) || typeof event.type !== 'string')) {
@@ -603,6 +636,10 @@
     for (const id of Object.keys(data.library?.read ?? {})) {
       if (!state.library.read[id]) state.library.read[id] = data.library.read[id]
     }
+    const position = data.library?.position
+    if (position && (!state.library.position || Date.parse(position.updatedAt) > Date.parse(state.library.position.updatedAt))) {
+      state.library.position = { ...position }
+    }
     if (data.streak) mergeStreak(state, data.streak)
     const seen = new Set(state.eventLog.map((e) => e.id ?? `${e.anonId}:${e.clientSeq}`))
     for (const e of data.eventLog ?? []) {
@@ -616,7 +653,7 @@
   function overwrite(state, file) {
     const data = file.data
     state.groups = JSON.parse(JSON.stringify(data.groups ?? {}))
-    state.library = { read: {}, ...(data.library ?? {}) }
+    state.library = { ...(data.library ?? {}), read: { ...data.library?.read } }
     state.games = JSON.parse(JSON.stringify(data.games ?? {}))
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))
     state.reviews = JSON.parse(JSON.stringify(data.reviews ?? {}))
@@ -634,5 +671,5 @@
     return state
   }
 
-  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
+  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
 })()

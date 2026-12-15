@@ -50,6 +50,7 @@
 <script src="../app/share-card.js"></script>
 <script src="../app/share-preview.js"></script>
 <script src="../app/review-view.js"></script>
+<script src="../app/library-reader.js"></script>
 <script src="../app/main.js"></script>
 <script>
 (async function () {
@@ -61,7 +62,14 @@
   const click = (s) => { const el = $(s); if (!el) { out.push('FAIL missing ' + s); return false } el.click(); return true }
   // The full catalogue now lives on its own page, so a group that is no longer
   // the recommended one (or is already completed) is started from there.
-  const openCatalogue = () => click('.today-entry')
+  const openCatalogue = () => {
+    click('.today-entry')
+    // Completed groups move behind unfinished ones and can span several pages.
+    for (let count = 0; $('[data-act="groups-more"]') && $$('.gcard').length > count;) {
+      count = $$('.gcard').length
+      click('[data-act="groups-more"]')
+    }
+  }
   const startFromCatalogue = (id) => { openCatalogue(); click(`[data-act="start-group"][data-id="${id}"]`) }
   // The Today page no longer shows a Discard button. Harnesses still need a
   // clean slate between scenarios, so dispatch the app's programmatic reset.
@@ -354,6 +362,23 @@
     ok('library: the reading view renders the dialogue line by line',
       $$('.lib-line').length === 18 && $$('.lib-line .lib-who').length === 18)
     ok('library: chapter vocabulary is highlighted in the text', $$('.lib-line .lib-w').length > 0)
+    click('[data-act="lib-meaning-lang"][data-value="both"]')
+    click('[data-act="lib-translation-line"]')
+    ok('library: one line reveals two translations', $$('.lib-translation:not([hidden])').length === 1 &&
+      Boolean($('.lib-translation [lang="zh-CN"]')) && Boolean($('.lib-translation [lang="en"]')))
+    click('[data-act="lib-translation-all"]')
+    ok('library: all translations can be revealed', $$('.lib-translation:not([hidden])').length === 18)
+    click('[data-act="lib-listen"]')
+    ok('library: listening hides text and translations', !$('.lib-lines') && Boolean($('.lib-player')))
+    click('[data-act="lib-listen"]')
+    click('[data-act="lib-quiz"]')
+    click('[data-act="lib-answer"]')
+    click('[data-act="lib-evidence"]')
+    const question = window.FI_LIBRARY.chapters[1].texts[0].questions[0]
+    ok('library: an answer links to its supporting line',
+      $('.lib-line[aria-current="true"] [data-act="lib-translation-line"]')?.dataset.id === question.lineId)
+    click('[data-act="lib-return-quiz"]')
+    ok('library: returning to a question retains its answer', $$('.lib-feedback').length === 1)
     click('.lib-line .lib-w')
     ok('library: tapping a highlighted word opens its gloss', Boolean($('.lib-pop')) &&
       ($('.lib-pop-zh')?.textContent ?? '').length > 0)
@@ -376,6 +401,10 @@
     ok('library: back returns to the contents', $$('.lib-chapter').length === 10)
     click('[data-act="lib-back"]')
     ok('library: back again returns to the shelf', Boolean($('.lib-book')))
+    click('[data-act="lib-resume"]')
+    ok('library: the shelf resumes at the selected line', $('.lib-line[aria-current="true"]')?.dataset.i === '2')
+    click('[data-act="lib-back"]')
+    click('[data-act="lib-back"]')
     ok('library: reading never writes practice progress',
       Object.keys(window.FI.Store.load().groups).length === 0)
 
@@ -964,7 +993,7 @@
     ok('complete: pause offered', $('[data-act="complete-pause"]') !== null)
     click('[data-act="complete-pause"]')
     ok('home: group marked completed', (() => {
-      click('.today-entry')
+      openCatalogue()
       const good = $('.gcard.done') !== null && $('.gcard.done .gid')?.textContent === 'A1-W-01'
       click('[data-act="go-today"]')
       return good
@@ -1052,7 +1081,7 @@
       $$('.shell-tabs .tab').map((b) => b.textContent.trim()).join(',') === 'Today,Codex,Library,Games,Me',
       $$('.shell-tabs .tab').map((b) => b.textContent.trim()).join(','))
     ok('uiLang: group titles are English', (() => {
-      click('.today-entry')
+      openCatalogue()
       const good = $$('.gcard h4').some((h) => h.textContent.includes('Places & objects'))
       click('[data-act="go-today"]')
       return good
@@ -1165,8 +1194,7 @@
     ok('flow: the group still completes with six scores',
       headIs('本组完成') && $$('.complete-grid div').length >= 7)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    ok('share: 980 illustration thumbnails are embedded for offline cards',
-      Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
+    ok('share: thumbnails stay unloaded until the first preview', !window.FI_CARD_THUMBS)
     ok('share: the complete page offers a share-card button',
       Boolean($('[data-act="share-card"]')) && $('.complete-grid') !== null)
     click('[data-act="share-card"]')
@@ -1176,6 +1204,8 @@
       await wait(TICK)
     }
     const preview = $('.share-preview img')
+    ok('share: 980 illustration thumbnails are loaded for offline cards',
+      Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
     ok('share: preview renders a 1080x1440 PNG data URL',
       preview?.src.startsWith('data:image/png;base64,') &&
       preview.naturalWidth === 1080 && preview.naturalHeight === 1440,

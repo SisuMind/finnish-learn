@@ -1,0 +1,578 @@
+{
+  "ch0-pedro-ribeiro": [
+    {
+      "lineId": "ch0-pedro-ribeiro-01",
+      "zh": "Pedro 来自哪个国家？",
+      "en": "Which country is Pedro from?",
+      "options": [
+        "Suomi",
+        "Venäjä",
+        "Brasilia"
+      ],
+      "answer": "Brasilia"
+    },
+    {
+      "lineId": "ch0-pedro-ribeiro-01",
+      "zh": "谁是 Pedro 的女朋友？",
+      "en": "Who is Pedro's girlfriend?",
+      "options": [
+        "Julia",
+        "Hanna",
+        "Olga"
+      ],
+      "answer": "Hanna"
+    }
+  ],
+  "ch0-hanna-lahtinen": [
+    {
+      "lineId": "ch0-hanna-lahtinen-01",
+      "zh": "Hanna 在哪里读书？",
+      "en": "Where does Hanna study?",
+      "options": [
+        "Peruskoulussa",
+        "Ammattikorkeakoulussa",
+        "Lukiossa"
+      ],
+      "answer": "Ammattikorkeakoulussa"
+    },
+    {
+      "lineId": "ch0-hanna-lahtinen-01",
+      "zh": "谁是 Hanna 和 Pedro 的邻居？",
+      "en": "Who lives next door to Hanna and Pedro?",
+      "options": [
+        "Mäkelän perhe",
+        "Alex Berger",
+        "Olga Uitto"
+      ],
+      "answer": "Mäkelän perhe"
+    }
+  ],
+  "ch0-olga-julia-ja-veijo-uitto": [
+    {
+      "lineId": "ch0-olga-julia-ja-veijo-uitto-01",
+      "zh": "Julia 多大了？",
+      "en": "How old is Julia?",
+      "options": [
+        "4 vuotta",
+        "5 vuotta",
+        "12 vuotta"
+      ],
+      "answer": "4 vuotta"
+    },
+    {
+      "lineId": "ch0-olga-julia-ja-veijo-uitto-01",
+      "zh": "Veijo 从事什么工作？",
+      "en": "What does Veijo do?",
+      "options": [
+        "Kokki",
+        "Opettaja",
+        "Bussikuski"
+      ],
+      "answer": "Bussikuski"
+    }
+  ],
+  "ch0-alex-berger": [
+    {
+      "lineId": "ch0-alex-berger-01",
+      "zh": "Alex 来自哪里？",
+      "en": "Where is Alex from?",
+      "options": [
+        "Brasiliasta",
+        "Suomesta",
+        "Etelä-Afrikasta"
+      ],
+      "answer": "Etelä-Afrikasta"
+    },
+    {
+      "lineId": "ch0-alex-berger-01",
+      "zh": "Alex 在哪种公司工作？",
+      "en": "What kind of company does Alex work for?",
+      "options": [
+        "Venäläisessä yrityksessä",
+        "Suomalaisessa yrityksessä",
+        "Ruotsalaisessa yrityksessä"
+      ],
+      "answer": "Suomalaisessa yrityksessä"
+    }
+  ],
+  "ch0-makelan-perhe": [
+    {
+      "lineId": "ch0-makelan-perhe-01",
+      "zh": "Tuula 在哪里工作？",
+      "en": "Where does Tuula work?",
+      "options": [
+        "Kaupassa",
+        "Apteekissa",
+        "Koulussa"
+      ],
+      "answer": "Apteekissa"
+    },
+    {
+      "lineId": "ch0-makelan-perhe-01",
+      "zh": "谁在上幼儿园？",
+      "en": "Who goes to daycare?",
+      "options": [
+        "Emma",
+        "Kalle",
+        "Lauri"
+      ],
+      "answer": "Emma"
+    }
+  ],
+  "ch1-hei-ja-tervetuloa": [
+    {
+      "lineId": "ch1-hei-ja-tervetuloa-14",
+      "zh": "老师叫什么名字？",
+      "en": "What is the teacher's name?",
+      "options": [
+        "Päivi Koskela",
+        "Hanna Lahtinen",
+        "Olga Uitto"
+      ],
+      "answer": "Päivi Koskela"
+    },
+    {
+      "lineId": "ch1-hei-ja-tervetuloa-18",
+      "zh": "几点开始上课？",
+      "en": "When does the class start?",
+      "options": [
+        "Kello 20",
+        "Kello 8",
+        "Kello 18"
+      ],
+      "answer": "Kello 18"
+    }
+  ],
+  "ch2-minkamaalainen-sina-olet": [
+    {
+      "lineId": "ch2-minkamaalainen-sina-olet-08",
+      "zh": "Pedro 说巴西人说什么语言？",
+      "en": "Which language does Pedro say people speak in Brazil?",
+      "options": [
+        "Espanjaa",
+        "Englantia",
+        "Portugalia"
+      ],
+      "answer": "Portugalia"
+    },
+    {
+      "lineId": "ch2-minkamaalainen-sina-olet-12",
+      "zh": "Olga 坐哪路公交车回家？",
+      "en": "Which bus does Olga take home?",
+      "options": [
+        "20",
+        "75",
+        "57"
+      ],
+      "answer": "75"
+    }
+  ],
+  "ch2-jatskikiskalla": [
+    {
+      "lineId": "ch2-jatskikiskalla-03",
+      "zh": "两个冰淇淋球多少钱？",
+      "en": "How much are two scoops of ice cream?",
+      "options": [
+        "6 euroa",
+        "5 euroa",
+        "3 euroa"
+      ],
+      "answer": "5 euroa"
+    },
+    {
+      "lineId": "ch2-jatskikiskalla-10",
+      "zh": "他们用什么方式付款？",
+      "en": "How do they pay?",
+      "options": [
+        "Kortilla",
+        "Käteisellä",
+        "Laskulla"
+      ],
+      "answer": "Kortilla"
+    }
+  ],
+  "ch3-pedro-soittaa-mikolle": [
+    {
+      "lineId": "ch3-pedro-soittaa-mikolle-03",
+      "zh": "Mikko 那里现在几点？",
+      "en": "What time is it where Mikko is?",
+      "options": [
+        "Puoli kahdeksan",
+        "Puoli seitsemän",
+        "Kahdeksan"
+      ],
+      "answer": "Puoli kahdeksan"
+    },
+    {
+      "lineId": "ch3-pedro-soittaa-mikolle-15",
+      "zh": "Pedro 和 Hanna 几月搬家？",
+      "en": "When are Pedro and Hanna moving?",
+      "options": [
+        "Marraskuussa",
+        "Toukokuussa",
+        "Syyskuussa"
+      ],
+      "answer": "Syyskuussa"
+    }
+  ],
+  "ch3-pedro-ilmoittautuu-kurssille": [
+    {
+      "lineId": "ch3-pedro-ilmoittautuu-kurssille-03",
+      "zh": "Pedro 想报哪个级别的课？",
+      "en": "Which level does Pedro want to enrol in?",
+      "options": [
+        "Suomi 1",
+        "Suomi 3",
+        "Suomi 2"
+      ],
+      "answer": "Suomi 2"
+    },
+    {
+      "lineId": "ch3-pedro-ilmoittautuu-kurssille-19",
+      "zh": "账单怎么送达？",
+      "en": "How will the bill arrive?",
+      "options": [
+        "Tekstiviestillä",
+        "Sähköpostitse",
+        "Postissa"
+      ],
+      "answer": "Sähköpostitse"
+    }
+  ],
+  "ch4-mina": [
+    {
+      "lineId": "ch4-mina-02",
+      "zh": "Veijo 在哪个城市工作？",
+      "en": "In which city does Veijo work?",
+      "options": [
+        "Tampereella",
+        "Espoossa",
+        "Helsingissä"
+      ],
+      "answer": "Espoossa"
+    },
+    {
+      "lineId": "ch4-mina-09",
+      "zh": "Pedro 和 Hanna 经常怎么出行？",
+      "en": "How do Pedro and Hanna often get around?",
+      "options": [
+        "Pyörällä",
+        "Autolla",
+        "Junalla"
+      ],
+      "answer": "Pyörällä"
+    }
+  ],
+  "ch4-minkanakoinen-han-on": [
+    {
+      "lineId": "ch4-minkanakoinen-han-on-02",
+      "zh": "戴眼镜的人眼睛是什么颜色？",
+      "en": "What colour are the eyes of the person wearing glasses?",
+      "options": [
+        "Siniset",
+        "Vihreät",
+        "Ruskeat"
+      ],
+      "answer": "Siniset"
+    },
+    {
+      "lineId": "ch4-minkanakoinen-han-on-07",
+      "zh": "哪一个词表示“上唇的胡子”？",
+      "en": "Which word means “moustache”?",
+      "options": [
+        "parta",
+        "tukka",
+        "viikset"
+      ],
+      "answer": "viikset"
+    }
+  ],
+  "ch4-vaatekaupassa": [
+    {
+      "lineId": "ch4-vaatekaupassa-01",
+      "zh": "Pedro 想买什么？",
+      "en": "What is Pedro looking to buy?",
+      "options": [
+        "Kenkiä",
+        "Paitaa",
+        "Farkkutakkia"
+      ],
+      "answer": "Farkkutakkia"
+    },
+    {
+      "lineId": "ch4-vaatekaupassa-12",
+      "zh": "会员卡今天能减多少？",
+      "en": "How much is today's loyalty discount?",
+      "options": [
+        "15 %",
+        "10 %",
+        "20 %"
+      ],
+      "answer": "10 %"
+    }
+  ],
+  "ch5-meidan-tavallinen-paiva": [
+    {
+      "lineId": "ch5-meidan-tavallinen-paiva-02",
+      "zh": "Lauri 几点醒来？",
+      "en": "What time does Lauri wake up?",
+      "options": [
+        "Kello 9",
+        "Kello 6",
+        "Kello 7.15"
+      ],
+      "answer": "Kello 6"
+    },
+    {
+      "lineId": "ch5-meidan-tavallinen-paiva-08",
+      "zh": "Emma 选了什么？",
+      "en": "What does Emma choose?",
+      "options": [
+        "Pinkit sandaalit",
+        "Mustat kengät",
+        "Siniset saappaat"
+      ],
+      "answer": "Pinkit sandaalit"
+    }
+  ],
+  "ch5-aamupalapoydassa": [
+    {
+      "lineId": "ch5-aamupalapoydassa-08",
+      "zh": "Kalle 放学后和 Jussi 做什么？",
+      "en": "What will Kalle do with Jussi after school?",
+      "options": [
+        "Pelata futista",
+        "Käydä ostoksilla",
+        "Uida"
+      ],
+      "answer": "Pelata futista"
+    },
+    {
+      "lineId": "ch5-aamupalapoydassa-11",
+      "zh": "他们约在哪里碰面？",
+      "en": "Where do they agree to meet?",
+      "options": [
+        "Kotona",
+        "Koululla",
+        "Uimahallilla"
+      ],
+      "answer": "Uimahallilla"
+    }
+  ],
+  "ch6-pedro-ja-hanna-etsivat-asuntoa": [
+    {
+      "lineId": "ch6-pedro-ja-hanna-etsivat-asuntoa-04",
+      "zh": "每月房租不含水费是多少？",
+      "en": "How much is the monthly rent before water charges?",
+      "options": [
+        "840 euroa",
+        "884 euroa",
+        "870 euroa"
+      ],
+      "answer": "870 euroa"
+    },
+    {
+      "lineId": "ch6-pedro-ja-hanna-etsivat-asuntoa-07",
+      "zh": "这套公寓在几楼？",
+      "en": "Which floor is the apartment on?",
+      "options": [
+        "Neljännessä kerroksessa",
+        "Kolmannessa kerroksessa",
+        "Ensimmäisessä kerroksessa"
+      ],
+      "answer": "Kolmannessa kerroksessa"
+    }
+  ],
+  "ch6-muutto": [
+    {
+      "lineId": "ch6-muutto-03",
+      "zh": "Pedro 今天搬进几号公寓？",
+      "en": "Which apartment is Pedro moving into today?",
+      "options": [
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": "5"
+    },
+    {
+      "lineId": "ch6-muutto-09",
+      "zh": "灯要放在哪个房间？",
+      "en": "Which room should the lamp go in?",
+      "options": [
+        "Olohuoneeseen",
+        "Keittiöön",
+        "Kellariin"
+      ],
+      "answer": "Olohuoneeseen"
+    }
+  ],
+  "ch6-pedro-soittaa-huoltoyhtioon": [
+    {
+      "lineId": "ch6-pedro-soittaa-huoltoyhtioon-10",
+      "zh": "Pedro 想选哪天的桑拿时段？",
+      "en": "Which day does Pedro choose for the sauna?",
+      "options": [
+        "Perjantain",
+        "Tiistain",
+        "Torstain"
+      ],
+      "answer": "Perjantain"
+    },
+    {
+      "lineId": "ch6-pedro-soittaa-huoltoyhtioon-11",
+      "zh": "每月桑拿费是多少？",
+      "en": "How much is the monthly sauna fee?",
+      "options": [
+        "21 euroa",
+        "22 euroa",
+        "12 euroa"
+      ],
+      "answer": "12 euroa"
+    }
+  ],
+  "ch7-kylassa": [
+    {
+      "lineId": "ch7-kylassa-08",
+      "zh": "他们怎么去的坦佩雷？",
+      "en": "How did they get to Tampere?",
+      "options": [
+        "Autolla",
+        "Bussilla",
+        "Junalla"
+      ],
+      "answer": "Junalla"
+    },
+    {
+      "lineId": "ch7-kylassa-15",
+      "zh": "黑香肠通常搭配什么？",
+      "en": "What is usually served with the black sausage?",
+      "options": [
+        "Mansikkahilloa",
+        "Puolukkahilloa",
+        "Kermavaahtoa"
+      ],
+      "answer": "Puolukkahilloa"
+    }
+  ],
+  "ch7-hotellissa": [
+    {
+      "lineId": "ch7-hotellissa-09",
+      "zh": "100 欧元的房费包含什么？",
+      "en": "What is included in the €100 room rate?",
+      "options": [
+        "Päivällinen",
+        "Aamiainen",
+        "Lounas"
+      ],
+      "answer": "Aamiainen"
+    },
+    {
+      "lineId": "ch7-hotellissa-11",
+      "zh": "他们的房间号是多少？",
+      "en": "What is their room number?",
+      "options": [
+        "418",
+        "408",
+        "148"
+      ],
+      "answer": "418"
+    }
+  ],
+  "ch8-onnea-uuteen-kotiin": [
+    {
+      "lineId": "ch8-onnea-uuteen-kotiin-08",
+      "zh": "客人几点到？",
+      "en": "When do the guests arrive?",
+      "options": [
+        "Kello 19",
+        "Kello 17",
+        "Kello 18"
+      ],
+      "answer": "Kello 19"
+    },
+    {
+      "lineId": "ch8-onnea-uuteen-kotiin-20",
+      "zh": "沙拉里加了什么油？",
+      "en": "Which oil is in the salad?",
+      "options": [
+        "Sitruunaöljyä",
+        "Rypsiöljyä",
+        "Chiliöljyä"
+      ],
+      "answer": "Chiliöljyä"
+    }
+  ],
+  "ch8-alex-ei-loyda-perille": [
+    {
+      "lineId": "ch8-alex-ei-loyda-perille-04",
+      "zh": "Alex 打电话时站在哪里？",
+      "en": "Where is Alex standing during the call?",
+      "options": [
+        "Pizzeriassa",
+        "Kaupassa",
+        "Bussipysäkillä"
+      ],
+      "answer": "Bussipysäkillä"
+    },
+    {
+      "lineId": "ch8-alex-ei-loyda-perille-09",
+      "zh": "第一个路口该往哪走？",
+      "en": "Which way should Alex turn at the first intersection?",
+      "options": [
+        "Suoraan",
+        "Oikealle",
+        "Vasemmalle"
+      ],
+      "answer": "Oikealle"
+    }
+  ],
+  "ch9-ensimmainen-tyopaiva": [
+    {
+      "lineId": "ch9-ensimmainen-tyopaiva-02",
+      "zh": "谁在公司正门等 Alex？",
+      "en": "Who waits for Alex at the main entrance?",
+      "options": [
+        "Viivi",
+        "Jari",
+        "Jarno"
+      ],
+      "answer": "Jari"
+    },
+    {
+      "lineId": "ch9-ensimmainen-tyopaiva-09",
+      "zh": "团队一共有多少人？",
+      "en": "How many people are on the team?",
+      "options": [
+        "Seitsemän",
+        "Kuusi",
+        "Kymmenen"
+      ],
+      "answer": "Seitsemän"
+    }
+  ],
+  "ch9-lounaalla": [
+    {
+      "lineId": "ch9-lounaalla-01",
+      "zh": "Alex 和 Jari 几点去吃午饭？",
+      "en": "When do Alex and Jari go for lunch?",
+      "options": [
+        "Kello 12.30",
+        "Kello 13.30",
+        "Kello 11.30"
+      ],
+      "answer": "Kello 12.30"
+    },
+    {
+      "lineId": "ch9-lounaalla-10",
+      "zh": "两人决定怎么结账？",
+      "en": "How do they decide to pay?",
+      "options": [
+        "Yhdessä",
+        "Myöhemmin",
+        "Erikseen"
+      ],
+      "answer": "Erikseen"
+    }
+  ]
+}

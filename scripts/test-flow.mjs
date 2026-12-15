@@ -701,6 +701,32 @@ ok('clear empties the book and logs the removal',
   !clearState.reviews.talo && clearState.reviews.koti?.intervalDays === 3 &&
   clearState.eventLog.at(-1).type === 'mistake_cleared')
 
+console.log('Library position and contextual reviews')
+const reading = FI.Store.load()
+const readingId = 'lib:mastari1:ch1:onko'
+const lineId = 'ch1-hei-ja-tervetuloa-03'
+reading.library.position = { textId: 'ch1-hei-ja-tervetuloa', lineId, updatedAt: '2026-01-02T00:00:00Z' }
+ok('a saved reading card is due immediately and keeps its first context',
+  FI.Store.addReadingCard(reading, readingId, lineId) &&
+  !FI.Store.addReadingCard(reading, readingId, null) &&
+  FI.Store.dueReviewIds(reading).includes(readingId) && reading.reviews[readingId].lineId === lineId)
+FI.Store.rateReadingCard(reading, readingId, true)
+ok('the first correct reading review starts at one day', reading.reviews[readingId].intervalDays === 1)
+FI.Store.rateReadingCard(reading, readingId, false)
+ok('a missed reading card keeps its context and is due again',
+  FI.Store.dueReviewIds(reading).includes(readingId) && reading.reviews[readingId].lineId === lineId)
+const readingExport = await FI.Store.buildExport(reading)
+const imported = FI.Store.parseImport(readingExport.text)
+const mergedReading = FI.Store.load()
+mergedReading.library.position = { ...reading.library.position, lineId: 'older', updatedAt: '2026-01-01T00:00:00Z' }
+FI.Store.merge(mergedReading, readingExport.file)
+ok('backup and merge retain the newer position and original example',
+  imported.ok && mergedReading.library.position.lineId === lineId && mergedReading.reviews[readingId].lineId === lineId)
+mergedReading.mistakes.talo = { count: 1 }
+FI.Store.clearMistakes(mergedReading, new Set([readingId]))
+ok('clearing only the library filter preserves other mistakes',
+  !mergedReading.reviews[readingId] && mergedReading.mistakes.talo.count === 1)
+
 // An old saved content version is adopted on load; every learner record stays.
 const oldPackState = FI.Store.load()
 oldPackState.contentVersion = 'fi-core-2026.11-demo'

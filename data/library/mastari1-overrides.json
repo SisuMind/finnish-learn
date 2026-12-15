@@ -1,4 +1,11 @@
 {
+  "additionalVocab": {
+    "ch0": [
+      "opiskelija", "suomalainen", "tyttöystävä", "kurssilla", "opiskelee",
+      "töissä", "kaupassa", "naapurit", "naimisissa", "lapsi", "bussikuski",
+      "kotoisin", "yrityksessä", "perhe", "kokki", "päiväkodissa"
+    ]
+  },
   "kind": {
     "Minkänäköinen hän on?": "pattern"
   },

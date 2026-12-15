@@ -73,7 +73,7 @@
   let ui = {
     view: 'today', level: state.preferences.targetLevel ?? 'A1', timer: null, token: 0,
     transition: false, modal: false,
-    mistakeKind: 'word', mistakeLevel: 'all', mistakeSelected: [], confirmMistakeClear: false,
+    mistakeKind: 'all', mistakeLevel: 'all', mistakeSelected: [], confirmMistakeClear: false,
     groupCatalogLimit: 20, groupsUnfinishedOnly: false,
     // Codex (图鉴): a read-only browse layer over every word in the pack. It
     // never touches practice progress, the mistake book or the fixed pipeline.
@@ -332,7 +332,7 @@
     if (peekTimer) { clearTimeout(peekTimer); peekTimer = null }
     peek = null
   }
-  function stopTimers() { clearTimeout(ui.timer); ui.token++; clearPeek(); libStop(); stopSpeech() }
+  function stopTimers() { clearTimeout(ui.timer); ui.token++; clearPeek(); reader.stop() }
 
   /* ── image rendering ──────────────────────────────────────── */
   function imageAlt(image) {
@@ -381,7 +381,7 @@
     return `<p class="hintline">${th('audio.voiceWarning')}</p>`
   }
   function ttsSpeak(text, slow, onDone) {
-    if (!window.speechSynthesis) { toast(t('toast.audioUnsupported')); onDone?.(); return }
+    if (!window.speechSynthesis) { toast(t('toast.audioUnsupported')); onDone?.(false); return }
     try {
       window.speechSynthesis.cancel()
       const raw = String(text)
@@ -393,8 +393,10 @@
       u.pitch = slow ? 0.95 : 1
       const voice = (window.speechSynthesis.getVoices?.() ?? []).find((v) => /^fi/i.test(v.lang))
       if (voice) u.voice = voice
+      u.onend = () => onDone?.()
+      u.onerror = () => onDone?.(false)
       window.speechSynthesis.speak(u)
-    } catch { /* speech synthesis is best-effort */ }
+    } catch { onDone?.(false) }
   }
   function speak(text, speed, audioPath) {
     stopSpeech()
@@ -410,8 +412,13 @@
     // `done` fires at most once and only for the clip that is still current,
     // so a stale `ended` from a superseded clip can never advance a sequence.
     let fired = false
-    const done = () => { if (!fired && token === playToken) { fired = true; onDone?.() } }
-    const fallback = () => { if (token === playToken) ttsSpeak(text, slow, done) }
+    let usingFallback = false
+    const done = (ok = true) => { if (!fired && token === playToken) { fired = true; onDone?.(ok) } }
+    const fallback = () => {
+      if (fired || usingFallback || token !== playToken) return
+      usingFallback = true
+      ttsSpeak(text, slow, done)
+    }
     // Browser regression stubs window.Audio, so this path is exercised there
     // without touching the network or a real sound device.
     if (!audioPath) return fallback()
@@ -421,7 +428,7 @@
       clipEl.playbackRate = slow ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
       clipEl.preservesPitch = true
       clipEl.onerror = fallback
-      clipEl.onended = done
+      clipEl.onended = () => done()
       const playing = clipEl.play()
       if (playing && typeof playing.catch === 'function') playing.catch(fallback)
     } catch { fallback() }
@@ -634,6 +641,10 @@
   function startReview(ids) {
     const itemIds = ids.slice(0, FI.GROUP_SIZE)
     if (!itemIds.length) return
+    if (itemIds.every(id => reader.reviewEntry(id))) {
+      reader.startReview(itemIds)
+      return
+    }
     const kind = source('word').has(itemIds[0]) ? 'word' : 'sentence'
     if (itemIds.some((id) => !source(kind).has(id))) { toast(t('mistake.sameKind')); return }
     const levels = [...new Set(itemIds.map((id) => source(kind).get(id)?.cefr).filter(Boolean))]
@@ -1456,9 +1467,22 @@
      One shared book for practice rounds and games. Entries can be reviewed
      in groups of five through the exact same fixed pipeline; group progress
      is never written for these virtual sessions.                        */
+  function openReviews(kind = 'all') {
+    ui.mistakeKind = kind
+    ui.mistakeLevel = 'all'
+    ui.mistakeSelected = []
+    ui.confirmMistakeClear = false
+    ui.reviewReturn = ui.view === 'articles' ? 'articles' : 'today'
+    ui.view = 'mistakes'
+    render()
+    window.scrollTo(0, 0)
+  }
+
   function mistakeEntries() {
     const out = []
     for (const id of FI.Store.reviewQueueIds(state)) {
+      const libraryCard = reader.reviewEntry(id)
+      if (libraryCard) { out.push(libraryCard); continue }
       const kind = maps.words.has(id) ? 'word' : maps.sentences.has(id) ? 'sentence' : null
       if (!kind) continue
       const rec = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: null }
@@ -1716,16 +1740,19 @@
     render()
   }
 
-  function renderMistakes() {
-    const all = mistakeEntries()
-    const filtered = all.filter((x) =>
+  function visibleReviews(all = mistakeEntries()) {
+    return all.filter((x) =>
       (ui.mistakeKind === 'all' || x.kind === ui.mistakeKind) &&
       (ui.mistakeLevel === 'all' || x.level === ui.mistakeLevel))
+  }
+  function renderMistakes() {
+    const all = mistakeEntries()
+    const filtered = visibleReviews(all)
     const visible = new Set(filtered.map((x) => x.id))
     ui.mistakeSelected = ui.mistakeSelected.filter((id) => visible.has(id))
     app.innerHTML = FI.ReviewView.render({
       all, filtered, selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
-      confirmClear: ui.confirmMistakeClear, groupSize: FI.GROUP_SIZE, t, th, esc, kindName,
+      fromLibrary: ui.reviewReturn === 'articles', confirmClear: ui.confirmMistakeClear, groupSize: FI.GROUP_SIZE, t, th, esc, kindName,
       meaningInline, imageAlt, uiLang: uiLang(),
     })
   }
@@ -1829,7 +1856,7 @@
   }
   /** Today's reading: cycles through the library texts that are not read yet. */
   function todayText() {
-    const all = libTexts()
+    const all = reader.texts
     if (!all.length) return null
     const unread = all.filter((t) => !state.library.read[t.id])
     const list = unread.length ? unread : all
@@ -1902,7 +1929,7 @@
     })() : ''
 
     const readCard = text ? (() => {
-      const chapter = libChapterOf(text.id)
+      const chapter = reader.chapterOf(text.id)
       const preview = text.lines.slice(0, 2)
         .map((l) => clipText(`${l.speaker ? `${l.speaker}: ` : ''}${l.text}`, 84))
       return `<a class="today-pick" href="#" data-act="open-text" data-id="${esc(text.id)}">
@@ -1993,227 +2020,20 @@
     </div>`
   }
 
-  /* ── 短文 tab (coming soon) ───────────────────────────────── */
-  /* ── 文库: shelf → contents → reading ─────────────────────────
-     Reading material only: it never writes practice progress, so the 今日
-     task, the fixed pipeline and the streak stay untouched. Read state lives
-     in state.library.read. Audio is one clip per line; "play all" walks the
-     clips in order and highlights the line that is speaking. */
+  /* The reader shares audio, preferences and the spaced review queue. */
   const LIB = window.FI_LIBRARY ?? null
-  const libUi = { level: 'shelf', textId: null, vocabOpen: {}, playing: null }
-  let libTimer = null
-
-  function libStop() {
-    if (libTimer) { clearTimeout(libTimer); libTimer = null }
-    libUi.playing = null
-    document.querySelectorAll('.lib-line.playing').forEach((el) => el.classList.remove('playing'))
-    // Stopping the sequence has to stop the sound too, and bump the play token
-    // so a late `ended` from the clip we just cut cannot advance anything.
-    playToken++
-    stopClip()
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel() } catch { /* noop */ } }
-  }
-  function libTexts() { return LIB ? LIB.chapters.flatMap((c) => c.texts) : [] }
-  function libText(id) { return libTexts().find((t) => t.id === id) ?? null }
-  function libChapterOf(textId) { return LIB?.chapters.find((c) => c.texts.some((t) => t.id === textId)) ?? null }
-  function libReadCount() { return libTexts().filter((t) => state.library.read[t.id]).length }
-  function libMarkRead(id) {
-    if (state.library.read[id]) return
-    state.library.read[id] = new Date().toISOString()
-    // Reading counts as studying: finishing a text marks the study day.
-    FI.Streak.markStudyDay(state)
-    persist()
-  }
-  /** Words worth highlighting: plain words and short phrases only. Grammar
-      patterns (`G + kanssa`), abbreviations and whole sentences are skipped. */
-  function libTerms(chapter) {
-    const out = []
-    for (const e of chapter?.vocab ?? []) {
-      for (const term of [e.fi, e.standard]) {
-        if (!term || term.length < 2 || /[+()/.?!*]/.test(term)) continue
-        out.push({ term, entry: e })
-      }
-    }
-    return out.sort((a, b) => b.term.length - a.term.length)
-  }
-  const isLetter = (ch) => !!ch && /[\p{L}]/u.test(ch)
-  function libHighlight(text, terms) {
-    const lower = text.toLowerCase()
-    const hits = []
-    for (const { term } of terms) {
-      const tl = term.toLowerCase()
-      let i = lower.indexOf(tl)
-      while (i >= 0) {
-        if (!isLetter(lower[i - 1]) && !isLetter(lower[i + tl.length])) hits.push({ i, n: tl.length })
-        i = lower.indexOf(tl, i + 1)
-      }
-    }
-    hits.sort((a, b) => a.i - b.i || b.n - a.n)
-    const kept = []
-    let end = -1
-    for (const h of hits) { if (h.i >= end) { kept.push(h); end = h.i + h.n } }
-    if (!kept.length) return esc(text)
-    let out = '', pos = 0
-    for (const h of kept) {
-      out += esc(text.slice(pos, h.i))
-      const surface = text.slice(h.i, h.i + h.n)
-      out += `<mark class="lib-w" data-act="lib-word" data-term="${esc(surface)}">${esc(surface)}</mark>`
-      pos = h.i + h.n
-    }
-    return out + esc(text.slice(pos))
-  }
-  function libVocabPanel(chapter, open) {
-    if (!open) return ''
-    const items = chapter?.vocab ?? []
-    if (!items.length) return `<p class="tip">${th('lib.vocab.empty')}</p>`
-    return `<ul class="lib-vocab">${items.map((e) => `<li>
-        <button class="lib-vocab-fi" data-act="lib-say" data-text="${esc(e.fi)}" data-id="${esc(e.wordId ?? '')}">
-          <b>${esc(e.fi)}</b>${e.colloquial ? `<span class="pill amber">${th('lib.colloquial')}</span>` : ''}${e.standard ? `<span class="lib-std">= ${esc(e.standard)}</span>` : ''}
-        </button>
-        <span class="lib-vocab-zh">${esc(e.zh)}</span>
-        ${e.wordId ? `<button class="lib-card-link" data-act="lib-card" data-id="${esc(e.wordId)}">${th('lib.word.card')}</button>` : ''}
-      </li>`).join('')}</ul>`
-  }
-  function libSayWord(text, wordId) {
-    const item = wordId ? pack.words.find((w) => w.id === wordId) : null
-    speak(item ? item.lemma : text, 'normal', item ? FI.itemAudio(item) : null)
-  }
-  function libKindPill(kind) {
-    const cls = kind === 'dialogue' ? 'amber' : kind === 'bio' || kind === 'pattern' ? '' : 'teal'
-    return `<span class="pill ${cls}">${th(`lib.kind.${kind}`)}</span>`
-  }
-  function renderLibShelf() {
-    if (!LIB) { app.innerHTML = `<div class="wrap"><div class="page-head"><h2>${th('articles.title')}</h2></div></div>`; return }
-    const total = libTexts().length
-    const read = libReadCount()
-    const pct = total ? Math.round((read / total) * 100) : 0
-    app.innerHTML = `<div class="wrap">
-      <div class="page-head"><h2>${th('articles.title')}</h2></div>
-      <button class="lib-book" data-act="lib-open">
-        <span class="lib-cover" aria-hidden="true"><b>Suomen<br>Mastari 1</b></span>
-        <span class="lib-book-meta">
-          <b>${esc(LIB.title)}</b>
-          <small>${th('lib.book.kind')} · ${th('lib.texts', { n: total })}</small>
-          <span class="lib-bar"><i style="width:${pct}%"></i></span>
-          <small>${th('lib.shelf.read', { n: read, total })}</small>
-        </span>
-        <span class="btn primary sm">${read ? th('lib.shelf.continue') : th('lib.shelf.start')}</span>
-      </button>
-    </div>`
-  }
-  function renderLibToc() {
-    const total = libTexts().length
-    app.innerHTML = `<div class="wrap">
-      <div class="page-head">
-        <h2>${esc(LIB.title)}</h2>
-        <span class="pill">${libReadCount()} / ${total}</span>
-        <span class="spacer"></span>
-        <button class="btn sm" data-act="lib-back">${FI.icon('arrowLeft')}<span>${th('lib.back.shelf')}</span></button>
-      </div>
-      ${LIB.chapters.map((ch) => `<section class="lib-chapter">
-        <h3>${esc(ch.title)}</h3>
-        ${ch.texts.map((t) => `<button class="lib-item${state.library.read[t.id] ? ' read' : ''}" data-act="lib-text" data-id="${esc(t.id)}">
-          <b>${esc(t.title)}</b>${libKindPill(t.kind)}<span class="lib-tick">${state.library.read[t.id] ? '✓' : ''}</span>
-        </button>`).join('')}
-        ${ch.vocab.length ? `<button class="lib-item vocab" data-act="lib-vocab" data-ch="${esc(ch.id)}">
-          <b>${th('lib.vocab', { n: ch.vocab.length })}</b><span class="lib-tick">${libUi.vocabOpen[ch.id] ? '▾' : '▸'}</span>
-        </button>${libVocabPanel(ch, libUi.vocabOpen[ch.id])}` : ''}
-      </section>`).join('')}
-    </div>`
-  }
-  function renderLibRead() {
-    const text = libText(libUi.textId)
-    if (!text) { libUi.level = 'toc'; renderLibToc(); return }
-    const chapter = libChapterOf(text.id)
-    const terms = libTerms(chapter)
-    const all = libTexts()
-    const at = all.findIndex((t) => t.id === text.id)
-    const prev = at > 0 ? all[at - 1] : null
-    const next = at < all.length - 1 ? all[at + 1] : null
-    const playing = libUi.playing === text.id
-    app.innerHTML = `<div class="wrap lib-read">
-      <div class="page-head">
-        <h2>${esc(text.title)}</h2>${libKindPill(text.kind)}
-        <span class="spacer"></span>
-        <button class="btn sm" data-act="lib-back">${FI.icon('arrowLeft')}<span>${th('lib.back.toc')}</span></button>
-      </div>
-      <div class="lib-toolbar">
-        <button class="btn sm" data-act="lib-play" data-id="${esc(text.id)}">${FI.icon('play')}<span>${playing ? th('lib.stop') : th('lib.play')}</span></button>
-        ${state.library.read[text.id] ? `<span class="pill teal">${th('lib.done')}</span>` : ''}
-      </div>
-      <div class="lib-lines">
-        ${text.lines.map((l, i) => `<div class="lib-line${l.speaker ? '' : ' prose'}" data-act="lib-line" data-i="${i}" role="button" tabindex="0">
-          ${l.speaker ? `<b class="lib-who">${esc(l.speaker)}</b>` : ''}
-          <span class="lib-say">${libHighlight(l.text, terms)}</span>
-        </div>`).join('')}
-      </div>
-      <div class="lib-foot">
-        ${prev ? `<button class="btn sm" data-act="lib-text" data-id="${esc(prev.id)}">${th('lib.prev')}</button>` : '<span></span>'}
-        <span class="spacer"></span>
-        ${next ? `<button class="btn primary sm" data-act="lib-next" data-id="${esc(next.id)}">${th('lib.next')}</button>` : ''}
-      </div>
-      ${chapter?.vocab.length ? `<div class="lib-chapter-vocab">
-        <button class="lib-item vocab" data-act="lib-vocab" data-ch="${esc(chapter.id)}">
-          <b>${th('lib.vocab', { n: chapter.vocab.length })}</b><span class="lib-tick">${libUi.vocabOpen[chapter.id] ? '▾' : '▸'}</span>
-        </button>
-        ${libVocabPanel(chapter, libUi.vocabOpen[chapter.id])}
-      </div>` : ''}
-    </div>`
-  }
-  function renderArticles() {
-    if (libUi.level === 'read') return renderLibRead()
-    if (libUi.level === 'toc') return renderLibToc()
-    return renderLibShelf()
-  }
-  /** Keep the speaking line inside the readable band. The sticky top bar and
-      the mobile tab bar both cover part of the viewport, so "nearest" is not
-      enough: a line resting at the very bottom would sit under the tab bar. */
-  function libReveal(el) {
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    const top = 120
-    const bottom = innerHeight - 104
-    if (r.top >= top && r.bottom <= bottom) return
-    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    scrollTo({ top: Math.max(0, scrollY + r.top - Math.round(innerHeight * 0.3)), behavior: smooth ? 'smooth' : 'auto' })
-  }
-  const LIB_GAP = FAST ? 6 : 180
-  function libPlayFrom(text, i) {
-    const line = text.lines[i]
-    if (!line) { libStop(); libMarkRead(text.id); render(); return }
-    libUi.playing = text.id
-    document.querySelectorAll('.lib-line.playing').forEach((el) => el.classList.remove('playing'))
-    const el = document.querySelector(`.lib-line[data-i="${i}"]`)
-    if (el) { el.classList.add('playing'); libReveal(el) }
-    // The next line waits for this clip's own `ended`, so a slow or stalled
-    // clip can never be cut off. The timeout is only a safety net for a stubbed
-    // Audio (the regression suites) that never fires `ended`.
-    let advanced = false
-    const advance = () => {
-      if (advanced) return
-      advanced = true
-      clearTimeout(libTimer)
-      libTimer = setTimeout(() => libPlayFrom(text, i + 1), LIB_GAP)
-    }
-    play(line.text, 'normal', line.audio?.path ?? null, advance)
-    const declared = Math.round(((line.audio?.durationSec || 1.5) / FI.SPEECH_RATE.normal) * 1000)
-    libTimer = setTimeout(advance, FAST ? 6 : declared + 1500)
-  }
-  function libShowWord(term) {
-    const chapter = libChapterOf(libUi.textId)
-    const entry = (chapter?.vocab ?? []).find((e) =>
-      e.fi.toLowerCase() === term.toLowerCase() || e.standard.toLowerCase() === term.toLowerCase())
-    if (!entry) return
-    showModal(`<div class="lib-pop">
-      <div class="info-head"><h3>${esc(entry.fi)}</h3><button class="info-close" data-modal="cancel" aria-label="${th('common.close')}">${FI.icon('close')}</button></div>
-      <p class="lib-pop-zh">${esc(entry.zh)}</p>
-      ${entry.standard ? `<p class="lib-pop-std">${th('lib.standard')}：<b>${esc(entry.standard)}</b></p>` : ''}
-      <div class="actions">
-        <button class="btn sm only-ico" data-modal="lib-say" data-text="${esc(entry.fi)}" data-id="${esc(entry.wordId ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>
-        ${entry.wordId ? `<button class="btn primary sm" data-modal="lib-card" data-id="${esc(entry.wordId)}">${th('lib.word.card')}</button>` : ''}
-      </div>
-    </div>`, 'info-modal')
-  }
+  const reader = FI.createReader({
+    book: LIB, app, words: maps.words, state: () => state, render, persist, setPref,
+    t, th, esc, showModal, closeModal, play, toast, announce,
+    openCard: id => openCodexDetail(id, pack.words),
+    openQueue: () => openReviews('library'),
+    stopSound() {
+      playToken++
+      stopClip()
+      stopSpeech()
+      try { window.speechSynthesis?.cancel() } catch { /* speech is optional */ }
+    },
+  })
 
   /* ── 我的 tab ─────────────────────────────────────────────── */
   function renderMe() {
@@ -2883,7 +2703,7 @@
     if (active.id) return { id: active.id }
     const anchor = active.closest?.('[data-act], [data-slot]')
     if (!anchor) return null
-    const keys = ['act', 'id', 'idx', 'side', 'letter', 'slot', 'mode', 'key', 'level', 'kind', 'game', 'variant', 'preset']
+    const keys = ['act', 'id', 'idx', 'i', 'value', 'side', 'letter', 'slot', 'mode', 'key', 'level', 'kind', 'game', 'variant', 'preset']
     const data = Object.fromEntries(keys.filter((key) => anchor.dataset[key] != null)
       .map((key) => [key, anchor.dataset[key]]))
     return { data }
@@ -2923,7 +2743,7 @@
     else if (view === 'mistakes') renderMistakes()
     else if (view === 'codex') renderCodex()
     else if (view === 'codexDetail') renderCodexDetail()
-    else if (view === 'articles') renderArticles()
+    else if (view === 'articles') reader.paint()
     else if (view === 'me') renderMe()
     else renderLearn()
     tagFinnish(app)
@@ -2933,6 +2753,7 @@
     if (focus && !wasFocus) window.scrollTo(0, 0)
     if (viewChanged) focusPageHeading(view)
     else restoreFocus(focusSpec, view)
+    if (viewChanged && view === 'articles') reader.restore()
     ui.renderedView = view
   }
 
@@ -2982,6 +2803,7 @@
     else dialog?.focus()
   }
   function closeModal() {
+    if (modalRoot.querySelector('.lib-pop')) reader.stop()
     FI.Bgm?.endPreview?.()
     modalRoot.innerHTML = ''
     ui.modal = false
@@ -3035,6 +2857,8 @@
     if (!el || el.disabled) return
     if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault()
     const act = el.dataset.act
+    if (act === 'lib-line' && e.target.closest('.lib-translation')) return
+    if (act.startsWith('lib-')) { reader.handle(act, el); return }
     switch (act) {
       case 'level': ui.level = el.dataset.level; ui.groupCatalogLimit = 20; render(); break
       case 'groups-filter': ui.groupsUnfinishedOnly = !ui.groupsUnfinishedOnly; ui.groupCatalogLimit = 20; render(); break
@@ -3076,9 +2900,9 @@
       case 'codex-prev': case 'codex-next':
         if (el.dataset.id) openCodexDetail(el.dataset.id)
         break
-      case 'mistakes': ui.confirmMistakeClear = false; ui.view = 'mistakes'; render(); break
-      case 'mistakes-back': ui.confirmMistakeClear = false; navigate('today'); break
-      case 'mistake-kind': ui.mistakeKind = el.dataset.kind; ui.confirmMistakeClear = false; render(); break
+      case 'mistakes': openReviews(); break
+      case 'mistakes-back': ui.confirmMistakeClear = false; navigate(ui.reviewReturn ?? 'today'); break
+      case 'mistake-kind': ui.mistakeKind = el.dataset.kind; ui.mistakeLevel = 'all'; ui.confirmMistakeClear = false; render(); break
       case 'mistake-level': ui.mistakeLevel = el.dataset.level; ui.confirmMistakeClear = false; render(); break
       case 'mistake-toggle': {
         const id = el.dataset.id
@@ -3089,9 +2913,7 @@
         break
       }
       case 'mistake-pick-five': {
-        const available = mistakeEntries().filter((x) =>
-          (ui.mistakeKind === 'all' || x.kind === ui.mistakeKind) &&
-          (ui.mistakeLevel === 'all' || x.level === ui.mistakeLevel))
+        const available = visibleReviews()
         const kind = ui.mistakeKind === 'all' ? available[0]?.kind : ui.mistakeKind
         ui.mistakeSelected = available.filter((x) => !kind || x.kind === kind).slice(0, FI.GROUP_SIZE).map((x) => x.id)
         render()
@@ -3110,7 +2932,7 @@
       }
       case 'mistake-clear': {
         if (!ui.confirmMistakeClear) { ui.confirmMistakeClear = true; render(); break }
-        FI.Store.clearMistakes(state)
+        FI.Store.clearMistakes(state, new Set(visibleReviews().map(x => x.id)))
         ui.confirmMistakeClear = false
         ui.mistakeSelected = []
         persist(); render(); toast(t('mistake.toast.cleared'))
@@ -3122,7 +2944,7 @@
       case 'go-groups': ui.view = 'groups'; stopTimers(); render(); break
       case 'go-today': ui.view = 'today'; stopTimers(); render(); break
       case 'open-word': openCodexDetail(el.dataset.id, pack.words); break
-      case 'open-text': libStop(); libUi.textId = el.dataset.id; libUi.level = 'read'; ui.view = 'articles'; stopTimers(); render(); break
+      case 'open-text': ui.view = 'articles'; stopTimers(); reader.open(el.dataset.id); break
       case 'go-level': navigate('me'); requestAnimationFrame(() => document.getElementById('me-level')?.scrollIntoView({ block: 'center' })); break
       case 'start-game': startGame(el.dataset.game, el.dataset.variant || (FI.gameVariants(el.dataset.game)[0] ?? null)); break
       case 'game-exit': exitGame(); break
@@ -3175,28 +2997,6 @@
       case 'match-right': matchPick('right', el.dataset.id); break
       case 'hint': useHint(); break
       case 'info': showInfo(el.dataset.mode); break
-      case 'lib-open': libStop(); libUi.level = 'toc'; render(); break
-      case 'lib-back': libStop(); libUi.level = libUi.level === 'read' ? 'toc' : 'shelf'; render(); break
-      case 'lib-text': libStop(); libUi.textId = el.dataset.id; libUi.level = 'read'; render(); break
-      case 'lib-next': libStop(); libMarkRead(libUi.textId); libUi.textId = el.dataset.id; render(); break
-      case 'lib-vocab': libUi.vocabOpen[el.dataset.ch] = !libUi.vocabOpen[el.dataset.ch]; render(); break
-      case 'lib-line': {
-        const line = libText(libUi.textId)?.lines[Number(el.dataset.i)]
-        if (line) { libStop(); play(line.text, 'normal', line.audio?.path ?? null) }
-        break
-      }
-      case 'lib-play': {
-        const text = libText(el.dataset.id)
-        if (!text) break
-        if (libUi.playing) { libStop(); render(); break }
-        libUi.playing = text.id
-        render()
-        libPlayFrom(text, 0)
-        break
-      }
-      case 'lib-word': libShowWord(el.dataset.term); break
-      case 'lib-say': libSayWord(el.dataset.text, el.dataset.id); break
-      case 'lib-card': openCodexDetail(el.dataset.id, pack.words); break
       case 'submit': submitAnswer(); break
       case 'next': nextQuestion(); break
       case 'slot-letter': insertLetter(el.dataset.letter); break
@@ -3334,19 +3134,19 @@
     if (!el) return
     const act = el.dataset.modal
     if (act === 'cancel') { closeModal(); return }
-    if (act === 'lib-say') { libSayWord(el.dataset.text, el.dataset.id); return }
-    if (act === 'lib-card') { closeModal(); openCodexDetail(el.dataset.id, pack.words); return }
+    if (act.startsWith('lib-')) { reader.handle(act, el); return }
     if (act === 'share-download') { downloadShareCard(); return }
     if (act === 'clear-yes') {
       // A full reset also drops the intro flags, so the next visit starts
       // from the splash and the tour again, exactly like a first run.
-      state = FI.Store.reset(); session = null; ui.view = 'today'
+      reader.reset(); state = FI.Store.reset(); session = null; ui.view = 'today'
       FI.Store.save(state); applyPrefs(); closeModal(); render(); toast(t('toast.cleared')); return
     }
     if (act === 'export-progress') { doExport(); return }
     if (act === 'import-progress') { document.getElementById('import-file')?.click(); return }
     if (act === 'clear-data') { confirmClear(); return }
     if (!pendingImport) { closeModal(); return }
+    reader.reset()
     if (act === 'merge') state = FI.Store.merge(state, pendingImport)
     else state = FI.Store.overwrite(state, pendingImport)
     state.preferences = FI.sanitizePrefs(state.preferences)

@@ -1,0 +1,650 @@
+/* Offline reader. The host owns navigation, audio and the shared store. */
+(function () {
+  const FI = window.FI
+  const spokenTerm = entry => entry.fi.replace(/\s*\(\d\)/g, '')
+  const sameLemma = (word, entry) => word?.lemma.toLowerCase() === spokenTerm(entry).toLowerCase()
+
+  // Match whole words, preferring longer expressions. Only use unambiguous
+  // inflections from linked entries, never guess a lemma by prefix.
+  function chapterTerms(chapter, words) {
+    const direct = new Map()
+    const forms = new Map()
+    for (const entry of chapter.vocab) {
+      for (const raw of [entry.fi, entry.standard]) {
+        const term = raw.replace(/\s*\(\d\)/g, '').replace(/[.!?]+$/, '').trim().toLowerCase()
+        if (term.length < 2 || /[+()=/.?*]/.test(term) || term.startsWith('-')) continue
+        if (!direct.has(term)) direct.set(term, { entry, term })
+      }
+      const word = words.get(entry.wordId)
+      if (!sameLemma(word, entry)) continue
+      const variants = (word.nominal?.caseForms ?? []).map(f => [f.case, f.form])
+      variants.push(['plural', word.number?.plural])
+      for (const key of ['present1sg', 'past3sg', 'nutParticiple']) variants.push([key, word.verb?.[key]])
+      for (const [form, raw] of variants) {
+        if (!raw || form === 'nom' || !/^\p{L}{2,}$/u.test(raw)) continue
+        const term = raw.toLowerCase()
+        const prior = forms.get(term)
+        if (!forms.has(term)) forms.set(term, { entry, form, term })
+        else if (prior?.entry.id !== entry.id || prior.form !== form) forms.set(term, null)
+      }
+    }
+    for (const [term, result] of forms) if (result && !direct.has(term)) direct.set(term, result)
+    return [...direct.values()].sort((a, b) => b.term.length - a.term.length)
+  }
+
+  function matches(text, terms) {
+    const lower = text.toLowerCase()
+    const hits = []
+    const letter = ch => !!ch && /[\p{L}\d-]/u.test(ch)
+    for (const candidate of terms) {
+      const { term } = candidate
+      for (let i = lower.indexOf(term); i >= 0; i = lower.indexOf(term, i + 1)) {
+        const end = i + term.length
+        if (!letter(lower[i - 1]) && !letter(lower[end])) hits.push({ ...candidate, i, end })
+      }
+    }
+    hits.sort((a, b) => a.i - b.i || b.end - a.end)
+    let end = 0
+    return hits.filter(hit => {
+      if (hit.i < end) return false
+      end = hit.end
+      return true
+    })
+  }
+
+  FI.createReader = function ({ book, app, words, state, render, persist, setPref, t, th, esc,
+    showModal, closeModal, openCard, play, stopSound, toast, announce, openQueue }) {
+    const chapters = book?.chapters ?? []
+    const texts = chapters.flatMap(ch => ch.texts)
+    const chapterOf = id => chapters.find(ch => ch.texts.some(text => text.id === id))
+    const entries = new Map()
+    const lines = new Map()
+    const contexts = new Map()
+    const indexed = new Set()
+    for (const chapter of chapters) {
+      for (const entry of chapter.vocab) entries.set(entry.id, { chapter, entry })
+      for (const text of chapter.texts) {
+        text.lines.forEach((line, i) => lines.set(line.id, { text, line, i }))
+      }
+    }
+    function indexChapter(chapter) {
+      if (indexed.has(chapter.id)) return
+      const terms = chapterTerms(chapter, words)
+      for (const text of chapter.texts) {
+        for (const line of text.lines) {
+          const hits = matches(line.text, terms)
+          lines.get(line.id).hits = hits
+          for (const hit of hits) {
+            if (!contexts.has(hit.entry.id)) contexts.set(hit.entry.id, [])
+            contexts.get(hit.entry.id).push(line.id)
+          }
+        }
+      }
+      indexed.add(chapter.id)
+    }
+    const fresh = () => ({
+      screen: 'shelf', text: null, current: 0, expanded: new Set(), vocab: new Set(),
+      answers: [], quizOpen: false, listen: false, repeat: false, speed: 'normal',
+    })
+    let view = fresh()
+    let playback = null
+    let review = null
+    let scrollTimer
+    const prefs = () => state().preferences
+    const chapterName = ch => t('lib.chapter', { n: chapters.indexOf(ch) })
+    const readCount = () => texts.filter(text => state().library.read[text.id]).length
+    const activeLine = () => view.text?.lines[view.current]
+    const positionLabel = () => t('lib.position', { n: view.current + 1, total: view.text.lines.length })
+    const playButton = () => FI.icon(playback ? 'stop' : 'play') +
+      esc(t(playback ? 'lib.stop' : view.repeat ? 'lib.line.play' : 'lib.play'))
+    const lineNode = i => app.querySelector(`.lib-line[data-i="${i}"]`)
+    const tag = kind => `<span class="pill ${kind === 'dialogue' ? 'amber' : 'teal'}">${th(`lib.kind.${kind}`)}</span>`
+    const back = label => `<button class="btn sm" data-act="lib-back">${FI.icon('arrowLeft')}${th(label)}</button>`
+    const close = () => `<button class="info-close" data-modal="cancel" aria-label="${th('common.close')}">${FI.icon('close')}</button>`
+
+    function gloss({ zh, en }) {
+      const mode = prefs().meaningLang
+      if (zh === en) return `<span>${esc(zh)}</span>`
+      return (zh && mode !== 'en' ? `<span lang="zh-CN" class="lib-vocab-zh">${esc(zh)}</span>` : '') +
+        (en && mode !== 'zh' ? `<span lang="en" class="lib-vocab-en">${esc(en)}</span>` : '')
+    }
+    function languageSwitch() {
+      return `<div class="seg lib-meaning-lang" role="group" aria-label="${th('lib.translation.title')}">
+        ${['zh','en','both'].map(value => `<button class="segbtn${prefs().meaningLang === value ? ' on' : ''}"
+          data-act="lib-meaning-lang" data-value="${value}" aria-pressed="${prefs().meaningLang === value}">${th(`lib.translation.${value}`)}</button>`).join('')}
+      </div>`
+    }
+    function wordSound(entry) {
+      const word = words.get(entry.wordId)
+      return sameLemma(word, entry) ? FI.itemAudio(word) : null
+    }
+    function speakWord(entry) {
+      stop()
+      play(spokenTerm(entry), 'normal', wordSound(entry))
+    }
+    function highlight(line) {
+      let out = '', cursor = 0
+      lines.get(line.id).hits.forEach(({ i, end }, idx) => {
+        out += esc(line.text.slice(cursor, i))
+        out += `<button class="lib-w" data-act="lib-word" data-id="${esc(line.id)}" data-idx="${idx}">${esc(line.text.slice(i, end))}</button>`
+        cursor = end
+      })
+      return out + esc(line.text.slice(cursor))
+    }
+    function addButton(entry, lineId, modal = false) {
+      const saved = !!state().reviews[entry.id]
+      return `<button class="btn sm${modal ? ' primary' : ''}" data-${modal ? 'modal' : 'act'}="lib-add"
+        data-id="${esc(entry.id)}" data-line="${esc(lineId)}" ${saved ? 'disabled' : ''}>${th(saved ? 'lib.review.saved' : 'lib.review.add')}</button>`
+    }
+    function vocab(chapter) {
+      const items = chapter.vocab
+      if (!items.length) return ''
+      const open = view.vocab.has(chapter.id)
+      if (open) indexChapter(chapter)
+      return `<div class="lib-chapter-vocab">
+        <button class="lib-item vocab" data-act="lib-vocab" data-id="${esc(chapter.id)}" aria-expanded="${open}">
+          <b>${th('lib.vocab', { n: items.length })}</b><span class="lib-tick">${open ? '▾' : '▸'}</span>
+        </button>
+        ${open ? `<p class="tip lib-gloss-note">${th('lib.translation.draft')} ${items.some(e => e.enReviewStatus === 'auto-derived') ? th('lib.gloss.auto') : ''}</p>
+        <ul class="lib-vocab">${items.map(e => {
+          const ids = contexts.get(e.id) ?? []
+          const lineId = ids.find(id => lines.get(id).text === view.text) ?? ids[0]
+          return `<li>
+            <button class="lib-vocab-fi" data-act="lib-say" data-id="${esc(e.id)}">
+              ${FI.icon('speaker')}<b lang="fi">${esc(e.fi)}</b>${e.colloquial ? `<span class="pill amber">${th('lib.colloquial')}</span>` : ''}
+              ${e.standard ? `<span class="lib-std" lang="fi">= ${esc(e.standard)}</span>` : ''}
+            </button>
+            <span class="lib-vocab-meaning">${gloss(e)}</span>
+            <span class="lib-word-tools">
+              ${e.wordId ? `<button class="lib-card-link" data-act="lib-card" data-id="${esc(e.wordId)}">${th('lib.word.card')}</button>` : ''}
+              ${addButton(e, lineId)}
+            </span>
+          </li>`
+        }).join('')}</ul>` : ''}
+      </div>`
+    }
+
+    function original(ctx, hit) {
+      if (!ctx) return ''
+      const { line, text } = ctx
+      const fi = hit
+        ? esc(line.text.slice(0, hit.i)) + `<strong>${esc(line.text.slice(hit.i, hit.end))}</strong>` + esc(line.text.slice(hit.end))
+        : esc(line.text)
+      return `<blockquote class="lib-context">
+        <small>${th('lib.review.line')} · <span lang="fi">${esc(text.title)}</span></small>
+        <p lang="fi">${fi}</p><div class="lib-vocab-meaning">${gloss(line.translation)}</div>
+        <button class="btn sm" data-modal="lib-example" data-id="${esc(line.id)}">${FI.icon('speaker')}${th('lib.line.play')}</button>
+      </blockquote>`
+    }
+    function entryInfo(entry, hit) {
+      const word = words.get(entry.wordId)
+      return `<div class="lib-pop-meanings lib-pop-zh">${gloss(entry)}</div>
+        ${entry.standard ? `<p class="lib-pop-std">${th('lib.standard')} · <b lang="fi">${esc(entry.standard)}</b></p>` : ''}
+        ${hit?.form ? `<p>${th('lib.word.lemma')} · <b lang="fi">${esc(word.lemma)}</b> · ${th(`lib.word.forms.${hit.form}`)}</p>
+          <p class="tip">${th('lib.word.derived')}</p>` : ''}
+        <p class="tip">${th(entry.enReviewStatus === 'auto-derived' ? 'lib.gloss.autoEntry' : 'lib.translation.draft')}</p>`
+    }
+    function soundButton(entry) {
+      return `<button class="btn sm only-ico" data-modal="lib-say" data-id="${esc(entry.id)}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>`
+    }
+    function showWord(ctx, hit) {
+      const { entry } = hit
+      const surface = ctx.line.text.slice(hit.i, hit.end)
+      showModal(`<div class="lib-pop">
+        <div class="info-head"><h3 lang="fi">${esc(entry.fi)}</h3>${close()}</div>
+        ${surface.toLowerCase() !== entry.fi.toLowerCase() ? `<p>${th('lib.word.form')} · <b lang="fi">${esc(surface)}</b></p>` : ''}
+        ${entryInfo(entry, hit)}${original(ctx, hit)}
+        <div class="actions">
+          ${soundButton(entry)}
+          ${entry.wordId ? `<button class="btn sm" data-modal="lib-card" data-id="${esc(entry.wordId)}">${th('lib.word.card')}</button>` : ''}
+          ${addButton(entry, ctx.line.id, true)}
+        </div>
+      </div>`, 'info-modal')
+    }
+    function reviewEntry(id) {
+      const record = entries.get(id)
+      if (!record) return null
+      const { chapter, entry } = record
+      const schedule = state().reviews[id]
+      const ctx = lines.get(schedule?.lineId)
+      return { id, kind: 'library', rec: {}, schedule, from: ctx?.text.title ?? chapterName(chapter),
+        label: entry.fi, spoken: spokenTerm(entry), meaning: entry, audio: wordSound(entry) }
+    }
+    function startReview(ids) {
+      review = { ids, index: 0, known: 0 }
+      reviewCard(false)
+    }
+    function reviewCard(reveal) {
+      const { ids, index } = review
+      const id = ids[index]
+      const { entry, chapter } = entries.get(id)
+      indexChapter(chapter)
+      const ctx = lines.get(state().reviews[id].lineId)
+      const hit = ctx?.hits?.find(h => h.entry.id === id)
+      showModal(`<div class="lib-pop">
+        <div class="info-head"><h3>${th('head.kind.library')} · ${index + 1} / ${ids.length}</h3>${close()}</div>
+        <p class="lib-recall" lang="fi">${esc(entry.fi)} ${soundButton(entry)}</p>
+        ${reveal ? `${entryInfo(entry, hit)}${original(ctx, hit)}
+          <div class="actions"><button class="btn" data-modal="lib-again">${th('game.flashcard.again')}</button>
+          <button class="btn primary" data-modal="lib-known">${th('game.flashcard.known')}</button></div>`
+          : `<button class="btn primary" data-modal="lib-reveal">${th('lib.review.reveal')}</button>`}
+      </div>`)
+    }
+    function rate(known) {
+      const { ids, index } = review
+      FI.Store.rateReadingCard(state(), ids[index], known)
+      if (known) review.known++
+      review.index++
+      persist()
+      render()
+      if (review.index < ids.length) reviewCard(false)
+      else {
+        const n = review.known
+        review = null
+        toast(t('lib.review.summary', { n, again: ids.length - n }))
+      }
+    }
+    function hasDueCards() {
+      return FI.Store.dueReviewIds(state()).some(id => entries.has(id))
+    }
+    function shelf() {
+      if (!book) return ''
+      const read = readCount()
+      const last = lines.get(state().library.position?.lineId)
+      return `<div class="wrap">
+        <div class="page-head"><h2>${th('articles.title')}</h2></div>
+        <button class="lib-book" data-act="lib-open">
+          <span class="lib-cover" aria-hidden="true"><b lang="fi">${esc(book.title)}</b></span>
+          <span class="lib-book-meta">
+            <b lang="fi">${esc(book.title)}</b>
+            <small>${th('lib.book.kind')} · ${th('lib.texts', { n: texts.length })}</small>
+            <span class="lib-bar"><i style="width:${Math.round(read * 100 / texts.length)}%"></i></span>
+            <small>${th('lib.shelf.read', { n: read, total: texts.length })}</small>
+          </span>
+          <span class="btn sm${last ? '' : ' primary'}">${th(last ? 'lib.toc' : 'lib.shelf.start')}</span>
+        </button>
+        ${hasDueCards() ? `<button class="btn sm lib-continue" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
+        ${last ? `<button class="lib-item lib-continue" data-act="lib-resume">
+          <span class="lib-title-group"><b lang="fi">${esc(last.text.title)}</b>
+          <small>${th('lib.position', { n: last.i + 1, total: last.text.lines.length })}</small></span>
+          <span class="btn primary sm">${th('lib.shelf.continue')}</span>
+        </button>` : ''}
+      </div>`
+    }
+    function contents() {
+      return `<div class="wrap">
+        <div class="page-head"><h2 lang="fi">${esc(book.title)}</h2>
+          <span class="pill">${readCount()} / ${texts.length}</span>
+          <span class="spacer"></span>${languageSwitch()}${back('lib.back.shelf')}
+        </div>
+        ${chapters.map(ch => `<section class="lib-chapter">
+          <h3>${esc(chapterName(ch))}</h3>
+          ${ch.texts.map(text => {
+            const read = state().library.read[text.id]
+            return `<button class="lib-item${read ? ' read' : ''}" data-act="lib-text" data-id="${esc(text.id)}">
+              <span class="lib-title-group"><b lang="fi">${esc(text.title)}</b>
+              ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}</span>
+              ${tag(text.kind)}<span class="lib-tick">${read ? '✓' : ''}</span>
+            </button>`
+          }).join('')}
+          ${vocab(ch)}
+        </section>`).join('')}
+      </div>`
+    }
+
+    function quiz() {
+      const { questions } = view.text
+      const count = view.answers.filter((x, i) => x === questions[i].answer).length
+      const done = questions.every((q, i) => view.answers[i] != null)
+      return `<section class="lib-quiz" id="lib-quiz">
+        <button class="lib-item" data-act="lib-quiz" aria-expanded="${view.quizOpen}">
+          <b>${th('lib.quiz.title')} · ${questions.length}</b>
+          ${done ? th('lib.quiz.score', { n: count, total: questions.length }) : ''} ${view.quizOpen ? '▾' : '▸'}
+        </button>
+        ${view.quizOpen ? questions.map((q, i) => {
+          const answer = view.answers[i]
+          const correct = answer === q.answer
+          return `<fieldset><legend>${i + 1}. ${esc(q[prefs().uiLang])}</legend>
+            <div class="actions">${q.options.map((option, j) =>
+              `<button class="btn sm" lang="fi" data-act="lib-answer" data-i="${i}" data-idx="${j}"
+                ${answer ? 'disabled' : ''}>${answer && option === q.answer ? '✓ ' : option === answer ? '✗ ' : ''}${esc(option)}</button>`).join('')}</div>
+            ${answer ? `<p class="lib-feedback">${th(correct ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })}
+              <button class="lib-card-link" data-act="lib-evidence" data-i="${i}">${th('lib.quiz.source', { n: lines.get(q.lineId).i + 1 })}</button></p>` : ''}
+          </fieldset>`
+        }).join('') : ''}
+        ${view.quizOpen && done ? `<button class="btn sm" data-act="lib-retry">${th('lib.quiz.retry')}</button>` : ''}
+      </section>`
+    }
+    function lineHTML(line, i) {
+      const expanded = view.expanded.has(line.id)
+      const current = view.current === i
+      return `<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
+        ${line.speaker ? `<b class="lib-who" lang="fi">${esc(line.speaker)}</b>` : ''}
+        <span class="lib-say" lang="fi">${highlight(line)}</span>
+        <span class="lib-line-tools">
+          <button class="btn sm only-ico" data-act="lib-line-play" data-i="${i}" aria-label="${th('lib.line.play')} · ${i + 1}">${FI.icon('speaker')}</button>
+          <button class="btn sm lib-line-translation" data-act="lib-translation-line" data-id="${line.id}"
+            aria-expanded="${expanded}" aria-controls="translation-${i}">${th(expanded ? 'lib.translation.hideLine' : 'lib.translation.showLine')}</button>
+        </span>
+        <div class="lib-translation" id="translation-${i}" ${expanded ? '' : 'hidden'}>${gloss(line.translation)}</div>
+      </div>`
+    }
+    function player() {
+      return `<div class="lib-player">
+        <div class="lib-toolbar">
+          <button class="btn primary sm" data-act="lib-play">${playButton()}</button>
+          <button class="btn sm" data-act="lib-from">${th('lib.audio.from')}</button>
+          <button class="btn sm" data-act="lib-speed" aria-label="${th('lib.audio.speed')} ${FI.SPEECH_RATE[view.speed]}×">${FI.SPEECH_RATE[view.speed]}×</button>
+        </div>
+        <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}">${th('lib.audio.repeat')}</button>
+        <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}">${th(view.listen ? 'lib.audio.read' : 'lib.audio.listen')}</button>
+        <div class="lib-track">
+          <button class="lib-card-link" data-act="lib-prev-line" aria-label="${th('lib.audio.prev')}" ${view.current === 0 ? 'disabled' : ''}>←</button>
+          <button class="lib-card-link" data-act="lib-current" aria-label="${th('lib.audio.current')} · ${esc(positionLabel())}">${FI.icon('speaker')}<span>${view.current + 1} / ${view.text.lines.length}</span></button>
+          <button class="lib-card-link" data-act="lib-next-line" aria-label="${th('lib.audio.next')}" ${view.current === view.text.lines.length - 1 ? 'disabled' : ''}>→</button>
+        </div>
+        ${view.evidence != null ? `<button class="lib-card-link" data-act="lib-return-quiz">${th('lib.quiz.back')}</button>` : ''}
+      </div>`
+    }
+    function reading() {
+      const { text } = view
+      const chapter = chapterOf(text.id)
+      indexChapter(chapter)
+      const at = texts.indexOf(text)
+      const prev = texts[at - 1], next = texts[at + 1]
+      const all = view.expanded.size === text.lines.length
+      return `<div class="wrap lib-read">
+        <div class="page-head">
+          <div class="lib-reading-title">
+            <h2 lang="fi">${esc(text.title)}</h2>
+            ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}
+          </div>
+          ${tag(text.kind)}<span class="spacer"></span>${back('lib.back.toc')}
+        </div>
+        ${player()}
+        ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
+          ${languageSwitch()}
+          <button class="btn sm" data-act="lib-translation-all" aria-expanded="${all}" aria-controls="lib-lines">
+            ${th(all ? 'lib.translation.hideAll' : 'lib.translation.showAll')}</button>
+          ${text.translationStatus === 'draft' ? `<span class="tip">${th('lib.translation.draft')}</span>` : ''}
+        </div>
+        <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
+        ${quiz()}`}
+        <div class="lib-foot">
+          ${prev ? `<button class="btn sm" data-act="lib-text" data-id="${prev.id}">${th('lib.prev')}</button>` : ''}
+          <span class="spacer"></span>
+          ${hasDueCards() ? `<button class="btn sm" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
+          ${state().library.read[text.id] ? `<span class="pill teal">${th('lib.done')}</span>` :
+            `<button class="btn sm" data-act="lib-finish">${th('lib.doneAction')}</button>`}
+          ${next ? `<button class="btn primary sm" data-act="lib-next" data-id="${next.id}">${th('lib.next')}</button>` : ''}
+        </div>
+        ${view.listen ? '' : vocab(chapter)}
+      </div>`
+    }
+
+    function paint() {
+      app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : shelf()
+    }
+    function markRead() {
+      const { read } = state().library
+      if (read[view.text.id]) return
+      read[view.text.id] = new Date().toISOString()
+      FI.Streak.markStudyDay(state())
+      persist()
+    }
+    function savePosition() {
+      const line = activeLine()
+      if (!line || view.screen !== 'read') return
+      const library = state().library
+      if (library.position?.lineId === line.id) return
+      library.position = { textId: view.text.id, lineId: line.id, updatedAt: new Date().toISOString() }
+      persist()
+    }
+    function selectLine(i) {
+      if (!view.text?.lines[i]) return
+      clearTimeout(scrollTimer)
+      scrollTimer = null
+      const prev = lineNode(view.current)
+      prev?.classList.remove('playing')
+      prev?.setAttribute('aria-current', 'false')
+      view.current = i
+      savePosition()
+      const node = lineNode(i)
+      node?.setAttribute('aria-current', 'true')
+      node?.classList.toggle('playing', !!playback)
+      const counter = app.querySelector('[data-act="lib-current"]')
+      if (counter) {
+        counter.querySelector('span').textContent = `${i + 1} / ${view.text.lines.length}`
+        counter.setAttribute('aria-label', t('lib.audio.current') + ' · ' + positionLabel())
+      }
+      const before = app.querySelector('[data-act="lib-prev-line"]')
+      const after = app.querySelector('[data-act="lib-next-line"]')
+      if (before) before.disabled = i === 0
+      if (after) after.disabled = i === view.text.lines.length - 1
+    }
+    function reveal(i, focus = false) {
+      const node = lineNode(i)
+      if (!node) return
+      const r = node.getBoundingClientRect()
+      const top = app.querySelector('.lib-player')?.getBoundingClientRect().bottom ?? 120
+      if (focus || r.top < top || r.bottom > innerHeight - 104) {
+        node.scrollIntoView({ block: 'center', behavior: 'instant' })
+        ignoredScroll = window.scrollY
+      }
+      if (focus) node.focus({ preventScroll: true })
+    }
+    function open(id, i = 0) {
+      const text = texts.find(x => x.id === id)
+      if (!text) return
+      stop()
+      view = { ...fresh(), text, screen: 'read', current: i, speed: view.speed }
+      savePosition()
+      render()
+      if (i) reveal(i, true)
+      else { window.scrollTo(0, 0); ignoredScroll = window.scrollY }
+    }
+
+    // A passive scroll records the first visible line. Ignore scrolls
+    // caused by audio, evidence jumps and restoration of a saved position.
+    let ignoredScroll = null
+    function rememberScroll() {
+      scrollTimer = null
+      if (playback || view.listen || !app.querySelector('.lib-lines')) return
+      const top = app.querySelector('.lib-player').getBoundingClientRect().bottom
+      const rows = [...app.querySelectorAll('.lib-line')]
+      const visible = rows.find(el => el.getBoundingClientRect().bottom > top + 12)
+      if (visible && visible.getBoundingClientRect().top < innerHeight - 96) selectLine(Number(visible.dataset.i))
+    }
+    window.addEventListener('scroll', () => {
+      if (view.screen !== 'read' || playback || view.listen || !app.querySelector('.lib-lines')) return
+      if (ignoredScroll === window.scrollY) return
+      ignoredScroll = null
+      clearTimeout(scrollTimer)
+      scrollTimer = setTimeout(rememberScroll, 250)
+    }, { passive: true })
+    window.addEventListener('pagehide', stop)
+
+    function syncPlay() {
+      const button = app.querySelector('[data-act="lib-play"]')
+      if (button) button.innerHTML = playButton()
+    }
+    function stop() {
+      if (scrollTimer) {
+        clearTimeout(scrollTimer)
+        rememberScroll()
+      }
+      clearTimeout(playback?.timer)
+      playback = null
+      stopSound()
+      app.querySelector('.lib-line.playing')?.classList.remove('playing')
+      syncPlay()
+    }
+    function startAudio(i, sequence) {
+      if (!view.text.lines[i]) return
+      stop()
+      const run = { sequence }
+      playback = run
+      syncPlay()
+      function step(index) {
+        if (playback !== run) return
+        selectLine(index)
+        reveal(index)
+        const line = activeLine()
+        let ended = false
+        function done(ok = true) {
+          if (ended || playback !== run) return
+          ended = true
+          clearTimeout(run.timer)
+          if (!ok) { stop(); toast(t('lib.audio.failed')); return }
+          if (!view.repeat && (!run.sequence || index === view.text.lines.length - 1)) {
+            stop()
+            if (run.sequence) { markRead(); render() }
+            return
+          }
+          const next = view.repeat ? index : index + 1
+          run.timer = setTimeout(() => step(next), window.FI_FAST_TEST ? 6 : 240)
+        }
+        // The offline browser harness uses an Audio stub without ended events.
+        if (window.FI_FAST_TEST) run.timer = setTimeout(done, 6)
+        play(line.text, view.speed, line.audio?.path, done)
+      }
+      step(i)
+    }
+
+    function toggle(set, key) {
+      if (set.has(key)) set.delete(key)
+      else set.add(key)
+    }
+    function handle(act, el) {
+      const { id, idx, value } = el.dataset
+      const i = Number(el.dataset.i)
+      const { text } = view
+      const entry = entries.get(id)?.entry
+      switch (act) {
+        case 'lib-open':
+        case 'lib-back':
+          stop()
+          view.screen = act === 'lib-open' || view.screen === 'read' ? 'toc' : 'shelf'
+          render()
+          window.scrollTo(0, 0)
+          return
+        case 'lib-resume': {
+          const last = lines.get(state().library.position?.lineId)
+          if (last) open(last.text.id, last.i)
+          return
+        }
+        case 'lib-text': open(id); return
+        case 'lib-next': markRead(); open(id); return
+        case 'lib-finish': markRead(); break
+        case 'lib-vocab': toggle(view.vocab, id); break
+        case 'lib-meaning-lang':
+          if (FI.MEANING_LANGS.includes(value)) setPref('meaningLang', value)
+          break
+        case 'lib-translation-all':
+          view.expanded = new Set(view.expanded.size === text.lines.length ? [] : text.lines.map(l => l.id))
+          break
+        case 'lib-translation-line':
+          toggle(view.expanded, id)
+          if (!playback) selectLine(lines.get(id).i)
+          break
+        case 'lib-line':
+        case 'lib-line-play': startAudio(i, false); return
+        case 'lib-play':
+          if (playback) stop()
+          else startAudio(view.repeat ? view.current : 0, true)
+          return
+        case 'lib-current': startAudio(view.current, false); return
+        case 'lib-from': startAudio(view.current, true); return
+        case 'lib-prev-line': startAudio(view.current - 1, false); return
+        case 'lib-next-line': startAudio(view.current + 1, false); return
+        case 'lib-speed':
+          view.speed = view.speed === 'slow' ? 'normal' : 'slow'
+          if (playback) startAudio(view.current, playback.sequence)
+          break
+        case 'lib-listen':
+          view.listen = !view.listen
+          render()
+          if (!view.listen) reveal(view.current)
+          return
+        case 'lib-repeat': view.repeat = !view.repeat; break
+        case 'lib-word': {
+          stop()
+          const ctx = lines.get(id)
+          selectLine(ctx.i)
+          showWord(ctx, ctx.hits[idx])
+          return
+        }
+        case 'lib-say': speakWord(entry); return
+        case 'lib-example': {
+          const { line } = lines.get(id)
+          play(line.text, view.speed, line.audio?.path)
+          return
+        }
+        case 'lib-card':
+          if (el.dataset.modal) closeModal()
+          openCard(id)
+          return
+        case 'lib-add':
+          if (el.dataset.modal) closeModal()
+          if (FI.Store.addReadingCard(state(), id, el.dataset.line || null)) {
+            persist()
+            toast(t('lib.review.saved'))
+          }
+          break
+        case 'lib-queue': stop(); openQueue(); return
+        case 'lib-reveal': closeModal(); reviewCard(true); return
+        case 'lib-again':
+        case 'lib-known': closeModal(); rate(act === 'lib-known'); return
+        case 'lib-quiz':
+          stop()
+          view.quizOpen = !view.quizOpen
+          view.evidence = null
+          break
+        case 'lib-answer': {
+          const q = text.questions[i]
+          if (view.answers[i]) return
+          const answer = q.options[idx]
+          view.answers[i] = answer
+          announce(answer === q.answer ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })
+          render()
+          app.querySelector(`[data-act="lib-evidence"][data-i="${i}"]`)?.focus({ preventScroll: true })
+          return
+        }
+        case 'lib-retry':
+          view.answers = []
+          view.evidence = null
+          render()
+          app.querySelector('[data-act="lib-answer"]')?.focus()
+          return
+        case 'lib-evidence': {
+          stop()
+          view.evidence = i
+          const ctx = lines.get(text.questions[i].lineId)
+          selectLine(ctx.i)
+          render()
+          reveal(ctx.i, true)
+          return
+        }
+        case 'lib-return-quiz': {
+          stop()
+          const index = view.evidence
+          view.evidence = null
+          render()
+          const source = app.querySelector(`[data-act="lib-evidence"][data-i="${index}"]`)
+          source?.scrollIntoView({ block: 'center' })
+          source?.focus({ preventScroll: true })
+          ignoredScroll = window.scrollY
+          return
+        }
+      }
+      render()
+    }
+    return {
+      texts, chapterOf, paint, handle, stop, open, reviewEntry, startReview,
+      restore() {
+        if (view.screen === 'read' && !view.listen) reveal(view.current, true)
+      },
+      reset() { stop(); view = fresh(); review = null },
+    }
+  }
+})()

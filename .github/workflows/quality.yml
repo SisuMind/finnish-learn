@@ -34,5 +34,9 @@ jobs:
         run: node scripts/csv-pack.mjs --self-test
       - name: Check generated examples
         run: node scripts/build-examples.mjs --check
+      - name: Check bilingual library and reading questions
+        run: |
+          python3 scripts/build-library.py
+          git diff --exit-code --stat -- data/library/mastari1.json app/library.js
       - name: Check learning flow and progress store
         run: node scripts/test-flow.mjs

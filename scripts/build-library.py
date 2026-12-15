@@ -16,6 +16,7 @@ cells are both Finnish. Everything is normalised here; anything the parser had
 to guess is listed by --report.
 """
 import csv
+import hashlib
 import json
 import re
 import sys
@@ -24,10 +25,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'data' / 'library' / 'suomen_mastari_1.md'
 GLOSS = ROOT / 'data' / 'library' / 'mastari1-gloss.json'
+GLOSS_EN = ROOT / 'data' / 'library' / 'mastari1-gloss-en.json'
+TRANSLATIONS = ROOT / 'data' / 'library' / 'mastari1-translations.json'
 OVERRIDES = ROOT / 'data' / 'library' / 'mastari1-overrides.json'
 OUT_JSON = ROOT / 'data' / 'library' / 'mastari1.json'
 OUT_JS = ROOT / 'app' / 'library.js'
 WORDS = ROOT / 'data' / 'words.csv'
+QUIZZES = ROOT / 'data' / 'library' / 'mastari1-questions.json'
 
 SPEAKER_BOLD = re.compile(r'^\*\*([A-Za-zÄÖÅäöå]+):\*\*\s*(.*)$')
 SPEAKER_PLAIN = re.compile(r'^([A-Za-zÄÖÅäöå]+):\s+(.*)$')
@@ -170,11 +174,9 @@ def normalise_entry(entry):
     }
 
 
-def match_key(fi):
-    key = re.sub(r'[•*]', '', fi)
-    key = re.sub(r'\s*\([^)]*\)', '', key)
-    key = re.sub(r'\s*\+.*$', '', key).strip()
-    return (key.split()[0].lower() if key.split() else '')
+def require_bilingual(item, location):
+    if not all(isinstance(item.get(lang), str) and item[lang].strip() for lang in ('zh', 'en')):
+        raise ValueError(f"Missing Chinese or English in {location}")
 
 
 def main():
@@ -184,7 +186,11 @@ def main():
 
     overrides = json.loads(OVERRIDES.read_text(encoding='utf-8')) if OVERRIDES.exists() else {}
     gloss = json.loads(GLOSS.read_text(encoding='utf-8')) if GLOSS.exists() else {}
+    gloss_en_data = json.loads(GLOSS_EN.read_text(encoding='utf-8')) if GLOSS_EN.exists() else {}
+    gloss_en = gloss_en_data.get('entries', {})
+    translations = json.loads(TRANSLATIONS.read_text(encoding='utf-8')) if TRANSLATIONS.exists() else {}
     pack = {r['lemma'].lower(): r for r in csv.DictReader(WORDS.open(encoding='utf-8-sig'))}
+    quizzes = json.loads(QUIZZES.read_text(encoding='utf-8'))
 
     chapters, cur, notes = [], None, []
     last_text = None
@@ -240,19 +246,39 @@ def main():
     # link to their standard form's card so the learner lands on the real word.
     misses = []
     for ch in chapters:
+        # The introductory profiles have no glossary in the source. Later
+        # chapters sometimes list the same term under two subheadings.
+        for term in overrides.get('additionalVocab', {}).get(ch['id'], []):
+            ch['vocab'].append(normalise_entry({'raw': term}))
+        unique = {}
+        for entry in ch['vocab']:
+            key = (entry['fi'].casefold(), entry['standard'].casefold())
+            unique.setdefault(key, entry)
+        ch['vocab'] = list(unique.values())
         for entry in ch['vocab']:
             candidates = []
-            if entry['standard'] and not re.search(r'[\s()+/]', entry['standard']):
-                candidates.append(entry['standard'].lower())
-            if not re.search(r'[\s()+/]', entry['fi']):
-                candidates.append(match_key(entry['fi']))
+            for raw in (entry['standard'], entry['fi']):
+                # A single verb can have a conjugation class, e.g. seisoa (1).
+                lemma = re.sub(r'\s*\(\d\)$', '', raw)
+                if lemma and not re.search(r'[\s()+/]', lemma):
+                    candidates.append(lemma.lower())
             row = next((pack[c] for c in candidates if c in pack), None)
             key = f"{entry['fi']}|{entry['standard']}" if entry['standard'] else entry['fi']
-            zh = gloss.get(key) or gloss.get(entry['fi']) or gloss.get(match_key(entry['fi']))
+            # Never translate a phrase using just its first word. Keep the
+            # chapter and standard variant in the identity of a review card.
+            entry['id'] = f"lib:mastari1:{ch['id']}:{key}"
+            zh = gloss.get(key) or gloss.get(entry['fi']) or entry['zh']
             if zh:
                 entry['zh'] = zh
             elif row:
                 entry['zh'] = row['sense_zh'].split('；')[0]
+            en = gloss_en.get(key) or gloss_en.get(entry['fi'])
+            if en:
+                entry['en'] = en
+                entry['enReviewStatus'] = gloss_en_data.get('status', 'draft')
+            elif row and row.get('sense_en'):
+                entry['en'] = row['sense_en'].split('；')[0]
+                entry['enReviewStatus'] = 'auto-derived'
             if row:
                 entry['wordId'] = row['id']
             if not entry['zh']:
@@ -279,12 +305,40 @@ def main():
                 audio = prev_audio.get((line['id'], line['text']))
                 if audio:
                     line['audio'] = audio
+            translation = translations[text['id']]
+            source = '\n'.join(line['text'] for line in text['lines'])
+            if translation['sourceSha256'] != hashlib.sha256(source.encode()).hexdigest():
+                raise ValueError(f"Check translations and questions after editing {text['id']}")
+            text['titleTranslation'] = translation['title']
+            require_bilingual(text['titleTranslation'], text['id'])
+            text['translationStatus'] = translation['status']
+            line_ids = {line['id'] for line in text['lines']}
+            if set(translation['lines']) != line_ids:
+                raise ValueError(f"Translation lines do not match {text['id']}")
+            for line in text['lines']:
+                line['translation'] = translation['lines'][line['id']]
+                require_bilingual(line['translation'], line['id'])
+            text['questions'] = quizzes[text['id']]
+            if not 2 <= len(text['questions']) <= 3:
+                raise ValueError(f"Expected 2 or 3 questions in {text['id']}")
+            for question in text['questions']:
+                require_bilingual(question, text['id'])
+                options = question['options']
+                if (question['lineId'] not in line_ids or not isinstance(options, list)
+                        or len(options) != 3 or question['answer'] not in options
+                        or not all(isinstance(o, str) and o.strip() for o in options)
+                        or len(set(options)) != len(options)):
+                    raise ValueError(f"Invalid question in {text['id']}")
 
     total_lines = sum(len(t['lines']) for c in chapters for t in c['texts'])
     total_vocab = sum(len(c['vocab']) for c in chapters)
+    missing_english = sum(not entry.get('en') for c in chapters for entry in c['vocab'])
+    auto_english = sum(entry.get('enReviewStatus') == 'auto-derived' for c in chapters for entry in c['vocab'])
+    if misses or missing_english:
+        raise ValueError(f"Missing Chinese glosses: {misses}, missing English: {missing_english}")
     payload = {
         'format': 'finnish-learn-library',
-        'schema': 1,
+        'schema': 2,
         'id': 'mastari1',
         'title': 'Suomen Mastari 1',
         'source': 'data/library/suomen_mastari_1.md',
@@ -301,6 +355,9 @@ def main():
 
     print(f'chapters {len(chapters)} · texts {sum(len(c["texts"]) for c in chapters)} '
           f'· lines {total_lines} · vocab {total_vocab}')
+    print(f'bilingual lines {total_lines} · bilingual vocabulary {total_vocab}')
+    print(f'auto-derived English glosses {auto_english}/{total_vocab}')
+    print('reading questions', sum(len(t['questions']) for c in chapters for t in c['texts']))
     kinds = {}
     for c in chapters:
         for t in c['texts']:
