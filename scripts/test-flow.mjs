@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/games.js', 'app/store.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/games.js', 'app/study.js', 'app/store.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -198,6 +198,64 @@ ok('merge dedupes by (anonId, clientSeq)', merged.eventLog.length === 3)
 FI.Store.merge(merged, file2.file)
 ok('repeated import adds no duplicate events', merged.eventLog.length === 3)
 ok('merged state keeps local targetLevel', merged.preferences.targetLevel === st.preferences.targetLevel)
+
+console.log('Starting point and rotating earlier practice')
+const plan = FI.Store.load()
+const firstDay = '2026-12-16'
+FI.Study.setStart(plan, 'A2', 'A2-S-02')
+ok('start from any group including sentences', FI.Study.next(plan).id === 'A2-S-02')
+ok('earlier levels and groups are inferred without fabricating completions',
+  FI.Study.assumed(plan, g('A1-W-01')) && FI.Study.assumed(plan, g('A2-S-01')) &&
+  !FI.Study.assumed(plan, g('A2-S-02')) && !Object.keys(plan.groups).length &&
+  FI.Study.totalStars(plan) === 0 && FI.Store.todayGroups(plan).length === 0)
+FI.Study.refreshSample(plan, firstDay)
+const sample = FI.Study.sampleIds(plan, firstDay)
+ok('only one earlier group enters review', sample.length === 5 &&
+  sample.every(id => g('A2-S-01').itemIds.includes(id)) && !Object.keys(plan.reviews).length)
+FI.Store.resolveMistakes(plan, [sample[0]])
+FI.Store.removeReviewItem(plan, sample[1])
+FI.Study.refreshSample(plan, firstDay)
+ok('cleared or scheduled suggestions stay out of the daily sample', FI.Study.sampleIds(plan, firstDay).length === 3)
+FI.Study.refreshSample(plan, '2026-12-17')
+ok('a new day rotates the sample without building a backlog',
+  FI.Study.sampleIds(plan, '2026-12-17').every(id => !sample.includes(id)) && Object.keys(plan.reviews).length === 1)
+const planBackup = await FI.Store.buildExport(plan)
+FI.Study.setStart(plan, 'A1', 'A1-W-01')
+FI.Study.refreshSample(plan, firstDay)
+ok('moving back restores unfinished groups and preserves real reviews',
+  !FI.Study.assumed(plan, g('A2-W-01')) && !plan.startSample && Boolean(plan.reviews[sample[0]]))
+FI.Store.overwrite(plan, planBackup.file)
+ok('restoring the backup also restores the chosen starting group', FI.Study.next(plan).id === 'A2-S-02')
+
+console.log('Stage star credit')
+const starState = FI.Store.load()
+const run = { groupId: 'A1-W-01', round: {}, attempt: 1 }
+const grade = (mode, correct, total, wrongIds) => {
+  const row = { mode, correct, total, wrongIds, percent: Math.round(100 * correct / total), fullRound: !run.round.isRetry }
+  FI.Store.recordRound(starState, run, row)
+  return row
+}
+ok('four out of five earns 2.4 stars', grade('choice', 4, 5, ['talo']).starGain === 240)
+run.round = { isRetry: true, answers: [{ itemId: 'kauppa', correct: true }, { itemId: 'talo', correct: false }] }
+ok('a correct filler does not earn the missed item', grade('choice', 1, 2, ['talo']).starGain === 0)
+run.round.answers[1].correct = true
+ok('correcting the missed item tops up the stage only once',
+  grade('choice', 2, 2, []).starGain === 60 && grade('choice', 2, 2, []).starGain === 0 &&
+  FI.Study.totalStars(starState) === 300)
+run.round = {}
+ok('a replay cannot lower or duplicate the stage record', grade('choice', 0, 5, g(run.groupId).itemIds).starGain === 0 &&
+  FI.Study.totalStars(starState) === 300)
+ok('another mode earns separate credit using the unrounded accuracy',
+  grade('listen', 2, 3, ['katu']).starGain === 200 && FI.Study.totalStars(starState) === 500)
+const starBackup = await FI.Store.buildExport(starState)
+FI.Store.merge(starState, starBackup.file)
+ok('merging the same stars twice keeps the maximum per stage', FI.Study.totalStars(starState) === 500)
+const badStars = JSON.parse(starBackup.text)
+badStars.data.groups[run.groupId].stars.choice = 301
+ok('imports reject more than three stars per stage', !FI.Store.parseImport(JSON.stringify(badStars)).ok)
+run.review = true
+grade('dictation', 5, 5, [])
+ok('review cannot inflate stage totals', FI.Study.totalStars(starState) === 500)
 
 console.log('Study streak')
 const sd = FI.Store.load()
@@ -518,6 +576,18 @@ ok('completion event carries per-mode scores', st3.eventLog.at(-1).payload.modes
 
 console.log('Review games')
 ok('five review games registered', FI.GAMES.join(',') === 'memory,soundPic,sentencePuzzle,paradigm,flashcard')
+ok('grammar filters leave five playable questions at every game level',
+  FI.CEFR.every(level => ['case', 'verb'].every(variant =>
+    FI.buildParadigmGame({ level, variant, seed: 5, pack }).questions.length === 5) &&
+    FI.buildSentencePuzzleGame({ level, seed: 5, pack }).questions.length === 5))
+const sparsePack = { sentences: ['A1', 'C2', ...Array(8).fill('C1')].map((cefr, i) =>
+  ({ id: String(i), cefr, fiText: 'Minä olen tässä.' })) }
+const mixedPuzzle = seed => FI.buildSentencePuzzleGame({ level: 'C2', seed, pack: sparsePack })
+  .questions.map(q => q.itemId).sort().join(',')
+ok('short games retain local prompts and prefer the nearest level',
+  mixedPuzzle(5).split(',').includes('1') && !mixedPuzzle(5).split(',').includes('0'))
+ok('nearby prompts rotate by seed and replay consistently',
+  mixedPuzzle(5) === mixedPuzzle(5) && mixedPuzzle(5) !== mixedPuzzle(42))
 const gameOpts = { level: 'A1', seed: 12345, pack }
 for (const game of FI.GAMES) {
   const variant = FI.gameVariants(game)[0] ?? null

@@ -242,7 +242,8 @@
       .map(([id]) => id)
   }
   function reviewQueueIds(state, now = Date.now()) {
-    return [...new Set([...Object.keys(state?.mistakes ?? {}), ...dueReviewIds(state, now)])]
+    const sample = FI.Study.sampleIds(state, localDay(new Date(now)))
+    return [...new Set([...Object.keys(state?.mistakes ?? {}), ...dueReviewIds(state, now), ...sample])]
   }
   // A saved reading expression is due immediately. Keep it separate from
   // the dictionary lemma, which may have a different sense or schedule.
@@ -304,11 +305,12 @@
     if (!session.review) {
       const prev = state.groups[session.groupId] ?? {}
       touchGroup(state, session.groupId, {
-        status: 'in-progress',
+        status: prev.status === 'completed' ? 'completed' : 'in-progress',
         attempts: (prev.attempts ?? 0) + 1,
         bestScore: r.fullRound ? Math.max(prev.bestScore ?? 0, r.percent) : (prev.bestScore ?? 0),
         wrongIds: r.wrongIds,
       })
+      FI.Study.reward(state, session, r)
     }
     event(state, `${r.mode}_round`, {
       groupId: session.groupId,
@@ -396,8 +398,8 @@
 
   function clearMistakes(state, visibleIds = null) {
     const due = new Set(dueReviewIds(state))
-    const ids = [...new Set([...Object.keys(state.mistakes), ...due])]
-      .filter(id => !visibleIds || visibleIds.has(id))
+    const ids = reviewQueueIds(state).filter(id => !visibleIds || visibleIds.has(id))
+    if (state.startSample) state.startSample.ids = state.startSample.ids.filter(id => !ids.includes(id))
     for (const id of ids) {
       delete state.mistakes[id]
       if (due.has(id)) delete state.reviews[id]
@@ -407,7 +409,8 @@
   }
 
   function removeReviewItem(state, id) {
-    const existed = Boolean(state.mistakes?.[id] || state.reviews?.[id])
+    const existed = Boolean(state.mistakes?.[id] || state.reviews?.[id] || state.startSample?.ids.includes(id))
+    if (state.startSample) state.startSample.ids = state.startSample.ids.filter(x => x !== id)
     delete state.mistakes[id]
     if (state.reviews) delete state.reviews[id]
     if (existed) event(state, 'review_removed', { id })
@@ -525,6 +528,11 @@
     }
     if (unsafeKey(data.groups) || unsafeKey(data.mistakes)) return fail('import.err.invalid', '进度文件包含无效记录标识')
     for (const group of Object.values(data.groups)) {
+      if (group?.stars != null && (!isRecord(group.stars) ||
+          Object.entries(group.stars).some(([mode, n]) => !FI.PRACTICE_MODES.includes(mode) ||
+            !Number.isInteger(n) || n < 0 || n > 300))) {
+        return fail('import.err.invalid', '星星记录格式无效')
+      }
       if (!isRecord(group) || !['not-started', 'in-progress', 'completed'].includes(group.status) ||
           !Number.isFinite(Number(group.bestScore ?? 0)) || Number(group.bestScore ?? 0) < 0 || Number(group.bestScore ?? 0) > 100 ||
           !Number.isFinite(Number(group.attempts ?? 0)) || Number(group.attempts ?? 0) < 0 ||
@@ -597,6 +605,7 @@
       const other = winner === g ? local : g
       state.groups[id] = {
         ...winner,
+        stars: FI.Study.mergeStars(local.stars, g.stars),
         bestScore: Math.max(Number(local.bestScore ?? 0), Number(g.bestScore ?? 0)),
         attempts: Math.max(Number(local.attempts ?? 0), Number(g.attempts ?? 0)),
         completedAt: [local.completedAt, g.completedAt].filter(Boolean).sort()[0] ?? null,
@@ -608,6 +617,7 @@
       state.games[key] = local
         ? { best: Math.max(Number(local.best ?? 0), Number(rec.best ?? 0)),
             plays: Math.max(Number(local.plays ?? 0), Number(rec.plays ?? 0)),
+            reviewed: Math.max(Number(local.reviewed ?? 0), Number(rec.reviewed ?? 0)),
             lastAt: [local.lastAt, rec.lastAt].filter(Boolean).sort().pop() ?? null }
         : { ...rec }
     }
@@ -660,10 +670,10 @@
     state.streak = normalizeStreak(data.streak)
     state.eventLog = JSON.parse(JSON.stringify(Array.isArray(data.eventLog) ? data.eventLog : []))
     state.clientSeq = state.eventLog.reduce((m, e) => Math.max(m, Number(e.clientSeq ?? 0)), 0)
-    // The imported file carries display preferences too, but the level the
-    // learner is currently browsing stays local.
+    // Overwrite restores the saved starting point. A merge keeps the local one.
+    delete state.startSample
     state.preferences = FI.sanitizePrefs
-      ? FI.sanitizePrefs({ ...state.preferences, ...(data.preferences ?? {}), targetLevel: state.preferences.targetLevel })
+      ? FI.sanitizePrefs({ ...state.preferences, targetGroupId: null, ...(data.preferences ?? {}) })
       : state.preferences
     if (data.onboarded === true) state.onboarded = true
     state.session = null

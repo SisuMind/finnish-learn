@@ -64,8 +64,7 @@
   }
   FI.gameKey = function (game, variant) { return `${game}:${variant || 'main'}` }
 
-  /** Content currently stops at B1. A level with fewer than five matching
-      items falls back to the whole bank so a game is always playable. */
+  /** The picture and flashcard games use the full level when available. */
   function pool(level, pack, kind) {
     const all = kind === 'word' ? pack.words : pack.sentences
     const same = all.filter((x) => x.cefr === level)
@@ -75,6 +74,18 @@
 
   function pickIds(items, seed, n) {
     return FI.shuffle(items.map((x) => x.id), seed >>> 0).slice(0, n)
+  }
+  // Some levels have only five entries before the grammar filters. Keep
+  // eligible local items first and fill any gaps with real, usable prompts.
+  function filteredPool(level, items, seed, eligible) {
+    const local = items.filter(x => x.cefr === level && eligible(x))
+    if (local.length >= 5) return local
+    // Rotate equally close prompts instead of always taking the first A1
+    // entries in the pack. Retain all eligible items of the requested level.
+    const distance = x => Math.abs(FI.CEFR.indexOf(x.cefr) - FI.CEFR.indexOf(level))
+    const other = FI.shuffle(items.filter(x => x.cefr !== level && eligible(x)), seed)
+    other.sort((a, b) => distance(a) - distance(b))
+    return local.concat(other.slice(0, 5 - local.length))
   }
   function wordInfo(w) {
     return {
@@ -138,8 +149,10 @@
   /* ── sentence puzzle: only the 151 curated sentences are used ──── */
   FI.buildSentencePuzzleGame = function (opts) {
     const { level, seed, pack } = opts
-    const usable = pool(level, pack, 'sentence')
-      .filter((s) => { const n = s.fiText.trim().split(/\s+/).length; return n >= 3 && n <= 9 })
+    const usable = filteredPool(level, pack.sentences, seed, s => {
+      const n = s.fiText.trim().split(/\s+/).length
+      return n >= 3 && n <= 9
+    })
     const questions = pickIds(usable, seed, 5).map((id, i) => {
       const s = usable.find((x) => x.id === id)
       const chunks = s.fiText.trim().split(/\s+/)
@@ -169,7 +182,7 @@
         ...VERB_FORMS.map((f) => ({ text: String(w.verb?.[f.key] ?? ''), label: f })),
         { text: w.lemma, label: { zh: '动词原形', en: 'Infinitive' } },
       ]
-      const usable = pool(level, pack, 'word').filter((w) =>
+      const usable = filteredPool(level, pack.words, seed, w =>
         w.pos === 'verb' && VERB_FORMS.every((f) => w.verb?.[f.key]) &&
         uniqueByText(verbForms(w)).length >= 4)
       const questions = pickIds(usable, seed, 5).map((id, i) => {
@@ -196,7 +209,7 @@
     // Imported paradigms can contain '—' placeholders for unreviewed
     // cases. uniqueByText drops duplicates but a single '—' would still
     // leave too few real options, so filter those words out entirely.
-    const usable = pool(level, pack, 'word').filter((w) =>
+    const usable = filteredPool(level, pack.words, seed, w =>
       ['noun', 'adjective'].includes(w.pos) && formsOf(w).length >= 4 &&
       formsOf(w).every((f) => f.text !== '—'))
     const questions = pickIds(usable, seed, 5).map((id, i) => {

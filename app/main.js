@@ -74,7 +74,7 @@
     view: 'today', level: state.preferences.targetLevel ?? 'A1', timer: null, token: 0,
     transition: false, modal: false,
     mistakeKind: 'all', mistakeLevel: 'all', mistakeSelected: [], confirmMistakeClear: false,
-    groupCatalogLimit: 20, groupsUnfinishedOnly: false,
+    groupCatalogLimit: 20, groupsUnfinishedOnly: false, gameLevel: null,
     // Codex (图鉴): a read-only browse layer over every word in the pack. It
     // never touches practice progress, the mistake book or the fixed pipeline.
     // `shown` caps the flat (ungrouped) list; `shownBy` caps each group
@@ -99,8 +99,9 @@
     const level = itemIds.length
       ? (source(s.kind).get(itemIds[0])?.cefr ?? 'mixed')
       : 'mixed'
+    const titleKey = s.recap ? 'start.recapTitle' : 'mistake.review.group'
     return {
-      id: s.groupId, title: t('mistake.review.group'), titleEn: 'Mistake review',
+      id: s.groupId, title: FI.tr('zh', titleKey), titleEn: FI.tr('en', titleKey),
       kind: s.kind, level, itemIds, size: itemIds.length,
     }
   }
@@ -152,6 +153,8 @@
   const modeShort = (m) => FI.modeShort(m, uiLang())
   const modeDesc = (m) => FI.modeDesc(m, uiLang())
   const groupTitle = (g) => FI.groupTitle(g, uiLang())
+  // Imported titles repeat the level and number already visible in the id.
+  const groupCaption = g => groupTitle(g).replace(/ · (?:[ABC][12] )?(?:第 )?\d+(?: 组)?$/, '').replace(/^[ABC][12] /, '')
   const themeName = (v) => t(`theme.${v}`)
   const bgmName = (id) => FI.bgmName(id, uiLang())
   const bgmDesc = (id) => FI.bgmDesc(id, uiLang())
@@ -178,6 +181,41 @@
     if (result.percent >= 60) return 'near'
     return 'retry'
   }
+  const starCount = units => String(units / 100)
+  function starMeter(units) {
+    return `<span class="star-meter" aria-hidden="true">
+      ${[0, 100, 200].map(start => `<span style="--fill:${Math.min(100, Math.max(0, units - start))}%">${starSvg()}</span>`).join('')}
+    </span>`
+  }
+  function starBalance() {
+    return `<button class="star-balance" data-act="star-details">${starSvg()}<span>${th('stars.label')} <b>${starCount(FI.Study.totalStars(state))}</b></span></button>`
+  }
+  function showStarDetails() {
+    const full = Object.values(state.groups).reduce((n, g) =>
+      n + Object.values(g.stars ?? {}).filter(score => score === 300).length, 0)
+    showModal(`<h3>${th('stars.label')} · ${starCount(FI.Study.totalStars(state))}</h3>
+      <p class="pill amber">${th('stars.history', { n: full })}</p>
+      <p>${th('stars.explain')}</p><p class="tip">${th('stars.limit')}</p>
+      <div class="actions"><button class="btn primary" data-modal="cancel">${th('common.close')}</button></div>`)
+  }
+  function stageReward(r) {
+    if (r.stars == null) return ''
+    const best = state.groups[session.groupId]?.stars?.[r.mode] ?? r.stars
+    return `<div class="stage-reward">
+      ${starMeter(r.stars)}<b>${th('stars.stage', { n: starCount(r.stars) })}</b>
+      <span>${r.starGain ? th('stars.gain', { n: starCount(r.starGain) }) : th('stars.best', { n: starCount(best) })}</span>
+      ${best < 300 && r.retryIds.length ? `<small>${th('stars.gap', { n: starCount(300 - best) })}</small>` : ''}
+    </div>`
+  }
+  function groupReward() {
+    const stages = Object.values(session.rewards ?? {})
+    if (!stages.length) return ''
+    const score = stages.reduce((n, x) => n + x.score, 0)
+    const gained = stages.reduce((n, x) => n + x.gained, 0)
+    return `<div class="stage-reward group-reward">${starMeter(Math.round(score / stages.length))}
+      <b>${th('stars.group', { n: starCount(score), max: stages.length * 3 })}</b>
+      ${gained ? `<span>${th('stars.gain', { n: starCount(gained) })}</span>` : ''}</div>`
+  }
   /** Encouragement after each stage: a centred card over a dimming scrim.
       The scrim briefly takes over pointer input so attention stays on the
       card; auto-dismiss, a tap or Esc all fade both out together. */
@@ -196,11 +234,12 @@
     const s = FI.Streak.streakStats(state)
     const tier = kind === 'group' ? 'group' : celebrationTier(data.result)
     const title = kind === 'group' ? t('celebrate.group.title') : t(`celebrate.round.${tier}`)
-    const stars = tier === 'perfect' || tier === 'group' ? 3 : (tier === 'retry' ? 0 : 1)
+    const reward = kind === 'group' ? groupReward() : stageReward(data.result)
     const modeTip = kind === 'group' || tier === 'perfect' || !data.result?.mode
       ? '' : t(`celebrate.mode.${data.result.mode}`)
-    const desc = kind === 'group' && data.group
-      ? t('celebrate.group.desc', { id: data.group.id, title: groupTitle(data.group) }) : ''
+    const finished = kind === 'group' && data.group ? currentGroup(data.group) : null
+    const desc = !finished ? '' : data.group.review ? groupTitle(finished)
+      : t('celebrate.group.desc', { id: finished.id, title: groupCaption(finished) })
     const sub = kind === 'group'
       ? desc
       : (data.result?.mode ? t('celebrate.step', { mode: modeLabel(data.result.mode), i: data.step ?? 1, n: data.steps ?? 7 }) : '')
@@ -210,7 +249,7 @@
     const stepDots = kind === 'group' ? `<div class="celebrate-steps" aria-hidden="true">${'<i></i>'.repeat(data.steps ?? 7)}</div>` : ''
     celebrateRoot.innerHTML = `<div class="celebrate-wrap"><div class="celebrate ${kind} tier-${esc(tier)}" role="status" title="${esc(t('celebrate.dismiss'))}">
       ${confetti}${trophy}
-      <div class="celebrate-stars">${starSvg().repeat(stars)}</div>
+      ${reward ? `<div class="celebrate-stars">${reward}</div>` : ''}
       <h4>${esc(title)}</h4>
       ${sub ? `<p class="celebrate-sub">${esc(sub)}</p>` : ''}
       <div class="celebrate-streak">${starSvg()}<b>${th('celebrate.streakChip', { n: s.current })}</b></div>
@@ -305,7 +344,7 @@
     // or the intro; browsing another level in the list must not touch it.
     // While learning, keep the paused session untouched so Today's Continue
     // button survives level switches, imports and exports.
-    if (ui.view === 'learn') state.session = session && session.phase !== 'complete' ? session : null
+    if (ui.view === 'learn') state.session = session?.phase === 'complete' ? session.returnSession ?? null : session
     const saved = FI.Store.save(state)
     if (!saved && !storageWarningShown) {
       storageWarningShown = true
@@ -530,7 +569,15 @@
   }
 
   function buildRound(mode, scope, seed, previousOrder) {
-    const g = currentGroup()
+    let g = currentGroup()
+    // Borrow distractors for short groups and reviews. Only the original
+    // items produce questions and receive review dates.
+    if (SELECT_MODES.includes(mode) && g.itemIds.length < 4) {
+      const candidates = [...source(g.kind).values()].filter(item =>
+        item.cefr === g.level && !g.itemIds.includes(item.id))
+      const extra = FI.shuffle(candidates, seed).slice(0, 4 - g.itemIds.length)
+      g = { ...g, itemIds: [...g.itemIds, ...extra.map(x => x.id)] }
+    }
     // Every round gets its own item order. `previousOrder` stops two rounds
     // in a row from presenting the same five words in the same sequence; for
     // the first round it is the canonical order from the content pack.
@@ -591,6 +638,7 @@
     for (let k = 1; k <= 8 && previous && roundSignature(r) === previous; k++) {
       r = buildRound(mode, scope, seedFor(k), previousOrder)
     }
+    r.isRetry = isRetry
     // A new round starts with the cursor on the first blank, not wherever the
     // previous round's focus happened to be.
     lastSlot = null
@@ -604,19 +652,23 @@
     // stays fixed. The seed is persisted so pause/resume keeps the same item
     // sequence, and is never used to reorder the practice modes.
     const seed = fixedItems() ? 0 : newSeed()
+    const pipeline = FI.buildPipeline(g.kind, state.preferences.enabledModes)
     session = {
       groupId: g.id,
       level: g.level,
       kind: g.kind,
       itemIds: g.itemIds.slice(),
       seed,
-      pipeline: FI.buildPipeline(g.kind, state.preferences.enabledModes),
+      // A single pair reveals its own answer. Skip it when other modes are available.
+      pipeline: g.itemIds.length === 1 && pipeline.length > 3 ? pipeline.filter(m => m !== 'match') : pipeline,
       pipelineIndex: 0,
       phase: 'memorize',
       scopeIds: (opts.scopeIds ?? g.itemIds).slice(),
       attempt: opts.attempt ?? 1,
       retryCount: opts.retryCount ?? 0,
       review,
+      recap: Boolean(opts.recap),
+      returnSession: review ? (state.session?.review ? state.session.returnSession : state.session) : null,
       reviewCorrect: review ? [] : undefined,
       round: null, // replaced below, once `session` is fully assigned
       results: {},
@@ -638,7 +690,7 @@
     beginSession(g, opts, false)
   }
 
-  function startReview(ids) {
+  function startReview(ids, recap = false) {
     const itemIds = ids.slice(0, FI.GROUP_SIZE)
     if (!itemIds.length) return
     if (itemIds.every(id => reader.reviewEntry(id))) {
@@ -657,7 +709,7 @@
       itemIds,
       size: itemIds.length,
     }
-    beginSession(g, { scopeIds: itemIds }, true)
+    beginSession(g, { scopeIds: itemIds, recap }, true)
   }
 
   function enterMode(mode, scope, isRetry = false) {
@@ -695,7 +747,7 @@
     sfx('complete')
     const flowSteps = session.pipeline.filter((m) => m !== 'complete').length
     showCelebration('group', { group: session, isNewDay: groupDay.isNewDay, steps: flowSteps })
-    if (session.review) {
+    if (session.review && !session.recap) {
       const cleared = FI.Store.resolveMistakes(state, session.reviewCorrect ?? [], 'review')
       session.resolvedCount = cleared.length
     }
@@ -713,14 +765,14 @@
     let total, correct, wrongIds, hintIds, percent
     let extraKey = '', extraCount = 0
     if (r.mode === 'match') {
-      total = r.scopeIds.length
       correct = r.answers.length
       wrongIds = [...new Set(r.mismatches)]
       hintIds = []
-      const attempts = correct + r.mismatches.length
-      percent = attempts ? Math.round((correct / attempts) * 100) : 100
+      // Both card ids are logged for each wrong pair. Count the attempt once.
+      extraCount = r.mismatches.length / 2
+      total = correct + extraCount
+      percent = total ? Math.round((correct / total) * 100) : 0
       extraKey = 'result.mismatch'
-      extraCount = r.mismatches.length
     } else {
       total = r.answers.length
       correct = r.answers.filter((a) => a.correct).length
@@ -738,19 +790,16 @@
       total, correct, wrongIds, hintIds, retryIds, percent,
       extraKey, extraCount,
       perfect: retryIds.length === 0,
-      fullRound: r.scopeIds.length === session.itemIds.length,
+      fullRound: !r.isRetry && r.scopeIds.length === session.itemIds.length,
     }
     announce('result.score', { correct, total })
-    // A review entry is mastered only when every stage answered it correctly.
-    // One wrong answer in any mode keeps it in the mistake book.
+    // A later mode must not silently clear an earlier missed item. Only
+    // correcting the same stage can remove that miss.
     if (session.review) {
-      const mastered = new Set(session.reviewCorrect ?? [])
-      for (const a of r.answers) {
-        if (a.correct) mastered.add(a.itemId)
-        else mastered.delete(a.itemId)
-      }
-      if (r.mode === 'match') for (const id of r.mismatches ?? []) mastered.delete(id)
-      session.reviewCorrect = [...mastered]
+      session.reviewMisses ??= {}
+      session.reviewMisses[r.mode] = wrongIds
+      const pending = new Set(Object.values(session.reviewMisses).flat())
+      session.reviewCorrect = session.itemIds.filter(id => !pending.has(id))
     }
     FI.Store.recordRound(state, session, result)
     const studyDay = FI.Streak.markStudyDay(state)
@@ -960,7 +1009,7 @@
     } else {
       r.flash = { side, id, firstSide: first.side, firstId: first.id }
       r.mismatches.push(leftId, rightId)
-      announce('match.mismatch', { n: r.mismatches.length })
+      announce('match.mismatch', { n: r.mismatches.length / 2 })
       persist()
       render()
       later(() => { r.flash = null; persist(); render() }, DELAY.matchWrong)
@@ -1078,9 +1127,9 @@
       game,
       variant: variant ?? null,
       seed,
-      level: ui.level,
+      level: ui.gameLevel ?? pref().targetLevel,
       data: FI.buildGame(game, {
-        level: ui.level, seed, variant, pack,
+        level: ui.gameLevel ?? pref().targetLevel, seed, variant, pack,
         mistakeIds: Object.keys(state.mistakes),
       }),
       index: 0,
@@ -1103,6 +1152,7 @@
   }
 
   function exitGame(msg) {
+    stopTimers()
     gameSession = null
     ui.view = 'games'
     render()
@@ -1267,36 +1317,67 @@
   }
 
   function renderGames() {
-    const cards = FI.GAMES.map((game) => {
+    const level = ui.gameLevel ?? pref().targetLevel
+    const icons = { memory: 'layers', soundPic: 'headphones', sentencePuzzle: 'list', paradigm: 'refresh', flashcard: 'book' }
+    const stats = FI.GAMES.map(game => {
       const variants = FI.gameVariants(game)
-      const best = variants.length
-        ? Math.max(0, ...variants.map((v) => gameRecord(game, v).best ?? 0))
-        : (gameRecord(game, null).best ?? 0)
-      const plays = variants.length
-        ? variants.reduce((n, v) => n + (gameRecord(game, v).plays ?? 0), 0)
-        : (gameRecord(game, null).plays ?? 0)
-      const buttons = variants.length
-        ? variants.map((v) => `<button class="btn sm primary" data-act="start-game" data-game="${game}" data-variant="${v}">${th('game.start')} · ${esc(FI.gameVariantName(game, v, uiLang()))}</button>`).join('')
-        : `<button class="btn sm primary" data-act="start-game" data-game="${game}">${th('game.start')}</button>`
-      // Self-rated flashcards have no meaningful "best score": their progress
-      // is the number of cards the learner has actually reviewed.
-      const first = game === 'flashcard'
-        ? variants.reduce((n, v) => n + (gameRecord(game, v).reviewed ?? 0), 0)
-        : best
-      const firstText = game === 'flashcard'
-        ? (first ? th('game.flashcard.hub', { n: first }) : '')
-        : (first ? th('game.hub.best', { n: first }) : '')
-      const foot = [firstText, plays ? th('game.hub.played', { n: plays }) : ''].filter(Boolean).join(' · ')
-      return `<div class="gcard game-card">
-        <h4>${esc(FI.gameName(game, uiLang()))}</h4>
-        <p>${esc(FI.gameDesc(game, uiLang()))}</p>
-        <div class="gcard-foot"><small>${foot}</small></div>
-        <div class="actions">${buttons}</div>
-      </div>`
+      const records = (variants.length ? variants : [null]).map(v => gameRecord(game, v))
+      return {
+        game, variants,
+        plays: records.reduce((n, r) => n + r.plays, 0),
+        best: Math.max(...records.map(r => r.best)),
+        reviewed: records.reduce((n, r) => n + (r.reviewed ?? 0), 0),
+        lastAt: records.map(r => r.lastAt).filter(Boolean).sort().at(-1),
+      }
+    })
+    const latest = stats.map(s => s.lastAt).filter(Boolean).sort().at(-1)
+    const weak = Object.keys(state.mistakes)
+    const count = kind => weak.filter(id => source(kind).get(id)?.cefr === level).length
+    const words = count('word'), sentences = count('sentence')
+    const kind = words >= sentences ? 'word' : 'sentence'
+    const missed = Math.min(5, Math.max(words, sentences))
+    const pick = missed ? 'flashcard' : stats.reduce((a, b) => b.plays < a.plays ? b : a).game
+    const variant = missed ? kind : FI.gameVariants(pick)[0]
+    const pictures = FI.gamePool(level, pack, 'word')
+    const stack = [0, 1, 2].map(i => {
+      const word = pictures[(dayNumber() + i) % pictures.length]
+      return picture(FI.itemImage(word, 'word'), word.id, 'game-art', '')
     }).join('')
-    app.innerHTML = `<div class="wrap">
-      <div class="page-head"><h2>${th('game.hub.title')}</h2><span class="tip">${th('game.hub.desc')}</span></div>
-      <div class="group-grid">${cards}</div>
+    const cards = stats.map(({ game, variants, best, plays, reviewed, lastAt }) => {
+      const first = game === 'flashcard' ? th('game.flashcard.hub', { n: reviewed }) : th('game.hub.best', { n: best })
+      const record = plays ? first + ' · ' + th('game.hub.played', { n: plays }) : th('games.unplayed')
+      const buttons = (variants.length ? variants : [null]).map(v => {
+        const label = v ? FI.gameVariantName(game, v, uiLang()) : t('game.start')
+        return `<button class="btn sm" data-act="start-game" data-game="${game}" ${v ? `data-variant="${v}"` : ''}
+          aria-label="${esc(FI.gameName(game, uiLang()))} · ${esc(label)}">${FI.icon('play')}${esc(label)}</button>`
+      }).join('')
+      return `<article class="game-card game-${game}">
+        <div class="game-heading"><span class="game-symbol">${FI.icon(icons[game])}</span>
+          <div><small>${th('games.skill.' + game)}</small><h3>${esc(FI.gameName(game, uiLang()))}</h3></div>
+          ${latest && lastAt === latest ? `<span class="pill teal">${th('games.last')}</span>` : ''}
+        </div>
+        <p>${esc(FI.gameDesc(game, uiLang()))}</p>
+        <small class="game-record">${record}</small>
+        <div class="game-buttons">${buttons}</div>
+      </article>`
+    }).join('')
+    app.innerHTML = `<div class="wrap games-hub">
+      <div class="page-head">
+        <div><h2>${th('game.hub.title')}</h2><p>${th('game.hub.desc')}</p></div>
+        <div class="game-levels" role="group" aria-label="${th('games.level')}">
+          ${FI.CEFR.map(l => `<button class="segbtn${level === l ? ' on' : ''}" data-act="game-level" data-level="${l}" aria-pressed="${level === l}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="game-grid" role="region" aria-label="${th('games.all')}">
+        <section class="game-pick">
+          <div class="game-stack" aria-hidden="true">${stack}</div>
+          <span>${FI.icon('sparkles')}${th('games.pick')} · ${level}</span>
+          <h3>${esc(FI.gameName(pick, uiLang()))}${variant ? ' · ' + esc(FI.gameVariantName(pick, variant, uiLang())) : ''}</h3>
+          <p>${missed ? th('games.weak', { n: missed }) : th('games.new')}</p>
+          <button class="btn primary" data-act="game-suggestion" data-game="${pick}" data-variant="${variant ?? ''}">${th('games.play')}${FI.icon('arrowRight')}</button>
+        </section>
+        ${cards}
+      </div>
     </div>`
   }
 
@@ -1420,6 +1501,8 @@
   function renderGameResult(s) {
     const r = s.result
     const name = FI.gameName(s.game, uiLang())
+    const review = r.wrongIds.length
+      ? `<button class="btn" data-act="game-review">${FI.icon('refresh')}${th('games.missed')}</button>` : ''
     if (s.game === 'flashcard') {
       const known = r.correct
       const again = r.total - known
@@ -1428,7 +1511,7 @@
         <div class="flash-result"><b>${th('game.flashcard.result', { known, again })}</b>
           <p class="tip">${th('game.flashcard.hint')}</p></div>
         ${r.wrongIds.length ? `<p class="tip">${th('game.result.wrong')}</p><div class="wrong-list">${gameWrongList(r.wrongIds)}</div>` : ''}
-        <div class="actions"><button class="btn primary" data-act="game-retry">${th('game.retry')}</button>
+        <div class="actions"><button class="btn primary" data-act="game-retry">${th('game.retry')}</button>${review}
           <button class="btn" data-act="game-result-back">${th('game.result.back')}</button></div>
       </div>`
     }
@@ -1438,7 +1521,7 @@
         <div class="score-txt"><h4>${th('game.result.score', { correct: r.correct, total: r.total, percent: r.percent })}</h4>
         <p>${s.game === 'memory' ? th('game.memory.moves', { n: r.moves }) : ''}</p></div></div>
       ${r.wrongIds.length ? `<p class="tip">${th('game.result.wrong')}</p><div class="wrong-list">${gameWrongList(r.wrongIds)}</div>` : ''}
-      <div class="actions"><button class="btn primary" data-act="game-retry">${th('game.retry')}</button>
+      <div class="actions"><button class="btn primary" data-act="game-retry">${th('game.retry')}</button>${review}
         <button class="btn" data-act="game-result-back">${th('game.result.back')}</button></div>
     </div>`
   }
@@ -1457,8 +1540,11 @@
       else if (s.game === 'paradigm') body = renderParadigm(s)
       else if (s.game === 'flashcard') body = renderFlashcard(s)
       else body = renderPuzzle(s)
+      const currentId = s.data.questions?.[s.index]?.itemId
+      const currentLevel = maps.words.get(currentId)?.cefr ?? maps.sentences.get(currentId)?.cefr
+      const levelTag = currentLevel && currentLevel !== s.level ? `<span class="pill amber">${esc(currentLevel)}</span>` : ''
       const round = s.game === 'memory' ? '' : th('game.round', { pos: s.index + 1, total: gameTotal(s) })
-      stage = `<div class="stage game-stage"><div class="stage-head"><h3 id="stage-heading" tabindex="-1">${esc(name)}${esc(variant)}</h3><span class="spacer"></span>${round ? `<span class="pill">${round}</span>` : ''}</div>${body}</div>`
+      stage = `<div class="stage game-stage"><div class="stage-head"><h3 id="stage-heading" tabindex="-1">${esc(name)}${esc(variant)}</h3>${levelTag}<span class="spacer"></span>${round ? `<span class="pill">${round}</span>` : ''}</div>${body}</div>`
     }
     app.innerHTML = `${focusBar({ ...gameProgress(s), closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${stage}</div></div>`
   }
@@ -1467,10 +1553,18 @@
      One shared book for practice rounds and games. Entries can be reviewed
      in groups of five through the exact same fixed pipeline; group progress
      is never written for these virtual sessions.                        */
-  function openReviews(kind = 'all') {
+  function openReviews(kind = 'all', suggest = false) {
     ui.mistakeKind = kind
     ui.mistakeLevel = 'all'
     ui.mistakeSelected = []
+    if (suggest) {
+      const entries = mistakeEntries()
+      const sameKind = entries.filter(item => item.kind === entries[0]?.kind)
+      const batch = sameKind.slice(0, FI.GROUP_SIZE)
+      const earlier = sameKind.find(item => item.earlier)
+      if (earlier && !batch.includes(earlier)) batch[batch.length - 1] = earlier
+      ui.mistakeSelected = batch.map(item => item.id)
+    }
     ui.confirmMistakeClear = false
     ui.reviewReturn = ui.view === 'articles' ? 'articles' : 'today'
     ui.view = 'mistakes'
@@ -1480,6 +1574,7 @@
 
   function mistakeEntries() {
     const out = []
+    const earlier = new Set(FI.Study.sampleIds(state, today()))
     for (const id of FI.Store.reviewQueueIds(state)) {
       const libraryCard = reader.reviewEntry(id)
       if (libraryCard) { out.push(libraryCard); continue }
@@ -1490,6 +1585,7 @@
       const meaning = FI.itemMeaning(item, kind)
       out.push({
         id, rec, kind, item, schedule: state.reviews?.[id] ?? null,
+        earlier: earlier.has(id),
         label: FI.itemLabel(item, kind),
         meaning,
         level: item.cefr ?? 'mixed',
@@ -1498,6 +1594,7 @@
       })
     }
     out.sort((a, b) =>
+      Number(!!a.earlier) - Number(!!b.earlier) ||
       (Number(b.rec.count) || 0) - (Number(a.rec.count) || 0) ||
       String(a.schedule?.dueAt ?? '').localeCompare(String(b.schedule?.dueAt ?? '')) ||
       String(b.rec.lastWrongAt ?? '').localeCompare(String(a.rec.lastWrongAt ?? '')))
@@ -1772,19 +1869,46 @@
     }
     return ids.size
   }
-  /** The group "今日" recommends: the first unfinished word group at the
-      learner's start level, or the first group again once all are done. */
+  function startPicker(level, chosenId, id) {
+    const choices = groupIndex.groups.filter(g => g.level === level)
+    const selected = choices.find(g => g.id === chosenId) ?? choices[0]
+    if (!selected) return ''
+    const previous = groupIndex.groups.slice(0, groupIndex.groups.indexOf(selected))
+      .filter(g => (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && state.session?.groupId !== g.id)
+    return `<div class="start-picker">
+      <label for="${id}">${th('start.label')}</label>
+      <select id="${id}" aria-describedby="${id}-note">
+        ${['word', 'sentence'].map(kind => `<optgroup label="${th(kind === 'word' ? 'today.words' : 'today.sentences')}">
+          ${choices.filter(g => g.kind === kind).map(g => `<option value="${esc(g.id)}" ${selected === g ? 'selected' : ''}>
+            ${esc(g.id)} · ${esc(groupCaption(g))}</option>`).join('')}
+        </optgroup>`).join('')}
+      </select>
+      <div class="start-preview" lang="fi">${selected.itemIds.slice(0, selected.kind === 'word' ? 5 : 1).map(itemId =>
+        esc(FI.itemLabel(source(selected.kind).get(itemId), selected.kind))).join(' · ')}</div>
+      <p class="tip" id="${id}-note" aria-live="polite">${th(previous.length ? 'start.before' : 'start.first', { n: previous.length })}</p>
+    </div>`
+  }
+
+  function chooseStart(level, id) {
+    FI.Study.setStart(state, level, id)
+    ui.level = pref().targetLevel
+    ui.gameLevel = null
+    ui.groupCatalogLimit = 20
+    FI.Study.refreshSample(state, today())
+    persist()
+    SHELL?.sync()
+  }
   function todayTarget() {
-    const level = pref().targetLevel
-    const groups = groupIndex.groups.filter((g) => g.level === level && g.kind === 'word')
-    if (!groups.length) return null
-    const next = groups.find((g) => (state.groups[g.id]?.status ?? 'not-started') !== 'completed')
-    return { level, group: next ?? groups[0], allDone: !next }
+    const first = FI.Study.start(state)
+    if (!first) return null
+    const next = FI.Study.next(state)
+    return { first, group: next ?? first, allDone: !next }
   }
   function groupCard(g) {
     const p = state.groups[g.id] ?? {}
     const status = p.status ?? 'not-started'
-    const label = status === 'completed' ? t('home.card.completed')
+    const assumed = FI.Study.assumed(state, g)
+    const label = assumed ? t('start.assumed') : status === 'completed' ? t('home.card.completed')
       : status === 'in-progress' ? t('home.card.inProgress') : t('home.card.notStarted')
     // The parked session is reachable from the Today task card when it is the
     // recommended group; from the grid, Continue resumes it in place instead
@@ -1792,7 +1916,7 @@
     const parked = Boolean(state.session && Array.isArray(state.session.pipeline)
       && currentGroup(state.session)?.id === g.id)
     const button = parked ? t('home.card.continue')
-      : status === 'completed' ? t('home.card.relearn')
+      : status === 'completed' || assumed ? t('home.card.relearn')
         : status === 'in-progress' ? t('home.card.continue') : t('home.card.start')
     const items = g.itemIds.map((id) => {
       const item = source(g.kind).get(id)
@@ -1806,7 +1930,7 @@
       <h4>${esc(groupTitle(g))}</h4>
       <div class="chips">${items}</div>
       <div class="gcard-foot">
-        <small>${foot}</small>
+        <small>${foot}${p.stars ? `<span class="group-stars">${starSvg()}${starCount(FI.Study.groupStars(p))}</span>` : ''}</small>
         <button class="btn sm primary" data-act="${parked ? 'resume' : 'start-group'}" data-id="${esc(g.id)}">${button}</button>
       </div>
     </div>`
@@ -1841,8 +1965,8 @@
   /** Today's word: cycles through the target level's unlearned words, so it is
       always something new until the level is finished. */
   function todayWord() {
-    const level = pref().targetLevel ?? 'A1'
-    const learned = new Set()
+    const level = FI.Study.next(state)?.level ?? pref().targetLevel
+    const learned = new Set(groupIndex.groups.filter(g => g.kind === 'word' && FI.Study.assumed(state, g)).flatMap(g => g.itemIds))
     for (const [gid, rec] of Object.entries(state.groups)) {
       if (rec?.status !== 'completed') continue
       const g = groupById.get(gid)
@@ -1878,13 +2002,18 @@
     let task = ''
     if (target) {
       const g = target.group
-      const thumbs = g.itemIds.map((id) => {
+      const thumbs = g.kind === 'sentence'
+        ? `<div class="today-sentences"><b lang="fi">${esc(maps.sentences.get(g.itemIds[0]).fiText)}</b>
+          ${g.size > 1 ? `<small>${th('today.sentencesMore', { n: g.size - 1 })}</small>` : ''}</div>`
+        : g.itemIds.map((id) => {
         const item = maps.words.get(id)
         if (!item) return ''
         const s = item.senses[0]
         return `<div class="tword">${picture(s.image, item.id, 'tword-pic', imageAlt(s.image))}<b class="fi">${esc(item.lemma)}</b></div>`
       }).join('')
-      const paused = state.session && currentGroup(state.session)?.id === g.id
+      const parked = currentGroup(state.session)
+      const paused = parked?.id === g.id
+      const recent = groupById.get(doneToday.at(-1))
       const cta = paused ? t('today.task.continue')
         : target.allDone ? t('today.task.relearn')
           : doneToday.length ? t('today.task.next') : t('today.task.start')
@@ -1893,22 +2022,27 @@
         <div class="today-head">
           <div>
             <h2>${th('today.task.title')}</h2>
-            <p class="today-meta">${th('today.task.meta', { level: g.level, id: g.id, title: groupTitle(g) })}</p>
+            <p class="today-meta">${th('today.task.meta', { id: g.id, title: groupCaption(g) })}</p>
           </div>
           <div class="today-chips">
-            <button class="chip-pill" data-act="go-level" title="${th('today.changeLevel')}">${FI.icon('target')}<span>${th('today.level', { level: target.level })}</span></button>
-            <button class="chip-pill amber" data-act="streak">${starSvg()}<span>${th('today.streak', { n: streakInfo.current })}</span></button>
+            <button class="chip-pill" data-act="go-level" title="${th('today.changeLevel')}">${FI.icon('target')}<span>${th('start.current', { id: target.first.id })}</span></button>
+            <button class="chip-pill amber" data-act="streak">${FI.icon('flame')}<span>${th('today.streak', { n: streakInfo.current })}</span></button>
           </div>
         </div>
-        <div class="today-words">${thumbs}</div>
-        ${target.allDone ? `<p class="tip">${th('today.task.allDone', { level: target.level })}</p>` : ''}
+        <div class="${g.kind === 'word' ? 'today-words' : 'today-example'}">${thumbs}</div>
+        ${target.allDone ? `<p class="tip">${th('today.allFinished')}</p>` : ''}
         <div class="today-foot">
           <div class="today-progress">
             <b>${doneToday.length ? th('today.done', { n: doneToday.length }) : th('today.done.none')}</b>
             <div class="streak-week">${streakDots(7)}</div>
           </div>
-          <button class="btn primary lg" data-act="${act}" ${paused ? '' : `data-id="${esc(g.id)}"`}>${FI.icon('play')}<span>${esc(cta)}</span></button>
+          <div class="today-actions">
+            ${!state.session?.review && (mistakes || recent)
+              ? `<button class="btn lg" data-act="${mistakes ? 'mistakes' : 'recap'}" data-id="${esc(recent?.id)}">${FI.icon('refresh')}<span>${mistakes ? th('today.reviewDue', { n: mistakes }) : th('today.recap')}</span></button>` : ''}
+            <button class="btn primary lg" data-act="${act}" ${paused ? '' : `data-id="${esc(g.id)}"`}>${FI.icon('play')}<span>${esc(cta)}</span></button>
+          </div>
         </div>
+        ${parked && !paused ? `<button class="btn sm parked-link" data-act="resume">${th('today.resumeOther', { group: state.session.review ? groupTitle(parked) : parked.id })}</button>` : ''}
       </section>`
     }
 
@@ -1947,7 +2081,7 @@
     app.innerHTML = `<div class="wrap">
       ${state.contentMismatch ? `<div class="resume"><p>${th('home.mismatch', { from: state.contentVersion, to: pack.version })}</p></div>` : ''}
       <header class="today-hero">
-        <p class="today-date">${esc(todayDateLine())}</p>
+        <div class="today-topline"><p class="today-date">${esc(todayDateLine())}</p>${starBalance()}</div>
         <h1 class="today-greet">${th(`today.greet.${slot}`)}<span class="pill teal">${th(`today.greet.fi.${slot}`)}</span></h1>
       </header>
       ${task}
@@ -1977,13 +2111,13 @@
   function renderGroups() {
     const sentenceTotal = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'sentence').length
     const isVisible = (g) => g.level === ui.level &&
-      (!ui.groupsUnfinishedOnly || state.groups[g.id]?.status !== 'completed')
+      (!ui.groupsUnfinishedOnly || (state.groups[g.id]?.status !== 'completed' && !FI.Study.assumed(state, g)))
     const wordGroups = groupIndex.groups.filter((g) => g.kind === 'word' && isVisible(g))
     const sentenceGroups = groupIndex.groups.filter((g) => g.kind === 'sentence' && isVisible(g))
     const rank = (g) => {
       if (state.session && currentGroup(state.session)?.id === g.id) return 0
       const status = state.groups[g.id]?.status
-      return status === 'in-progress' ? 1 : status === 'completed' ? 3 : 2
+      return status === 'in-progress' ? 1 : status === 'completed' ? 3 : FI.Study.assumed(state, g) ? 4 : 2
     }
     const ordered = (list) => list
       .map((g, i) => ({ g, i }))
@@ -1993,6 +2127,7 @@
       const info = groupIndex.levels.find((x) => x.level === l)
       return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups })}</span></button>`
     }).join('')
+    const earlier = groupIndex.groups.filter(g => g.level === ui.level && FI.Study.assumed(state, g)).length
     const visibleWords = ordered(wordGroups).slice(0, ui.groupCatalogLimit)
     const visibleSentences = ordered(sentenceGroups).slice(0, ui.groupCatalogLimit)
 
@@ -2005,6 +2140,7 @@
       <p class="tip">${th('today.all.tip')}</p>
       <div class="leveltabs">${levelTabs}</div>
       <div class="group-tools">
+        ${earlier ? `<span class="pill teal">${th('start.count', { n: earlier })}</span>` : ''}
         <button class="btn sm${ui.groupsUnfinishedOnly ? ' primary' : ''}" data-act="groups-filter" aria-pressed="${ui.groupsUnfinishedOnly}">${th(ui.groupsUnfinishedOnly ? 'groups.showAll' : 'groups.showUnfinished')}</button>
         <span>${th('groups.visibleCount', { n: Math.min(ui.groupCatalogLimit, wordGroups.length) + Math.min(ui.groupCatalogLimit, sentenceGroups.length), total: wordGroups.length + sentenceGroups.length })}</span>
       </div>
@@ -2072,7 +2208,7 @@
       <div class="page-head"><h2>${th('me.title')}</h2></div>
 
       <section class="card">
-        <div class="card-title">${FI.icon('flame')}<h3>${th('me.status.title')}</h3></div>
+        <div class="card-title">${FI.icon('flame')}<h3>${th('me.status.title')}</h3>${starBalance()}</div>
         ${completed || streakInfo.total
           ? `<div class="me-stats">
               <div><span>${th('me.status.streak')}</span><b>${streakInfo.current}</b></div>
@@ -2093,6 +2229,7 @@
           return `<button class="lvcard${l === p.targetLevel ? ' on' : ''}" data-act="me-level" data-level="${l}" aria-pressed="${l === p.targetLevel}">
             <b>${l}</b><span>${th('intro.level.words', { n: info?.wordCount ?? 0 })}</span></button>`
         }).join('')}</div>
+        ${startPicker(p.targetLevel, p.targetGroupId, 'me-start-group')}
         <p class="tip">${th('me.level.desc')}</p>
       </section>
 
@@ -2258,7 +2395,8 @@
   function learnContext(g) {
     const retry = session.attempt > 1
       ? `<span class="pill amber">${th('head.retryBadge', { n: session.attempt })}</span>` : ''
-    return `<p class="focus-ctx"><span>${esc(g.level)} · ${esc(kindName(g.kind))}</span><b>${esc(g.id)} · ${esc(groupTitle(g))}</b>${retry}</p>`
+    const title = session.review ? groupTitle(g) : `${g.id} · ${groupCaption(g)}`
+    return `<p class="focus-ctx"><span>${esc(g.level)} · ${esc(kindName(g.kind))}</span><b>${esc(title)}</b>${retry}</p>`
   }
 
   /** Games count rounds, not stages: the bar shows the current round and the
@@ -2493,7 +2631,7 @@
       ${stageHead(esc(modeLabel('match')), 'match', `<span class="pill">${th('match.pill', { done: r.matched.length, total: r.scopeIds.length })}</span>`)}
       <div class="match-row">${alive('left').map((x) => tile('left', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
       <div class="match-row">${alive('right').map((x) => tile('right', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
-      ${r.mismatches.length ? `<p class="tip" style="margin-top:12px;color:var(--no-text)">${th('match.mismatch', { n: r.mismatches.length })}</p>` : ''}
+      ${r.mismatches.length ? `<p class="tip" style="margin-top:12px;color:var(--no-text)">${th('match.mismatch', { n: r.mismatches.length / 2 })}</p>` : ''}
       ${done ? `<div class="feedback ok">${th('match.done')}</div>` : ''}
     </div>`
   }
@@ -2580,6 +2718,7 @@
         <div class="score-ring" style="--pct:${r.percent}%"><i>${r.percent}%</i></div>
         <div class="score-txt"><h4>${th('result.score', { correct: r.correct, total: r.total })}${resultExtraText(r)}</h4>${r.wrongIds.length ? `<p>${th('result.mistakeNote')}</p>` : ''}</div>
       </div>
+      ${stageReward(r)}
       ${reviewIds.length ? `<p class="tip">${th('result.reviewTitle')}</p><div class="wrong-list">${listOf(reviewIds)}</div>` : ''}
       <div class="actions">
         <button class="btn primary" data-act="result-continue">${th('result.continue', { mode: nextModeLabel() })}</button>
@@ -2647,21 +2786,22 @@
   }
 
   function renderComplete(g) {
-    const next = FI.nextGroupId(groupIndex, g.id)
+    const next = session.review ? null : FI.Study.next(state, g.id)?.id
     const results = session.results ?? {}
     const grid = Object.entries(results).map(([mode, r]) =>
       `<div><span>${esc(modeShort(mode))}</span><b>${r.percent}%</b></div>`
     ).join('')
     return `<div class="stage">
-      ${stageHead(session.review ? th('mistake.review.title') : th('complete.title'), null, `<span class="pill teal">${th(session.review ? 'mistake.review.pill' : 'complete.pill')}</span>`)}
+      ${stageHead(session.recap ? th('start.recapTitle') : session.review ? th('mistake.review.title') : th('complete.title'), null, `<span class="pill teal">${th(session.review && !session.recap ? 'mistake.review.pill' : 'complete.pill')}</span>`)}
       <div class="complete-grid">${grid || `<div><span>${th('complete.grid.group')}</span><b>${th('complete.grid.done')}</b></div>`}<div><span>${th('complete.grid.retries')}</span><b>${session.retryCount}</b></div></div>
-      <p class="tip">${session.review
+      ${groupReward()}
+      <p class="tip">${session.recap ? th('start.reviewDone') : session.review
         ? th('mistake.resultTip', { n: session.resolvedCount ?? 0 })
         : th('complete.tip', { id: g.id, title: groupTitle(g) })}</p>
       <div class="actions">
-        ${next ? `<button class="btn primary" data-act="complete-next" data-id="${esc(next)}">${th('complete.next', { id: next })}</button>` : `<button class="btn primary" data-act="complete-pause">${th('complete.last')}</button>`}
+        ${!session.review && next ? `<button class="btn primary" data-act="complete-next" data-id="${esc(next)}">${th('complete.next', { id: next })}</button>` : ''}
         ${session.review ? '' : `<button class="btn ghost" data-act="share-card">${FI.icon('download')}${th('complete.share')}</button>`}
-        <button class="btn ghost" data-act="complete-pause">${th('common.backToday')}</button>
+        <button class="btn ${next ? 'ghost' : 'primary'}" data-act="complete-pause">${th('common.backToday')}</button>
       </div>
     </div>`
   }
@@ -2730,6 +2870,7 @@
 
   function render() {
     const view = ui.view
+    if (FI.Study.refreshSample(state, today())) persist()
     const focusSpec = captureFocus()
     const viewChanged = ui.renderedView !== null && ui.renderedView !== view
     // Entering practice starts at the top of the new single-page view. Without
@@ -2754,6 +2895,7 @@
     if (viewChanged) focusPageHeading(view)
     else restoreFocus(focusSpec, view)
     if (viewChanged && view === 'articles') reader.restore()
+    if (viewChanged && (view === 'today' || view === 'games')) window.scrollTo(0, 0)
     ui.renderedView = view
   }
 
@@ -2900,7 +3042,12 @@
       case 'codex-prev': case 'codex-next':
         if (el.dataset.id) openCodexDetail(el.dataset.id)
         break
-      case 'mistakes': openReviews(); break
+      case 'mistakes': openReviews('all', Boolean(el.closest('.today-actions'))); break
+      case 'recap': {
+        const g = groupById.get(el.dataset.id)
+        if (g) startReview(g.itemIds, true)
+        break
+      }
       case 'mistakes-back': ui.confirmMistakeClear = false; navigate(ui.reviewReturn ?? 'today'); break
       case 'mistake-kind': ui.mistakeKind = el.dataset.kind; ui.mistakeLevel = 'all'; ui.confirmMistakeClear = false; render(); break
       case 'mistake-level': ui.mistakeLevel = el.dataset.level; ui.confirmMistakeClear = false; render(); break
@@ -2946,6 +3093,16 @@
       case 'open-word': openCodexDetail(el.dataset.id, pack.words); break
       case 'open-text': ui.view = 'articles'; stopTimers(); reader.open(el.dataset.id); break
       case 'go-level': navigate('me'); requestAnimationFrame(() => document.getElementById('me-level')?.scrollIntoView({ block: 'center' })); break
+      case 'game-level':
+        if (FI.CEFR.includes(el.dataset.level)) ui.gameLevel = el.dataset.level
+        render()
+        break
+      case 'game-review': {
+        const ids = gameSession?.result?.wrongIds ?? []
+        if (ids.length) { gameSession = null; startReview(ids) }
+        break
+      }
+      case 'game-suggestion':
       case 'start-game': startGame(el.dataset.game, el.dataset.variant || (FI.gameVariants(el.dataset.game)[0] ?? null)); break
       case 'game-exit': exitGame(); break
       case 'game-retry': if (gameSession) startGame(gameSession.game, gameSession.variant); break
@@ -2959,6 +3116,7 @@
       case 'puzzle-check': puzzleCheck(); break
       case 'settings': navigate('me'); break
       case 'streak': showStreak(); break
+      case 'star-details': showStarDetails(); break
       case 'resume': {
         if (!state.session) break
         const g = currentGroup(state.session)
@@ -3021,8 +3179,7 @@
         break
       }
       case 'me-level':
-        setPref('targetLevel', el.dataset.level)
-        ui.level = el.dataset.level
+        if (el.dataset.level !== pref().targetLevel || !pref().targetGroupId) chooseStart(el.dataset.level)
         sfx('tap'); render()
         break
       case 'me-mode': {
@@ -3112,6 +3269,11 @@
     focusNextEmpty(i)
   })
   app.addEventListener('change', (e) => {
+    if (e.target.id === 'me-start-group') {
+      chooseStart(pref().targetLevel, e.target.value)
+      render()
+      return
+    }
     if (e.target.id === 'import-file' && e.target.files?.[0]) {
       handleImportFile(e.target.files[0]).catch(() => toast(t('toast.fileRead')))
       e.target.value = ''
@@ -3150,6 +3312,8 @@
     if (act === 'merge') state = FI.Store.merge(state, pendingImport)
     else state = FI.Store.overwrite(state, pendingImport)
     state.preferences = FI.sanitizePrefs(state.preferences)
+    ui.level = pref().targetLevel
+    ui.gameLevel = null
     applyPrefs(); persist(); closeModal(); render()
     toast(t(act === 'merge' ? 'toast.merged' : 'toast.overwritten'))
   })
@@ -3286,11 +3450,8 @@
         ui.view = 'codex'
         stopTimers(); render()
       },
-      setLevel: (level) => {
-        state.preferences = FI.sanitizePrefs({ ...state.preferences, targetLevel: level })
-        ui.level = level
-        applyPrefs(); persist()
-      },
+      startPicker,
+      setLevel: chooseStart,
       onboarded: () => { state.onboarded = true; persist() },
       tourArt,
     })

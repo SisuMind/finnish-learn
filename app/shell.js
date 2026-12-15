@@ -355,7 +355,8 @@
     const dots = Array.from({ length: TOUR_STEPS + 1 }, (_, i) =>
       `<i class="${i === step ? 'on' : ''}"></i>`).join('')
     const isLevel = step >= TOUR_STEPS
-    const art = isLevel ? `<div class="lvgrid">${levelCardsHTML()}</div>` : (hooks.tourArt?.(step) ?? '')
+    const art = isLevel ? `<div class="lvgrid">${levelCardsHTML()}</div>
+      ${hooks.startPicker(intro.level, intro.groupId, 'intro-start-group')}` : (hooks.tourArt?.(step) ?? '')
     const title = isLevel ? t('intro.level.title') : t(`intro.step${step + 1}.title`)
     const desc = isLevel ? t('intro.level.desc') : t(`intro.step${step + 1}.desc`)
     return `<div class="intro tour" role="dialog" aria-modal="true" aria-label="${esc(title)}">
@@ -395,14 +396,15 @@
   }
 
   function startTour() {
-    intro = { kind: 'tour', step: 0, level: pref().targetLevel, timer: null }
+    intro = { kind: 'tour', step: 0, level: pref().targetLevel, groupId: pref().targetGroupId, timer: null }
     paintIntro()
   }
 
   function finishIntro() {
     const level = intro?.level ?? pref().targetLevel
+    const groupId = intro?.groupId
     introClose()
-    hooks.setLevel(level)
+    hooks.setLevel(level, groupId)
     hooks.onboarded()
     hooks.navigate('today')
   }
@@ -415,12 +417,18 @@
     if (act === 'skip') { finishIntro(); return }
     if (act === 'next') { intro.step = Math.min(intro.step + 1, TOUR_STEPS); paintIntro(); return }
     if (act === 'back') { intro.step = Math.max(intro.step - 1, 0); paintIntro(); return }
-    if (act === 'level') { intro.level = el.dataset.level; paintIntro(); return }
+    if (act === 'level') {
+      if (intro.level !== el.dataset.level) intro.groupId = null
+      intro.level = el.dataset.level
+      paintIntro()
+      return
+    }
     if (act === 'start') { finishIntro(); return }
   }
 
   function onIntroKey(e) {
     if (!intro) return
+    if (e.target?.tagName === 'SELECT') return
     if (intro.kind === 'splash') {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); finishSplash() }
       return
@@ -479,6 +487,13 @@
       if (ui.open && !els.top.contains(e.target)) closePop()
     })
     els.introRoot.addEventListener('click', onIntroClick)
+    els.introRoot.addEventListener('change', e => {
+      if (intro && e.target.id === 'intro-start-group') {
+        intro.groupId = e.target.value
+        paintIntro()
+        document.getElementById('intro-start-group')?.focus({ preventScroll: true })
+      }
+    })
     document.addEventListener('keydown', (e) => {
       if (intro) { onIntroKey(e); return }
       if (!els.modalRoot.firstChild) return

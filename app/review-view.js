@@ -17,7 +17,7 @@
         : '—'
       const meta = [
         x.level, kindName(x.kind), esc(x.from),
-        x.schedule?.relearning ? th('review.again') : x.schedule?.intervalDays === 0 ? th('lib.review.new')
+        x.earlier ? th('start.sample') : x.schedule?.relearning ? th('review.again') : x.schedule?.intervalDays === 0 ? th('lib.review.new')
           : x.schedule ? th('review.dueRow', { days: x.schedule.intervalDays }) : th('mistake.needsPractice'),
         Number(x.rec.count) > 0 ? th('mistake.count', { n: x.rec.count }) : '',
         x.rec.lastWrongAt ? th('mistake.last', { d: date }) : '',

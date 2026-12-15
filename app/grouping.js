@@ -180,6 +180,7 @@
     return {
       ...p,
       targetLevel: FI.CEFR.includes(p.targetLevel) ? p.targetLevel : 'A1',
+      targetGroupId: typeof p.targetGroupId === 'string' ? p.targetGroupId : null,
       enabledModes: FI.sanitizeModes(p.enabledModes),
       meaningLang: FI.MEANING_LANGS.includes(p.meaningLang) ? p.meaningLang : 'both',
       uiLang: uiLangs.includes(p.uiLang) ? p.uiLang : 'zh',

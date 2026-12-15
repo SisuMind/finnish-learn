@@ -1,0 +1,101 @@
+/* Starting point and stage rewards. Inferred mastery is a view over the
+   catalogue, so moving the starting point never rewrites a learning record. */
+(function () {
+  const FI = window.FI
+  const groups = window.FI_DATA.groups.groups
+  const order = new Map(groups.map((g, i) => [g.id, i]))
+
+  function start(state) {
+    const { targetGroupId, targetLevel } = state.preferences
+    const chosen = groups[order.get(targetGroupId)]
+    return chosen?.level === targetLevel ? chosen : groups.find(g => g.level === targetLevel)
+  }
+  function assumed(state, g) {
+    const first = start(state)
+    return first?.id === state.preferences.targetGroupId && order.get(g.id) < order.get(first.id) &&
+      (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && state.session?.groupId !== g.id
+  }
+  function next(state, after) {
+    const first = start(state)
+    if (!first) return null
+    const from = order.get(first.id)
+    const begin = after ? Math.max(from, order.get(after) + 1) : from
+    return groups.slice(begin).find(g => state.groups[g.id]?.status !== 'completed') ?? null
+  }
+  function setStart(state, level, id) {
+    const group = groups[order.get(id)]
+    const selected = group?.level === level ? group : groups.find(g => g.level === level)
+    if (!selected) return
+    state.preferences = { ...state.preferences, targetLevel: level, targetGroupId: selected.id }
+  }
+
+  // Reserve at most one earlier group per local day. Suggestions expire
+  // tomorrow. Only an actual review creates a persistent spaced schedule.
+  function refreshSample(state, day) {
+    const first = start(state)
+    const previous = state.startSample
+    if (!first || first.id !== state.preferences.targetGroupId || !order.get(first.id)) {
+      if (!previous) return false
+      delete state.startSample
+      return true
+    }
+    if (previous?.start === first.id && previous.day === day) return false
+    const earlier = groups.slice(0, order.get(first.id)).reverse().filter(g => assumed(state, g))
+    const last = previous?.start === first.id ? earlier.findIndex(g => g.id === previous.source) : -1
+    const candidates = earlier.slice(last + 1).concat(earlier.slice(0, last + 1))
+    const unseen = id => !state.mistakes[id] && !state.reviews[id]
+    const selected = candidates.find(g => g.itemIds.some(unseen))
+    state.startSample = { start: first.id, day, source: selected?.id, ids: selected?.itemIds.filter(unseen) ?? [] }
+    return true
+  }
+  function sampleIds(state, day) {
+    const sample = state.startSample
+    if (sample?.day !== day || sample.start !== state.preferences.targetGroupId) return []
+    const source = groups[order.get(sample.source)]
+    if (!source || !assumed(state, source)) return []
+    return source.itemIds.filter(id => sample.ids.includes(id) && !state.mistakes[id] && !state.reviews[id])
+  }
+
+  // Store hundredths of a star. A replay can improve a group's best score
+  // for this mode, never add another three stars to the same slot.
+  function reward(state, session, result) {
+    if (session.review || !FI.PRACTICE_MODES.includes(result.mode) || !result.total) return
+    const group = state.groups[session.groupId]
+    const mode = result.mode
+    session.rewards ??= {}
+    let round = session.rewards[mode]
+    if (!round || !session.round?.isRetry) {
+      const initial = Math.round(300 * result.correct / result.total)
+      const missed = [...new Set(result.wrongIds)]
+      round = session.rewards[mode] = { initial, missed: missed.length, pending: missed, gained: 0 }
+    } else {
+      // A padded companion is practice only. It cannot earn a missed
+      // item's credit, or take away credit earned on a previous try.
+      const corrected = new Set(session.round.answers.filter(a => a.correct).map(a => a.itemId))
+      round.pending = round.pending.filter(id => !corrected.has(id) || result.wrongIds.includes(id))
+    }
+    round.score = round.missed
+      ? 300 - Math.round((300 - round.initial) * round.pending.length / round.missed)
+      : round.initial
+    group.stars ??= {}
+    const best = group.stars[mode] ?? 0
+    result.starGain = Math.max(0, round.score - best)
+    result.stars = round.score
+    group.stars[mode] = Math.max(best, round.score)
+    round.gained += result.starGain
+  }
+  function totalStars(state) {
+    return groups.reduce((sum, g) => sum + groupStars(state.groups[g.id]), 0)
+  }
+  function groupStars(group) {
+    return FI.PRACTICE_MODES.reduce((sum, mode) => sum + (group?.stars?.[mode] ?? 0), 0)
+  }
+  function mergeStars(a, b) {
+    const merged = {}
+    for (const mode of FI.PRACTICE_MODES) {
+      if (a?.[mode] != null || b?.[mode] != null) merged[mode] = Math.max(a?.[mode] ?? 0, b?.[mode] ?? 0)
+    }
+    return merged
+  }
+  FI.Study = { start, assumed, next, setStart, refreshSample, sampleIds, reward, totalStars, groupStars, mergeStars }
+})()

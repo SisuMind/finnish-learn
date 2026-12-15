@@ -43,6 +43,7 @@
 <script src="../app/i18n.js"></script>
 <script src="../app/icons.js"></script>
 <script src="../app/games.js"></script>
+<script src="../app/study.js"></script>
 <script src="../app/store.js"></script>
 <script src="../app/bgm.js"></script>
 <script src="../app/sfx.js"></script>
@@ -451,7 +452,18 @@
     click('[data-act="me-level"][data-level="B1"]')
     ok('me: the start level can be changed', window.FI.Store.load().preferences.targetLevel === 'B1' &&
       $('[data-act="me-level"][data-level="B1"]')?.getAttribute('aria-pressed') === 'true')
+    const chooseGroup = $('#me-start-group')
+    chooseGroup.value = 'B1-S-02'
+    chooseGroup.dispatchEvent(new Event('change', { bubbles: true }))
+    tab('today')
+    const plan = window.FI.Store.load()
+    ok('start: sentence group is the daily target', $('.today-foot [data-act="start-group"]')?.dataset.id === 'B1-S-02' &&
+      Boolean($('.today-sentences [lang="fi"]')))
+    ok('start: one earlier group enters review without claiming any stars or completed groups',
+      window.FI.Store.reviewQueueIds(plan).length === 5 && window.FI.Study.totalStars(plan) === 0 && !Object.keys(plan.groups).length)
+    tab('me')
     click('[data-act="me-level"][data-level="A1"]')
+    ok('start: the previous sample is withdrawn on reset', window.FI.Store.reviewQueueIds(window.FI.Store.load()).length === 0)
     ok('me: and changed back', window.FI.Store.load().preferences.targetLevel === 'A1')
     click('[data-act="me-preset"][data-preset="slim"]')
     ok('me: the compact preset drops find-picture', window.FI.Store.load().preferences.enabledModes.includes('findImage') === false &&
@@ -729,6 +741,8 @@
     ok('choice: saw green and red feedback', cr.green && cr.red)
     ok('choice: feedback stays colour-only for all five questions', cr.textFeedback === false)
     ok('choice result: 4/5 with one wrong', $('.score-txt h4')?.textContent.includes('4 / 5'))
+    ok('choice result: 2.4 stars for 4/5', $('.stage-reward')?.textContent.includes('2.4') &&
+      window.FI.Store.load().groups['A1-W-01'].stars.choice === 240)
     ok('encouragement: one miss uses the near tier', $('.celebrate')?.classList.contains('tier-near'))
     ok('choice result: both continue and retry available', $('[data-act="result-continue"]') && $('[data-act="result-retry"]'))
     ok('result: retry counts the real scope and the way back says 返回今日',
@@ -751,6 +765,8 @@
     const retryOrderFirst = retryScope.slice()
     cr = await driveSelect(2, () => zhToLemma($('.quiz-prompt .zh')?.textContent), '.opt', (o) => o.textContent, false)
     ok('choice retry: perfect hides retry button', $('.score-txt h4')?.textContent.includes('2 / 2') && !$('[data-act="result-retry"]'))
+    ok('choice retry: only 0.6 new stars, capped at three', $('.stage-reward')?.textContent.includes('0.6') &&
+      window.FI.Study.totalStars(window.FI.Store.load()) === 300)
     ok('encouragement: a perfect round shows three stars', $('.celebrate')?.classList.contains('tier-perfect') &&
       $$('.celebrate .celebrate-stars .star').length === 3)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -999,6 +1015,8 @@
       return good
     })())
     ok('home: stats show 1 completed', $('.stat b')?.textContent.includes('1'))
+    ok('home: review and next group are both available after completion',
+      Boolean($('.today-actions [data-act="mistakes"]')) && Boolean($('.today-actions [data-act="start-group"]')))
 
     const st = window.FI.Store.load()
     ok('store: completed group persisted', st.groups['A1-W-01']?.status === 'completed')
@@ -1254,6 +1272,10 @@
     ok('games: the tab is present', Boolean($('.shell-tabs [data-tab="games"]')))
     tab('games')
     ok('games: hub lists all five games', $$('.game-card').length === 5)
+    click('[data-act="game-level"][data-level="C2"]')
+    ok('games: game difficulty is independent from the study plan',
+      $('.game-levels .on')?.dataset.level === 'C2' && FI.Store.load().preferences.targetLevel === gameLevel)
+    click(`[data-act="game-level"][data-level="${gameLevel}"]`)
 
     click('[data-act="start-game"][data-game="memory"][data-variant="pic"]')
     ok('games/memory: ten face-down cards', $$('.memory-grid .mcard').length === 10 &&
@@ -1564,7 +1586,8 @@
       }
       break
     }
-    ok('mistakes: review finishes', Boolean($('.complete-grid')) && headIs('错词复习完成'))
+    ok('mistakes: review finishes', Boolean($('.complete-grid')) && headIs('本次复习完成'))
+    ok('review completion hides the internal group id', !$('.celebrate.group')?.textContent.includes('MISTAKE-REVIEW'))
     const afterReview = JSON.parse(localStorage.getItem('finnish-learn:v1'))
     ok('mistakes: mastered entries leave the book',
       reviewIds.every((id) => !afterReview.mistakes[id]),
