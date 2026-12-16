@@ -397,6 +397,7 @@
       their wrong answers still feed the same mistake book and event log. */
   function recordGame(state, game, variant, result) {
     state.games = state.games ?? {}
+    markStudyDay(state)
     const key = FI.gameKey(game, variant)
     const prev = state.games[key] ?? { best: 0, plays: 0, reviewed: 0, lastAt: null }
     state.games[key] = {
@@ -405,10 +406,16 @@
       reviewed: Number(prev.reviewed ?? 0) + Number(result.reviewed ?? 0),
       lastAt: new Date().toISOString(),
     }
-    for (const id of result.wrongIds ?? []) {
+    for (const id of new Set(result.wrongIds ?? [])) {
       const m = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: key }
       state.mistakes[id] = { ...m, count: m.count + 1, lastWrongAt: new Date().toISOString(), groupId: key }
       resetReviewAfterMiss(state, id)
+    }
+    if (game === 'weak') {
+      const missed = new Set(result.wrongIds)
+      const corrected = (result.correctIds ?? []).filter(id =>
+        !missed.has(id) && (state.mistakes[id] || state.reviews[id]?.relearning))
+      if (corrected.length) resolveMistakes(state, corrected, 'weak')
     }
     event(state, 'game_round', {
       game, variant: variant ?? null,

@@ -96,6 +96,53 @@
     })
   }
 
+  // Use calendar days, not 24-hour offsets. One day may contain several
+  // games, repeat completions and reviews of the same item on two devices.
+  function weekReport(state, today = FI.Streak.localDay()) {
+    const active = new Set(state.streak.days)
+    const dates = new Map()
+    let day = today
+    for (let i = 0; i < 14; i++) {
+      dates.set(day, { day, active: active.has(day), rounds: 0, games: 0, read: 0, groups: new Set(), reviews: new Set() })
+      day = FI.Streak.dayBefore(day)
+    }
+    function rowFor(value) {
+      if (typeof value !== 'string') return
+      const when = new Date(value)
+      if (Number.isFinite(when.getTime())) return dates.get(FI.Streak.localDay(when))
+    }
+    for (const at of Object.values(state.library.read)) {
+      const row = rowFor(at)
+      if (row) row.read++
+    }
+    for (const event of state.eventLog) {
+      const row = rowFor(event.createdAt)
+      if (!row) continue
+      const data = event.payload
+      if (event.type === 'game_round') { row.games++; row.rounds++ }
+      else if (event.type === 'group_completed' && order.has(data?.groupId)) row.groups.add(data.groupId)
+      else if (event.type === 'review_scheduled' && Array.isArray(data?.ids)) {
+        for (const id of data.ids) if (typeof id === 'string') row.reviews.add(id)
+      } else if (FI.PRACTICE_MODES.some(mode => event.type === mode + '_round')) row.rounds++
+    }
+    // Retain completions from older backups without a full event history.
+    for (const [id, group] of Object.entries(state.groups)) {
+      if (group.status === 'completed' && order.has(id)) rowFor(group.completedAt)?.groups.add(id)
+    }
+    const rows = [...dates.values()]
+    for (const row of rows) row.active ||= Boolean(row.read || row.rounds || row.groups.size || row.reviews.size)
+    const week = rows.slice(0, 7).reverse()
+    const count = list => list.filter(row => row.active).length
+    const sum = key => week.reduce((n, row) => n + row[key], 0)
+    const distinct = key => new Set(week.flatMap(row => [...row[key]])).size
+    const days = count(week)
+    return {
+      days, change: days - count(rows.slice(7)), groups: distinct('groups'), reviews: distinct('reviews'),
+      rounds: sum('rounds'), games: sum('games'), read: sum('read'),
+      week: week.map(row => ({ ...row, groups: row.groups.size, reviews: row.reviews.size })),
+    }
+  }
+
   // Reserve the third star for a clean round, including a corrected one.
   function starsFor(correct, total) {
     if (!total || !correct) return 0
@@ -143,5 +190,5 @@
     }
     return merged
   }
-  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, starsFor, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, starsFor, reward, totalStars, groupStars, mergeStars }
 })()

@@ -21,7 +21,13 @@
 window.FI_FAST_TEST = true
 window.FI_TEST_FIXED_ITEMS = true
 localStorage.removeItem('finnish-learn:v1')
-if (new URLSearchParams(location.search).get('mode') === 'mistakes') {
+if (new URLSearchParams(location.search).get('mode') !== 'mistakes') {
+  localStorage.setItem('finnish-learn:v1', JSON.stringify({
+    schema: 1, anonId: 'webkit-probe', clientSeq: 0,
+    mistakes: new URLSearchParams(location.search).get('mode') === 'weak' ? { kauppa: { count: 3 } } : {},
+    groups: Object.fromEntries(['A1-W-01', 'A1-W-03', 'A1-S-01'].map(id => [id, { status: 'completed' }])),
+  }))
+} else {
   localStorage.setItem('finnish-learn:v1', JSON.stringify({
     schema: 1, anonId: 'webkit-probe', clientSeq: 0,
     mistakes: {
@@ -114,6 +120,7 @@ window.Audio = class {
     `scroll=${document.documentElement.scrollWidth} inner=${window.innerWidth}`)
 
   const GAMES = {
+    weak: { game: 'weak' },
     memory: { game: 'memory', variant: 'pic' },
     memoryMeaning: { game: 'memory', variant: 'meaning' },
     soundPic: { game: 'soundPic', variant: null },
@@ -125,7 +132,7 @@ window.Audio = class {
   }
   const spec = GAMES[MODE] ?? GAMES.memory
   const selector = `[data-act="start-game"][data-game="${spec.game}"]${spec.variant ? `[data-variant="${spec.variant}"]` : ''}`
-  click(selector)
+  click(MODE === 'weak' ? '[data-act="game-suggestion"][data-game="weak"]' : selector)
   ok(`${MODE}: game stage is painted`, Boolean($('.game-stage')))
   ok(`${MODE}: no horizontal overflow`, document.documentElement.scrollWidth <= window.innerWidth + 1,
     `scroll=${document.documentElement.scrollWidth} inner=${window.innerWidth}`)
@@ -135,7 +142,15 @@ window.Audio = class {
   ok(`${MODE}: the focus bar shows a round counter`, /^\d+\/\d+$/.test($('.focus-count')?.textContent.trim() ?? ''),
     $('.focus-count')?.textContent)
 
-  if (spec.game === 'memory') {
+  if (spec.game === 'weak') {
+    const tiles = $$('.weak-tile')
+    ok('weak: one completed word can be practised alone', $('.focus-count')?.textContent.trim() === '1/1')
+    ok('weak: six accessible letter tiles', tiles.length === 6 && tiles.every(t => inView(t) && box(t).w >= 44 && box(t).h >= 44))
+    ok('weak: checking is disabled until the spelling is complete', $('[data-act="puzzle-check"]')?.disabled)
+    for (const c of 'kauppa') $$('.weak-tile').find(t => !t.disabled && t.textContent === c)?.click()
+    click('[data-act="puzzle-check"]')
+    ok('weak: feedback and continue control are visible', !!$('.feedback.ok') && inView($('[data-act="game-next"]')))
+  } else if (spec.game === 'memory') {
     const cards = $$('.memory-grid .mcard')
     ok(`${MODE}: ten cards`, cards.length === 10, `got ${cards.length}`)
     ok(`${MODE}: every card is inside the viewport`, cards.every(inView))

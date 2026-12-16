@@ -74,7 +74,7 @@
     view: 'today', level: state.preferences.targetLevel ?? 'A1', timer: null, token: 0,
     transition: false, modal: false,
     mistakeKind: 'all', mistakeLevel: 'all', mistakeSelected: [], confirmMistakeClear: false,
-    groupCatalogLimit: 20, groupsUnfinishedOnly: false, gameLevel: null,
+    groupCatalogLimit: 20, groupsUnfinishedOnly: false, gameLevel: null, weekDay: null,
     // Codex (图鉴): a read-only browse layer over every word in the pack. It
     // never touches practice progress, the mistake book or the fixed pipeline.
     // `shown` caps the flat (ungrouped) list; `shownBy` caps each group
@@ -1368,28 +1368,41 @@
   }
 
   /* ── review games ──────────────────────────────────────────
-     A separate five-round layer. It reads the same pack, preferences and
-     mistake book, but writes no group progress and cannot change the order
-     of the practice pipeline.                                            */
-  const gameTotal = (s) => s.game === 'memory' ? 5
-    : s.game === 'flashcard' ? s.data.cards.length
-      : s.data.questions.length
-  const gameKeyFor = (s) => FI.gameKey(s.game, s.variant)
+     Recompute eligibility at entry as well as in the hub. A retry and a
+     report shortcut must obey exactly the same constraints as a new game. */
+  const gameTotal = s => FI.gameSize(s.data)
   const gameRecord = (game, variant) => state.games[FI.gameKey(game, variant)] ?? { best: 0, plays: 0 }
 
-  function startGame(game, variant) {
+  function gameContext(level = ui.gameLevel, focusIds) {
+    const learned = FI.learnedPack(state, pack)
+    const levels = new Set([...learned.words, ...learned.sentences].map(item => item.cefr))
+    const target = pref().targetLevel
+    level ??= levels.has(target) ? target : FI.CEFR.find(l => levels.has(l)) ?? target
+    const weak = FI.weakWords(state, learned).filter(w => w.cefr === level && (!focusIds || focusIds.includes(w.id)))
+    const mistakeIds = weak.map(w => w.id)
+    const words = FI.gamePool(level, learned, 'word')
+    const sentences = FI.gamePool(level, learned, 'sentence')
+    const build = (game, variant, seed = 0) => FI.buildGame(game, {
+      level, seed, variant, pack: { words, sentences },
+      mistakeIds: game === 'weak' ? mistakeIds : [...mistakeIds, ...sentences.filter(s => state.mistakes[s.id]).map(s => s.id)],
+    })
+    return { level, levels, words, sentences, weak, build }
+  }
+
+  function startGame(game, variant, level, focusIds) {
+    const context = gameContext(level, focusIds)
+    const seed = fixedItems() ? 0 : newSeed()
+    const data = context.build(game, variant, seed)
+    if (!FI.gameSize(data)) { toast(t('games.empty')); return }
     stopTimers()
     ui.transition = false
-    const seed = fixedItems() ? 0 : newSeed()
+    ui.gameLevel = context.level
     gameSession = {
       game,
       variant: variant ?? null,
       seed,
-      level: ui.gameLevel ?? pref().targetLevel,
-      data: FI.buildGame(game, {
-        level: ui.gameLevel ?? pref().targetLevel, seed, variant, pack,
-        mistakeIds: Object.keys(state.mistakes),
-      }),
+      level: context.level,
+      data,
       index: 0,
       answers: [],
       feedback: null,
@@ -1398,7 +1411,6 @@
       matched: [],
       flipLock: false,
       moves: 0,
-      missIds: [],
       chunks: [],
       startedAt: Date.now(),
       result: null,
@@ -1421,7 +1433,7 @@
     const s = gameSession
     if (!autoplayOn() || !s || !['soundPic', 'flashcard'].includes(s.game) || ui.transition) return
     const q = s.game === 'flashcard' ? s.data.cards[s.index] : s.data.questions[s.index]
-    if (!q?.audioText) return
+    if (!q?.audioText || (s.game === 'flashcard' && q.kind === 'sentence' && !s.flipped)) return
     const key = `${s.game}:${s.seed}:${s.index}`
     if (s._spoken === key) return
     s._spoken = key
@@ -1430,7 +1442,11 @@
 
   function gameNext() {
     const s = gameSession
-    if (!s) return
+    if (!s || s.result) return
+    if (s.game === 'weak' || s.feedback?.correct === false) {
+      reader.stop()
+      window.scrollTo(0, 0)
+    }
     if (s.index < gameTotal(s) - 1) {
       s.index++
       s.feedback = null
@@ -1443,19 +1459,18 @@
 
   function finishGame() {
     const s = gameSession
-    if (!s) return
+    if (!s || s.result) return
     stopTimers()
-    const total = gameTotal(s)
+    // In memory, a blind miss is a move, not evidence that two words were forgotten.
+    const total = s.game === 'memory' ? s.moves : gameTotal(s)
     const correct = s.answers.filter((a) => a.correct).length
     const percent = total ? Math.round((correct / total) * 100) : 0
-    const wrongIds = [...new Set([
-      ...s.answers.filter((a) => !a.correct).map((a) => a.itemId),
-      ...s.missIds,
-    ])]
+    const wrongIds = [...new Set(s.answers.filter(a => !a.correct).map(a => a.itemId))]
     const prevBest = gameRecord(s.game, s.variant).best ?? 0
     const reviewed = s.answers.length
     const best = FI.Store.recordGame(state, s.game, s.variant, {
       total, correct, percent, wrongIds, reviewed,
+      correctIds: s.answers.filter(a => a.correct).map(a => a.itemId),
     })
     s.result = {
       total, correct, percent, wrongIds, best: best.best,
@@ -1469,7 +1484,7 @@
 
   function gamePick(idx) {
     const s = gameSession
-    if (!s || s.feedback || !['soundPic', 'paradigm'].includes(s.game)) return
+    if (!s || s.result || s.feedback || !['soundPic', 'paradigm'].includes(s.game)) return
     const q = s.data.questions[s.index]
     const opt = q.options[idx]
     if (!opt) return
@@ -1478,12 +1493,11 @@
     s.answers.push({ itemId: q.itemId, correct })
     s.feedback = { idx, correct, correctIdx }
     announce(correct ? 'answer.correct' : 'answer.incorrect', {
-      answer: q.options[correctIdx]?.label ?? q.options[correctIdx]?.text ?? q.answer ?? '',
+      answer: q.audioText ?? q.options[correctIdx]?.text ?? '',
     })
     sfx(correct ? 'correct' : 'wrong')
     if (s.game === 'soundPic') speak(q.audioText, 'normal', q.audioFile)
-    render()
-    later(gameNext, DELAY.feedback)
+    showGameAnswer(s)
   }
 
   function memoryFlip(i) {
@@ -1502,13 +1516,12 @@
       s.answers.push({ itemId: ca.id, correct: true })
       s.flips = []
       render()
-      toast(t(s.matched.length === 5 ? 'game.toast.allMatched' : 'game.toast.match'))
-      if (s.matched.length === 5) later(finishGame, DELAY.matchClear)
+      toast(t(s.matched.length === gameTotal(s) ? 'game.toast.allMatched' : 'game.toast.match'))
+      if (s.matched.length === gameTotal(s)) later(finishGame, DELAY.matchClear)
     } else {
       announce('game.toast.miss')
       s.feedback = { miss: [a, b] }
       s.flipLock = true
-      s.missIds.push(ca.id, cb.id)
       render()
       later(() => {
         s.flips = []
@@ -1527,6 +1540,7 @@
     s.flipped = true
     announce('game.flashcard.answerShown')
     render()
+    autoPlayGame()
   }
   function flashRate(known) {
     const s = gameSession
@@ -1546,93 +1560,148 @@
 
   function puzzlePick(at) {
     const s = gameSession
-    if (!s || s.game !== 'sentencePuzzle' || s.feedback || s.chunks.includes(at)) return
+    if (!s || !['weak', 'sentencePuzzle'].includes(s.game) || s.result || s.feedback || s.chunks.includes(at)) return
     s.chunks.push(at)
     announce('game.puzzle.added', { chunk: s.data.questions[s.index].chunks[at]?.text ?? '' })
     render()
   }
   function puzzleUndo() {
     const s = gameSession
-    if (!s || s.game !== 'sentencePuzzle' || s.feedback) return
+    if (!s || !['weak', 'sentencePuzzle'].includes(s.game) || s.result || s.feedback) return
     const removed = s.chunks.pop()
     announce('game.puzzle.removed', { chunk: s.data.questions[s.index].chunks[removed]?.text ?? '' })
     render()
   }
   function puzzleCheck() {
     const s = gameSession
-    if (!s || s.game !== 'sentencePuzzle' || s.feedback) return
+    if (!s || !['weak', 'sentencePuzzle'].includes(s.game) || s.result || s.feedback) return
     const q = s.data.questions[s.index]
     if (s.chunks.length !== q.chunks.length) { toast(t('game.toast.needAll')); return }
-    const built = s.chunks.map((i) => q.chunks[i].text).join(' ')
+    const built = s.chunks.map(i => q.chunks[i].text).join(s.game === 'weak' ? '' : ' ')
     const fold = (x) => String(x).replace(/\s+/g, ' ').trim().toLocaleLowerCase('fi')
-    const correct = fold(built) === fold(q.text)
+    const correct = s.game === 'weak'
+      ? FI.strictAnswer(built) === FI.strictAnswer(q.text.replace(/[ -]/g, ''))
+      : fold(built) === fold(q.text)
     announce(correct ? 'game.toast.correct' : 'answer.incorrect', { answer: q.text })
     s.answers.push({ itemId: q.itemId, correct })
     s.feedback = { correct, built, answer: q.text }
     sfx(correct ? 'correct' : 'wrong')
+    showGameAnswer(s)
+  }
+
+  function showGameAnswer(s) {
     render()
-    later(gameNext, DELAY.feedback)
+    if (s.feedback.correct && s.game !== 'weak') later(gameNext, DELAY.feedback)
+    else {
+      const next = app.querySelector('[data-act="game-next"]')
+      next?.scrollIntoView({ block: 'nearest' })
+      next?.focus({ preventScroll: true })
+    }
+  }
+
+  // Find a real group that can unlock this activity. A paused session is
+  // never replaced automatically when following a learning suggestion.
+  function gameLesson(level, game, variant) {
+    const sentence = game === 'sentencePuzzle' || variant === 'sentence'
+    const candidates = groupIndex.groups.filter(g => g.level === level &&
+      state.groups[g.id]?.status !== 'completed' && (!game || g.kind === (sentence ? 'sentence' : 'word')))
+    const next = FI.Study.next(state)
+    if (!game) return candidates.find(g => g.id === next?.id) ?? candidates[0]
+    return candidates.find(g => {
+      if (game !== 'paradigm' && game !== 'sentencePuzzle') return true
+      const items = g.itemIds.map(id => source(g.kind).get(id))
+      return FI.gameSize(FI.buildGame(game, {
+        level, variant, seed: 0, pack: sentence ? { sentences: items } : { words: items },
+      })) > 0
+    })
   }
 
   function renderGames() {
-    const level = ui.gameLevel ?? pref().targetLevel
+    const { level, levels, words, sentences, weak, build } = gameContext()
+    const head = `<div class="page-head">
+      <div><h2>${th('game.hub.title')}</h2><p>${th('game.hub.desc')}</p></div>
+      <div class="game-levels" role="group" aria-label="${th('games.level')}">
+        ${FI.CEFR.map(l => `<button class="segbtn${level === l ? ' on' : ''}${levels.has(l) ? ' ready' : ''}" data-act="game-level" data-level="${l}" aria-pressed="${level === l}">${l}
+          <span class="sr-only">${th(levels.has(l) ? 'games.ready' : 'games.locked')}</span></button>`).join('')}
+      </div>
+    </div>`
+    if (!levels.has(level)) {
+      const other = FI.CEFR.find(l => levels.has(l))
+      const lesson = gameLesson(level)
+      app.innerHTML = `<div class="wrap games-hub">${head}
+        <section class="game-empty">
+          <div class="game-emblem">${FI.icon('games')}</div>
+          <h3>${th('games.empty')}</h3>
+          <p>${th('games.completeFirst', { level })}</p>
+          <div class="actions">
+            <button class="btn primary" data-act="game-learn" data-id="${esc(lesson?.id)}">${FI.icon('book')}${th('games.learn')} · ${esc(lesson?.id)}</button>
+            ${other ? `<button class="btn" data-act="game-level" data-level="${other}">${th('games.switch', { level: other })}</button>` : ''}
+          </div>
+        </section></div>`
+      return
+    }
     const icons = { memory: 'layers', soundPic: 'headphones', sentencePuzzle: 'list', paradigm: 'refresh', flashcard: 'book' }
     const stats = FI.GAMES.map(game => {
       const variants = FI.gameVariants(game)
-      const records = (variants.length ? variants : [null]).map(v => gameRecord(game, v))
+      const choices = (variants.length ? variants : [null]).map(variant => ({
+        ...gameRecord(game, variant), game, variant, size: FI.gameSize(build(game, variant)),
+      }))
       return {
-        game, variants,
-        plays: records.reduce((n, r) => n + r.plays, 0),
-        best: Math.max(...records.map(r => r.best)),
-        reviewed: records.reduce((n, r) => n + (r.reviewed ?? 0), 0),
-        lastAt: records.map(r => r.lastAt).filter(Boolean).sort().at(-1),
+        game, choices, ready: choices.some(c => c.size > 0),
+        plays: choices.reduce((n, r) => n + r.plays, 0),
+        best: Math.max(...choices.map(r => r.best)),
+        reviewed: choices.reduce((n, r) => n + (r.reviewed ?? 0), 0),
+        lastAt: choices.map(r => r.lastAt).filter(Boolean).sort().at(-1),
       }
     })
-    const latest = stats.map(s => s.lastAt).filter(Boolean).sort().at(-1)
-    const weak = Object.keys(state.mistakes)
-    const count = kind => weak.filter(id => source(kind).get(id)?.cefr === level).length
-    const words = count('word'), sentences = count('sentence')
-    const kind = words >= sentences ? 'word' : 'sentence'
-    const missed = Math.min(5, Math.max(words, sentences))
-    const pick = missed ? 'flashcard' : stats.reduce((a, b) => b.plays < a.plays ? b : a).game
-    const variant = missed ? kind : FI.gameVariants(pick)[0]
-    const pictures = FI.gamePool(level, pack, 'word')
-    const stack = [0, 1, 2].map(i => {
-      const word = pictures[(dayNumber() + i) % pictures.length]
+    // Playable games come before learning links, especially on a narrow screen.
+    stats.sort((a, b) => Number(b.ready) - Number(a.ready))
+    const latest = stats.filter(s => s.ready).map(s => s.lastAt).filter(Boolean).sort().at(-1)
+    const playable = stats.flatMap(s => s.choices).filter(c => c.size)
+      .sort((a, b) => a.plays - b.plays || String(a.lastAt ?? '').localeCompare(String(b.lastAt ?? '')))
+    const pick = weak.length ? { game: 'weak', size: Math.min(weak.length, FI.GROUP_SIZE) }
+      : playable.find(c => c.variant === 'sentence' && sentences.some(item => state.mistakes[item.id])) ?? playable[0]
+    const pictures = weak.length ? weak : words
+    const stack = pictures.slice(0, 3).map((_, i) => {
+      const word = pictures[weak.length ? i : (dayNumber() + i) % pictures.length]
       return picture(FI.itemImage(word, 'word'), word.id, 'game-art', '')
     }).join('')
-    const cards = stats.map(({ game, variants, best, plays, reviewed, lastAt }) => {
+    const cards = stats.map(({ game, choices, ready, best, plays, reviewed, lastAt }) => {
       const first = game === 'flashcard' ? th('game.flashcard.hub', { n: reviewed }) : th('game.hub.best', { n: best })
-      const record = plays ? first + ' · ' + th('game.hub.played', { n: plays }) : th('games.unplayed')
-      const buttons = (variants.length ? variants : [null]).map(v => {
-        const label = v ? FI.gameVariantName(game, v, uiLang()) : t('game.start')
-        return `<button class="btn sm" data-act="start-game" data-game="${game}" ${v ? `data-variant="${v}"` : ''}
-          aria-label="${esc(FI.gameName(game, uiLang()))} · ${esc(label)}">${FI.icon('play')}${esc(label)}</button>`
+      const record = !ready ? th('games.locked') : plays ? first + ' · ' + th('game.hub.played', { n: plays }) : th('games.unplayed')
+      const actions = !ready && game === 'memory' ? choices.slice(0, 1) : choices
+      const buttons = actions.map(({ variant, size }) => {
+        const label = variant ? FI.gameVariantName(game, variant, uiLang()) : t('game.start')
+        const reason = variant === 'case' || variant === 'verb' ? variant : game === 'sentencePuzzle' ? 'puzzle'
+          : variant === 'sentence' ? 'sentence' : game === 'soundPic' ? 'sound' : game === 'memory' ? 'pairs' : 'word'
+        if (!size) {
+          const lesson = gameLesson(level, game, variant)
+          if (!lesson) return `<span class="game-unavailable">${esc(label)} · ${th('games.unavailable')}</span>`
+          return `<button class="btn sm game-unavailable" data-act="game-learn" data-id="${esc(lesson.id)}"
+            title="${esc(lesson.id)}">${FI.icon('book')}${th('games.need.' + reason)}</button>`
+        }
+        return `<button class="btn sm" data-act="start-game" data-game="${game}" ${variant ? `data-variant="${variant}"` : ''}
+          aria-label="${esc(FI.gameName(game, uiLang()))} · ${esc(label)} · ${size}">${FI.icon('play')}${esc(label)} · ${size}</button>`
       }).join('')
       return `<article class="game-card game-${game}">
         <div class="game-heading"><span class="game-symbol">${FI.icon(icons[game])}</span>
           <div><small>${th('games.skill.' + game)}</small><h3>${esc(FI.gameName(game, uiLang()))}</h3></div>
-          ${latest && lastAt === latest ? `<span class="pill teal">${th('games.last')}</span>` : ''}
+          ${ready && latest && lastAt === latest ? `<span class="pill teal">${th('games.last')}</span>` : ''}
         </div>
         <p>${esc(FI.gameDesc(game, uiLang()))}</p>
         <small class="game-record">${record}</small>
         <div class="game-buttons">${buttons}</div>
       </article>`
     }).join('')
-    app.innerHTML = `<div class="wrap games-hub">
-      <div class="page-head">
-        <div><h2>${th('game.hub.title')}</h2><p>${th('game.hub.desc')}</p></div>
-        <div class="game-levels" role="group" aria-label="${th('games.level')}">
-          ${FI.CEFR.map(l => `<button class="segbtn${level === l ? ' on' : ''}" data-act="game-level" data-level="${l}" aria-pressed="${level === l}">${l}</button>`).join('')}
-        </div>
-      </div>
+    app.innerHTML = `<div class="wrap games-hub">${head}
+      <p class="game-pool">${FI.icon('check')}${th('games.pool', { level, words: words.length, sentences: sentences.length })}</p>
       <div class="game-grid" role="region" aria-label="${th('games.all')}">
         <section class="game-pick">
           <div class="game-stack" aria-hidden="true">${stack}</div>
-          <span>${FI.icon('sparkles')}${th('games.pick')} · ${level}</span>
-          <h3>${esc(FI.gameName(pick, uiLang()))}${variant ? ' · ' + esc(FI.gameVariantName(pick, variant, uiLang())) : ''}</h3>
-          <p>${missed ? th('games.weak', { n: missed }) : th('games.new')}</p>
-          <button class="btn primary" data-act="game-suggestion" data-game="${pick}" data-variant="${variant ?? ''}">${th('games.play')}${FI.icon('arrowRight')}</button>
+          <span>${FI.icon(weak.length ? 'target' : 'sparkles')}${th('games.pick')} · ${level}</span>
+          <h3>${esc(FI.gameName(pick.game, uiLang()))}${pick.variant ? ' · ' + esc(FI.gameVariantName(pick.game, pick.variant, uiLang())) : ''}</h3>
+          <p>${th(weak.length ? 'games.weak' : 'games.new', { n: pick.size })}</p>
+          <button class="btn primary" data-act="game-suggestion" data-game="${pick.game}" data-variant="${pick.variant ?? ''}">${th('games.play')}${FI.icon('arrowRight')}</button>
         </section>
         ${cards}
       </div>
@@ -1655,7 +1724,7 @@
     }).join('')
     return `<div class="game-memory">
       <p class="tip">${th('game.memory.hint', { partner: th(`game.memory.partner.${s.variant}`) })}</p>
-      <div class="memory-meta"><span class="pill">${th('game.round', { pos: Math.min(s.matched.length + 1, 5), total: 5 })}</span><span class="tip">${th('game.memory.moves', { n: s.moves })}</span></div>
+      <div class="memory-meta"><span class="pill">${th('game.round', { pos: Math.min(s.matched.length + 1, gameTotal(s)), total: gameTotal(s) })}</span><span class="tip">${th('game.memory.moves', { n: s.moves })}</span></div>
       <div class="memory-grid">${cards}</div>
     </div>`
   }
@@ -1669,7 +1738,7 @@
         <span class="num">${i + 1}</span>
         ${picture(o.image, `${s.seed}:${s.index}:${i}`, 'optcard-pic')}
         ${meaningOption(o.zh, o.en)}
-        ${fb && fb.correctIdx === i ? `<b class="optcard-label">${esc(q.options[fb.correctIdx].id)}</b>` : ''}
+        ${fb && fb.correctIdx === i ? `<b class="optcard-label">${esc(q.audioText)}</b>` : ''}
       </button>`
     }).join('')
     return `<div class="game-quiz">
@@ -1716,6 +1785,41 @@
     </div>`
   }
 
+  function gameNextButton(s) {
+    return `<div class="actions"><button class="btn primary" data-act="game-next">${th(s.index + 1 === gameTotal(s) ? 'game.results' : 'letters.next')}${FI.icon('arrowRight')}</button></div>`
+  }
+
+  function renderWeak(s) {
+    const q = s.data.questions[s.index]
+    const count = state.mistakes[q.itemId]?.count ?? 0
+    let slot = 0
+    const typed = FI.lettersOf(q.text).map(letter => {
+      if (/[ -]/.test(letter)) return esc(letter)
+      const typedLetter = q.chunks[s.chunks[slot++]]?.text ?? ''
+      const mark = !s.feedback ? '' : FI.strictAnswer(typedLetter) === FI.strictAnswer(letter) ? 'right' : 'wrong'
+      return `<i class="${mark}">${esc(typedLetter)}</i>`
+    }).join('')
+    const tiles = q.chunks.map(({ text }, i) => {
+      const used = s.chunks.includes(i)
+      return `<button class="btn weak-tile" data-act="puzzle-pick" data-i="${i}" ${used ? 'disabled' : ''} lang="fi">${esc(text)}</button>`
+    }).join('')
+    const fb = s.feedback
+    return `<div class="weak-drill">
+      <div class="weak-question">
+        ${picture(q.image, q.itemId, 'weak-pic', '')}
+        <div><p class="tip">${th('weak.hint')}${count ? ' · ' + th('mistake.count', { n: count }) : ''}</p>
+          <div class="gloss-box">${meaningLines(q.zh, q.en)}</div>
+          ${replayButton(q, 'sm')}</div>
+      </div>
+      <div class="weak-answer" lang="fi">${typed}</div>
+      ${fb ? `<div class="feedback ${fb.correct ? 'ok' : 'no'}">${th(fb.correct ? 'game.toast.correct' : 'game.answer.label')} · <b lang="fi">${esc(q.text)}</b></div>
+        ${gameNextButton(s)}` :
+        `<div class="weak-tiles">${tiles}</div>
+        <div class="actions"><button class="btn" data-act="puzzle-undo" ${s.chunks.length ? '' : 'disabled'}>${th('game.puzzle.undo')}</button>
+          <button class="btn primary" data-act="puzzle-check" ${s.chunks.length !== q.chunks.length ? 'disabled' : ''}>${th('weak.check')}</button></div>`}
+    </div>`
+  }
+
   function renderFlashcard(s) {
     const card = s.data.cards[s.index]
     const knownMistake = new Set(Object.keys(state.mistakes)).has(card.itemId)
@@ -1734,10 +1838,11 @@
         <div class="flash-face front${s.flipped ? '' : ' active'}" aria-hidden="${s.flipped ? 'true' : 'false'}" ${s.flipped ? 'inert' : ''}>
           ${front}
           <div class="flash-actions"><button class="btn primary" data-act="flash-flip">${th('game.flashcard.flip')}</button>
-            ${replayButton(card, 'sm ghost')}</div>
+            ${card.kind === 'sentence' ? '' : replayButton(card, 'sm ghost')}</div>
         </div>
         <div class="flash-face back${s.flipped ? ' active' : ''}" aria-hidden="${s.flipped ? 'false' : 'true'}" ${s.flipped ? '' : 'inert'}>
           <span class="tip">${th('game.flashcard.answer')}</span>${back}
+          ${card.kind === 'sentence' ? replayButton(card, 'sm ghost') : ''}
           <div class="actions"><button class="btn" data-act="flash-rate" data-known="0">${th('game.flashcard.again')}</button>
             <button class="btn primary" data-act="flash-rate" data-known="1">${th('game.flashcard.known')}</button></div>
         </div>
@@ -1761,6 +1866,20 @@
     const name = FI.gameName(s.game, uiLang())
     const review = r.wrongIds.length
       ? `<button class="btn" data-act="game-review">${FI.icon('refresh')}${th('games.missed')}</button>` : ''
+    if (s.game === 'weak') {
+      const remain = gameContext(s.level).weak.length
+      return `<div class="stage">
+        <div class="stage-head"><h3>${th('game.result.title', { name })}</h3></div>
+        <div class="score"><div class="score-ring" style="--pct:${r.percent}%"><i>${r.percent}%</i></div>
+          <div class="score-txt"><h4>${th(r.correct ? 'weak.scheduled' : 'weak.encourage', { n: r.correct })}</h4>
+          <p>${th(remain ? 'weak.left' : 'weak.clear', { level: s.level, n: remain })}</p></div></div>
+        ${r.wrongIds.length ? `<div class="wrong-list">${gameWrongList(r.wrongIds)}</div>` : ''}
+        <div class="actions">
+          ${remain ? `<button class="btn primary" data-act="${r.wrongIds.length ? 'game-review' : 'game-retry'}">${th(r.wrongIds.length ? 'weak.retry' : 'weak.more')}</button>` : ''}
+          <button class="btn${remain ? '' : ' primary'}" data-act="game-result-back">${th('game.result.back')}</button>
+          <button class="btn" data-act="week-report">${th('week.title')}</button>
+        </div></div>`
+    }
     if (s.game === 'flashcard') {
       const known = r.correct
       const again = r.total - known
@@ -1793,16 +1912,22 @@
       const name = FI.gameName(s.game, uiLang())
       const variant = s.variant ? ` · ${FI.gameVariantName(s.game, s.variant, uiLang())}` : ''
       let body
-      if (s.game === 'memory') body = renderMemory(s)
+      if (s.game === 'weak') body = renderWeak(s)
+      else if (s.game === 'memory') body = renderMemory(s)
       else if (s.game === 'soundPic') body = renderSoundPic(s)
       else if (s.game === 'paradigm') body = renderParadigm(s)
       else if (s.game === 'flashcard') body = renderFlashcard(s)
       else body = renderPuzzle(s)
-      const currentId = s.data.questions?.[s.index]?.itemId
-      const currentLevel = maps.words.get(currentId)?.cefr ?? maps.sentences.get(currentId)?.cefr
-      const levelTag = currentLevel && currentLevel !== s.level ? `<span class="pill amber">${esc(currentLevel)}</span>` : ''
+      if (s.game !== 'weak' && s.feedback?.correct === false) {
+        const q = s.data.questions[s.index]
+        const answer = q.audioText ?? q.options?.[s.feedback.correctIdx]?.text ?? q.text
+        body += `<div class="game-correction">
+          ${s.game === 'sentencePuzzle' ? '' : `<span>${th('game.answer.label')} · <b lang="fi">${esc(answer)}</b></span>`}
+          ${gameNextButton(s)}
+        </div>`
+      }
       const round = s.game === 'memory' ? '' : th('game.round', { pos: s.index + 1, total: gameTotal(s) })
-      stage = `<div class="stage game-stage"><div class="stage-head"><h3 id="stage-heading" tabindex="-1">${esc(name)}${esc(variant)}</h3>${levelTag}<span class="spacer"></span>${round ? `<span class="pill">${round}</span>` : ''}</div>${body}</div>`
+      stage = `<div class="stage game-stage"><div class="stage-head"><h3 id="stage-heading" tabindex="-1">${esc(name)}${esc(variant)}</h3><span class="spacer"></span>${round ? `<span class="pill">${round}</span>` : ''}</div>${body}</div>`
     }
     app.innerHTML = `${focusBar({ ...gameProgress(s), closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${stage}</div></div>`
   }
@@ -2351,6 +2476,10 @@
         <button class="stat stat-btn" data-act="mistakes" title="${th('mistake.entry.title')}"><span>${th('today.stat.mistakes')}</span><b>${mistakes}<small>${th(mistakes === 1 ? 'home.stat.one' : 'home.stat.unit')}</small></b></button>
       </div>
 
+      <button class="week-link" data-act="week-report">
+        ${FI.icon('calendar')}<b>${th('week.title')}</b>
+        <span>${th('week.activity', { n: FI.Study.weekReport(state).days })}</span>${FI.icon('right')}
+      </button>
       ${wordCard}
       ${readCard}
 
@@ -2439,6 +2568,44 @@
       </button>`).join('')}</div>`
   }
 
+  function weekPanel() {
+    const report = FI.Study.weekReport(state)
+    const { week, days, change } = report
+    const selected = week.find(row => row.day === ui.weekDay)
+    const stats = selected ?? report
+    const max = Math.max(1, ...week.map(row => row.rounds))
+    const format = new Intl.DateTimeFormat(uiLang() === 'en' ? 'en-GB' : 'zh-CN', { month: 'short', day: 'numeric' })
+    const date = day => format.format(new Date(day + 'T12:00:00'))
+    const weak = FI.weakWords(state, FI.learnedPack(state, pack))
+    const level = weak[0]?.cefr
+    const size = Math.min(FI.GROUP_SIZE, weak.filter(w => w.cefr === level).length)
+    const range = `${date(week[0].day)} – ${date(week.at(-1).day)}`
+    return `<section class="card week-panel" id="week-panel" aria-labelledby="week-title">
+      <div class="card-title">${FI.icon('calendar')}<h3 id="week-title" tabindex="-1">${th('week.title')}</h3><small>${esc(range)}</small></div>
+      <div class="week-top"><b>${th('week.activity', { n: days })}</b>
+        <span>${th(!days ? 'week.begin' : change > 0 ? 'week.more' : change < 0 ? 'week.less' : 'week.same', { n: Math.abs(change) })}</span>
+      </div>
+      <div class="week-chart" role="group" aria-label="${th('week.chart')}">
+        ${week.map(row => `<button data-act="week-day" data-id="${row.day}" aria-pressed="${row === selected}"
+          class="${row.active ? 'active' : ''}" aria-label="${esc(date(row.day))} · ${th(row.active ? 'week.active' : 'week.rest')} · ${th('week.rounds', { n: row.rounds })}">
+          <b>${row.rounds}</b><span class="week-bar">${row.rounds ? `<i style="height:${100 * row.rounds / max}%"></i>` : ''}</span>
+          <small>${row.day === today() ? th('week.today') : Number(row.day.slice(-2))}</small>
+        </button>`).join('')}
+      </div>
+      <p class="tip">${th('week.chart')}</p>
+      <div class="week-summary" aria-live="polite">
+        <div class="week-range"><b>${selected ? esc(date(selected.day)) : th('week.total')}</b>
+          ${selected ? `<button class="btn sm ghost" data-act="week-day">${th('week.reset')}</button>` : ''}</div>
+        <div class="week-data">${['groups','reviews','games','read'].map(key =>
+          `<div><span>${th('week.' + key)}</span><b>${stats[key]}</b></div>`).join('')}</div>
+      </div>
+      <div class="week-action">
+        ${size ? `<button class="btn primary" data-act="weak-start" data-level="${level}">${FI.icon('target')}${th('week.drill', { level, n: size })}</button>`
+          : `<button class="btn" data-act="go-today">${th('common.backToday')}${FI.icon('right')}</button>`}
+      </div>
+    </section>`
+  }
+
   function renderMe() {
     const p = pref()
     const streakInfo = FI.Streak.streakStats(state)
@@ -2490,6 +2657,8 @@
         <div class="card-title tight"><h3>${th('me.progress.title')}</h3></div>
         ${progressByLevel()}
       </section>
+
+      ${weekPanel()}
 
       <section class="card" id="me-goal">
         <div class="card-title">${FI.icon('calendar')}<h3>${th('goal.title')}</h3></div>
@@ -3378,6 +3547,17 @@
       case 'go-today': ui.view = 'today'; stopTimers(); render(); break
       case 'open-word': openCodexDetail(el.dataset.id, pack.words); break
       case 'open-text': ui.view = 'articles'; stopTimers(); reader.open(el.dataset.id); break
+      case 'week-day':
+        ui.weekDay = el.dataset.id && el.dataset.id !== ui.weekDay ? el.dataset.id : null
+        render()
+        if (!el.dataset.id) document.getElementById('week-title')?.focus({ preventScroll: true })
+        break
+      case 'week-report':
+        ui.weekDay = null
+        navigate('me')
+        document.getElementById('week-title')?.focus({ preventScroll: true })
+        document.getElementById('week-panel')?.scrollIntoView({ block: 'center' })
+        break
       case 'go-level':
       case 'go-goal': {
         navigate('me')
@@ -3386,15 +3566,25 @@
         section?.scrollIntoView({ block: 'center' })
         break
       }
+      case 'game-learn':
+        if (state.session?.groupId === el.dataset.id) resumeSession()
+        else if (state.session) {
+          navigate('today')
+          toast(t('games.paused'))
+        } else startGroup(el.dataset.id)
+        break
       case 'game-level':
         if (FI.CEFR.includes(el.dataset.level)) ui.gameLevel = el.dataset.level
         render()
         break
       case 'game-review': {
         const ids = gameSession?.result?.wrongIds ?? []
-        if (ids.length) { gameSession = null; startReview(ids) }
+        if (ids.length && ids.every(id => maps.words.has(id))) startGame('weak', null, gameSession.level, ids)
+        else if (ids.length) { gameSession = null; startReview(ids) }
         break
       }
+      case 'weak-start': startGame('weak', null, el.dataset.level); break
+      case 'game-next': if (gameSession?.feedback) gameNext(); break
       case 'game-suggestion':
       case 'start-game': startGame(el.dataset.game, el.dataset.variant || (FI.gameVariants(el.dataset.game)[0] ?? null)); break
       case 'game-exit': exitGame(); break
@@ -3648,6 +3838,18 @@
     }
     if (ui.view === 'gameplay' && gameSession) {
       if (e.key === 'Escape') { exitGame(); return }
+      if (gameSession.game === 'weak' && !gameSession.result && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing) {
+        const s = gameSession
+        const q = s.data.questions[s.index]
+        if (e.key === 'Backspace') { e.preventDefault(); puzzleUndo() }
+        else if (e.key === 'Enter' && !e.repeat && !s.feedback && s.chunks.length === q.chunks.length) {
+          e.preventDefault(); puzzleCheck()
+        } else if (/^\p{L}$/u.test(e.key)) {
+          const i = q.chunks.findIndex((c, i) => !s.chunks.includes(i) && FI.strictAnswer(c.text) === FI.strictAnswer(e.key))
+          if (i >= 0) { e.preventDefault(); puzzlePick(i) }
+        }
+        return
+      }
       if (/^[1-4]$/.test(e.key) && ['soundPic', 'paradigm'].includes(gameSession.game)) {
         gamePick(Number(e.key) - 1)
       }

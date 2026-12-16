@@ -353,6 +353,25 @@
       return ids.some((x) => x === 'B1-S-01') && ids.some((x) => x?.startsWith('B1-W-')) && kept
     })())
 
+    tab('games')
+    ok('games: a fresh profile shows a learning action without playable content',
+      Boolean($('.game-empty [data-act="game-learn"]')) && !$('.game-card') && !$('[data-act="start-game"]'))
+    click('[data-act="game-learn"]')
+    ok('games: empty state opens the real next group', FI.Store.load().session?.groupId === 'A1-W-01')
+    click('[data-act="focus-close"]')
+    tab('games')
+    ok('games: a paused group does not bypass the completion requirement', !!$('.game-empty'))
+    click('[data-act="game-learn"]')
+    click('[data-act="focus-close"]')
+    clearSession()
+    tab('today')
+    click('[data-act="week-report"]')
+    ok('weekly report: fresh learner has seven dates and no completed groups',
+      $$('.week-chart button').length === 7 && $('.week-data b')?.textContent === '0')
+    click('.week-chart button')
+    ok('weekly report: drill into a date and return to the full week',
+      $('.week-chart [aria-pressed="true"]') && click('.week-range button') && !$('.week-chart [aria-pressed="true"]'))
+
     /* ── 文库: shelf → contents → reading ───────────────────── */
     tab('articles')
     ok('library: the tab is labelled 文库', $('.shell-tabs .tab.active')?.textContent.trim() === '文库')
@@ -1482,9 +1501,25 @@
     // real shuffling. Games use the same hook, so restore it for deterministic
     // answer lookups below.
     window.FI_TEST_FIXED_ITEMS = true
-    const gameLevel = JSON.parse(localStorage.getItem('finnish-learn:v1')).preferences.targetLevel
+    const gameLevel = FI.Store.load().preferences.targetLevel
+    tab('games')
+    ok('games: completing just a word group unlocks no unlearned sentences',
+      !!$('[data-act="start-game"][data-game="memory"]') &&
+      !$('[data-act="start-game"][data-game="sentencePuzzle"]') &&
+      !$('[data-act="start-game"][data-variant="sentence"]'))
+    // Bring in two more completed groups through the real backup workflow.
+    tab('me')
+    const fixture = FI.Store.load()
+    for (const groupId of ['A1-W-03', 'A1-S-01']) fixture.groups[groupId] = { status: 'completed' }
+    const backup = await FI.Store.buildExport(fixture)
+    const importBox = $('#import-file')
+    Object.defineProperty(importBox, 'files', { value: [new File([backup.text], 'learned.json')] })
+    importBox.dispatchEvent(new Event('change', { bubbles: true }))
+    for (let i = 0; i < 40 && !$('[data-modal="merge"]'); i++) await wait(TICK)
+    click('[data-modal="merge"]')
+    const playedPack = FI.learnedPack(FI.Store.load(), pack)
     const gameBuild = (game, variant) => FI.buildGame(game, {
-      level: gameLevel, seed: 0, variant: variant ?? null, pack: window.FI_DATA.pack,
+      level: gameLevel, seed: 0, variant: variant ?? null, pack: playedPack,
     })
     const groupsBeforeGames = JSON.stringify(JSON.parse(localStorage.getItem('finnish-learn:v1')).groups)
     ok('games: the tab is present', Boolean($('.shell-tabs [data-tab="games"]')))
@@ -1493,6 +1528,8 @@
     click('[data-act="game-level"][data-level="C2"]')
     ok('games: game difficulty is independent from the study plan',
       $('.game-levels .on')?.dataset.level === 'C2' && FI.Store.load().preferences.targetLevel === gameLevel)
+    ok('games: no borrowing from A1 after selecting an unlearned level',
+      !!$('.game-empty') && !$('.game-pick') && !$('.game-art') && !$('[data-act="start-game"]'))
     click(`[data-act="game-level"][data-level="${gameLevel}"]`)
 
     click('[data-act="start-game"][data-game="memory"][data-variant="pic"]')
@@ -1529,6 +1566,9 @@
       $$('.optcard.wrong').length === 1 && $$('.optcard.correct').length === 1,
       `wrong=${$$('.optcard.wrong').length} correct=${$$('.optcard.correct').length}`)
     await wait(TICK * 2)
+    ok('games: a wrong answer stays visible until the learner continues',
+      !!$('.game-correction b') && !!$('.optcard.wrong'))
+    click('[data-act="game-next"]')
     for (let round = 1; round < 5; round++) {
       const q = soundQs[round]
       const correct = q.options.findIndex((o) => o.id === q.itemId)
@@ -1594,11 +1634,17 @@
       $('.flash-result')?.textContent.includes('再看看') && $('.score-ring') === null)
     click('[data-act="game-result-back"]')
 
+    const speechCount = () => window.__ttsCalls.length + window.__audioCalls.length
+    const beforeSentence = speechCount()
     click('[data-act="start-game"][data-game="flashcard"][data-variant="sentence"]')
+    ok('games/flashcard: no automatic audio spoiler on sentence fronts',
+      speechCount() === beforeSentence && !$('.flash-face.front [data-act="speak"]'))
     ok('games/flashcard/sentence: meaning is on the front', Boolean($('.flash-prompt')) &&
       !$('.flash-face.back.active'))
     click('[data-act="flash-flip"]')
     ok('games/flashcard/sentence: Finnish sentence is on the back', Boolean($('.flash-sentence')))
+    ok('games/flashcard: flipping the sentence enables playback',
+      speechCount() > beforeSentence && Boolean($('.flash-face.back [data-act="speak"]')))
     for (let round = 0; round < 5; round++) {
       const id = $('.flash-card')?.dataset.itemId
       ok(`games/flashcard/sentence: round ${round + 1} has a card`, Boolean(id))
@@ -1815,6 +1861,57 @@
     ok('mistakes: review writes no group progress', !afterReview.groups['MISTAKE-REVIEW'])
     ok('mistakes: mastery is recorded as an event',
       afterReview.eventLog.some((e) => e.type === 'mistake_resolved'))
+
+    click('[data-act="complete-pause"]')
+    tab('games')
+    const priorMistakes = JSON.stringify(FI.Store.load().mistakes)
+    click('[data-act="start-game"][data-game="memory"][data-variant="meaning"]')
+    const pairs = [...new Set($$('.mcard').map(c => c.dataset.id))]
+    const flipPair = id => $$('.mcard').find(c => c.dataset.id === id && !c.classList.contains('up')).click()
+    flipPair(pairs[0])
+    flipPair(pairs[1])
+    await wait(TICK * 2)
+    for (const id of pairs) { flipPair(id); flipPair(id) }
+    await wait(TICK * 2)
+    ok('memory: a blind mismatch lowers accuracy but does not label either word weak',
+      $('.score-ring i')?.textContent === '83%' && JSON.stringify(FI.Store.load().mistakes) === priorMistakes)
+    click('[data-act="game-result-back"]')
+
+    click('[data-act="start-game"][data-game="flashcard"][data-variant="word"]')
+    const singleWeakId = $('.flash-card').dataset.itemId
+    for (let i = 0; i < 5; i++) {
+      click('[data-act="flash-flip"]')
+      click(`[data-act="flash-rate"][data-known="${i === 0 ? 0 : 1}"]`)
+    }
+    click('[data-act="game-review"]')
+    ok('weak spelling: a single word is never padded with unfamiliar items',
+      $('.focus-count')?.textContent.trim() === '1/1' && !!$('.weak-drill') && $('[data-act="puzzle-check"]').disabled)
+    const spell = letters => {
+      for (const letter of letters) $$('.weak-tile').find(b => !b.disabled && b.textContent === letter).click()
+      click('[data-act="puzzle-check"]')
+    }
+    const correctLetters = Array.from(wordById(singleWeakId).lemma.replace(/[ -]/g, ''))
+    click('.weak-tile')
+    click('[data-act="puzzle-undo"]')
+    ok('weak spelling: undo restores the chosen tile', !$('.weak-tile:disabled'))
+    const wrongLetters = correctLetters.slice()
+    wrongLetters.push(wrongLetters.shift())
+    spell(wrongLetters)
+    ok('weak spelling: feedback marks incorrect positions and reveals the answer',
+      !!$('.weak-answer .wrong') && $('.feedback.no')?.textContent.includes(wordById(singleWeakId).lemma))
+    click('[data-act="game-next"]')
+    ok('weak spelling: missed terms stay outstanding', !!FI.Store.load().mistakes[singleWeakId])
+    click('[data-act="game-review"]')
+    spell(correctLetters)
+    click('[data-act="game-next"]')
+    const afterWeak = FI.Store.load()
+    ok('weak spelling: successful retry schedules the item and leaves formal progress untouched',
+      !afterWeak.mistakes[singleWeakId] && afterWeak.reviews[singleWeakId].intervalDays === 1 &&
+      JSON.stringify(afterWeak.groups) === groupsBeforeGames && !$('.wrong-list'))
+    click('[data-act="week-report"]')
+    ok('weekly report: a finished drill counts once, even after rerender',
+      !!$('#week-panel') && Number($$('.week-data b')[2].textContent) === afterWeak.eventLog.filter(e => e.type === 'game_round').length)
+
   } catch (err) {
     out.push('FAIL exception :: ' + (err && err.stack ? err.stack : String(err)))
   }

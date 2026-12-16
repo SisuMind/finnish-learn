@@ -1,17 +1,19 @@
-/* Review games. Pure, deterministic question builders — no DOM and no state.
-   Every game serves exactly five rounds and every answer pool has four
-   options, matching the main practice flow. Loaded after grouping.js / i18n.js
-   and before store.js / main.js so both the domain tests and the browser get
-   the same builders. */
+/* Games take a pack restricted to completed groups by the caller. Builders
+   stay within one level, even for distractors. A short round is valid. */
 (function () {
   const FI = (window.FI = window.FI || {})
 
   FI.GAMES = ['memory', 'soundPic', 'sentencePuzzle', 'paradigm', 'flashcard']
 
   FI.GAME_META = {
+    weak: {
+      zh: { name: '薄弱词专项', desc: '看释义拼写易错词，答对后安排下次复习' },
+      en: { name: 'Tricky words', desc: 'Spell words you missed to schedule their next review' },
+      variants: [],
+    },
     memory: {
-      zh: { name: '记忆翻牌', desc: '五组词卡翻面配对，词与图或释义一一对应' },
-      en: { name: 'Memory match', desc: 'Flip five pairs: word with picture or meaning' },
+      zh: { name: '记忆翻牌', desc: '翻开词卡，找到对应的图片或释义' },
+      en: { name: 'Memory match', desc: 'Match each word to its picture or meaning' },
       variants: ['pic', 'meaning'],
     },
     soundPic: {
@@ -64,28 +66,31 @@
   }
   FI.gameKey = function (game, variant) { return `${game}:${variant || 'main'}` }
 
-  /** The picture and flashcard games use the full level when available. */
-  function pool(level, pack, kind) {
-    const all = kind === 'word' ? pack.words : pack.sentences
-    const same = all.filter((x) => x.cefr === level)
-    return same.length >= 5 ? same : all
+  FI.learnedPack = function (state, pack) {
+    const learned = { word: new Set(), sentence: new Set() }
+    for (const g of window.FI_DATA.groups.groups) {
+      if (state.groups[g.id]?.status === 'completed') {
+        for (const id of g.itemIds) learned[g.kind].add(id)
+      }
+    }
+    return {
+      words: pack.words.filter(w => learned.word.has(w.id)),
+      sentences: pack.sentences.filter(s => learned.sentence.has(s.id)),
+    }
   }
-  FI.gamePool = function (level, pack, kind) { return pool(level, pack, kind) }
+  function pool(level, pack, kind) {
+    return (kind === 'word' ? pack.words : pack.sentences).filter(x => x.cefr === level)
+  }
+  FI.gamePool = pool
+  FI.gameSize = data => data.items?.length ?? data.cards?.length ?? data.questions.length
 
   function pickIds(items, seed, n) {
     return FI.shuffle(items.map((x) => x.id), seed >>> 0).slice(0, n)
   }
-  // Some levels have only five entries before the grammar filters. Keep
-  // eligible local items first and fill any gaps with real, usable prompts.
-  function filteredPool(level, items, seed, eligible) {
-    const local = items.filter(x => x.cefr === level && eligible(x))
-    if (local.length >= 5) return local
-    // Rotate equally close prompts instead of always taking the first A1
-    // entries in the pack. Retain all eligible items of the requested level.
-    const distance = x => Math.abs(FI.CEFR.indexOf(x.cefr) - FI.CEFR.indexOf(level))
-    const other = FI.shuffle(items.filter(x => x.cefr !== level && eligible(x)), seed)
-    other.sort((a, b) => distance(a) - distance(b))
-    return local.concat(other.slice(0, 5 - local.length))
+  function scramble(parts, seed) {
+    const shuffled = FI.shuffle(parts.map((text, at) => ({ text, at })), seed >>> 0)
+    if (shuffled.every((part, i) => part.text === parts[i])) shuffled.push(shuffled.shift())
+    return shuffled
   }
   function wordInfo(w) {
     return {
@@ -108,10 +113,11 @@
     })
   }
 
-  /* ── memory: ten cards, five word cards + five partner cards ──── */
+  /* Memory needs at least two pairs. */
   FI.buildMemoryGame = function (opts) {
     const { level, seed, variant = 'pic', pack } = opts
-    const usable = pool(level, pack, 'word').filter((w) => w.senses[0]?.image?.path)
+    const usable = pool(level, pack, 'word').filter(w => variant === 'meaning' || w.senses[0]?.image?.path)
+    if (usable.length < 2) return { game: 'memory', variant, items: [], cards: [] }
     const items = pickIds(usable, seed, 5).map((id) => wordInfo(usable.find((w) => w.id === id)))
     const cards = []
     for (const item of items) {
@@ -129,6 +135,7 @@
   FI.buildSoundPicGame = function (opts) {
     const { level, seed, pack } = opts
     const usable = pool(level, pack, 'word').filter((w) => w.senses[0]?.image?.path)
+    if (usable.length < 4) return { game: 'soundPic', questions: [] }
     const ids = pickIds(usable, seed, 5)
     const questions = ids.map((itemId, i) => {
       const target = wordInfo(usable.find((w) => w.id === itemId))
@@ -149,7 +156,7 @@
   /* ── sentence puzzle: only the 151 curated sentences are used ──── */
   FI.buildSentencePuzzleGame = function (opts) {
     const { level, seed, pack } = opts
-    const usable = filteredPool(level, pack.sentences, seed, s => {
+    const usable = pool(level, pack, 'sentence').filter(s => {
       const n = s.fiText.trim().split(/\s+/).length
       return n >= 3 && n <= 9
     })
@@ -159,7 +166,7 @@
       return {
         itemId: id,
         text: s.fiText,
-        chunks: FI.shuffle(chunks.map((text, at) => ({ text, at })), (seed + i * 7919) >>> 0),
+        chunks: scramble(chunks, seed + i * 7919),
         zh: s.zhText,
         en: s.enText,
         audioFile: FI.itemAudio(s),
@@ -182,7 +189,7 @@
         ...VERB_FORMS.map((f) => ({ text: String(w.verb?.[f.key] ?? ''), label: f })),
         { text: w.lemma, label: { zh: '动词原形', en: 'Infinitive' } },
       ]
-      const usable = filteredPool(level, pack.words, seed, w =>
+      const usable = pool(level, pack, 'word').filter(w =>
         w.pos === 'verb' && VERB_FORMS.every((f) => w.verb?.[f.key]) &&
         uniqueByText(verbForms(w)).length >= 4)
       const questions = pickIds(usable, seed, 5).map((id, i) => {
@@ -209,7 +216,7 @@
     // Imported paradigms can contain '—' placeholders for unreviewed
     // cases. uniqueByText drops duplicates but a single '—' would still
     // leave too few real options, so filter those words out entirely.
-    const usable = filteredPool(level, pack.words, seed, w =>
+    const usable = pool(level, pack, 'word').filter(w =>
       ['noun', 'adjective'].includes(w.pos) && formsOf(w).length >= 4 &&
       formsOf(w).every((f) => f.text !== '—'))
     const questions = pickIds(usable, seed, 5).map((id, i) => {
@@ -230,7 +237,7 @@
     return { game: 'paradigm', variant, questions }
   }
 
-  /* ── flashcards: five self-rated cards, mistake book first ──────
+  /* ── flashcards: self-rated cards, mistake book first ──────
      Unlike the graded games these carry no right/wrong options. The front
      asks for recall; the back reveals the gloss (and an example for words).
      `mistakeIds` comes from the caller so the shared mistake book can seed
@@ -267,7 +274,26 @@
     return { game: 'flashcard', variant, cards }
   }
 
+  // Only outstanding mistakes qualify. Ranking before slicing also lets a
+  // single missed word form a complete drill without padding it with new words.
+  FI.weakWords = function (state, learned) {
+    const mistake = id => state.mistakes[id]
+    return learned.words.filter(w => mistake(w.id) || state.reviews[w.id]?.relearning)
+      .sort((a, b) => (Number(mistake(b.id)?.count) || 0) - (Number(mistake(a.id)?.count) || 0) ||
+        String(mistake(b.id)?.lastWrongAt ?? '').localeCompare(String(mistake(a.id)?.lastWrongAt ?? '')))
+  }
+  function weakGame({ level, pack, seed, mistakeIds }) {
+    const words = new Map(pool(level, pack, 'word').map(w => [w.id, w]))
+    const questions = [...new Set(mistakeIds)].filter(id => words.has(id)).slice(0, FI.GROUP_SIZE).map((id, i) => {
+      const w = wordInfo(words.get(id))
+      const letters = FI.lettersOf(w.label).filter(c => !/[ -]/.test(c))
+      return { itemId: id, text: w.label, zh: w.zh, en: w.en, image: w.image,
+        audioText: w.label, audioFile: w.audioFile, chunks: scramble(letters, seed + i * 7919) }
+    })
+    return { game: 'weak', questions }
+  }
   FI.buildGame = function (game, opts) {
+    if (game === 'weak') return weakGame(opts)
     if (game === 'memory') return FI.buildMemoryGame(opts)
     if (game === 'soundPic') return FI.buildSoundPicGame(opts)
     if (game === 'sentencePuzzle') return FI.buildSentencePuzzleGame(opts)

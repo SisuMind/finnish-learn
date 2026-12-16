@@ -693,18 +693,79 @@ ok('completion event carries per-mode scores', st3.eventLog.at(-1).payload.modes
 
 console.log('Review games')
 ok('five review games registered', FI.GAMES.join(',') === 'memory,soundPic,sentencePuzzle,paradigm,flashcard')
-ok('grammar filters leave five playable questions at every game level',
-  FI.CEFR.every(level => ['case', 'verb'].every(variant =>
-    FI.buildParadigmGame({ level, variant, seed: 5, pack }).questions.length === 5) &&
-    FI.buildSentencePuzzleGame({ level, seed: 5, pack }).questions.length === 5))
-const sparsePack = { sentences: ['A1', 'C2', ...Array(8).fill('C1')].map((cefr, i) =>
-  ({ id: String(i), cefr, fiText: 'Minä olen tässä.' })) }
-const mixedPuzzle = seed => FI.buildSentencePuzzleGame({ level: 'C2', seed, pack: sparsePack })
-  .questions.map(q => q.itemId).sort().join(',')
-ok('short games retain local prompts and prefer the nearest level',
-  mixedPuzzle(5).split(',').includes('1') && !mixedPuzzle(5).split(',').includes('0'))
-ok('nearby prompts rotate by seed and replay consistently',
-  mixedPuzzle(5) === mixedPuzzle(5) && mixedPuzzle(5) !== mixedPuzzle(42))
+const learning = FI.Store.load()
+FI.Study.setStart(learning, 'B1', 'B1-W-01')
+learning.groups['A1-W-02'] = { status: 'in-progress' }
+learning.mistakes.vesi = { count: 9 }
+learning.reviews.kahvi = { relearning: true }
+const emptyPack = FI.learnedPack(learning, pack)
+const modes = FI.GAMES.flatMap(game => (FI.gameVariants(game).length ? FI.gameVariants(game) : [null])
+  .map(variant => ({ game, variant })))
+ok('no game unlocks on an assumed, paused or never completed group',
+  modes.every(({ game, variant }) => FI.gameSize(FI.buildGame(game, { pack: emptyPack, level: 'A1', seed: 42, variant })) === 0))
+learning.groups['A1-W-01'] = { status: 'completed' }
+learning.groups['A2-S-01'] = { status: 'completed' }
+learning.groups['A1-W-03'] = { status: 'completed' }
+const learned = FI.learnedPack(learning, pack)
+const learnedOpts = { level: 'A1', pack: learned, seed: 42 }
+ok('games only receive completed course items',
+  learned.words.length === 10 && learned.sentences.length === 5 && !learned.words.some(w => w.id === 'vesi'))
+ok('no cross-level fallback for grammar, sentence or picture games',
+  modes.every(({ game, variant }) => FI.gameSize(FI.buildGame(game, { ...learnedOpts, level: 'B1', variant })) === 0) &&
+  !FI.gameSize(FI.buildSentencePuzzleGame(learnedOpts)))
+ok('sound prompts and every distractor stay inside the completed word groups',
+  FI.buildSoundPicGame(learnedOpts).questions.every(q =>
+    [q.itemId, ...q.options.map(o => o.id)].every(id => learned.words.some(w => w.id === id))))
+const shortPack = { words: learned.words.slice(0, 2), sentences: [{ id: 's1', cefr: 'A1', fiText: 'Minä olen tässä.' }] }
+const shortOpts = { ...learnedOpts, pack: shortPack }
+ok('short games keep eligible pairs and cards, but do not invent extra picture options',
+  FI.gameSize(FI.buildMemoryGame(shortOpts)) === 2 && FI.gameSize(FI.buildFlashcards(shortOpts)) === 2 &&
+  FI.gameSize(FI.buildSoundPicGame(shortOpts)) === 0 && FI.gameSize(FI.buildParadigmGame({ ...shortOpts, variant: 'verb' })) === 0)
+ok('one matching sentence is enough and the puzzle never starts solved',
+  Array.from({ length: 50 }, (_, seed) => FI.buildSentencePuzzleGame({ ...shortOpts, seed }).questions)
+    .every(q => q.length === 1 && q[0].chunks.map(c => c.text).join(' ') !== q[0].text))
+ok('a single memory pair cannot give away a free win',
+  FI.gameSize(FI.buildMemoryGame({ ...shortOpts, pack: { words: learned.words.slice(0, 1) } })) === 0)
+learning.mistakes.talo = { count: 2 }
+learning.mistakes.kauppa = { count: 4 }
+const focusIds = FI.weakWords(learning, learned).map(w => w.id)
+ok('weak words are ranked by unresolved mistakes, ignoring unseen words and old game records',
+  focusIds.join() === 'kauppa,talo')
+const drill = FI.buildGame('weak', { ...learnedOpts, mistakeIds: [...focusIds, 'vesi', 'kauppa'] })
+ok('targeted spelling never pads a set or repeats a word',
+  drill.questions.map(q => q.itemId).join() === 'kauppa,talo' &&
+  drill.questions.every(q => q.chunks.slice().sort((a,b) => a.at - b.at).map(c => c.text).join('') === q.text))
+const beforeDrill = JSON.stringify(learning.groups)
+FI.Store.recordGame(learning, 'weak', null, {
+  total: 2, correct: 1, percent: 50, wrongIds: ['kauppa'], correctIds: ['talo'],
+})
+ok('a finished drill schedules successes and keeps missed words for another pass',
+  !learning.mistakes.talo && learning.reviews.talo.intervalDays === 1 && learning.mistakes.kauppa.count === 5 &&
+  FI.weakWords(learning, learned).map(w => w.id).join() === 'kauppa')
+ok('games contribute to study days without creating groups or daily goal credit',
+  FI.Streak.streakStats(learning).current === 1 && JSON.stringify(learning.groups) === beforeDrill &&
+  FI.Store.todayGroups(learning).length === 0)
+const lastWeek = FI.Store.load()
+const atLocal = (d, hour = 12) => new Date(2026, 11, d, hour, 1).toISOString()
+const addLog = (type, date, payload = {}) => lastWeek.eventLog.push({ type, payload, createdAt: date })
+lastWeek.library.read.intro = atLocal(13)
+addLog('group_completed', atLocal(10, 0), { groupId: 'A1-W-01' })
+addLog('group_completed', atLocal(10), { groupId: 'A1-W-01' })
+addLog('group_completed', atLocal(16), { groupId: 'A1-W-01' })
+addLog('game_round', atLocal(16))
+addLog('match_round', atLocal(16))
+addLog('review_scheduled', atLocal(16), { ids: ['talo', 'katu', 'talo'] })
+addLog('game_round', atLocal(9, 23))
+addLog('game_round', atLocal(17, 0))
+addLog('game_round', 'invalid')
+const week = FI.Study.weekReport(lastWeek, '2026-12-16')
+ok('report uses the last seven local calendar dates, compares the previous seven and excludes future events',
+  week.week.length === 7 && week.week[0].day === '2026-12-10' && week.week.at(-1).day === '2026-12-16' &&
+  week.days === 3 && week.change === 2 && week.games === 1 && week.read === 1)
+ok('report deduplicates finished groups and scheduled cards, with separate daily drill-downs',
+  week.groups === 1 && week.reviews === 2 && week.rounds === 2 &&
+  week.week[0].groups === 1 && week.week.at(-1).groups === 1 && week.week.at(-1).rounds === 2)
+ok('new learner report is empty', FI.Study.weekReport(FI.Store.load()).days === 0)
 const gameOpts = { level: 'A1', seed: 12345, pack }
 for (const game of FI.GAMES) {
   const variant = FI.gameVariants(game)[0] ?? null
