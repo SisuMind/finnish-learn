@@ -291,6 +291,16 @@ if (priorStore == null) storage.delete(FI.Store.KEY)
 else storage.set(FI.Store.KEY, priorStore)
 
 console.log('Study streak')
+const milestones = {}
+const reached = []
+for (let i = 1; i <= 102; i++) {
+  const date = FI.Streak.localDay(new Date(2026, 0, i))
+  const first = FI.Streak.markStudyDay(milestones, date)
+  const second = FI.Streak.markStudyDay(milestones, date)
+  if (first.milestone) reached.push(first.milestone)
+  if (second.milestone) reached.push('duplicate')
+}
+ok('only the first exercise on days 7, 30 and 100 earns a milestone', reached.join() === '7,30,100')
 const sd = FI.Store.load()
 const day1 = FI.Streak.markStudyDay(sd, '2026-12-01')
 ok('one practice round marks a study day', day1.isNewDay === true && sd.streak.days.length === 1)
@@ -476,15 +486,32 @@ ok('sanitizePrefs clamps invalid meaning/theme/level/bgm/uiLang',
 ok('sanitizePrefs keeps an explicit system theme', FI.sanitizePrefs({ theme: 'system' }).theme === 'system')
 ok('sanitizePrefs keeps the new cool/warm themes',
   FI.sanitizePrefs({ theme: 'cool' }).theme === 'cool' && FI.sanitizePrefs({ theme: 'warm' }).theme === 'warm')
-ok('sanitizePrefs defaults the opt-out switches to on',
-  cleanPrefs.autoplay === true && cleanPrefs.splash === true && cleanPrefs.sfx === true)
+ok('sanitizePrefs defaults to daily welcome and sound on',
+  cleanPrefs.autoplay === true && cleanPrefs.splash === 'daily' && cleanPrefs.sfx === true)
 ok('sanitizePrefs honours an explicit opt-out',
   FI.sanitizePrefs({ autoplay: false, splash: false, sfx: false }).autoplay === false &&
-  FI.sanitizePrefs({ splash: false }).splash === false &&
+  FI.sanitizePrefs({ splash: false }).splash === 'off' &&
   FI.sanitizePrefs({ sfx: false }).sfx === false)
 ok('sanitizePrefs drops the removed spelling mode', cleanPrefs.enabledModes.join(',') === 'choice')
 ok('sanitizePrefs keeps a valid English interface', FI.sanitizePrefs({ uiLang: 'en' }).uiLang === 'en')
 ok('store defaults to a Chinese interface', st2.preferences.uiLang === 'zh')
+ok('old and unknown splash settings normalize safely',
+  FI.sanitizePrefs({ splash: true }).splash === 'daily' && FI.sanitizePrefs({ splash: 'unknown' }).splash === 'daily')
+ok('greetings match the local time of day',
+  [4, 5, 10, 11, 17, 18, 23].map(h => FI.Study.greeting(h)).join() === 'evening,morning,morning,afternoon,afternoon,evening,evening')
+const opening = (splash, extra = {}, navigation = 'navigate') => FI.Study.opening({
+  onboarded: true, splashDay: '2026-01-01', preferences: { splash }, ...extra,
+}, '2026-01-02', navigation)
+ok('first launch and unfinished onboarding are distinct from the short welcome',
+  opening('daily', { onboarded: false }) === 'welcome' && opening('off', { onboarded: false }) === 'tour')
+ok('default welcome once per local day', opening('daily') === 'return' &&
+  opening('daily', { splashDay: '2026-01-02' }) === 'today')
+ok('every visit and off are explicit choices', opening('always', { splashDay: '2026-01-02' }) === 'return' &&
+  opening('off') === 'today')
+ok('refresh and history restore skip all automatic welcomes', FI.SPLASH_MODES.every(splash =>
+  ['reload', 'back_forward'].every(type => opening(splash, {}, type) === 'today')))
+ok('active sessions resume while paused practice stays on Today', FI.SPLASH_MODES.every(splash =>
+  opening(splash, { session: {} }, 'reload') === 'resume' && opening(splash, { session: {}, paused: true }) === 'today'))
 
 console.log('Background music tracks')
 const tracks = FI.BGM_TRACKS

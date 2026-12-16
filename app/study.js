@@ -5,6 +5,19 @@
   const groups = window.FI_DATA.groups.groups
   const order = new Map(groups.map((g, i) => [g.id, i]))
 
+  function greeting(hour = new Date().getHours()) {
+    return hour >= 5 && hour < 11 ? 'morning' : hour >= 11 && hour < 18 ? 'afternoon' : 'evening'
+  }
+  // An explicit pause stays on Today. An interrupted round takes precedence
+  // over decorative animation, including across midnight.
+  function opening(state, day, navigation) {
+    if (state.session) return state.paused ? 'today' : 'resume'
+    const mode = state.preferences.splash
+    const show = navigation === 'navigate' && (mode === 'always' || (mode === 'daily' && state.splashDay !== day))
+    if (!state.onboarded) return show ? 'welcome' : 'tour'
+    return show ? 'return' : 'today'
+  }
+
   function start(state) {
     const { targetGroupId, targetLevel } = state.preferences
     const chosen = groups[order.get(targetGroupId)]
@@ -103,5 +116,5 @@
     }
     return merged
   }
-  FI.Study = { start, assumed, next, setStart, refreshSample, sampleIds, starsFor, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, starsFor, reward, totalStars, groupStars, mergeStars }
 })()

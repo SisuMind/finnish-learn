@@ -422,8 +422,10 @@
     ok('me: three meaning languages', $$('[data-act="me-pref"][data-key="meaningLang"]').length === 3)
     ok('me: the meaning language is explained', $('#app')?.textContent.includes('与界面语言互不影响'))
     ok('me: five appearance options', $$('[data-act="me-pref"][data-key="theme"]').length === 5)
-    ok('me: autoplay, splash and sfx default to on',
-      ['autoplay', 'splash', 'sfx'].every((k) => $(`[data-act="me-toggle"][data-key="${k}"]`)?.getAttribute('aria-checked') === 'true'))
+    ok('me: autoplay and sfx default to on',
+      ['autoplay', 'sfx'].every((k) => $(`[data-act="me-toggle"][data-key="${k}"]`)?.getAttribute('aria-checked') === 'true'))
+    ok('me: daily is the default of three welcome options', $$('.splash-options .segbtn').length === 3 &&
+      $('.splash-options .on')?.dataset.value === 'daily')
     ok('me: background music defaults to off',
       $('[data-act="me-toggle"][data-key="bgm"]')?.getAttribute('aria-checked') === 'false')
     ok('me: five ambient tracks, each with a preview',
@@ -444,12 +446,14 @@
       $('[data-act="me-toggle"][data-key="autoplay"]')?.getAttribute('aria-checked') === 'false')
     click('[data-act="me-toggle"][data-key="autoplay"]')
     ok('me: and switched back on', window.FI.Store.load().preferences.autoplay === true)
-    for (const key of ['splash', 'sfx']) {
-      click(`[data-act="me-toggle"][data-key="${key}"]`)
-      click(`[data-act="me-toggle"][data-key="${key}"]`)
+    for (const mode of ['always', 'off', 'daily']) {
+      click(`[data-act="me-pref"][data-key="splash"][data-value="${mode}"]`)
+      ok('me: welcome mode persists ' + mode, window.FI.Store.load().preferences.splash === mode &&
+        $('.splash-options [aria-pressed="true"]')?.dataset.value === mode)
     }
-    ok('me: splash and sfx round-trip', window.FI.Store.load().preferences.splash === true &&
-      window.FI.Store.load().preferences.sfx === true)
+    click('[data-act="me-toggle"][data-key="sfx"]')
+    click('[data-act="me-toggle"][data-key="sfx"]')
+    ok('me: sfx round-trip', window.FI.Store.load().preferences.sfx === true)
     click('[data-act="me-level"][data-level="B1"]')
     ok('me: the start level can be changed', window.FI.Store.load().preferences.targetLevel === 'B1' &&
       $('[data-act="me-level"][data-level="B1"]')?.getAttribute('aria-pressed') === 'true')
@@ -572,7 +576,8 @@
 
     /* ── feature tour: replayable from 我的 ─────────────────── */
     click('[data-act="me-tour"]')
-    ok('tour: replay opens the splash first', window.FI.Shell.isIntroOpen() && Boolean($('[data-intro="splash"]')))
+    ok('tour: replay opens the splash first and blocks background interaction',
+      window.FI.Shell.isIntroOpen() && Boolean($('[data-intro="splash"]')) && $('#app').inert)
     click('[data-intro="splash"]')
     ok('tour: the splash hands over to step one', Boolean($('.intro.tour')) && $$('.dots i').length === 6 &&
       $$('.dots i')[0].classList.contains('on'))
@@ -599,13 +604,16 @@
     ok('intro: an onboarded learner still gets the daily splash', (() => {
       const day = window.FI.Streak.localDay()
       const opened = window.FI.Shell.maybeIntro()
-      const splash = Boolean($('[data-intro="splash"]'))
+      const splash = Boolean($('.splash-return h1[lang="fi"]'))
+      ok('intro: earlier reading counts towards the streak without inventing stars',
+        $('.splash-stats')?.textContent.includes('连续 1 天') && !$('.splash-star'))
       const marked = window.FI.Store.load().splashDay === day
       click('[data-intro="splash"]')
-      return opened === true && splash && marked && !window.FI.Shell.isIntroOpen() && $('.intro.tour') === null
+      return opened === true && splash && marked && !window.FI.Shell.isIntroOpen() && !$('#app').inert && $('.intro.tour') === null
     })())
     ok('intro: the splash does not come back the same day',
       window.FI.Shell.maybeIntro() === false && !window.FI.Shell.isIntroOpen())
+    ok('intro: a refresh never reopens the welcome', !window.FI.Shell.maybeIntro('reload'))
     window.FI_FAST_TEST = fastFlag
     window.FI_TEST_FIXED_ITEMS = fixedFlag
 

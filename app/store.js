@@ -67,7 +67,8 @@
     state.streak = { days, longest: before.longest, lastDay: days.at(-1) ?? null }
     const stats = streakStats(state, day)
     state.streak.longest = stats.longest
-    return { ...stats, isNewDay }
+    const milestone = isNewDay && [7, 30, 100].includes(stats.current) ? stats.current : null
+    return { ...stats, isNewDay, milestone }
   }
   function mergeStreak(state, incoming) {
     const prev = normalizeStreak(state?.streak)
@@ -103,12 +104,12 @@
         // Auto-read the word when a card appears, show the daily splash and
         // play interface sounds: all three are on unless explicitly turned off.
         autoplay: true,
-        splash: true,
+        splash: 'daily',
         sfx: true,
       },
       // The first-run feature tour has been seen (or skipped) on this device.
       onboarded: false,
-      // Local day the splash animation was last shown, so it plays once a day.
+      // Local day of the last automatic welcome.
       splashDay: null,
       // Groups finished on the current local day; reset when the day rolls over.
       todayLog: { day: null, groups: [] },
@@ -301,7 +302,7 @@
       state.reviews[id].lastReviewedAt = state.reviews[id].dueAt
       event(state, 'reading_card_again', { id })
     }
-    markStudyDay(state)
+    return markStudyDay(state)
   }
   function resetReviewAfterMiss(state, id, now = new Date()) {
     const prior = state.reviews?.[id]

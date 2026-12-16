@@ -167,6 +167,7 @@
      the appearance settings, but it is never produced by the cycle button. */
   FI.THEMES = ['light', 'dark', 'cool', 'warm']
   FI.THEME_OPTIONS = [...FI.THEMES, 'system']
+  FI.SPLASH_MODES = ['daily', 'always', 'off']
   FI.THEME_LABEL = { light: '亮色', dark: '暗色', cool: '冷色', warm: '暖色', system: '跟随系统' }
   FI.formatMeaning = function (zh, en, lang, sep = ' / ') {
     if (lang === 'zh') return String(zh ?? '')
@@ -191,7 +192,8 @@
       // Opt-out switches: anything that is not explicitly false counts as on,
       // so an older save (or an imported file) gains the new defaults.
       autoplay: p.autoplay !== false,
-      splash: p.splash !== false,
+      // Older saves used a boolean. Preserve an explicit opt-out.
+      splash: FI.SPLASH_MODES.includes(p.splash) ? p.splash : p.splash === false ? 'off' : 'daily',
       sfx: p.sfx !== false,
     }
   }

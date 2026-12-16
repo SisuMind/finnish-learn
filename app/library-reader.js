@@ -53,7 +53,7 @@
   }
 
   FI.createReader = function ({ book, app, words, state, render, persist, setPref, t, th, esc,
-    showModal, closeModal, openCard, play, stopSound, toast, announce, openQueue }) {
+    showModal, closeModal, openCard, play, stopSound, toast, announce, openQueue, readingMilestone }) {
     const chapters = book?.chapters ?? []
     const texts = chapters.flatMap(ch => ch.texts)
     const chapterOf = id => chapters.find(ch => ch.texts.some(text => text.id === id))
@@ -232,7 +232,8 @@
     }
     function rate(known) {
       const { ids, index } = review
-      FI.Store.rateReadingCard(state(), ids[index], known)
+      const studyDay = FI.Store.rateReadingCard(state(), ids[index], known)
+      readingMilestone(studyDay?.milestone)
       if (known) review.known++
       review.index++
       persist()
@@ -389,8 +390,9 @@
       const { read } = state().library
       if (read[view.text.id]) return
       read[view.text.id] = new Date().toISOString()
-      FI.Streak.markStudyDay(state())
+      const { milestone } = FI.Streak.markStudyDay(state())
       persist()
+      readingMilestone(milestone)
     }
     function savePosition() {
       const line = activeLine()

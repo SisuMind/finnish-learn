@@ -310,30 +310,47 @@
   /* ── intro: daily splash + feature tour ──────────────────── */
   const TOUR_STEPS = 5
 
+  function setIntroVisible(visible) {
+    els.introRoot.hidden = !visible
+    document.body.classList.toggle('intro-open', visible)
+    for (const element of [els.top, els.bar, document.getElementById('app')]) element.inert = visible
+  }
+
   function introOpen(html) {
     els.introRoot.innerHTML = html
-    els.introRoot.hidden = false
-    document.body.classList.add('intro-open')
+    setIntroVisible(true)
   }
   function introClose() {
     clearTimeout(intro?.timer)
     els.introRoot.innerHTML = ''
-    els.introRoot.hidden = true
-    document.body.classList.remove('intro-open')
+    setIntroVisible(false)
     intro = null
   }
 
+  function welcomeBack() {
+    const slot = FI.Study.greeting()
+    const streak = FI.Streak.streakStats(state()).current
+    const stars = FI.Study.totalStars(state())
+    return `<div class="splash-brand">${FI.icon('sparkles')} Finnish Learn</div>
+      <h1 lang="fi">${th(`today.greet.fi.${slot}`)}!</h1>
+      <p class="splash-tag">${th('intro.splash.welcome', { greeting: t(`today.greet.${slot}`) })}</p>
+      ${streak || stars ? `<div class="splash-stats">
+        ${streak ? `<span>${FI.icon('flame')}${th('today.streak', { n: streak })}</span>` : ''}
+        ${stars ? `<span>${FI.icon('star', 'splash-star')}${th('stars.label')} ${stars}</span>` : ''}
+      </div>` : ''}`
+  }
   function splashHTML() {
-    return `<div class="intro splash" data-intro="splash" role="dialog" aria-modal="true" aria-label="Finnish Learn">
+    const returning = intro.returning
+    return `<div class="intro splash${returning ? ' splash-return' : ''}" data-intro="splash" role="dialog" aria-modal="true" aria-label="Finnish Learn">
       <div class="splash-scene" aria-hidden="true"></div>
       <div class="splash-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="splash-body">
-        <span class="brand-mark big">${FI.icon('sparkles')}</span>
+        ${returning ? welcomeBack() : `<span class="brand-mark big">${FI.icon('sparkles')}</span>
         <h1>Finnish Learn</h1>
         <p class="splash-tag">${th('intro.splash.tagline')}</p>
-        <p class="splash-sub">${th('intro.splash.sub')}</p>
+        <p class="splash-sub">${th('intro.splash.sub')}</p>`}
       </div>
-      <p class="splash-tap">${th('intro.splash.tap')}</p>
+      <button class="splash-tap">${th('intro.splash.tap')}</button>
     </div>`
   }
 
@@ -381,18 +398,18 @@
     introOpen(intro.kind === 'splash' ? splashHTML() : tourHTML())
   }
 
-  function startSplash(next) {
-    intro = { kind: 'splash', step: 0, level: pref().targetLevel, timer: null, next }
+  function startSplash(next, returning = false) {
+    clearTimeout(intro?.timer)
+    intro = { kind: 'splash', step: 0, level: pref().targetLevel, timer: null, next, returning }
     paintIntro()
     // The splash is decorative: it also leaves by itself so a learner who
     // never taps is not stuck on it.
-    intro.timer = setTimeout(() => { if (intro?.kind === 'splash') finishSplash() }, 3200)
+    intro.timer = setTimeout(finishSplash, returning ? 1800 : 3000)
   }
   function finishSplash() {
-    const next = intro?.next
-    clearTimeout(intro?.timer)
-    if (next) next()
-    else startTour()
+    if (intro?.kind !== 'splash') return
+    clearTimeout(intro.timer)
+    intro.next()
   }
 
   function startTour() {
@@ -433,6 +450,7 @@
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); finishSplash() }
       return
     }
+    if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return
     if (e.key === 'ArrowRight' || e.key === 'Enter') {
       e.preventDefault()
       if (intro.step >= TOUR_STEPS) finishIntro(); else { intro.step++; paintIntro() }
@@ -487,6 +505,9 @@
       if (ui.open && !els.top.contains(e.target)) closePop()
     })
     els.introRoot.addEventListener('click', onIntroClick)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && intro?.returning) finishSplash()
+    })
     els.introRoot.addEventListener('change', e => {
       if (intro && e.target.id === 'intro-start-group') {
         intro.groupId = e.target.value
@@ -528,21 +549,19 @@
     isIntroOpen() { return Boolean(intro) },
     closeIntro: introClose,
     startTour,
-    /** Play the splash (when enabled and not shown today), then the tour on a
-        first run. Test harnesses set FI_SKIP_INTRO / FI_FAST_TEST. */
-    maybeIntro() {
+    /** Reloads and history restores never start another splash. */
+    maybeIntro(navigation = 'navigate') {
       if (window.FI_SKIP_INTRO || window.FI_FAST_TEST || window.FI_TEST_FIXED_ITEMS) return false
       const s = state()
       const day = FI.Streak.localDay()
-      const wantSplash = s.preferences.splash !== false && s.splashDay !== day
-      if (!wantSplash && s.onboarded) return false
-      if (wantSplash) {
-        s.splashDay = day
-        hooks.persist()
-        startSplash(() => { if (!s.onboarded) startTour(); else introClose() })
-        return true
-      }
-      startTour()
+      const opening = FI.Study.opening(s, day, navigation)
+      if (opening === 'resume') { hooks.resume(); return false }
+      if (opening === 'today') return false
+      if (opening === 'tour') { startTour(); return true }
+      s.splashDay = day
+      hooks.persist()
+      const returning = opening === 'return'
+      startSplash(returning ? introClose : startTour, returning)
       return true
     },
     /** Replay from "Me": the splash first, then the whole tour. */

@@ -323,7 +323,24 @@
     celebrateTimer = setTimeout(() => wrap.remove(), 160)
   }
 
-  function showCelebration(result) {
+  function milestoneBadge(days) {
+    return `<div class="streak-milestone days-${days}">
+      <span class="milestone-medal">${FI.icon('trophy')}</span>
+      <div><b>${th('streak.milestone', { n: days })}</b><small>${th(`streak.milestone.${days}`)}</small></div>
+      ${FI.icon('sparkles')}
+    </div>`
+  }
+  // Reading has no score card. A small banner lets the reader continue.
+  function readingMilestone(days) {
+    if (!days) return
+    const banner = document.createElement('div')
+    banner.className = 'reading-milestone'
+    banner.setAttribute('role', 'status')
+    banner.innerHTML = milestoneBadge(days)
+    document.body.append(banner)
+    setTimeout(() => banner.remove(), FAST ? 60 : 3000)
+  }
+  function showCelebration(result, milestone) {
     clearTimeout(celebrateTimer)
     stopCollection?.()
     const group = !result
@@ -365,13 +382,15 @@
         <div class="celebrate-copy">
           <h4>${esc(title)}</h4>
           <p>${[score, detail].filter(Boolean).join(' · ')}</p>
-          ${group ? `${groupReward(false)}<div class="celebrate-streak">${FI.icon('flame')}${th('celebrate.streakChip', { n: streak.current })}</div>` : ''}
+          ${group ? groupReward(false) : ''}
+          ${milestone ? milestoneBadge(milestone) : group
+            ? `<div class="celebrate-streak">${FI.icon('flame')}${th('celebrate.streakChip', { n: streak.current })}</div>` : ''}
         </div>
       </section>
     </div>`
     if (gain) collectStars(gain)
     celebrateShownAt = Date.now()
-    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : group ? 2800 : 1900 + gain * 220)
+    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : milestone ? 3200 : group ? 2800 : 1900 + gain * 220)
   }
   const uiName = () => (FI.UI_LANG_NAME ?? {})[uiLang()] ?? uiLang()
   const kindName = (kind) => t(`head.kind.${kind}`)
@@ -457,7 +476,10 @@
     // or the intro; browsing another level in the list must not touch it.
     // While learning, keep the paused session untouched so Today's Continue
     // button survives level switches, imports and exports.
-    if (ui.view === 'learn') state.session = session?.phase === 'complete' ? session.returnSession ?? null : session
+    if (ui.view === 'learn') {
+      state.session = session?.phase === 'complete' ? session.returnSession ?? null : session
+      if (session?.phase === 'complete' && state.session) state.paused = true
+    }
     const saved = FI.Store.save(state)
     if (!saved && !storageWarningShown) {
       storageWarningShown = true
@@ -792,6 +814,7 @@
       _flipSpoken: null,
     }
     session.round = makeRound('memorize', session.scopeIds, false)
+    state.paused = false
     ui.view = 'learn'
     persist()
     render()
@@ -856,7 +879,7 @@
     session.choicePercent = session.results.choice?.percent ?? 0
     session.clozePercent = session.results.cloze?.percent ?? 0
     FI.Store.recordComplete(state, session)
-    FI.Streak.markStudyDay(state)
+    const { milestone } = FI.Streak.markStudyDay(state)
     sfx('complete')
     if (session.review && !session.recap) {
       const cleared = FI.Store.resolveMistakes(state, session.reviewCorrect ?? [], 'review')
@@ -867,7 +890,7 @@
     session.lastResult = null
     persist()
     render()
-    showCelebration()
+    showCelebration(null, milestone)
   }
 
   function finishRound() {
@@ -914,7 +937,7 @@
       session.reviewCorrect = session.itemIds.filter(id => !pending.has(id))
     }
     FI.Store.recordRound(state, session, result)
-    FI.Streak.markStudyDay(state)
+    const { milestone } = FI.Streak.markStudyDay(state)
     session.results[r.mode] = result
     session.lastResult = result
     session.lastWrongIds = retryIds
@@ -922,7 +945,7 @@
     r.feedback = null
     persist()
     render()
-    showCelebration(result)
+    showCelebration(result, milestone)
   }
 
   /** A one-item retry corrects a single word and calls it a round. Pull one
@@ -962,6 +985,36 @@
     // wipe the very session the Continue button needs.
     persist()
     session = null
+  }
+  function resumeSession() {
+    const saved = state.session
+    if (!saved) return
+    const group = currentGroup(saved)
+    if (!group || !saved.round || !Array.isArray(saved.pipeline) || !saved.itemIds?.length ||
+        !saved.itemIds.every(id => source(saved.kind).has(id))) {
+      state.session = null
+      state.paused = false
+      persist(); render(); toast(t('toast.oldSession'))
+      return
+    }
+    stopTimers()
+    session = saved
+    session._spoken = null
+    state.paused = false
+    ui.view = 'learn'
+    ui.transition = false
+    const r = session.round
+    // Feedback timers disappear on reload or pause. Complete the pending
+    // transition once, without submitting the learner's answer again.
+    if (session.phase === 'match') {
+      r.flash = null
+      if (r.matched.length === r.scopeIds.length) { finishRound(); return }
+    } else if (session.phase !== 'result' && r.feedback) {
+      nextQuestion()
+      return
+    }
+    persist()
+    render()
   }
   function goHome(msg) {
     pauseSession()
@@ -2056,10 +2109,6 @@
     const now = new Date()
     return Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000)
   }
-  function todayGreeting() {
-    const h = new Date().getHours()
-    return h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 18 ? 'afternoon' : 'evening'
-  }
   function todayDateLine() {
     const now = new Date()
     if (uiLang() === 'en') {
@@ -2101,7 +2150,7 @@
     const completed = completedGroupCount()
     const mistakes = FI.Store.reviewQueueIds(state).length
     const words = learnedWordCount()
-    const slot = todayGreeting()
+    const slot = FI.Study.greeting()
     const word = todayWord()
     const text = todayText()
 
@@ -2266,7 +2315,7 @@
   const LIB = window.FI_LIBRARY ?? null
   const reader = FI.createReader({
     book: LIB, app, words: maps.words, state: () => state, render, persist, setPref,
-    t, th, esc, showModal, closeModal, play, toast, announce,
+    t, th, esc, showModal, closeModal, play, toast, announce, readingMilestone,
     openCard: id => openCodexDetail(id, pack.words),
     openQueue: () => openReviews('library'),
     stopSound() {
@@ -2360,8 +2409,13 @@
       <section class="card">
         <div class="card-title">${FI.icon('sliders')}<h3>${th('me.pref.title')}</h3></div>
         ${toggle('autoplay', 'me.autoplay.label', 'me.autoplay.desc')}
-        ${toggle('splash', 'me.splash.label', 'me.splash.desc')}
         ${toggle('sfx', 'me.sfx.label', 'me.sfx.desc')}
+        <div class="splash-settings" role="group" aria-labelledby="splash-label" aria-describedby="splash-hint">
+          <b id="splash-label">${th('me.splash.label')}</b>
+          <div class="splash-options">${seg('splash', FI.SPLASH_MODES, Object.fromEntries(
+            FI.SPLASH_MODES.map(v => [v, t(`me.splash.${v}`)])))}</div>
+          <small id="splash-hint" aria-live="polite">${th(`me.splash.hint.${p.splash}`)}</small>
+        </div>
       </section>
 
       <section class="card">
@@ -3225,17 +3279,7 @@
       case 'settings': navigate('me'); break
       case 'streak': showStreak(); break
       case 'star-details': showStarDetails(); break
-      case 'resume': {
-        if (!state.session) break
-        const g = currentGroup(state.session)
-        if (!g || !Array.isArray(state.session.pipeline)) { state.session = null; persist(); render(); toast(t('toast.oldSession')); break }
-        session = state.session
-        session._spoken = null // replay the auto-read once on resume
-        state.paused = false
-        ui.view = 'learn'; ui.transition = false
-        persist(); render()
-        break
-      }
+      case 'resume': resumeSession(); break
       // No visible control uses this any more: Today's task card resumes a
       // parked session, and starting another group replaces it. Kept as a
       // programmatic reset for harnesses that need a clean slate.
@@ -3540,6 +3584,7 @@
   if (SHELL) {
     SHELL.init({
       state: () => state,
+      resume: resumeSession,
       persist: () => persist(),
       navigate,
       setPref,
@@ -3572,5 +3617,9 @@
     toast(t('toast.contentMigrated', contentMigration))
   }
   render()
-  SHELL?.maybeIntro()
+  const navigation = window.performance?.getEntriesByType?.('navigation')?.[0]?.type ?? 'navigate'
+  const opened = SHELL?.maybeIntro(navigation)
+  if (!opened && navigation === 'reload' && !reducedMotion()) {
+    app.animate?.([{ opacity: .35 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' })
+  }
 })()
