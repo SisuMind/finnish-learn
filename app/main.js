@@ -52,6 +52,7 @@
   const newSeed = () => (Math.random() * 0xffffffff) >>> 0
   const DELAY = {
     feedback: FAST ? 6 : 880,
+    touchCorrection: FAST ? 6 : 1200,
     // The find-image reward has to stay on screen long enough for the flip,
     // the illustration and the pronunciation to register on a phone.
     flipReward: FAST ? 6 : 1500,
@@ -85,7 +86,6 @@
   }
   let pendingImport = null
   let modalReturnFocus = null
-  let lastSlot = null
   let celebrateTimer = null
 
   /** A mistake-review session carries a virtual group so it can reuse the
@@ -885,9 +885,6 @@
       r = buildRound(mode, scope, seedFor(k), previousOrder)
     }
     r.isRetry = isRetry
-    // A new round starts with the cursor on the first blank, not wherever the
-    // previous round's focus happened to be.
-    lastSlot = null
     return r
   }
 
@@ -1123,6 +1120,10 @@
     } else if (session.phase !== 'result' && r.feedback) {
       nextQuestion()
       return
+    } else if (session.phase === 'dictation' && maybeAutoSubmit(r.questions[r.index], r, true)) {
+      // Pausing during the correction window cancelled its timer.
+      persist()
+      return
     }
     persist()
     render()
@@ -1152,9 +1153,11 @@
       r.hintsUsed = 0
       r.hintRevealed = []
       r.lastInput = ''
-      if (LETTER_MODES.includes(r.mode)) r.slots = initSlots(r.questions[r.index])
+      if (LETTER_MODES.includes(r.mode)) {
+        r.slots = initSlots(r.questions[r.index])
+        r.slotCursor = null
+      }
       announce('practice.progress', { mode: modeLabel(r.mode), pos: r.index + 1, total: r.questions.length })
-      lastSlot = null
       persist()
       render()
     } else finishRound()
@@ -1286,11 +1289,14 @@
     }
   }
 
-  function slotOpen(q, r, i) {
+  function editableSlot(q, r, i) {
     // Number.isInteger matters: null >= 0 is true in JS, so a null cursor
     // would otherwise be treated as slot 0 and write to slots["null"].
     return Number.isInteger(i) && i >= 0 && i < q.letters.length && !q.reveal[i] &&
-      !r.hintRevealed.includes(i) && !r.slots[i]
+      !r.hintRevealed.includes(i)
+  }
+  function slotOpen(q, r, i) {
+    return editableSlot(q, r, i) && !r.slots[i]
   }
   function nextOpenSlot(q, r, after) {
     const from = Number.isInteger(after) && after >= 0 ? after : -1
@@ -1298,68 +1304,67 @@
     for (let i = 0; i <= from && i < q.letters.length; i++) if (slotOpen(q, r, i)) return i
     return -1
   }
-  /** The cursor is purely visual: no slot is ever focused programmatically,
-      so a phone never brings up the IME over the letter board. */
-  function focusNextEmpty(from) {
-    const q = session?.round?.questions?.[session.round.index]
-    const r = session?.round
-    if (!q || !r) return
-    const i = nextOpenSlot(q, r, from)
-    if (i >= 0) lastSlot = i
+  // A tapped or erased blank is the next insertion point. After a letter
+  // is entered, move forward to the next blank, wrapping around given letters.
+  function activeSlot(q, r) {
+    return slotOpen(q, r, r.slotCursor) ? r.slotCursor : nextOpenSlot(q, r, r.slotCursor)
   }
-  function blanksRemaining(q, r) {
-    return q.letters.some((_, i) => slotOpen(q, r, i))
+  function backspaceSlot(q, r) {
+    const len = q.letters.length
+    const from = Number.isInteger(r.slotCursor) ? r.slotCursor : len - 1
+    for (let offset = 0; offset < len; offset++) {
+      const i = (from - offset + len) % len
+      if (editableSlot(q, r, i) && r.slots[i]) return i
+    }
+    return -1
   }
-  /** Once the final blank is filled, grade the answer without waiting for a
-      button press. The explicit submit button stays as a fallback for users
-      who fill the blanks via hints or want to review before grading. */
-  function maybeAutoSubmit(q, r) {
-    if (!q || !r || r.feedback || blanksRemaining(q, r)) return false
-    submitAnswer()
+  function maybeAutoSubmit(q, r, touch = false) {
+    if (!q || !r || r.feedback || activeSlot(q, r) >= 0) return false
+    if (touch && r.mode === 'dictation') {
+      // Keep the answer hidden and the last letter editable for one beat.
+      // The delay is identical for right and wrong answers.
+      render()
+      later(() => {
+        if (session?.round === r && !r.feedback && activeSlot(q, r) < 0) submitAnswer()
+      }, DELAY.touchCorrection)
+    } else submitAnswer()
     return true
   }
-  function insertLetter(ch) {
+  function insertLetter(ch, touch = false) {
     const r = session?.round
     if (!r || r.feedback || !LETTER_MODES.includes(r.mode)) return
     const q = r.questions[r.index]
-    let i = lastSlot
-    if (!slotOpen(q, r, i)) i = nextOpenSlot(q, r, -1)
+    const i = activeSlot(q, r)
     if (i < 0) return
     r.slots[i] = ch
-    lastSlot = i
+    r.slotCursor = i
     persist()
-    if (maybeAutoSubmit(q, r)) return
-    render()
+    if (!maybeAutoSubmit(q, r, touch)) render()
   }
-  /** Desktop-only conveniences: Backspace clears, arrows move the visual
-      cursor. Mobile users keep the 12-letter board as the only input path. */
-  function deleteLetter() {
+  function deleteLetter(index) {
     const r = session?.round
-    if (!r || r.feedback || !LETTER_MODES.includes(r.mode)) return
+    if (!r || r.feedback || !LETTER_MODES.includes(session.phase)) return
     const q = r.questions[r.index]
-    let i = Number.isInteger(lastSlot) ? lastSlot : -1
-    if (!slotOpen(q, r, i) && !(i >= 0 && i < q.letters.length && r.slots[i])) {
-      i = -1
-      for (let j = q.letters.length - 1; j >= 0; j--) {
-        if (!q.reveal[j] && !r.hintRevealed.includes(j) && r.slots[j]) { i = j; break }
-      }
-    }
-    if (i < 0) return
-    delete r.slots[i]
-    lastSlot = i
-    persist(); render()
+    const i = index ?? backspaceSlot(q, r)
+    if (!editableSlot(q, r, i) || !r.slots[i]) return
+    clearTimeout(ui.timer)
+    r.slots[i] = ''
+    // After erasing everything, typing a word again starts at its first blank.
+    r.slotCursor = index == null && backspaceSlot(q, r) < 0 ? null : i
+    persist()
+    render()
+    announce('letters.erased', { n: i + 1 })
   }
   function moveCursor(delta) {
     const r = session?.round
     if (!r || r.feedback || !LETTER_MODES.includes(r.mode)) return
     const q = r.questions[r.index]
     const len = q.letters.length
-    let i = Number.isInteger(lastSlot) ? lastSlot : -1
+    let i = activeSlot(q, r)
     for (let step = 0; step < len; step++) {
       i = (i + delta + len) % len
-      if (!q.reveal[i] && !r.hintRevealed.includes(i)) break
+      if (slotOpen(q, r, i)) { r.slotCursor = i; break }
     }
-    lastSlot = i
     render()
   }
 
@@ -3160,7 +3165,8 @@
     const q = r.questions[r.index]
     const fb = r.feedback
     const isDictation = mode === 'dictation'
-    const cursor = fb ? -1 : nextOpenSlot(q, r, lastSlot)
+    const cursor = fb ? -1 : activeSlot(q, r)
+    const pending = !fb && isDictation && cursor < 0
     const slots = q.letters.map((ch, i) => {
       const fixed = q.reveal[i] || r.hintRevealed.includes(i)
       if (fixed) return `<span class="slot fixed" aria-label="${th('letters.aria.given')}">${esc(ch)}</span>`
@@ -3197,9 +3203,11 @@
         </div>
       </div>
       <div class="answer-row">
-        <button class="btn sm" data-act="hint" ${fb || peeking ? 'disabled' : ''}>${th('letters.hint')}</button>
+        <button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th('letters.hint')}</button>
         <span class="spacer"></span>
-        ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>` : ''}
+        ${pending ? `<button class="btn slot-submit" data-act="submit" style="--wait:${DELAY.touchCorrection}ms">${th('letters.submit')}</button>` : ''}
+        ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>`
+          : `<button class="btn slot-delete" data-act="slot-delete" ${backspaceSlot(q, r) < 0 ? 'disabled' : ''}>${FI.icon('backspace')}${th('letters.delete')}</button>`}
       </div>
     </div>`
   }
@@ -3353,7 +3361,7 @@
 
   function captureFocus() {
     const active = document.activeElement
-    if (!active || !app.contains(active)) return null
+    if (!active || !app.contains(active) || active.matches('input[data-slot]')) return null
     if (active.id) return { id: active.id }
     const anchor = active.closest?.('[data-act], [data-slot]')
     if (!anchor) return null
@@ -3501,14 +3509,14 @@
 
   /* ── delegated events ─────────────────────────────────────── */
   app.addEventListener('click', (e) => {
-    // Clicking a blank sets the visual cursor without focusing the input,
-    // which would pop the mobile IME over the letter board.
     const slot = e.target.closest?.('input[data-slot]')
     if (slot && session && LETTER_MODES.includes(session.phase)) {
       const i = Number(slot.dataset.slot)
       const r = session.round
-      const q = r?.questions?.[r.index]
-      if (q && r && slotOpen(q, r, i)) lastSlot = i
+      if (r.feedback) return
+      if (r.slots[i]) deleteLetter(i)
+      else { r.slotCursor = i; render() }
+      return
     }
     const el = e.target.closest('[data-act]')
     if (!el || el.disabled) return
@@ -3698,7 +3706,10 @@
       case 'info': showInfo(el.dataset.mode); break
       case 'submit': submitAnswer(); break
       case 'next': nextQuestion(); break
-      case 'slot-letter': insertLetter(el.dataset.letter); break
+      case 'slot-letter':
+        insertLetter(el.dataset.letter, e.pointerType === 'touch' || window.matchMedia?.('(pointer: coarse)').matches)
+        break
+      case 'slot-delete': deleteLetter(); break
       case 'result-continue': advance(); break
       case 'result-retry': retryRound(); break
       case 'complete-next': startGroup(el.dataset.id); break
@@ -3772,9 +3783,6 @@
     holder.innerHTML = FI.motifSVG(img.dataset.motif, img.dataset.seed || img.alt)
     img.replaceWith(holder)
   }, true)
-  app.addEventListener('focusin', (e) => {
-    if (e.target?.dataset?.slot !== undefined) lastSlot = Number(e.target.dataset.slot)
-  })
   app.addEventListener('input', (e) => {
     // Background-music volume: apply live while dragging, never re-render
     // (a re-render would replace the very input being dragged).
@@ -3807,11 +3815,9 @@
     const ch = FI.lettersOf(el.value).slice(-1)[0] ?? ''
     r.slots[i] = ch
     el.value = ch
+    r.slotCursor = i
     persist()
-    if (!ch) return
-    const q = r.questions[r.index]
-    if (maybeAutoSubmit(q, r)) return
-    focusNextEmpty(i)
+    if (ch) maybeAutoSubmit(r.questions[r.index], r)
   })
   app.addEventListener('change', (e) => {
     if (e.target.id === 'me-start-group') {
@@ -3961,6 +3967,7 @@
       // A physical keyboard can type straight into the logical cursor on a
       // computer; the 12 on-screen letters remain the only phone input path.
       const target = e.target
+      if (e.key === 'Enter' && target?.dataset?.act === 'slot-delete') return
       const inOtherField = target && (target.tagName === 'TEXTAREA' ||
         (target.tagName === 'INPUT' && !target.classList.contains('slot')) || target.isContentEditable)
       if (!inOtherField && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !session.round?.feedback) {
@@ -3990,13 +3997,11 @@
     const r = session.round
     if (r.feedback) return
     const q = r.questions[r.index]
-    let pos = Number.isInteger(lastSlot) ? lastSlot : -1
-    if (!slotOpen(q, r, pos)) pos = nextOpenSlot(q, r, -1)
     for (const ch of chars) {
-      while (pos < q.letters.length && !slotOpen(q, r, pos)) pos++
-      if (pos >= q.letters.length) break
+      const pos = activeSlot(q, r)
+      if (pos < 0) break
       r.slots[pos] = ch.toLowerCase()
-      pos++
+      r.slotCursor = pos
     }
     persist()
     if (maybeAutoSubmit(q, r)) return

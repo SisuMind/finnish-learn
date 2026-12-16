@@ -249,7 +249,17 @@ table.cases td.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .cloze-with-pic{display:flex;flex-direction:column;align-items:center;gap:4px}
 .cloze-pic{width:140px;height:140px;border-radius:12px;border:1px solid var(--line);background:var(--pic-bg);object-fit:cover;overflow:hidden;display:block;margin-bottom:6px;box-shadow:0 6px 18px rgba(28,43,58,.09)}
 .cloze-pic svg{width:100%;height:100%;display:block}
-.answer-row{display:flex;gap:8px;align-items:center}
+.answer-row{display:flex;gap:8px;align-items:center;max-width:480px;margin-inline:auto}
+.answer-row .btn{min-height:44px;touch-action:manipulation}
+.answer-row .slot-delete{min-width:88px;background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.answer-row .slot-delete:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--blue)}
+.answer-row .slot-delete .ico{width:20px;height:20px}
+.answer-row .slot-submit{position:relative;overflow:hidden;color:var(--teal);border-color:var(--teal-line)}
+@media(prefers-reduced-motion:no-preference){
+  .slot-submit::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--teal);transform-origin:left;animation:submit-wait var(--wait) linear forwards}
+  @keyframes submit-wait{to{transform:scaleX(0)}}
+}
+input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 .answer-row .spacer{flex:1}
 .answer-row input{flex:1;border:1.5px solid var(--line);border-radius:9px;padding:11px 13px;font-size:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface)}
 .answer-row input.ok{border-color:var(--ok-line);background:var(--ok-bg)}
@@ -824,7 +834,8 @@ table.cases td.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .mistake-thumb{width:48px;height:48px}
   .mistake-tools .btn{flex:1 1 auto}
   .slot{width:25px;height:36px;font-size:19px}
-  .letter-keyboard{gap:8px;max-width:none}
+  .letter-keyboard,.answer-row{max-width:none}
+  .letter-keyboard{gap:8px}
   .letter-key{min-height:50px;padding:8px 0;font-size:23px;border-radius:10px}
   .keyboard-tip,.keyboard-paste{font-size:11px}
   .mode-row em{display:none}
@@ -840,6 +851,13 @@ table.cases td.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .codex-groups{flex:1 1 100%}
   .ccard{padding:7px;gap:6px}
   .ccard-lemma{font-size:14px}
+}
+/* Keep the delete key in reach on short phone screens. */
+@media(max-width:640px) and (max-height:640px){
+  .dictation-prompt{padding:8px 4px;margin-bottom:8px}
+  .dictation-prompt .quiz-pic{width:86px;height:86px;margin-bottom:8px}
+  .dictation-prompt .audio-row{margin:8px 0 0}
+  .dictation-prompt~.slots{margin-top:10px}
 }
 
 /* ══════════════════════════════════════════════════════════════

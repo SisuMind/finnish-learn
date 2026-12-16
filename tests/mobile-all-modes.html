@@ -360,6 +360,9 @@ window.Audio = class {
     ok(`${MODE}: prompt illustration is visible`,
       Boolean($(MODE === 'cloze' ? '.cloze-pic' : '.quiz-pic')) &&
       rect($(MODE === 'cloze' ? '.cloze-pic' : '.quiz-pic'))[0] > 20)
+    const erase = $('[data-act="slot-delete"]')
+    ok(`${MODE}: visible delete key is at least 44px and disabled on an empty answer`,
+      erase?.disabled && inViewport(erase) && rect(erase).every(size => size >= 44))
     const keys = $$('.letter-keyboard [data-act="slot-letter"]')
     const cols = css($('.letter-keyboard'), 'gridTemplateColumns')?.split(' ').length ?? 0
     geometry.keyboardKeys = keys.length
@@ -426,8 +429,37 @@ window.Audio = class {
     ok('interaction: letter tap advances the visual cursor',
       acted && $('#slots input.slot.cursor')?.dataset.slot !== cursorBefore,
       `before=${cursorBefore} after=${$('#slots input.slot.cursor')?.dataset.slot}`)
+    const press = (name) => $(`[data-act="${name}"]`)?.click()
+    const current = () => FI.Store.load().session.round
+    const fixed = $$('.slot.fixed').map(el => el.textContent).join('')
+    press('slot-delete')
+    ok('interaction: delete clears only user input, restores the cursor and leaves fixed letters intact',
+      $$('#slots input').every(el => el.value === '') && current().slots[cursorBefore] === '' &&
+      $('.slot.cursor')?.dataset.slot === cursorBefore && $('[data-act="slot-delete"]')?.disabled &&
+      $$('.slot.fixed').map(el => el.textContent).join('') === fixed && !current().answers.length)
+    ok('interaction: deletion keeps the native keyboard closed', document.activeElement?.dataset?.slot === undefined)
     if (MODE === 'dictation') {
+      press('slot-letter')
+      press('slot-letter')
+      const second = current().slots[1]
+      $('[data-slot="0"]').click()
+      ok('dictation: tapping a filled slot clears only that letter',
+        current().slots[0] === '' && second && current().slots[1] === second && $('.slot.cursor')?.dataset.slot === '0')
+      press('slot-letter')
+      press('slot-delete')
+      press('slot-delete')
+      ok('dictation: repeated deletes after a correction reset to the first blank',
+        current().slots.every(ch => ch === '') && $('.slot.cursor')?.dataset.slot === '0')
       const q0 = FI.Store.load().session.round.questions[0]
+      for (const letter of q0.letters) {
+        $(`[data-letter="${letter}"]`).dispatchEvent(new PointerEvent('click', { pointerType: 'touch', bubbles: true }))
+      }
+      ok('dictation: the last touch can still be undone before automatic grading',
+        !current().feedback && !current().answers.length && !!$('[data-act="submit"]') && !!$('[data-act="slot-delete"]'))
+      press('slot-delete')
+      ok('dictation: correcting the last letter cancels pending grading',
+        !current().feedback && current().slots.at(-1) === '' && !$('[data-act="submit"]') &&
+        $('.slot.cursor')?.dataset.slot === String(q0.letters.length - 1))
       const clips = window.__clipCalls || []
       const spoken = window.__speakCalls || []
       // A produced clip wins over browser TTS, so "auto-plays once" must hold

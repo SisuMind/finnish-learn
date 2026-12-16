@@ -201,6 +201,7 @@
       ok('letter round: filling the last blank auto-submits',
         $('[data-act="next"]') !== null && $('[data-act="submit"]') === null,
         `next=${Boolean($('[data-act="next"]'))} submit=${Boolean($('[data-act="submit"]'))}`)
+      ok('letter round: feedback locks editing', !$('[data-act="slot-delete"]') && $$('input.slot').every(el => el.disabled))
       // Colour-only feedback: the slots turn green/red and no .feedback
       // status label is rendered anywhere on the stage.
       if (opts.wrongFirst && i === 0) {
@@ -1220,6 +1221,25 @@
       $$('.audio-row [data-act="speak"]').some((b) => b.dataset.speed === 'slow'))
     ok('dictation: picture shown', $('.dictation-prompt .quiz-pic') !== null)
     checkLetterKeyboard('dictation', audioWord())
+    {
+      const press = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      const round = () => FI.Store.load().session.round
+      press('a')
+      press('Backspace')
+      press('Backspace')
+      ok('dictation: consecutive physical backspaces clear two letters',
+        round().slots.every(x => x === '') && $('[data-act="slot-delete"]').disabled)
+      const touchLetter = () => $('[data-act="slot-letter"]').dispatchEvent(
+        new PointerEvent('click', { pointerType: 'touch', bubbles: true }))
+      for (const _ of round().questions[0].letters) touchLetter()
+      ok('dictation: touch entry has a correction window without revealing the answer',
+        !round().feedback && !round().answers.length && !!$('[data-act="submit"]') && !$('input.slot.no'))
+      click('[data-act="slot-delete"]')
+      await wait(TICK * 2)
+      ok('dictation: deleting the last letter cancels grading without using a hint',
+        !round().feedback && !round().answers.length && round().slots.at(-1) === '' && round().hintsUsed === 0)
+      for (const _ of round().questions[0].letters) click('[data-act="slot-delete"]')
+    }
     ok('dictation: meaning not shown before hints', $('.cloze-q .zh') === null)
     await driveLetters(5, () => audioWord(), { wrongFirst: true, hintOn: 1 })
     ok('dictation result: 4/5 with one wrong and one hint', $('.score-txt h4')?.textContent.includes('4 / 5'))
