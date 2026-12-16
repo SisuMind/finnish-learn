@@ -95,8 +95,11 @@
     const readCount = () => texts.filter(text => state().library.read[text.id]).length
     const activeLine = () => view.text?.lines[view.current]
     const positionLabel = () => t('lib.position', { n: view.current + 1, total: view.text.lines.length })
-    const playButton = () => FI.icon(playback ? 'stop' : 'play') +
-      esc(t(playback ? 'lib.stop' : view.repeat ? 'lib.line.play' : 'lib.play'))
+    function playButton() {
+      if (!playback) return FI.icon('play') + th(view.repeat ? 'lib.line.play' : 'lib.play')
+      return playback.paused ? FI.icon('play') + th('lib.resume') : FI.icon('pause') + th('lib.pause')
+    }
+    const secondaryButton = () => playback ? FI.icon('stop') + th('lib.stop') : th('lib.audio.from')
     const lineNode = i => app.querySelector(`.lib-line[data-i="${i}"]`)
     const tag = kind => `<span class="pill ${kind === 'dialogue' ? 'amber' : 'teal'}">${th(`lib.kind.${kind}`)}</span>`
     const back = label => `<button class="btn sm" data-act="lib-back">${FI.icon('arrowLeft')}${th(label)}</button>`
@@ -319,7 +322,7 @@
     function lineHTML(line, i) {
       const expanded = view.expanded.has(line.id)
       const current = view.current === i
-      return `<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
+      return `<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback && !playback.paused ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
         ${line.speaker ? `<b class="lib-who" lang="fi">${esc(line.speaker)}</b>` : ''}
         <span class="lib-say" lang="fi">${highlight(line)}</span>
         <span class="lib-line-tools">
@@ -331,14 +334,15 @@
       </div>`
     }
     function player() {
+      const listenLabel = th(view.listen ? 'lib.audio.read' : 'lib.audio.listen')
       return `<div class="lib-player">
         <div class="lib-toolbar">
           <button class="btn primary sm" data-act="lib-play">${playButton()}</button>
-          <button class="btn sm" data-act="lib-from">${th('lib.audio.from')}</button>
+          <button class="btn sm lib-secondary" data-act="${playback ? 'lib-stop' : 'lib-from'}">${secondaryButton()}</button>
           <button class="btn sm" data-act="lib-speed" aria-label="${th('lib.audio.speed')} ${FI.SPEECH_RATE[view.speed]}×">${FI.SPEECH_RATE[view.speed]}×</button>
         </div>
         <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}" title="${th('lib.audio.repeat')}" aria-label="${th('lib.audio.repeat')}">${FI.icon('repeatOne')}<span>${th('lib.audio.repeat')}</span></button>
-        <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}">${th(view.listen ? 'lib.audio.read' : 'lib.audio.listen')}</button>
+        <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}" aria-label="${listenLabel}" title="${listenLabel}">${FI.icon(view.listen ? 'articles' : 'headphones')}<span>${listenLabel}</span></button>
         <div class="lib-track">
           <button class="lib-card-link" data-act="lib-prev-line" aria-label="${th('lib.audio.prev')}" ${view.current === 0 ? 'disabled' : ''}>${FI.icon('left')}</button>
           <button class="lib-card-link" data-act="lib-current" aria-label="${th('lib.audio.current')} · ${esc(positionLabel())}">${FI.icon('speaker')}<span>${view.current + 1} / ${view.text.lines.length}</span></button>
@@ -413,7 +417,7 @@
       savePosition()
       const node = lineNode(i)
       node?.setAttribute('aria-current', 'true')
-      node?.classList.toggle('playing', !!playback)
+      node?.classList.toggle('playing', !!playback && !playback.paused)
       const counter = app.querySelector('[data-act="lib-current"]')
       if (counter) {
         counter.querySelector('span').textContent = `${i + 1} / ${view.text.lines.length}`
@@ -468,7 +472,12 @@
 
     function syncPlay() {
       const button = app.querySelector('[data-act="lib-play"]')
-      if (button) button.innerHTML = playButton()
+      if (!button) return
+      button.innerHTML = playButton()
+      const secondary = app.querySelector('.lib-secondary')
+      secondary.dataset.act = playback ? 'lib-stop' : 'lib-from'
+      secondary.innerHTML = secondaryButton()
+      lineNode(view.current)?.classList.toggle('playing', !!playback && !playback.paused)
     }
     function stop() {
       if (scrollTimer) {
@@ -481,37 +490,70 @@
       app.querySelector('.lib-line.playing')?.classList.remove('playing')
       syncPlay()
     }
-    function startAudio(i, sequence, inline = false) {
+    function pauseAudio() {
+      const run = playback
+      run.paused = true
+      clearTimeout(run.timer)
+      // Browser synthesis has no portable seek position. If a recording
+      // failed, resume by speaking just this line again.
+      if (!run.pending && !run.clip?.pause()) {
+        stopSound()
+        run.clip = null
+      }
+      syncPlay()
+    }
+    function resumeAudio() {
+      const run = playback
+      run.paused = false
+      syncPlay()
+      if (run.pending) run.pending()
+      else if (!run.clip?.resume()) startAudio(view.current, run.sequence, run.inline)
+    }
+    function startAudio(i, sequence, inline = false, paused = false) {
       if (!view.text.lines[i]) return
       stop()
-      const run = { sequence, inline }
+      const run = { sequence, inline, paused }
       playback = run
       syncPlay()
       function step(index) {
         if (playback !== run) return
         selectLine(index)
         reveal(index)
+        if (run.paused) {
+          run.pending = () => step(index)
+          return
+        }
+        run.pending = null
         const line = activeLine()
         let ended = false
         function done(ok = true) {
-          if (ended || playback !== run) return
+          if (ended || playback !== run || run.paused) return
           ended = true
           clearTimeout(run.timer)
           if (!ok) { stop(); toast(t('lib.audio.failed')); return }
-          if (!view.repeat && (!run.sequence || index === view.text.lines.length - 1)) {
-            stop()
-            if (run.sequence) { markRead(); render() }
-            return
+          const last = !run.sequence || index === view.text.lines.length - 1
+          function advance() {
+            if (playback !== run || run.paused) return
+            if (view.repeat) step(index)
+            else if (!last) step(index + 1)
+            else {
+              stop()
+              if (run.sequence) { markRead(); render() }
+            }
           }
-          const next = view.repeat ? index : index + 1
-          run.timer = setTimeout(() => step(next), window.FI_FAST_TEST ? 6 : 240)
+          if (last && !view.repeat) { advance(); return }
+          // Pausing in the gap preserves the next action, including any
+          // change to repeat mode made before playback resumes.
+          run.pending = advance
+          run.timer = setTimeout(advance, window.FI_FAST_TEST ? 6 : 240)
         }
-        // The offline browser harness uses an Audio stub without ended events.
-        if (window.FI_FAST_TEST) run.timer = setTimeout(done, 6)
         const speaker = run.inline && lineNode(index)?.querySelector('[data-act="lib-line-play"]')
-        play(line.text, view.speed, line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
+        run.clip = play(line.text, view.speed, line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
       }
       step(i)
+    }
+    function skipLine(delta) {
+      startAudio(view.current + delta, !!playback?.sequence, false, !!playback?.paused)
     }
 
     function toggle(set, key) {
@@ -553,16 +595,20 @@
         case 'lib-line':
         case 'lib-line-play': startAudio(i, false, true); return
         case 'lib-play':
-          if (playback) stop()
-          else startAudio(view.repeat ? view.current : 0, true)
+          if (!playback) startAudio(view.repeat ? view.current : 0, true)
+          else if (playback.paused) resumeAudio()
+          else pauseAudio()
           return
-        case 'lib-current': startAudio(view.current, false); return
+        case 'lib-stop': stop(); return
+        case 'lib-current': startAudio(view.current, !!playback?.sequence); return
         case 'lib-from': startAudio(view.current, true); return
-        case 'lib-prev-line': startAudio(view.current - 1, false); return
-        case 'lib-next-line': startAudio(view.current + 1, false); return
+        case 'lib-prev-line': skipLine(-1); return
+        case 'lib-next-line': skipLine(1); return
         case 'lib-speed':
           view.speed = view.speed === 'slow' ? 'normal' : 'slow'
-          if (playback) startAudio(view.current, playback.sequence, playback.inline)
+          if (playback && !playback.pending && !playback.clip?.setSpeed(view.speed) && !playback.paused) {
+            startAudio(view.current, playback.sequence, playback.inline)
+          }
           break
         case 'lib-listen':
           view.listen = !view.listen

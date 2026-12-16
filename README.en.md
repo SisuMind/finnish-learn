@@ -70,7 +70,7 @@ python3 -m http.server 8000
 
 ### Reading and maintaining the Library
 
-- The Library shares the meaning language setting with Me. Choose Chinese, English or both. Follow the highlighted line, hide the text for listening practice, start from the current line, repeat one line or switch to half speed.
+- The Library shares the meaning language setting with Me. Choose Chinese, English or both. Follow the highlighted line, hide the text for listening practice, start from the current line or repeat a line. Pause, resume or switch to half speed without losing your place in a recording. Skipping lines keeps continuous playback going, or stays silent if paused. Stop to start over or play from the current line. If a recording fails, synthesised speech resumes from the start of that line.
 - Saving a highlighted word keeps the line you tapped. Glossary entries use a matching line from the same text when possible, then another text in the same chapter, or just the chapter name. Library cards have their own schedule and are due immediately on first save. JSON backups include reading position and review progress.
 - Translations and inflection labels await review. The introductory profiles have a supplementary word list in `data/library/mastari1-overrides.json`. Edit translations, glosses and questions in `mastari1-translations.json`, `mastari1-gloss*.json` and `mastari1-questions.json` in that directory.
 - Run `python3 scripts/build-library.py` to regenerate `data/library/mastari1.json` and `app/library.js`. After changing the Finnish text, check its translations, questions and audio and update its `sourceSha256`. Hash the UTF-8 line texts joined with a single newline between lines.

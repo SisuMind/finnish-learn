@@ -29,6 +29,7 @@
     trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
     play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+    pause: '<path d="M8.5 6v12M15.5 6v12" stroke-width="3.5"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>',
     mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 7.5l9 6 9-6"/>',
     repeatOne: '<path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3M10.5 10.5l2-1.5v6"/>',

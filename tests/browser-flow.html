@@ -26,12 +26,13 @@
   } catch (e) { /* built-ins are non-configurable in some engines */ }
   window.Audio = class {
     constructor() { this._src = ''; this.preload = ''; this.playbackRate = 1; this.preservesPitch = false }
-    set src(v) { this._src = v }
+    set src(v) { this._src = v; this._time = 0 }
     get src() { return this._src }
     set currentTime(v) { this._time = v }
     get currentTime() { return this._time ?? 0 }
     pause() { this.paused = true }
     play() {
+      this.paused = false
       window.__clip = this
       this.onplaying?.()
       window.__audioCalls.push({ src: this._src, playbackRate: this.playbackRate, preservesPitch: this.preservesPitch })
@@ -371,7 +372,11 @@
     ok('library: listen-only keeps the current voice while redrawing the player',
       Boolean($('[data-act="lib-current"][data-voice="playing"]')))
     click('[data-act="lib-play"]')
-    ok('library: stop clears the indicator', !$('[data-voice]'))
+    ok('library: pausing removes the active voice and shows Resume',
+      !$('[data-voice]') && window.__clip.paused && $('[data-act="lib-play"]').textContent === '继续播放')
+    click('[data-act="lib-stop"]')
+    ok('library: stop restores both start actions',
+      !$('[data-voice]') && !!$('[data-act="lib-from"]') && $('[data-act="lib-play"]').textContent === '整篇朗读')
     click('[data-act="lib-listen"]')
     ok('library: the reading view renders the dialogue line by line',
       $$('.lib-line').length === 18 && $$('.lib-line .lib-who').length === 18)
@@ -405,8 +410,71 @@
     ok('library: the chapter word list expands', $$('.lib-vocab li').length === 38)
     click('[data-act="lib-play"]')
     ok('library: play-all starts on the first line', $('.lib-line.playing')?.dataset.i === '0')
-    // Wait for the last simulated line, even on a busy browser.
-    for (let i = 0; i < 80 && $('.lib-line.playing'); i++) await wait(50)
+    const libAction = action => click(`[data-act="lib-${action}"]`)
+    const currentLine = () => $('.lib-line[aria-current="true"]')?.dataset.i
+    const beforeRate = window.__audioCalls.length
+    window.__clip.currentTime = 0.42
+    libAction('speed')
+    ok('library: changing speed keeps the current recording and offset',
+      window.__clip.playbackRate === 0.5 && window.__clip.currentTime === 0.42 &&
+      window.__audioCalls.length === beforeRate && !!$('[data-voice="playing"]'))
+    libAction('play')
+    window.__clip.onplaying()
+    window.__clip.onended()
+    libAction('speed')
+    await wait(TICK)
+    ok('library: delayed media events and a speed change do not unpause or advance',
+      window.__clip.paused && window.__clip.playbackRate === 1 && !$('.lib-line.playing') &&
+      !$('.lib-player [data-voice]') && currentLine() === '0' && window.__audioCalls.length === beforeRate)
+    libAction('play')
+    ok('library: resume continues at the same position',
+      !window.__clip.paused && window.__clip.currentTime === 0.42 && $('.lib-line.playing')?.dataset.i === '0')
+    libAction('next-line')
+    const beforeGap = window.__audioCalls.length
+    window.__clip.onended()
+    libAction('play')
+    await wait(TICK)
+    ok('library: pause between sentences holds the current line',
+      currentLine() === '1' && window.__audioCalls.length === beforeGap)
+    libAction('play')
+    ok('library: skipping forward preserves the sequence and resumes on the next line',
+      currentLine() === '2' && window.__audioCalls.length === beforeGap + 1)
+    libAction('play')
+    libAction('prev-line')
+    ok('library: selecting a line while paused stays silent',
+      currentLine() === '1' && window.__audioCalls.length === beforeGap + 1 && !$('.lib-line.playing'))
+    libAction('play')
+    ok('library: resuming after a seek starts the selected line',
+      !!$('.lib-line.playing') && window.__clip.src.includes('ch1-hei-ja-tervetuloa-02'))
+    libAction('repeat')
+    window.__clip.onended()
+    await wait(TICK)
+    ok('library: repeat keeps the same line', currentLine() === '1' && window.__audioCalls.length === beforeGap + 3)
+    window.__clip.onended()
+    libAction('repeat')
+    await wait(TICK)
+    ok('library: disabling repeat in the gap advances the original sequence', currentLine() === '2')
+    window.__clip.onended()
+    libAction('stop')
+    await wait(TICK)
+    ok('library: stop cancels pending advancement and never marks an unfinished text read',
+      currentLine() === '2' && !$('.lib-line.playing') && !$('[data-voice]') &&
+      !window.FI.Store.load().library.read['ch1-hei-ja-tervetuloa'])
+    libAction('current')
+    window.__clip.onerror()
+    libAction('play')
+    window.__utterance.onend()
+    libAction('play')
+    ok('library: fallback speech resumes on the same sentence',
+      currentLine() === '2' && window.__clip.src.includes('ch1-hei-ja-tervetuloa-03') &&
+      !!$('[data-voice="playing"]'))
+    libAction('stop')
+    libAction('play')
+    // Only the test driver simulates track endings. Production waits for media events.
+    for (let i = 0; i < 18 && $('.lib-line.playing'); i++) {
+      window.__clip.onended()
+      await wait(TICK)
+    }
     ok('library: play-all marks the text read once it finishes',
       Boolean(window.FI.Store.load().library.read['ch1-hei-ja-tervetuloa']))
     click('.lib-line[data-i="2"]')

@@ -568,7 +568,8 @@
       if (!voiceControl.button) { voiceControl = null; return }
     }
     const el = voiceControl.button
-    el.dataset.voice = status
+    if (status === 'paused') delete el.dataset.voice
+    else el.dataset.voice = status
     if (status === 'loading') el.setAttribute('aria-busy', 'true')
     else el.removeAttribute('aria-busy')
   }
@@ -625,7 +626,9 @@
   /** One clip, no queue handling. `speak` and `speakSequence` both go through
       here so the clip-first / TTS-fallback logic exists exactly once. */
   function play(text, speed, audioPath, onDone, button) {
-    const slow = speed === 'slow'
+    let slow = speed === 'slow'
+    let paused = false
+    let attempt = 0
     const token = ++playToken
     stopClip()
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel() } catch { /* noop */ } }
@@ -649,14 +652,22 @@
       clearVoice()
       onDone?.(ok)
     }
+    const currentClip = () => !fired && !usingFallback && token === playToken
     const fallback = () => {
-      if (fired || usingFallback || token !== playToken) return
+      if (paused || !currentClip()) return
       usingFallback = true
       mark('loading')
       ttsSpeak(text, slow, () => mark('playing'), done)
     }
-    // Browser regression stubs window.Audio, so this path is exercised there
-    // without touching the network or a real sound device.
+    // A pause while play() is pending can reject the earlier promise even
+    // after a subsequent resume. Only the latest attempt can trigger TTS.
+    function begin() {
+      const id = ++attempt
+      mark('loading')
+      try {
+        clipEl.play()?.catch?.(() => { if (id === attempt) fallback() })
+      } catch { fallback() }
+    }
     if (!audioPath) return fallback()
     try {
       if (!clipEl) { clipEl = new Audio(); clipEl.preload = 'auto' }
@@ -664,12 +675,36 @@
       clipEl.playbackRate = slow ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
       clipEl.preservesPitch = true
       clipEl.onerror = fallback
-      clipEl.onplaying = () => { if (!usingFallback) mark('playing') }
-      clipEl.onwaiting = () => { if (!usingFallback) mark('loading') }
-      clipEl.onended = () => { if (!usingFallback) done() }
-      const playing = clipEl.play()
-      if (playing && typeof playing.catch === 'function') playing.catch(fallback)
-    } catch { fallback() }
+      clipEl.onplaying = () => { if (!paused && currentClip()) mark('playing') }
+      clipEl.onwaiting = () => { if (!paused && currentClip()) mark('loading') }
+      clipEl.onended = () => { if (!paused && currentClip()) done() }
+      begin()
+    } catch { return fallback() }
+
+    // Keep the audio element private. A reader holding an obsolete handle
+    // must never change the speed or position of another utterance.
+    return {
+      pause() {
+        if (!currentClip()) return false
+        paused = true
+        attempt++
+        clipEl.pause()
+        mark('paused')
+        return true
+      },
+      resume() {
+        if (!currentClip() || !paused) return false
+        paused = false
+        begin()
+        return true
+      },
+      setSpeed(value) {
+        if (!currentClip()) return false
+        slow = value === 'slow'
+        clipEl.playbackRate = FI.SPEECH_RATE[value]
+        return true
+      },
+    }
   }
   /** Play clips back to back. Each step is `{ text, speed, path, sec }`, where
       `sec` is the declared clip length used to schedule the next one.

@@ -40,6 +40,7 @@ window.Audio = class {
 }
 </script>
 <script src="app/data.js"></script>
+<script src="app/library.js"></script>
 <script src="app/grouping.js"></script>
 <script src="app/i18n.js"></script>
 <script src="app/icons.js"></script>
@@ -113,6 +114,39 @@ window.Audio = class {
     return
   }
 
+  const checks = []
+  const ok = (name, cond, detail = '') => checks.push({ name, pass: Boolean(cond), detail: cond ? '' : String(detail) })
+
+  function checkReader() {
+    const tap = action => $(`[data-act="${action}"]`).click()
+    $('.shell-tabbar [data-tab="articles"]').click()
+    $('.lib-book').click()
+    tap('lib-text')
+    const measure = state => {
+      const buttons = $$('.lib-player button')
+      const rows = new Set(buttons.map(b => Math.round(b.getBoundingClientRect().top)))
+      const fits = buttons.every(b => {
+        const r = b.getBoundingClientRect()
+        return r.height >= 44 && r.width >= 44 && r.left >= 0 &&
+          r.right <= document.documentElement.clientWidth && b.scrollWidth <= b.clientWidth + 1
+      })
+      ok(`reader: ${state} has two rows of touch controls and a visible speaker`,
+        rows.size === 2 && fits && $('[data-act="lib-current"] .speaker').getBoundingClientRect().width >= 18,
+        JSON.stringify(buttons.map(b => [b.dataset.act, b.offsetWidth, b.offsetHeight, b.offsetTop])))
+    }
+    for (const lang of ['zh', 'en']) {
+      measure(lang + ' idle')
+      tap('lib-play')
+      measure(lang + ' playing')
+      tap('lib-play')
+      tap('lib-speed')
+      measure(lang + ' paused')
+      tap('lib-stop')
+      $('#shell-lang').click()
+    }
+    $('.shell-tabbar [data-tab="today"]').click()
+  }
+
   // Capture the browse-mode top bar before resuming the paused practice round.
   if (MODE === 'choice') {
     const toolsBox = $('.shell-tools')?.getBoundingClientRect()
@@ -141,6 +175,7 @@ window.Audio = class {
       placeholderFits,
       placeholder: input?.placeholder || '',
     }
+    checkReader()
   }
 
   const resume = $('[data-act="resume"]')
@@ -148,8 +183,6 @@ window.Audio = class {
   await wait(140)
   document.documentElement.dataset.theme = DARK ? 'dark' : 'light'
 
-  const checks = []
-  const ok = (name, cond, detail = '') => checks.push({ name, pass: Boolean(cond), detail: cond ? '' : String(detail) })
   if (MODE === 'choice' && window.__shellProbe) {
     const p = window.__shellProbe
     ok('mobile shell: all three phone tools have 44px targets', p.toolsFit)
