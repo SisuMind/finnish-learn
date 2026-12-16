@@ -2028,13 +2028,17 @@
     window.scrollTo(0, 0)
   }
 
+  function courseKind(id) {
+    return maps.words.has(id) ? 'word' : maps.sentences.has(id) ? 'sentence' : null
+  }
+
   function mistakeEntries() {
     const out = []
     const earlier = new Set(FI.Study.sampleIds(state, today()))
     for (const id of FI.Store.reviewQueueIds(state)) {
       const libraryCard = reader.reviewEntry(id)
       if (libraryCard) { out.push(libraryCard); continue }
-      const kind = maps.words.has(id) ? 'word' : maps.sentences.has(id) ? 'sentence' : null
+      const kind = courseKind(id)
       if (!kind) continue
       const rec = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: null }
       const item = source(kind).get(id)
@@ -2293,6 +2297,26 @@
       (ui.mistakeKind === 'all' || x.kind === ui.mistakeKind) &&
       (ui.mistakeLevel === 'all' || x.level === ui.mistakeLevel))
   }
+  function reviewTools() {
+    const selected = ui.mistakeSelected
+    const kinds = new Set(selected.map(id => courseKind(id) ?? 'library'))
+    return FI.ReviewView.tools({ count: selected.length, mixedKinds: kinds.size > 1, th })
+  }
+
+  // Keep the list mounted. A single tap only updates that row and the controls.
+  function updateReviewSelection(ids, changed) {
+    ui.mistakeSelected = ids
+    const inputs = changed ? [changed] : app.querySelectorAll('[data-act="mistake-toggle"]')
+    for (const input of inputs) {
+      input.checked = ids.includes(input.dataset.id)
+      input.closest('.mistake-row').classList.toggle('selected', input.checked)
+    }
+    const bar = app.querySelector('.mistake-tools')
+    const hadFocus = bar.contains(document.activeElement)
+    bar.innerHTML = reviewTools()
+    if (hadFocus) bar.querySelector('button').focus({ preventScroll: true })
+  }
+
   function renderMistakes() {
     const all = mistakeEntries()
     const filtered = visibleReviews(all)
@@ -2300,7 +2324,7 @@
     ui.mistakeSelected = ui.mistakeSelected.filter((id) => visible.has(id))
     app.innerHTML = FI.ReviewView.render({
       all, filtered, selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
-      fromLibrary: ui.reviewReturn === 'articles', confirmClear: ui.confirmMistakeClear, groupSize: FI.GROUP_SIZE, t, th, esc, kindName,
+      fromLibrary: ui.reviewReturn === 'articles', confirmClear: ui.confirmMistakeClear, controls: reviewTools(), t, th, esc, kindName,
       meaningInline, imageAlt, speechButton, uiLang: uiLang(),
     })
   }
@@ -2438,7 +2462,8 @@
     const { completed, words } = FI.Progress.counts(state)
     const reviews = mistakeEntries()
     const mistakes = reviews.length
-    const batch = state.session?.review ? null : FI.Study.reviewBatch(reviews)
+    const resumeReview = state.session?.review
+    const batch = resumeReview ? null : FI.Study.reviewBatch(reviews)
     const reached = doneToday.length >= pref().dailyGoal
     const slot = FI.Study.greeting()
     const word = todayWord()
@@ -2459,7 +2484,10 @@
       const parked = currentGroup(state.session)
       const paused = parked?.id === g.id
       const recent = groupById.get(doneToday.at(-1))
-      const reviewFirst = batch && !parked && (reached || target.allDone)
+      const reviewFirst = resumeReview || (batch && !parked && (reached || target.allDone))
+      const reviewAction = resumeReview ? 'resume' : batch ? 'review-now' : 'recap'
+      const reviewLabel = resumeReview ? th('today.resumeReview')
+        : batch ? th('today.reviewDue', { n: batch.ids.length }) : th('today.recap')
       const cta = paused ? t('today.task.continue')
         : target.allDone ? t('today.task.relearn')
           : doneToday.length ? t('today.task.next') : t('today.task.start')
@@ -2486,12 +2514,12 @@
             ${batch ? `<small class="review-reason">${th(`review.focus.${batch.reason}`)} · ${esc(kindName(batch.kind))}</small>` : ''}
           </div>
           <div class="today-actions">
-            ${!state.session?.review && (batch || recent)
-              ? `<button class="btn lg${reviewFirst ? ' primary' : ''}" data-act="${batch ? 'mistakes' : 'recap'}" ${batch ? '' : `data-id="${esc(recent.id)}"`}>${FI.icon('refresh')}<span>${batch ? th('today.reviewDue', { n: batch.ids.length }) : th('today.recap')}</span></button>` : ''}
+            ${resumeReview || batch || recent
+              ? `<button class="btn lg${reviewFirst ? ' primary' : ''}" data-act="${reviewAction}" ${reviewAction === 'recap' ? `data-id="${esc(recent.id)}"` : ''}>${FI.icon('refresh')}<span>${reviewLabel}</span></button>` : ''}
             <button class="btn lg${reviewFirst ? '' : ' primary'}" data-act="${act}" ${paused ? '' : `data-id="${esc(g.id)}"`}>${FI.icon('play')}<span>${esc(cta)}</span></button>
           </div>
         </div>
-        ${parked && !paused ? `<button class="btn sm parked-link" data-act="resume">${th('today.resumeOther', { group: state.session.review ? groupTitle(parked) : parked.id })}</button>` : ''}
+        ${parked && !paused && !resumeReview ? `<button class="btn sm parked-link" data-act="resume">${th('today.resumeOther', { group: parked.id })}</button>` : ''}
       </section>`
     }
 
@@ -2539,7 +2567,11 @@
         <div class="stat"><span>${th('today.stat.groups')}</span><b>${completed}<small> / ${groupIndex.groups.length}</small></b></div>
         <div class="stat"><span>${th('today.stat.words')}</span><b>${words}<small> / ${pack.words.length}</small></b></div>
         <button class="stat stat-btn" data-act="streak" title="${th('streak.stat.title', streakInfo)}"><span>${th('today.stat.days')}</span><b>${streakInfo.total}<small>${th(streakInfo.total === 1 ? 'streak.stat.one' : 'streak.stat.unit')}</small></b></button>
-        <button class="stat stat-btn" data-act="mistakes" title="${th('mistake.entry.title')}"><span>${th('today.stat.mistakes')}</span><b>${mistakes}<small>${th(mistakes === 1 ? 'home.stat.one' : 'home.stat.unit')}</small></b></button>
+        <button class="stat stat-btn review-entry" data-act="mistakes" title="${th('mistake.entry.title')}">
+          <span>${th('today.stat.mistakes')}</span>
+          <b>${mistakes}<small>${th(mistakes === 1 ? 'home.stat.one' : 'home.stat.unit')}</small></b>
+          ${mistakes ? `<span class="review-pick-link">${th('today.chooseReview')}${FI.icon('right')}</span>` : ''}
+        </button>
       </div>
 
       ${progress.links(state, { completed, words }, true)}
@@ -3565,7 +3597,15 @@
       case 'codex-prev': case 'codex-next':
         if (el.dataset.id) openCodexDetail(el.dataset.id)
         break
-      case 'mistakes': openReviews('all', Boolean(el.closest('.today-actions'))); break
+      case 'review-now': {
+        // A card may have become due since Today was rendered. Start the
+        // current recommendation without constructing the whole queue UI.
+        const batch = FI.Study.reviewBatch(mistakeEntries())
+        if (batch) startReview(batch.ids)
+        else render()
+        break
+      }
+      case 'mistakes': openReviews(); break
       case 'recap': {
         const g = groupById.get(el.dataset.id)
         if (g) startReview(g.itemIds, true)
@@ -3576,17 +3616,12 @@
       case 'mistake-level': ui.mistakeLevel = el.dataset.level; ui.confirmMistakeClear = false; render(); break
       case 'mistake-toggle': {
         const id = el.dataset.id
-        const i = ui.mistakeSelected.indexOf(id)
-        if (i >= 0) ui.mistakeSelected.splice(i, 1)
-        else ui.mistakeSelected.push(id)
-        render()
+        const selected = ui.mistakeSelected
+        updateReviewSelection(el.checked ? [...selected, id] : selected.filter(item => item !== id), el)
         break
       }
-      case 'mistake-pick-five': {
-        ui.mistakeSelected = FI.Study.reviewBatch(visibleReviews())?.ids ?? []
-        render()
-        break
-      }
+      case 'mistake-deselect': updateReviewSelection([]); break
+      case 'mistake-pick-five': updateReviewSelection(FI.Study.reviewBatch(visibleReviews())?.ids ?? []); break
       case 'mistake-review': {
         if (!ui.mistakeSelected.length || ui.mistakeSelected.length > FI.GROUP_SIZE) break
         startReview(ui.mistakeSelected)

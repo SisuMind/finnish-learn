@@ -753,6 +753,9 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 
 .stat-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid transparent}
 .stat-btn:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+.review-entry{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:4px}
+.review-entry .review-pick-link{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:1px;color:var(--blue);font-size:12px;font-weight:600}
+.review-pick-link .ico{width:14px;height:14px}
 .mistake-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
 .mistake-list{display:grid;gap:10px}
 .mistake-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -768,6 +771,7 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 .review-help summary{color:var(--blue);cursor:pointer;width:fit-content;padding:6px 0}
 .mistake-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;position:sticky;top:var(--shell-h);z-index:5;background:var(--bg)}
 .mistake-tools .btn,.mistake-row .btn,.mistake-tabs .leveltab{min-height:44px}
+.mistake-tools .tip{margin:0;color:var(--no-text)}
 .mistake-row :is(input,button){scroll-margin-top:calc(var(--shell-h) + 104px)}
 .mistake-list+[data-act="mistake-clear"]{margin-top:14px;min-height:44px}
 
@@ -832,7 +836,6 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
   .mistake-row{flex-wrap:wrap;gap:8px;padding:10px}
   .mistake-pick{flex-basis:100%}
   .mistake-thumb{width:48px;height:48px}
-  .mistake-tools .btn{flex:1 1 auto}
   .slot{width:25px;height:36px;font-size:19px}
   .letter-keyboard,.answer-row{max-width:none}
   .letter-keyboard{gap:8px}
@@ -1337,6 +1340,16 @@ body.intro-open{overflow:hidden}
   .stage-foot .btn{min-width:0;padding-inline:9px;white-space:normal}
   .audio-row .btn{padding-inline:11px}
   body.shell-browse .wrap{padding-bottom:calc(var(--tabbar-h) + 28px)}
+  /* The tab bar includes a 1px border and the device's bottom safe area. */
+  body.shell-browse{--review-bottom:calc(var(--tabbar-h) + 1px + env(safe-area-inset-bottom,0px));--review-space:calc(var(--review-bottom) + 88px)}
+  body.shell-browse:has(.mistake-tools .tip){--review-space:calc(var(--review-bottom) + 140px)}
+  body.shell-browse .review-queue{padding-bottom:var(--review-space)}
+  .mistake-tools{position:fixed;inset:auto 0 var(--review-bottom);z-index:30;padding:10px 12px;
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -4px 12px #0f233009}
+  .mistake-tools .btn{white-space:normal;line-height:1.35;padding:8px 5px;touch-action:manipulation}
+  .mistake-tools .tip{grid-column:1/-1;grid-row:1;font-size:12px}
+  .mistake-row :is(input,button),[data-act="mistake-clear"]{scroll-margin-block:calc(var(--shell-h) + 12px) var(--review-space)}
   .today-words{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   .tword b{font-size:11px}
   .me-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1346,6 +1359,7 @@ body.intro-open{overflow:hidden}
   .mock-pic{width:96px;height:96px}
   .mock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .toast{bottom:calc(var(--tabbar-h) + 16px)}
+  body:has(.mistake-tools) .toast{bottom:var(--review-space)}
   /* Focus mode has no tab bar, so the toast and the content sit lower. */
   body.shell-focus .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .focus-bar{gap:10px;padding:0 12px}

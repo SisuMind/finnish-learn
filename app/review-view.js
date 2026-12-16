@@ -2,7 +2,17 @@
 (function () {
   const FI = window.FI
 
-  function render({ all, filtered, selected, kind, level, fromLibrary, confirmClear, groupSize, t, th, esc, kindName, meaningInline, imageAlt, speechButton, uiLang }) {
+  function tools({ count, mixedKinds, th }) {
+    const tooMany = count > FI.GROUP_SIZE
+    const start = count ? th(count === 1 ? 'mistake.review.one' : 'mistake.review', { n: count }) : th('mistake.start')
+    return `${count
+      ? `<button class="btn sm" data-act="mistake-deselect">${FI.icon('close')}${th('mistake.deselect')}</button>`
+      : `<button class="btn sm" data-act="mistake-pick-five">${FI.icon('sparkles')}${th('mistake.pickFive')}</button>`}
+      <button class="btn primary" data-act="mistake-review" ${count && !tooMany && !mixedKinds ? '' : 'disabled'}>${FI.icon('play')}${start}</button>
+      ${tooMany || mixedKinds ? `<span class="tip" role="status">${tooMany ? th('mistake.tooMany', { n: FI.GROUP_SIZE }) : th('mistake.sameKind')}</span>` : ''}`
+  }
+
+  function render({ all, filtered, selected, kind, level, fromLibrary, confirmClear, controls, t, th, esc, kindName, meaningInline, imageAlt, speechButton, uiLang }) {
     const kindTabs = [
       ['all', t('mistake.all')], ['word', t('mistake.kind.word')], ['sentence', t('mistake.kind.sentence')],
       ['library', t('head.kind.library')],
@@ -38,28 +48,20 @@
       </div>`
     }).join('')
 
-    const tooMany = selected.length > groupSize
-    const selectedKinds = new Set(filtered.filter((x) => selected.includes(x.id)).map((x) => x.kind))
-    const mixedKinds = selectedKinds.size > 1
-    return `<div class="wrap">
+    return `<div class="wrap review-queue">
       <div class="page-head">
         <h2>${th('mistake.title')}</h2>
         <button class="btn sm" data-act="mistakes-back">${FI.icon('arrowLeft')}<span>${th(fromLibrary ? 'articles.title' : 'mistake.back')}</span></button>
       </div>
-      <details class="review-help"><summary>${th('mistake.how')}</summary><p>${th('mistake.desc', { size: groupSize })}</p></details>
+      <details class="review-help"><summary>${th('mistake.how')}</summary><p>${th('mistake.desc', { size: FI.GROUP_SIZE })}</p></details>
       <div class="mistake-tabs">${kindTabs}</div>
       ${levels.length ? `<div class="mistake-tabs">${levelTabs}</div>` : ''}
-      ${filtered.length ? `<div class="mistake-tools">
-        <button class="btn sm" data-act="mistake-pick-five">${FI.icon('sparkles')}${th('mistake.pickFive')}</button>
-        <button class="btn primary" data-act="mistake-review" ${selected.length && !tooMany && !mixedKinds ? '' : 'disabled'}>${th(selected.length === 1 ? 'mistake.review.one' : 'mistake.review', { n: selected.length })}</button>
-        ${tooMany ? `<span class="tip" role="status">${th('mistake.tooMany', { n: groupSize })}</span>` : ''}
-        ${mixedKinds ? `<span class="tip" role="status">${th('mistake.sameKind')}</span>` : ''}
-      </div>
+      ${filtered.length ? `<div class="mistake-tools">${controls}</div>
       <div class="mistake-list">${rows}</div>
       <button class="btn sm danger" data-act="mistake-clear">${th(confirmClear ? 'mistake.clearConfirm' : 'mistake.clear')}</button>`
         : `<div class="empty">${th(all.length ? 'mistake.emptyFilter' : 'mistake.empty')}</div>`}
     </div>`
   }
 
-  FI.ReviewView = { render }
+  FI.ReviewView = { render, tools }
 })()

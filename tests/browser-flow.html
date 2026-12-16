@@ -61,6 +61,8 @@
 <script>
 (async function () {
   const out = []
+  // Exceptions in delegated click handlers don't propagate to the caller of click().
+  window.addEventListener('error', e => out.push(`FAIL event :: ${e.message} at ${e.filename}:${e.lineno}`))
   const ok = (name, cond, extra = '') => out.push(`${cond ? 'PASS' : 'FAIL'} ${name}${cond ? '' : ' :: ' + extra}`)
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
   const $ = (s) => document.querySelector(s)
@@ -539,6 +541,12 @@
       window.FI.Store.load().library.saved[savedId] === savedLine && window.FI.Store.dueReviewIds(window.FI.Store.load()).includes(savedId))
     libAction('back')
     libAction('back')
+    tab('today')
+    click('.today-actions [data-act="review-now"]')
+    ok('saved words: Today opens the library card directly',
+      !!$('[data-modal="lib-reveal"]') && !$('.mistake-list') && !FI.Store.load().session)
+    click('[data-modal="cancel"]')
+    tab('articles')
     libAction('saved')
     const searchSaved = q => {
       const input = $('#lib-saved-q')
@@ -1278,14 +1286,33 @@
     })())
     ok('home: stats show 1 completed', $('.stat b')?.textContent.includes('1'))
     ok('home: review and next group are both available after completion',
-      Boolean($('.today-actions [data-act="mistakes"]')) && Boolean($('.today-actions [data-act="start-group"]')))
+      Boolean($('.today-actions [data-act="review-now"]')) && Boolean($('.today-actions [data-act="start-group"]')))
 
     ok('goals: finishing the daily goal promotes review and keeps the next group available',
-      !!$('.goal-link .reached') && !!$('.today-actions .primary[data-act="mistakes"]') &&
+      !!$('.goal-link .reached') && !!$('.today-actions .primary[data-act="review-now"]') &&
       $('.review-reason')?.textContent.includes('错题'))
-    click('.today-actions [data-act="mistakes"]')
-    ok('goals: suggested review is ready to start', $$('.mistake-row.selected').length > 0 &&
-      !$('[data-act="mistake-review"]').disabled)
+    click('.today-actions [data-act="review-now"]')
+    const quickReview = FI.Store.load().session
+    ok('goals: Today opens the first review card directly',
+      quickReview?.review && quickReview.phase === 'memorize' && !!$('[data-act="mem-next"]') &&
+      !$('.mistake-list') && quickReview.itemIds.length > 1 && quickReview.itemIds.length <= FI.GROUP_SIZE)
+    click('[data-act="mem-next"]')
+    click('[data-act="focus-close"]')
+    ok('goals: a paused review has a direct resume button',
+      !!$('.today-actions .primary[data-act="resume"]') && !$('[data-act="review-now"]'))
+    click('.today-actions [data-act="resume"]')
+    ok('goals: continuing keeps the set and card position',
+      FI.Store.load().session.round.index === 1 && FI.Store.load().session.itemIds.join() === quickReview.itemIds.join())
+    click('[data-act="focus-close"]')
+    clearSession()
+    click('.review-entry')
+    ok('goals: the queue is still available for manual selection', !!$('.mistake-list') && !$('.mistake-row.selected'))
+    click('[data-act="mistake-pick-five"]')
+    ok('goals: the queue recommends the same cards as quick review',
+      $$('.mistake-row.selected input').map(el => el.dataset.id).join() === quickReview.itemIds.join())
+    click('[data-act="mistake-deselect"]')
+    ok('goals: deselecting keeps all entries and disables start',
+      !$('.mistake-row.selected') && $('[data-act="mistake-review"]').disabled && $$('.mistake-row').length >= quickReview.itemIds.length)
     click('[data-act="mistakes-back"]')
     const st = window.FI.Store.load()
     ok('store: completed group persisted', st.groups['A1-W-01']?.status === 'completed')

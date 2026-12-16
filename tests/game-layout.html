@@ -14,6 +14,7 @@
 <body>
 <div id="app"></div><div id="modal-root"></div><div id="celebrate-root"></div><div id="toast" class="toast"></div>
 <pre id="out">RUNNING</pre>
+<script src="app/data.js"></script>
 <script>
 /* Driven by scripts/test-webkit.mjs through tests/webkit-find-image.swift.
    Navigates the real UI into one review game, measures the painted cards at
@@ -31,10 +32,9 @@ if (new URLSearchParams(location.search).get('mode') !== 'mistakes') {
 } else {
   localStorage.setItem('finnish-learn:v1', JSON.stringify({
     schema: 1, anonId: 'webkit-probe', clientSeq: 0,
-    mistakes: {
-      talo: { count: 3, lastWrongAt: new Date().toISOString(), groupId: 'A1-W-01' },
-      kauppa: { count: 2, lastWrongAt: new Date().toISOString(), groupId: 'memory:pic' },
-    },
+    mistakes: Object.fromEntries(window.FI_DATA.pack.words.slice(0, 60).map((word, i) => [
+      word.id, { count: 60 - i, lastWrongAt: new Date().toISOString(), groupId: 'A1-W-01' },
+    ])),
   }))
 }
 try {
@@ -50,7 +50,6 @@ window.Audio = class {
   pause() {} play() { return Promise.resolve() }
 }
 </script>
-<script src="app/data.js"></script>
 <script src="app/grouping.js"></script>
 <script src="app/i18n.js"></script>
 <script src="app/icons.js"></script>
@@ -83,9 +82,20 @@ window.Audio = class {
   const click = (s) => { const el = $(s); if (!el) { ok(`missing ${s}`, false); return false } el.click(); return true }
 
   if (MODE === 'mistakes') {
-    click('[data-act="mistakes"]')
+    click('.today-actions [data-act="start-group"]')
+    click('[data-act="mem-next"]')
+    click('[data-act="focus-close"]')
+    const parked = FI.Store.load().session
+    click('[data-act="review-now"]')
+    ok('mistakes: a single tap bypasses the long queue',
+      !!$('[data-act="mem-next"]') && !$('.mistake-list') && FI.Store.load().session?.itemIds.length === 5)
+    const savedLesson = FI.Store.load().session?.returnSession
+    ok('mistakes: quick review retains the paused lesson and card',
+      savedLesson?.groupId === parked.groupId && savedLesson.round.index === 1)
+    click('[data-act="focus-close"]')
+    click('.review-entry')
     const rows = $$('.mistake-row')
-    ok('mistakes: seeded rows render', rows.length === 2, `got ${rows.length}`)
+    ok('mistakes: seeded rows render', rows.length === 60, `got ${rows.length}`)
     ok('mistakes: no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1,
       `scroll=${document.documentElement.scrollWidth} inner=${window.innerWidth}`)
     ok('mistakes: every row is inside the viewport', rows.every(inView))
@@ -96,9 +106,48 @@ window.Audio = class {
     ok('mistakes: review control is visible',
       Boolean($('[data-act="mistake-review"]')) && inView($('[data-act="mistake-review"]')))
     const thumbs = $$('.mistake-thumb')
-    ok('mistakes: artwork is a WebP thumbnail', thumbs.length === 2 && thumbs.every((i) =>
+    ok('mistakes: artwork is a WebP thumbnail', thumbs.length === rows.length && thumbs.every((i) =>
       /\.webp$/i.test(i.getAttribute('src') ?? '') && Math.abs(box(i).w - box(i).h) <= 2),
       JSON.stringify(thumbs.map((i) => i.getAttribute('src'))))
+    const startVisible = () => {
+      const button = $('[data-act="mistake-review"]')
+      const rect = button.getBoundingClientRect()
+      const tabBar = $('.shell-tabbar').getBoundingClientRect()
+      return rect.height >= 44 && rect.top >= $('#shell-top').getBoundingClientRect().bottom - 1 &&
+        rect.bottom <= (tabBar.height ? tabBar.top : innerHeight) + 1 &&
+        button.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+    }
+    ok('mistakes: start is unobstructed at the top', startVisible())
+    const middle = rows[30].querySelector('input')
+    middle.focus({ preventScroll: true })
+    middle.scrollIntoView({ block: 'center' })
+    const before = window.scrollY
+    middle.click()
+    ok('mistakes: a manual pick preserves position, focus target and start access',
+      before > 0 && Math.abs(window.scrollY - before) < 2 && document.activeElement === middle && middle.checked &&
+      !$('.mistake-tools .primary').disabled && startVisible())
+    click('[data-act="mistake-deselect"]')
+    click('[data-act="mistake-pick-five"]')
+    ok('mistakes: suggesting a set keeps the queue mounted in the same place',
+      middle.isConnected && !middle.checked && Math.abs(window.scrollY - before) < 2 &&
+      $$('.mistake-row.selected input:checked').length === FI.GROUP_SIZE && startVisible())
+    middle.click()
+    ok('mistakes: exceeding the limit shows a warning above a disabled button',
+      !!$('.mistake-tools .tip') && $('.mistake-tools .primary').disabled && startVisible())
+    click('[data-act="mistake-deselect"]')
+    ok('mistakes: clearing the selection preserves position and removes the warning',
+      !$('.mistake-tools .tip') && !$('.mistake-row.selected') && !middle.checked &&
+      Math.abs(window.scrollY - before) < 2 && startVisible())
+    middle.click()
+    const last = rows.at(-1).querySelector('input')
+    window.scrollTo(0, document.documentElement.scrollHeight)
+    ok('mistakes: the last checkbox and the clear action stay above the dock',
+      startVisible() && (innerWidth > 860 || (box(last).b < box($('.mistake-tools')).t &&
+        box($('[data-act="mistake-clear"]')).b <= box($('.mistake-tools')).t)))
+    last.click()
+    click('[data-act="mistake-review"]')
+    ok('mistakes: starting from the end uses only the selected cards',
+      FI.Store.load().session.itemIds.join() === [middle.dataset.id, last.dataset.id].join() && window.scrollY === 0)
     const srcs = thumbs.map((i) => i.getAttribute('src') ?? '')
     window.__WEBKIT_PROBE = function () {
       return JSON.stringify({
