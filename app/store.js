@@ -121,6 +121,7 @@
       games: {},
       mistakes: {},
       reviews: {},
+      recall: {},
       streak: { days: [], longest: 0, lastDay: null },
       eventLog: [],
       clientSeq: 0,
@@ -178,6 +179,7 @@
     state.games = state.games ?? {}
     state.mistakes = state.mistakes ?? {}
     state.reviews = state.reviews ?? {}
+    state.recall ??= {}
     state.streak = normalizeStreak(state.streak)
     state.eventLog = Array.isArray(state.eventLog) ? state.eventLog : []
     if (!state.anonId) state.anonId = base.anonId
@@ -346,9 +348,30 @@
     return state
   }
 
+  // One result per course card and planned interval. Keep the latest due
+  // cycle, even when a miss resets the schedule or the event log rolls over.
+  function recordRecall(state, session, result) {
+    if (!session.review || session.recap || session.pipelineIndex !== 1 || session.round?.isRetry) return
+    const started = Date.parse(session.startedAt)
+    if (!Number.isFinite(started)) return
+    const missed = new Set([...result.wrongIds, ...(result.hintIds ?? [])])
+    for (const answer of session.round.answers) {
+      const id = answer.itemId
+      const review = state.reviews[id]
+      const days = Number(review?.intervalDays)
+      const due = Date.parse(review?.dueAt)
+      if (!REVIEW_INTERVALS.includes(days) || review.relearning || id.startsWith('lib:') ||
+          !Number.isFinite(due) || due > started) continue
+      const bucket = state.recall[days] ??= {}
+      if (bucket[id]?.[0] >= due) continue
+      bucket[id] = [due, answer.correct === true && !missed.has(id)]
+    }
+  }
+
   /** Shared bookkeeping for every practice round. Wrong answers feed the
       mistake book; a retry round never lowers the best full-group score. */
   function applyRound(state, session, r) {
+    recordRecall(state, session, r)
     for (const id of r.wrongIds) {
       const m = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: session.groupId }
       state.mistakes[id] = { ...m, count: m.count + 1, lastWrongAt: new Date().toISOString(), groupId: session.groupId }
@@ -539,6 +562,7 @@
       games: state.games ?? {},
       mistakes: state.mistakes,
       reviews: state.reviews ?? {},
+      recall: state.recall ?? {},
       streak: normalizeStreak(state.streak),
       eventLog: state.eventLog,
       clientSeq: state.clientSeq,
@@ -594,6 +618,12 @@
     }
     if (data.reviews != null && (!isRecord(data.reviews) || Object.keys(data.reviews).length > 10000 || unsafeKey(data.reviews))) {
       return fail('import.err.invalid', '间隔复习记录格式无效')
+    }
+    if (data.recall != null && (!isRecord(data.recall) || Object.entries(data.recall).some(([days, bucket]) =>
+      !REVIEW_INTERVALS.map(String).includes(days) || !isRecord(bucket) || unsafeKey(bucket) ||
+      Object.keys(bucket).length > 10000 || Object.values(bucket).some(sample =>
+        !Array.isArray(sample) || sample.length !== 2 || !Number.isSafeInteger(sample[0]) || typeof sample[1] !== 'boolean')))) {
+      return fail('import.err.invalid', '记忆曲线记录格式无效')
     }
     if (Object.keys(data.groups).length > 10000 || Object.keys(data.mistakes).length > 10000 || data.eventLog.length > 2000) {
       return fail('import.err.invalid', '进度文件记录数量超出上限')
@@ -718,6 +748,12 @@
         state.reviews[id] = { ...rec }
       }
     }
+    for (const [days, bucket] of Object.entries(data.recall ?? {})) {
+      const local = state.recall[days] ??= {}
+      for (const [id, sample] of Object.entries(bucket)) {
+        if (!local[id] || sample[0] > local[id][0]) local[id] = sample.slice()
+      }
+    }
     for (const [id, mistake] of Object.entries(state.mistakes)) {
       const reviewedAt = Date.parse(state.reviews[id]?.lastReviewedAt)
       const missedAt = Date.parse(mistake.lastWrongAt)
@@ -754,6 +790,7 @@
     state.games = JSON.parse(JSON.stringify(data.games ?? {}))
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))
     state.reviews = JSON.parse(JSON.stringify(data.reviews ?? {}))
+    state.recall = JSON.parse(JSON.stringify(data.recall ?? {}))
     state.streak = normalizeStreak(data.streak)
     state.eventLog = JSON.parse(JSON.stringify(Array.isArray(data.eventLog) ? data.eventLog : []))
     state.clientSeq = state.eventLog.reduce((m, e) => Math.max(m, Number(e.clientSeq ?? 0)), 0)
@@ -768,5 +805,5 @@
     return state
   }
 
-  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
+  FI.Store = { KEY, reviewIntervals: Object.freeze(REVIEW_INTERVALS), load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
 })()

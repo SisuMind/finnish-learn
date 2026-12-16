@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js', 'app/progress.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -948,6 +948,85 @@ ok('clear empties the book and logs the removal',
   Object.keys(clearState.mistakes).length === 0 &&
   !clearState.reviews.talo && clearState.reviews.koti?.intervalDays === 3 &&
   clearState.eventLog.at(-1).type === 'mistake_cleared')
+
+console.log('Learning badges and memory by scheduled interval')
+{
+  const state = FI.Store.reset()
+  const badge = id => FI.Progress.badges(state).find(b => b.id === id)
+  FI.Study.setStart(state, 'B1', 'B1-W-01')
+  ok('assumed and untouched groups never award badges', FI.Progress.badges(state).every(b => !b.earned))
+  const first = g('A1-W-01')
+  const [a, b, c, d, e] = first.itemIds
+  FI.Store.recordComplete(state, { groupId: first.id, itemIds: first.itemIds })
+  FI.Store.recordComplete(state, { groupId: first.id, itemIds: first.itemIds })
+  ok('replaying the first group awards the first badge without counting words twice',
+    badge('start').earned && badge('words').value === first.itemIds.length)
+  const memory = () => FI.Progress.memory(state)
+  ok('a schedule alone has no observed accuracy or long-interval badge',
+    memory().points[0].cards === 5 && memory().points.every(p => p.rate === null) && !badge('month').earned)
+  const win = { total: 5, correct: 5, percent: 100, reviewed: 5 }
+  FI.Store.recordGame(state, 'flashcard', 'word', win)
+  FI.Store.recordGame(state, 'flashcard', 'sentence', win)
+  ok('self-ratings count as one kind of play and cannot earn a perfect score badge',
+    badge('play').earned && !badge('perfect').earned && badge('variety').value === 1)
+  FI.Store.recordGame(state, 'memory', 'pic', win)
+  FI.Store.recordGame(state, 'weak', null, win)
+  ok('scored games and targeted spelling contribute to play goals but never to stars',
+    badge('perfect').earned && badge('variety').earned && !badge('stars').value)
+  Object.assign(state.library.read, { one: '2020-01-01', two: '2020-01-01', three: '2020-01-03' })
+  state.streak.longest = 7
+  ok('reading counts distinct texts and streak badges survive a break', badge('read').earned && badge('week').earned)
+
+  const startedAt = '2024-01-10T12:00:00.000Z'
+  const dueAt = '2024-01-10T11:00:00.000Z'
+  for (const id of [a, b, c, d]) state.reviews[id].dueAt = dueAt
+  state.reviews[c].intervalDays = 3
+  state.reviews[d].intervalDays = 30
+  state.reviews['lib:test'] = { ...state.reviews[d] }
+  const answers = first.itemIds.map(itemId => ({ itemId, correct: itemId !== b }))
+  const review = { groupId: 'MISTAKE-REVIEW', review: true, startedAt, pipelineIndex: 1, round: { answers } }
+  const attempt = { mode: 'dictation', fullRound: true, correct: 4, total: 5, percent: 80, wrongIds: [b], hintIds: [c] }
+  const allRight = { ...attempt, correct: 5, percent: 100, wrongIds: [], hintIds: [] }
+  FI.Store.recordRound(state, { ...review, recap: true }, allRight)
+  FI.Store.recordRound(state, { ...review, pipelineIndex: 2 }, allRight)
+  FI.Store.recordRound(state, { ...review, round: { answers, isRetry: true } }, allRight)
+  ok('recaps, later stages and retries do not produce samples', Object.keys(state.recall).length === 0)
+  FI.Store.recordRound(state, review, attempt)
+  const result = memory()
+  ok('misses are captured before the schedule resets and hints are not independent answers',
+    result.points[0].rate === 50 && result.points[0].total === 2 && result.points[1].rate === 0 &&
+    result.points[2].rate === null && result.relearning === 1 && state.reviews[b].intervalDays === 0)
+  ok('the course chart excludes early practice and reading cards', !state.recall[1][e] &&
+    !result.dueIds.includes('lib:test') && result.longer === 1 && result.next === Date.parse(state.reviews[e].dueAt))
+  ok('observing a due 30-day card earns the long-interval badge', badge('month').earned)
+  FI.Store.recordRound(state, review, allRight)
+  ok('a repeated due cycle cannot overwrite a first miss', memory().points[1].rate === 0)
+  state.reviews[c].dueAt = startedAt
+  FI.Store.recordRound(state, review, allRight)
+  ok('a later cycle updates the same card at that interval', memory().points[1].rate === 100 && memory().points[1].total === 1)
+  state.eventLog = []
+  const snapshot = await FI.Store.buildExport(state)
+  const file = FI.Store.parseImport(snapshot.text)
+  ok('recall survives event log pruning and checksummed export', file.ok && await FI.Store.verifyChecksum(file.file))
+  const restored = FI.Store.reset()
+  FI.Store.merge(restored, file.file)
+  FI.Store.merge(restored, file.file)
+  ok('repeated merges preserve unique samples and earned badges',
+    FI.Progress.memory(restored).points[0].total === 2 &&
+    FI.Progress.badges(restored).filter(b => b.earned).length === FI.Progress.badges(state).filter(b => b.earned).length)
+  restored.recall[1][a] = [Date.parse(startedAt), false]
+  FI.Store.merge(restored, file.file)
+  ok('merging an older observation keeps the later result', FI.Progress.memory(restored).points[0].rate === 0)
+  FI.Store.overwrite(restored, file.file)
+  ok('overwriting restores the backed-up observation', FI.Progress.memory(restored).points[0].rate === 50)
+  for (const invalid of [{ 2: {} }, { 1: { unsafe: [0, 1] } }, { 1: { constructor: [0, true] } }]) {
+    const bad = { ...snapshot.file, data: { ...snapshot.file.data, recall: invalid } }
+    ok('invalid recall intervals, outcomes and unsafe IDs are rejected', !FI.Store.parseImport(JSON.stringify(bad)).ok)
+  }
+  delete file.file.data.recall
+  FI.Store.overwrite(restored, file.file)
+  ok('older backups work without inventing past scores', FI.Progress.memory(restored).points.every(p => p.rate === null))
+}
 
 console.log('Library position and contextual reviews')
 const reading = FI.Store.load()

@@ -48,6 +48,8 @@
 <script src="../app/games.js"></script>
 <script src="../app/study.js"></script>
 <script src="../app/store.js"></script>
+<script src="../app/progress.js"></script>
+<script src="../app/progress-view.js"></script>
 <script src="../app/bgm.js"></script>
 <script src="../app/sfx.js"></script>
 <script src="../app/shell.js"></script>
@@ -329,6 +331,15 @@
       Boolean($('.today-entry')) && $$('.gcard').length === 0 && $$('.leveltab').length === 0)
     ok('today: data management is not on the homepage',
       !$('[data-act="me-export"]') && !$('[data-act="me-import"]') && !$('[data-act="me-clear"]'))
+    click('[data-act="badges"]')
+    ok('progress: the empty collection has nine goals and no unlocked badges',
+      $$('.prize-item').length === 9 && !$('.prize-item.won') && !!$('.prize-progress'))
+    click('[data-modal="cancel"]')
+    click('[data-act="memory-curve"]')
+    ok('progress: no invented accuracy for a new profile',
+      !!$('.curve-empty') && !$('.curve-plot') && !$('[data-modal="memory-review"]'))
+    click('[data-modal="memory-start"]')
+    ok('progress: first session still starts on Today', !!$('.today-card') && !$('.modal'))
     ok('today: the streak chip opens the day panel', (() => {
       click('.today-chips [data-act="streak"]')
       const good = $('.modal')?.textContent.includes('学习天数') && $$('.streak-week .streak-dot').length === 14
@@ -1535,6 +1546,8 @@
     click('[data-act="start-game"][data-game="memory"][data-variant="pic"]')
     ok('games/memory: ten face-down cards', $$('.memory-grid .mcard').length === 10 &&
       $$('.mcard.up').length === 0)
+    ok('games/memory: card backs have distinct accessible positions',
+      new Set($$('.mback .sr-only').map(el => el.textContent)).size === 10)
     const memIds = [...new Set($$('.mcard').map((b) => b.dataset.id))]
     for (const id of memIds) {
       const first = $$('.mcard').find((b) => b.dataset.id === id && !b.classList.contains('up'))
@@ -1543,11 +1556,24 @@
       const second = $$('.mcard').find((b) => b.dataset.id === id && !b.classList.contains('up'))
       if (!second) continue
       second.click()
+      if (id === memIds[1]) {
+        ok('games/memory: two consecutive pairs show feedback on both cards and the strip',
+          $$('.match-check').length === 4 && $$('.game-marks .hit').length === 2 &&
+          $('.game-signal.chain')?.textContent.includes('2'))
+      }
       await wait(TICK)
     }
     await wait(TICK * 2)
     ok('games/memory: perfect clear after five pairs', headIs('记忆翻牌') &&
       $('.score-ring i')?.textContent === '100%', $('.score-ring i')?.textContent)
+    ok('games/memory: perfect first play unlocks two badges, with a playable recap',
+      $('.prize-news')?.textContent.includes('初试身手') && $('.prize-news')?.textContent.includes('满分高手') &&
+      $$('.recap-row [data-act="speak"]').length === 5 && !$('.recap-row.again'))
+    click('.prize-news')
+    ok('progress: result opens the collection, including the restored study badge',
+      !!$('.won[data-badge="play"]') && !!$('.won[data-badge="start"]') && !!$('.won[data-badge="perfect"]'))
+    click('[data-modal="cancel"]')
+    ok('progress: closing the collection preserves the result', $('.score-ring i')?.textContent === '100%')
     click('[data-act="game-result-back"]')
 
     const speaksBefore = window.__ttsCalls.length
@@ -1577,6 +1603,9 @@
     }
     ok('games/soundPic: 4/5 result', $('.score-ring i')?.textContent === '80%',
       $('.score-ring i')?.textContent)
+    ok('games/soundPic: misses stay visible and lead the recap, with no duplicate badge',
+      $$('.game-marks .miss').length === 1 && $$('.game-marks .hit').length === 4 &&
+      $('.recap-row.again b')?.textContent === soundQs[0].audioText && !$('.prize-news'))
     ok('games/soundPic: wrong item enters the mistake book',
       Boolean(JSON.parse(localStorage.getItem('finnish-learn:v1')).mistakes[soundQs[0].itemId]))
     click('[data-act="game-result-back"]')
@@ -1630,6 +1659,8 @@
       click(`[data-act="flash-rate"][data-known="${round === 0 ? 0 : 1}"]`)
       await wait(TICK)
     }
+    ok('games/flashcard: self ratings use the review symbol rather than an error',
+      !!$('.game-marks .again') && !$('.game-marks .miss') && !$('.game-signal.chain'))
     ok('games/flashcard: result reports self-ratings', $('.flash-result')?.textContent.includes('认识') &&
       $('.flash-result')?.textContent.includes('再看看') && $('.score-ring') === null)
     click('[data-act="game-result-back"]')
@@ -1912,6 +1943,41 @@
     ok('weekly report: a finished drill counts once, even after rerender',
       !!$('#week-panel') && Number($$('.week-data b')[2].textContent) === afterWeak.eventLog.filter(e => e.type === 'game_round').length)
 
+    // Use a real imported due card and the real review flow, without waiting
+    // for a day or writing synthetic accuracy into the app.
+    const pending = FI.Store.load()
+    const dueId = FI_DATA.groups.groups[0].itemIds[0]
+    pending.mistakes = {}
+    pending.recall = {}
+    pending.reviews = { [dueId]: { intervalDays: 3, repetitions: 1, lastReviewedAt: '2020-01-01', dueAt: '2020-01-04' } }
+    const reviewBackup = await FI.Store.buildExport(pending)
+    const dueImport = $('#import-file')
+    Object.defineProperty(dueImport, 'files', { value: [new File([reviewBackup.text], 'due.json')] })
+    dueImport.dispatchEvent(new Event('change', { bubbles: true }))
+    for (let i = 0; i < 40 && !$('[data-modal="overwrite"]'); i++) await wait(TICK)
+    click('[data-modal="overwrite"]')
+    click('[data-act="memory-curve"]')
+    ok('progress: old schedules supply bars but no inferred answers',
+      $$('.interval-bars b')[1]?.textContent === '1' && !!$('.curve-empty'))
+    click('[data-modal="memory-review"]')
+    ok('progress: action preselects the due course item', $('.mistake-row.selected input')?.dataset.id === dueId)
+    click('[data-act="mistake-review"]')
+    click('[data-act="mem-next"]')
+    await wait(TICK * 2)
+    const dueQuestion = FI.Store.load().session.round.questions[0]
+    const dueOption = dueQuestion.options.findIndex(o => o.id === dueId)
+    click(`[data-act="pick"][data-idx="${dueOption}"]`)
+    await wait(TICK * 3)
+    ok('progress: initial review stage saves a correct observation', FI.Store.load().recall[3]?.[dueId]?.[1] === true)
+    click('[data-act="focus-close"]')
+    click('[data-act="memory-curve"]')
+    ok('progress: one real data point and no interpolation', $$('.curve-plot i').length === 1 &&
+      !$('.curve-plot line') && $('.curve-detail')?.textContent.endsWith('100%'))
+    $$('.curve-plot button')[0].click()
+    ok('progress: inspecting an empty interval hides the previous percentage', !$('.curve-detail').textContent.includes('%'))
+    click('[data-modal="memory-resume"]')
+    ok('progress: a paused review resumes at its result without another observation',
+      FI.Store.load().session?.phase === 'result' && FI.Progress.memory(FI.Store.load()).points[1].total === 1)
   } catch (err) {
     out.push('FAIL exception :: ' + (err && err.stack ? err.stack : String(err)))
   }

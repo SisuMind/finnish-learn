@@ -24,6 +24,7 @@ localStorage.removeItem('finnish-learn:v1')
 if (new URLSearchParams(location.search).get('mode') !== 'mistakes') {
   localStorage.setItem('finnish-learn:v1', JSON.stringify({
     schema: 1, anonId: 'webkit-probe', clientSeq: 0,
+    recall: { 1: { kauppa: [1, true] }, 3: { kauppa: [2, false] }, 14: { kauppa: [3, true] } },
     mistakes: new URLSearchParams(location.search).get('mode') === 'weak' ? { kauppa: { count: 3 } } : {},
     groups: Object.fromEntries(['A1-W-01', 'A1-W-03', 'A1-S-01'].map(id => [id, { status: 'completed' }])),
   }))
@@ -56,6 +57,8 @@ window.Audio = class {
 <script src="app/games.js"></script>
 <script src="app/study.js"></script>
 <script src="app/store.js"></script>
+<script src="app/progress.js"></script>
+<script src="app/progress-view.js"></script>
 <script src="app/bgm.js"></script>
 <script src="app/sfx.js"></script>
 <script src="app/shell.js"></script>
@@ -114,6 +117,24 @@ window.Audio = class {
     return
   }
 
+  if (MODE === 'memory') {
+    click('[data-act="badges"]')
+    const wall = $('.badge-modal')
+    ok('badges: all nine fit horizontally', $$('.prize-item').length === 9 && wall.scrollWidth <= wall.clientWidth + 1)
+    click('[data-modal="cancel"]')
+    click('[data-act="memory-curve"]')
+    const curve = $('.memory-modal')
+    const points = $$('.curve-plot button')
+    ok('curve: no overflow and touch-friendly points', curve.scrollWidth <= curve.clientWidth + 1 &&
+      points.length === 5 && points.every(el => box(el).w >= 44 && box(el).h >= 44),
+      JSON.stringify({ panel: [curve.scrollWidth, curve.clientWidth], points: points.map(el => [box(el).w, box(el).h]) }))
+    ok('curve: only adjacent observations have connecting lines', $$('.curve-plot line').length === 1)
+    points[1]?.click()
+    ok('curve: an observed zero is a real point', $('.curve-detail')?.textContent.endsWith('· 0%'))
+    points[2]?.click()
+    ok('curve: a missing interval has no percentage', !$('.curve-detail')?.textContent.includes('%'))
+    click('[data-modal="cancel"]')
+  }
   click('.shell-tabs [data-tab="games"]')
   ok('hub: five game cards', $$('.game-card').length === 5)
   ok('hub: no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1,
@@ -142,6 +163,7 @@ window.Audio = class {
   ok(`${MODE}: the focus bar shows a round counter`, /^\d+\/\d+$/.test($('.focus-count')?.textContent.trim() ?? ''),
     $('.focus-count')?.textContent)
 
+  ok(`${MODE}: feedback strip matches the round size`, $$('.game-marks>span').length === Number($('.game-marks').getAttribute('aria-valuemax')))
   if (spec.game === 'weak') {
     const tiles = $$('.weak-tile')
     ok('weak: one completed word can be practised alone', $('.focus-count')?.textContent.trim() === '1/1')

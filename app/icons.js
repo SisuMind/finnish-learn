@@ -6,6 +6,8 @@
   const FI = (window.FI = window.FI || {})
 
   const P = {
+    medal: '<circle cx="12" cy="15" r="6.5"/><path d="m8 10-5-8h6l4 6.5M14 6l2-4h5l-5 8M12 12.5v5M9.5 15h5"/>',
+    chart: '<path d="M3 3v17h18M6 15l5-6 4 3 6-8"/><circle cx="11" cy="9" r="1.3" fill="currentColor"/>',
     today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
     codex: '<path d="M3 16V5a2 2 0 0 1 2-2h11"/><rect x="6.5" y="6.5" width="15" height="14.5" rx="2.4"/><circle cx="11" cy="11" r="1.2" fill="currentColor" stroke="none"/><path d="m7 18 4-3 2.4 2 4.4-4 3.4 3.5"/>',
     articles: '<path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6Zm0 0v14"/>',
@@ -65,5 +67,35 @@
     if (name === 'speaker') cls = 'speaker' + (cls ? ' ' + cls : '')
     return `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
   }
+  // Tiny two-colour illustrations. The card back is identical for every
+  // word, so the artwork cannot give away a pair.
+  const gameArt = {
+    memory: `<rect x="7" y="9" width="23" height="31" rx="5" fill="#5898e2" transform="rotate(-16 18 24)"/>
+      <rect x="19" y="9" width="23" height="31" rx="5" fill="#15539d" stroke="#fff" stroke-width="2" transform="rotate(11 30 24)"/>
+      <path fill="#ffde8b" d="m32 16 1.2 6.4L39 26l-6.5 1.2L29 33l-1.3-6.5L22 23l6.6-1.4Z"/>`,
+    soundPic: `<rect x="5" y="15" width="31" height="25" rx="6" fill="#127267"/>
+      <circle cx="15" cy="23" r="3" fill="#ffdc7c"/><path d="m8 35 9-8 4 3 6-7 7 12Z" fill="#83deba"/>
+      <circle cx="33" cy="14" r="12" fill="#24a699" stroke="#fff" stroke-width="2"/>
+      <path d="M27 13v3m4-8v12m4-10v8m4-6v4" stroke="white" stroke-width="2.5"/>`,
+    sentencePuzzle: `<rect x="4" y="8" width="27" height="14" rx="5" fill="#cf7321"/>
+      <rect x="6" y="26" width="15" height="14" rx="5" fill="#ffba47"/>
+      <rect x="25" y="26" width="18" height="14" rx="5" fill="#ef9834"/>
+      <rect x="34" y="5" width="12" height="15" rx="4" fill="#225783" transform="rotate(15 40 12)"/>
+      <path d="M11 15h13M11 33h5m14 0h8" stroke="white" stroke-width="2.5"/>`,
+    paradigm: `<circle cx="24" cy="25" r="19" fill="#375b9e"/>
+      <path d="M24 10a15 15 0 0 1 15 15H24Z" fill="#98ccf8"/>
+      <path d="M24 40A15 15 0 0 1 9 25h15Z" fill="#70babd"/>
+      <path d="M24 10A15 15 0 0 0 9 25h15ZM24 40a15 15 0 0 0 15-15H24Z" fill="#fff" opacity=".94"/>
+      <circle cx="24" cy="25" r="5" fill="#375b9e"/><path d="m17 3 7 13 7-13Z" fill="#f7ad37"/>`,
+    flashcard: `<rect x="4" y="11" width="34" height="27" rx="5" fill="#56b8a4" transform="rotate(-13 21 24)"/>
+      <rect x="10" y="13" width="34" height="27" rx="5" fill="#0e7368" stroke="#fff" stroke-width="2"/>
+      <path d="M17 32l5-12 5 12m-8.5-3.5h7" stroke="white" stroke-width="2.6"/><path d="m31 22 4-3 4 3v-9h-8Z" fill="#ffdc7c"/>`,
+    back: `<g fill="none" stroke="currentColor" stroke-width=".65">
+      <path d="m24 4 20 20-20 20L4 24Z" opacity=".34"/><path d="m24 8 16 16-16 16L8 24Z" opacity=".55"/>
+      <path d="M6 9h6M9 6v6M36 39h6m-3-3v6M7 37h4M9 35v4M37 9h4m-2-2v4" opacity=".65"/>
+      <path d="M19 20a5 5 0 1 1 8 4c-2 1-3 1-3 3m0 5v.2" stroke-width="2.7"/></g>`,
+  }
+  FI.gameArt = name => `<svg viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${gameArt[name]}</svg>`
+
   FI.ICON_NAMES = Object.keys(P)
 })()
