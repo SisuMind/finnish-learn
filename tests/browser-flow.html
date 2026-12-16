@@ -392,7 +392,8 @@
     ok('library: the chapter word list expands', $$('.lib-vocab li').length === 38)
     click('[data-act="lib-play"]')
     ok('library: play-all starts on the first line', $('.lib-line.playing')?.dataset.i === '0')
-    await wait(800)
+    // Wait for the last simulated line, even on a busy browser.
+    for (let i = 0; i < 80 && $('.lib-line.playing'); i++) await wait(50)
     ok('library: play-all marks the text read once it finishes',
       Boolean(window.FI.Store.load().library.read['ch1-hei-ja-tervetuloa']))
     click('.lib-line[data-i="2"]')
@@ -741,8 +742,12 @@
     ok('choice: saw green and red feedback', cr.green && cr.red)
     ok('choice: feedback stays colour-only for all five questions', cr.textFeedback === false)
     ok('choice result: 4/5 with one wrong', $('.score-txt h4')?.textContent.includes('4 / 5'))
-    ok('choice result: 2.4 stars for 4/5', $('.stage-reward')?.textContent.includes('2.4') &&
-      window.FI.Store.load().groups['A1-W-01'].stars.choice === 240)
+    ok('choice result: two whole stars for 4/5', $$('.stage-reward .star-lit').length === 2 &&
+      window.FI.Store.load().groups['A1-W-01'].stars.choice === 2)
+    ok('encouragement: the earned badge and focus counter show the credited stars',
+      $('.celebrate-gain')?.textContent.includes('+2') && $('.focus-stars b')?.textContent === '2' &&
+      $$('.celebrate-stars .star-lit').length === 2 && $$('.celebrate-stars .star-unlit').length === 1 &&
+      getComputedStyle($('.celebrate-stars .star-unlit')).paddingTop === '0px')
     ok('encouragement: one miss uses the near tier', $('.celebrate')?.classList.contains('tier-near'))
     ok('choice result: both continue and retry available', $('[data-act="result-continue"]') && $('[data-act="result-retry"]'))
     ok('result: retry counts the real scope and the way back says 返回今日',
@@ -765,13 +770,14 @@
     const retryOrderFirst = retryScope.slice()
     cr = await driveSelect(2, () => zhToLemma($('.quiz-prompt .zh')?.textContent), '.opt', (o) => o.textContent, false)
     ok('choice retry: perfect hides retry button', $('.score-txt h4')?.textContent.includes('2 / 2') && !$('[data-act="result-retry"]'))
-    ok('choice retry: only 0.6 new stars, capped at three', $('.stage-reward')?.textContent.includes('0.6') &&
-      window.FI.Study.totalStars(window.FI.Store.load()) === 300)
+    ok('choice retry: only one new star, capped at three', $('.celebrate-gain')?.textContent.includes('+1') &&
+      window.FI.Study.totalStars(window.FI.Store.load()) === 3)
     ok('encouragement: a perfect round shows three stars', $('.celebrate')?.classList.contains('tier-perfect') &&
       $$('.celebrate .celebrate-stars .star').length === 3)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     ok('round: Esc removes both card and scrim',
-      $('.celebrate') === null && $('.celebrate-wrap') === null)
+      $('.celebrate') === null && $('.celebrate-wrap') === null && !$('.star-flight') &&
+      !$('.focus-bar.collecting') && $('.focus-stars b')?.textContent === '3')
     click('[data-act="result-continue"]')
 
     /* ── ③ listen: four picture+meaning cards, no Finnish word ── */
@@ -1002,8 +1008,8 @@
 
     /* ── complete & persistence ────────────────────────────── */
     ok('complete: summary shown', headIs('本组完成'))
-    ok('group completion: larger celebration shown', $('.celebrate.group') !== null &&
-      $$('.celebrate.group .celebrate-stars .star').length === 3)
+    ok('group completion: summarize stage totals without a second award',
+      Boolean($('.celebrate.group .group-reward')) && !$('.celebrate-gain') && !$('.star-flight'))
     ok('complete: all six mode scores shown', $$('.complete-grid div').length >= 7)
     ok('complete: next group offered', $('[data-act="complete-next"]')?.textContent.includes('A1-W-02'))
     ok('complete: pause offered', $('[data-act="complete-pause"]') !== null)
@@ -1588,6 +1594,8 @@
     }
     ok('mistakes: review finishes', Boolean($('.complete-grid')) && headIs('本次复习完成'))
     ok('review completion hides the internal group id', !$('.celebrate.group')?.textContent.includes('MISTAKE-REVIEW'))
+    ok('review completion: no stage reward or flight', !$('.celebrate-gain') && !$('.group-reward') &&
+      !$('.star-flight') && !$('.focus-stars'))
     const afterReview = JSON.parse(localStorage.getItem('finnish-learn:v1'))
     ok('mistakes: mastered entries leave the book',
       reviewIds.every((id) => !afterReview.mistakes[id]),

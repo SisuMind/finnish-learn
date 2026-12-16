@@ -56,8 +56,11 @@
     return source.itemIds.filter(id => sample.ids.includes(id) && !state.mistakes[id] && !state.reviews[id])
   }
 
-  // Store hundredths of a star. A replay can improve a group's best score
-  // for this mode, never add another three stars to the same slot.
+  // Reserve the third star for a clean round, including a corrected one.
+  function starsFor(correct, total) {
+    if (!total || !correct) return 0
+    return correct === total ? 3 : Math.min(2, Math.round(3 * correct / total))
+  }
   function reward(state, session, result) {
     if (session.review || !FI.PRACTICE_MODES.includes(result.mode) || !result.total) return
     const group = state.groups[session.groupId]
@@ -65,18 +68,21 @@
     session.rewards ??= {}
     let round = session.rewards[mode]
     if (!round || !session.round?.isRetry) {
-      const initial = Math.round(300 * result.correct / result.total)
       const missed = [...new Set(result.wrongIds)]
-      round = session.rewards[mode] = { initial, missed: missed.length, pending: missed, gained: 0 }
+      round = session.rewards[mode] = {
+        correct: result.correct, total: result.total, missed: missed.length, pending: missed, gained: 0,
+      }
     } else {
       // A padded companion is practice only. It cannot earn a missed
       // item's credit, or take away credit earned on a previous try.
       const corrected = new Set(session.round.answers.filter(a => a.correct).map(a => a.itemId))
       round.pending = round.pending.filter(id => !corrected.has(id) || result.wrongIds.includes(id))
     }
-    round.score = round.missed
-      ? 300 - Math.round((300 - round.initial) * round.pending.length / round.missed)
-      : round.initial
+    // Compute from the original accuracy and the share of misses still open.
+    // Rounding every retry separately would award stars for tiny improvements.
+    const total = round.total * (round.missed || 1)
+    const errors = (round.total - round.correct) * (round.missed ? round.pending.length : 1)
+    round.score = starsFor(total - errors, total)
     group.stars ??= {}
     const best = group.stars[mode] ?? 0
     result.starGain = Math.max(0, round.score - best)
@@ -97,5 +103,5 @@
     }
     return merged
   }
-  FI.Study = { start, assumed, next, setStart, refreshSample, sampleIds, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { start, assumed, next, setStart, refreshSample, sampleIds, starsFor, reward, totalStars, groupStars, mergeStars }
 })()

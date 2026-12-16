@@ -112,6 +112,7 @@
       splashDay: null,
       // Groups finished on the current local day; reset when the day rolls over.
       todayLog: { day: null, groups: [] },
+      starUnit: 'whole',
       groups: {},
       // 文库 stores read dates and the optional last position independently
       // of practice groups. Reading vocabulary is scheduled in reviews.
@@ -128,12 +129,47 @@
     }
   }
 
+  // The first star release used hundredths. Convert each best score once,
+  // before merging. Leave imported data untouched for checksum verification.
+  function wholeStarGroups(data) {
+    if (data.starUnit === 'whole') return data.groups ?? {}
+    return Object.fromEntries(Object.entries(data.groups ?? {}).map(([id, group]) => {
+      if (!group?.stars) return [id, group]
+      const stars = Object.fromEntries(Object.entries(group.stars).map(([mode, n]) =>
+        [mode, FI.Study.starsFor(n, 300)]))
+      return [id, { ...group, stars }]
+    }))
+  }
+  function upgradeSessionStars(session) {
+    if (!session) return
+    const convert = (item, score, gain) => {
+      if (item?.[score] == null) return
+      const before = FI.Study.starsFor(item[score] - (item[gain] ?? 0), 300)
+      item[score] = FI.Study.starsFor(item[score], 300)
+      item[gain] = Math.max(0, item[score] - before)
+    }
+    for (const round of Object.values(session.rewards ?? {})) {
+      round.correct = round.initial
+      round.total = 300
+      delete round.initial
+      convert(round, 'score', 'gained')
+    }
+    for (const result of Object.values(session.results ?? {})) convert(result, 'stars', 'starGain')
+    convert(session.lastResult, 'stars', 'starGain')
+    upgradeSessionStars(session.returnSession)
+  }
+
   function load() {
     let raw = null
     try { raw = localStorage.getItem(KEY) } catch { /* private mode */ }
     if (!raw && memoryFallback) return memoryFallback
     let state
     try { state = raw ? JSON.parse(raw) : defaults() } catch { state = defaults() }
+    if (state && state.starUnit !== 'whole') {
+      state.groups = wholeStarGroups(state)
+      upgradeSessionStars(state.session)
+      state.starUnit = 'whole'
+    }
     const base = defaults()
     state = { ...base, ...state, preferences: { ...base.preferences, ...(state.preferences ?? {}) } }
     state.groups = state.groups ?? {}
@@ -462,6 +498,7 @@
     return {
       preferences: state.preferences,
       onboarded: state.onboarded === true,
+      starUnit: 'whole',
       groups: state.groups,
       library: state.library ?? { read: {} },
       games: state.games ?? {},
@@ -527,10 +564,12 @@
       return fail('import.err.invalid', '进度文件记录数量超出上限')
     }
     if (unsafeKey(data.groups) || unsafeKey(data.mistakes)) return fail('import.err.invalid', '进度文件包含无效记录标识')
+    if (data.starUnit != null && data.starUnit !== 'whole') return fail('import.err.invalid', '星星记录格式无效')
+    const maxStars = data.starUnit === 'whole' ? 3 : 300
     for (const group of Object.values(data.groups)) {
       if (group?.stars != null && (!isRecord(group.stars) ||
           Object.entries(group.stars).some(([mode, n]) => !FI.PRACTICE_MODES.includes(mode) ||
-            !Number.isInteger(n) || n < 0 || n > 300))) {
+            !Number.isInteger(n) || n < 0 || n > maxStars))) {
         return fail('import.err.invalid', '星星记录格式无效')
       }
       if (!isRecord(group) || !['not-started', 'in-progress', 'completed'].includes(group.status) ||
@@ -598,7 +637,7 @@
   }
   function merge(state, file) {
     const data = file.data
-    for (const [id, g] of Object.entries(data.groups ?? {})) {
+    for (const [id, g] of Object.entries(wholeStarGroups(data))) {
       const local = state.groups[id]
       if (!local) { state.groups[id] = { ...g }; continue }
       const winner = RANK[g.status] >= RANK[local.status] ? g : local
@@ -662,7 +701,7 @@
   }
   function overwrite(state, file) {
     const data = file.data
-    state.groups = JSON.parse(JSON.stringify(data.groups ?? {}))
+    state.groups = JSON.parse(JSON.stringify(wholeStarGroups(data)))
     state.library = { ...(data.library ?? {}), read: { ...data.library?.read } }
     state.games = JSON.parse(JSON.stringify(data.games ?? {}))
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))

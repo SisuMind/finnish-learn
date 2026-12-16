@@ -235,27 +235,60 @@ const grade = (mode, correct, total, wrongIds) => {
   FI.Store.recordRound(starState, run, row)
   return row
 }
-ok('four out of five earns 2.4 stars', grade('choice', 4, 5, ['talo']).starGain === 240)
+ok('five-question stages grant whole stars', [0, 1, 2, 3, 4, 5].map(n => FI.Study.starsFor(n, 5)).join() === '0,1,1,2,2,3')
+ok('an imperfect match cannot round up to full marks', FI.Study.starsFor(5, 6) === 2)
+ok('four out of five earns two stars', grade('choice', 4, 5, ['talo']).starGain === 2)
 run.round = { isRetry: true, answers: [{ itemId: 'kauppa', correct: true }, { itemId: 'talo', correct: false }] }
 ok('a correct filler does not earn the missed item', grade('choice', 1, 2, ['talo']).starGain === 0)
 run.round.answers[1].correct = true
 ok('correcting the missed item tops up the stage only once',
-  grade('choice', 2, 2, []).starGain === 60 && grade('choice', 2, 2, []).starGain === 0 &&
-  FI.Study.totalStars(starState) === 300)
+  grade('choice', 2, 2, []).starGain === 1 && grade('choice', 2, 2, []).starGain === 0 &&
+  FI.Study.totalStars(starState) === 3)
 run.round = {}
 ok('a replay cannot lower or duplicate the stage record', grade('choice', 0, 5, g(run.groupId).itemIds).starGain === 0 &&
-  FI.Study.totalStars(starState) === 300)
+  FI.Study.totalStars(starState) === 3)
 ok('another mode earns separate credit using the unrounded accuracy',
-  grade('listen', 2, 3, ['katu']).starGain === 200 && FI.Study.totalStars(starState) === 500)
+  grade('listen', 2, 3, ['katu']).starGain === 2 && FI.Study.totalStars(starState) === 5)
 const starBackup = await FI.Store.buildExport(starState)
 FI.Store.merge(starState, starBackup.file)
-ok('merging the same stars twice keeps the maximum per stage', FI.Study.totalStars(starState) === 500)
+ok('merging the same stars twice keeps the maximum per stage', FI.Study.totalStars(starState) === 5)
 const badStars = JSON.parse(starBackup.text)
-badStars.data.groups[run.groupId].stars.choice = 301
+badStars.data.groups[run.groupId].stars.choice = 4
 ok('imports reject more than three stars per stage', !FI.Store.parseImport(JSON.stringify(badStars)).ok)
+badStars.data.groups[run.groupId].stars.choice = 2.4
+ok('imports reject fractions', !FI.Store.parseImport(JSON.stringify(badStars)).ok)
 run.review = true
 grade('dictation', 5, 5, [])
-ok('review cannot inflate stage totals', FI.Study.totalStars(starState) === 500)
+ok('review cannot inflate stage totals', FI.Study.totalStars(starState) === 5)
+const oldStars = JSON.parse(starBackup.text)
+delete oldStars.data.starUnit
+delete oldStars.checksum
+oldStars.data.groups[run.groupId].stars = { choice: 240, listen: 300, match: 250 }
+const converted = FI.Store.load()
+FI.Store.overwrite(converted, oldStars)
+FI.Store.merge(converted, oldStars)
+ok('legacy backups convert each stage exactly once without rewriting the input',
+  FI.Store.parseImport(JSON.stringify(oldStars)).ok && FI.Study.totalStars(converted) === 7 &&
+  oldStars.data.groups[run.groupId].stars.choice === 240)
+const priorStore = storage.get(FI.Store.KEY)
+const oldResult = { mode: 'choice', stars: 240, starGain: 240 }
+const paused = { groupId: run.groupId, pipeline: ['memorize', 'choice', 'complete'],
+  results: { choice: oldResult }, lastResult: oldResult,
+  rewards: { choice: { initial: 240, missed: 1, pending: ['talo'], gained: 240, score: 240 } } }
+storage.set(FI.Store.KEY, JSON.stringify({ ...oldStars.data, session: { review: true,
+  pipeline: paused.pipeline, returnSession: paused } }))
+const upgradedStars = FI.Store.load()
+const parked = upgradedStars.session.returnSession
+ok('legacy paused and parked results are whole stars',
+  parked.lastResult.stars === 2 && parked.results.choice.starGain === 2 && parked.rewards.choice.gained === 2)
+parked.round = { isRetry: true, answers: [{ itemId: 'talo', correct: true }] }
+const retryResult = { mode: 'choice', correct: 1, total: 1, wrongIds: [] }
+FI.Study.reward(upgradedStars, parked, retryResult)
+FI.Store.save(upgradedStars)
+ok('resuming a legacy retry can only earn the missing star, including after reload',
+  retryResult.starGain === 1 && FI.Study.totalStars(FI.Store.load()) === 8)
+if (priorStore == null) storage.delete(FI.Store.KEY)
+else storage.set(FI.Store.KEY, priorStore)
 
 console.log('Study streak')
 const sd = FI.Store.load()

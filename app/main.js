@@ -181,84 +181,197 @@
     if (result.percent >= 60) return 'near'
     return 'retry'
   }
-  const starCount = units => String(units / 100)
-  function starMeter(units) {
-    return `<span class="star-meter" aria-hidden="true">
-      ${[0, 100, 200].map(start => `<span style="--fill:${Math.min(100, Math.max(0, units - start))}%">${starSvg()}</span>`).join('')}
-    </span>`
+  function starMeter(n) {
+    return `<span class="star-meter" aria-hidden="true">${[1, 2, 3].map(i =>
+      `<span class="${i <= n ? 'star-lit' : 'star-unlit'}">${starSvg()}</span>`).join('')}</span>`
   }
   function starBalance() {
-    return `<button class="star-balance" data-act="star-details">${starSvg()}<span>${th('stars.label')} <b>${starCount(FI.Study.totalStars(state))}</b></span></button>`
+    return `<button class="star-balance" data-act="star-details">${starSvg()}<span>${th('stars.label')} <b>${FI.Study.totalStars(state)}</b></span></button>`
   }
   function showStarDetails() {
     const full = Object.values(state.groups).reduce((n, g) =>
-      n + Object.values(g.stars ?? {}).filter(score => score === 300).length, 0)
-    showModal(`<h3>${th('stars.label')} · ${starCount(FI.Study.totalStars(state))}</h3>
+      n + Object.values(g.stars ?? {}).filter(score => score === 3).length, 0)
+    showModal(`<h3>${th('stars.label')} · ${FI.Study.totalStars(state)}</h3>
       <p class="pill amber">${th('stars.history', { n: full })}</p>
       <p>${th('stars.explain')}</p><p class="tip">${th('stars.limit')}</p>
       <div class="actions"><button class="btn primary" data-modal="cancel">${th('common.close')}</button></div>`)
   }
   function stageReward(r) {
     if (r.stars == null) return ''
-    const best = state.groups[session.groupId]?.stars?.[r.mode] ?? r.stars
+    const best = state.groups[session.groupId].stars[r.mode]
     return `<div class="stage-reward">
-      ${starMeter(r.stars)}<b>${th('stars.stage', { n: starCount(r.stars) })}</b>
-      <span>${r.starGain ? th('stars.gain', { n: starCount(r.starGain) }) : th('stars.best', { n: starCount(best) })}</span>
-      ${best < 300 && r.retryIds.length ? `<small>${th('stars.gap', { n: starCount(300 - best) })}</small>` : ''}
+      ${starMeter(r.stars)}<b>${th('stars.stage', { n: r.stars })}</b>
+      <span>${r.starGain ? th('stars.gain', { n: r.starGain }) : th('stars.best', { n: best })}</span>
+      ${best < 3 && r.retryIds.length ? `<small>${th('stars.gap', { n: 3 - best })}</small>` : ''}
     </div>`
   }
-  function groupReward() {
+  function groupReward(showGain = true) {
     const stages = Object.values(session.rewards ?? {})
     if (!stages.length) return ''
     const score = stages.reduce((n, x) => n + x.score, 0)
     const gained = stages.reduce((n, x) => n + x.gained, 0)
-    return `<div class="stage-reward group-reward">${starMeter(Math.round(score / stages.length))}
-      <b>${th('stars.group', { n: starCount(score), max: stages.length * 3 })}</b>
-      ${gained ? `<span>${th('stars.gain', { n: starCount(gained) })}</span>` : ''}</div>`
+    return `<div class="stage-reward group-reward">${starSvg()}
+      <b>${th('stars.group', { n: score, max: stages.length * 3 })}</b>
+      ${showGain && gained ? `<span>${th('stars.gain', { n: gained })}</span>` : ''}</div>`
   }
-  /** Encouragement after each stage: a centred card over a dimming scrim.
-      The scrim briefly takes over pointer input so attention stays on the
-      card; auto-dismiss, a tap or Esc all fade both out together. */
+
+  // Each newly earned star lifts from its own slot. The smaller glints
+  // follow the same curve a few frames behind it.
+  function flyStar(slot, destination, onArrival) {
+    const from = slot.getBoundingClientRect()
+    const x = from.left + from.width / 2
+    const y = from.top + from.height / 2
+    const dx = destination.left + destination.width / 2 - x
+    const dy = destination.top + destination.height / 2 - y
+    const side = slot.previousElementSibling ? (slot.nextElementSibling ? 0 : 1) : -1
+    const bend = side * Math.min(48, Math.abs(dy) * .17)
+    const flight = document.createElement('span')
+    flight.className = 'star-flight'
+    flight.setAttribute('aria-hidden', 'true')
+    flight.innerHTML = '<i></i>'.repeat(8) + starSvg()
+    celebrateRoot.append(flight)
+    const duration = 840
+    const startSize = slot.offsetWidth
+    const path = Array.from({ length: 25 }, (_, index) => {
+      const t = index / 24
+      const arc = Math.sin(Math.PI * t)
+      return { t, arc, x: x + dx * t + bend * arc, y: y + dy * (t + .17 * arc) }
+    })
+    const easing = 'cubic-bezier(.3,0,.5,1)'
+    const star = flight.querySelector('.star')
+    const lift = slot.querySelector('.star').animate([
+      { opacity: 1 }, { opacity: .18, offset: .14 }, { opacity: .3, offset: .63 }, { opacity: 1 },
+    ], { duration })
+    flight.querySelectorAll('i').forEach((spark, i) => {
+      const spread = (i % 2 ? 1 : -1) * (i + 1)
+      spark.animate(path.map(({ x, y, arc }) => ({
+        transform: `translate(${x + spread * arc}px,${y}px) scale(${(1.5 - i * .15) * arc})`,
+        opacity: arc * (1 - i * .06),
+      })), { duration, easing, delay: 26 * (i + 1) })
+    })
+    const travel = star.animate(path.map(({ t, x, y }) => {
+      const size = startSize * (1 - t) + destination.width * t
+      const spin = side * 13 * (1 - t) + 144 * t
+      return { transform: `translate(${x}px,${y}px) rotate(${spin}deg) scale(${size / 64})`,
+        opacity: Math.min(1, (1 - t) * 14), offset: t }
+    }), { duration, easing })
+    travel.onfinish = () => {
+      if (!flight.isConnected) return
+      flight.remove()
+      onArrival()
+    }
+    return () => {
+      travel.cancel()
+      lift.cancel()
+      flight.remove()
+    }
+  }
+
+  // Credit is saved before any motion. Only the visible total counts up.
   let celebrateShownAt = 0
-  function dismissCelebration() {
-    if (!celebrateRoot.firstChild) return
-    clearTimeout(celebrateTimer)
-    celebrateTimer = null
-    if (FAST) { celebrateRoot.innerHTML = ''; return }
-    const wrap = celebrateRoot.firstElementChild
-    if (wrap?.classList?.contains('leaving')) return
-    wrap?.classList.add('leaving')
-    celebrateTimer = setTimeout(() => { celebrateRoot.innerHTML = '' }, 170)
+  let stopCollection = null
+  const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  function collectStars(gain) {
+    const counter = app.querySelector('.focus-stars')
+    const slots = [...celebrateRoot.querySelectorAll('.star-lit')].slice(-gain)
+    if (!counter || slots.length !== gain) return
+    const bar = counter.closest('.focus-bar')
+    bar.classList.add('collecting')
+    const number = counter.querySelector('b')
+    const total = Number(number.textContent)
+    const cleanups = []
+    let pulse
+    stopCollection = () => {
+      cleanups.forEach(cancel => cancel())
+      pulse?.cancel()
+      if (Number(number.textContent) !== total) number.textContent = total
+      counter.style.minWidth = ''
+      bar.classList.remove('collecting')
+      stopCollection = null
+    }
+    if (FAST || reducedMotion() || !counter.animate) return
+    // Keep the destination still even when the count goes from 9 to 10.
+    counter.style.minWidth = counter.getBoundingClientRect().width + 'px'
+    const destination = counter.querySelector('.star').getBoundingClientRect()
+    let visible = total - gain
+    number.textContent = visible
+    function arrive() {
+      number.textContent = ++visible
+      pulse = counter.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.15)', boxShadow: '0 0 0 6px #ffde8040, 0 0 26px #ffcf60bf', offset: .38 },
+        { transform: 'scale(1)' },
+      ], { duration: 210, easing: 'ease-out' })
+    }
+    slots.forEach((slot, i) => {
+      const timer = setTimeout(() => {
+        if (!counter.isConnected || reducedMotion()) { stopCollection?.(); return }
+        cleanups.push(flyStar(slot, destination, arrive))
+      }, 620 + i * 220)
+      cleanups.push(() => clearTimeout(timer))
+    })
+    window.addEventListener('resize', stopCollection, { once: true })
+    cleanups.push(() => window.removeEventListener('resize', stopCollection))
   }
-  function showCelebration(kind, data = {}) {
-    const s = FI.Streak.streakStats(state)
-    const tier = kind === 'group' ? 'group' : celebrationTier(data.result)
-    const title = kind === 'group' ? t('celebrate.group.title') : t(`celebrate.round.${tier}`)
-    const reward = kind === 'group' ? groupReward() : stageReward(data.result)
-    const modeTip = kind === 'group' || tier === 'perfect' || !data.result?.mode
-      ? '' : t(`celebrate.mode.${data.result.mode}`)
-    const finished = kind === 'group' && data.group ? currentGroup(data.group) : null
-    const desc = !finished ? '' : data.group.review ? groupTitle(finished)
-      : t('celebrate.group.desc', { id: finished.id, title: groupCaption(finished) })
-    const sub = kind === 'group'
-      ? desc
-      : (data.result?.mode ? t('celebrate.step', { mode: modeLabel(data.result.mode), i: data.step ?? 1, n: data.steps ?? 7 }) : '')
-    const festive = tier === 'perfect' || tier === 'group'
-    const confetti = festive ? `<div class="celebrate-confetti" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''
-    const trophy = kind === 'group' ? `<div class="celebrate-trophy">${FI.icon('trophy')}</div>` : ''
-    const stepDots = kind === 'group' ? `<div class="celebrate-steps" aria-hidden="true">${'<i></i>'.repeat(data.steps ?? 7)}</div>` : ''
-    celebrateRoot.innerHTML = `<div class="celebrate-wrap"><div class="celebrate ${kind} tier-${esc(tier)}" role="status" title="${esc(t('celebrate.dismiss'))}">
-      ${confetti}${trophy}
-      ${reward ? `<div class="celebrate-stars">${reward}</div>` : ''}
-      <h4>${esc(title)}</h4>
-      ${sub ? `<p class="celebrate-sub">${esc(sub)}</p>` : ''}
-      <div class="celebrate-streak">${starSvg()}<b>${th('celebrate.streakChip', { n: s.current })}</b></div>
-      ${modeTip ? `<p class="celebrate-tip">${esc(modeTip)}</p>` : ''}
-      ${stepDots}
-    </div></div>`
-    celebrateShownAt = Date.now()
+  function dismissCelebration() {
+    const wrap = celebrateRoot.firstElementChild
+    if (!wrap || wrap.classList.contains('leaving')) return
     clearTimeout(celebrateTimer)
-    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : (kind === 'group' ? 3000 : 2000))
+    stopCollection?.()
+    if (FAST || reducedMotion()) { wrap.remove(); return }
+    wrap.classList.add('leaving')
+    celebrateTimer = setTimeout(() => wrap.remove(), 160)
+  }
+
+  function showCelebration(result) {
+    clearTimeout(celebrateTimer)
+    stopCollection?.()
+    const group = !result
+    const tier = group ? 'group' : celebrationTier(result)
+    const scored = result?.stars != null
+    const gain = result?.starGain ?? 0
+    const best = scored ? state.groups[session.groupId].stars[result.mode] : 0
+    const steps = session.pipeline.length - 1
+    const g = currentGroup()
+    const label = group ? (session.review ? groupTitle(g) : g.id)
+      : t('celebrate.step', { mode: modeShort(result.mode), i: session.pipelineIndex + 1, n: steps })
+    const title = group ? t(session.review ? 'mistake.review.title' : 'celebrate.group.title')
+      : t(session.round?.isRetry && result.perfect ? 'celebrate.corrected' : `celebrate.round.${tier}`)
+    const score = group ? '' : th('result.score', { correct: result.correct, total: result.total })
+    const detail = group ? (session.review ? '' : esc(groupCaption(g)))
+      : scored && best < 3 && result.retryIds.length ? th('stars.gap', { n: 3 - best })
+        : !result.perfect ? th(`celebrate.mode.${result.mode}`)
+          : scored && !gain ? th('stars.best', { n: best }) : ''
+    const art = scored ? `<div class="celebrate-stars">
+      <svg width="0" height="0" aria-hidden="true"><defs>
+        <linearGradient id="star-gold" x2="0" y2="1">
+          <stop stop-color="#fff6a3"/><stop offset=".48" stop-color="#ffce47"/><stop offset="1" stop-color="#ff9b13"/>
+        </linearGradient>
+      </defs></svg>${starMeter(result.stars)}
+      <span class="sr-only">${th('stars.stage', { n: result.stars })}</span></div>`
+      : `<div class="celebrate-medal">${FI.icon(session.review ? (group ? 'check' : 'refresh') : 'trophy')}</div>`
+    const badge = gain ? `<div class="celebrate-gain">${starSvg()}<span aria-hidden="true">+${gain}</span>
+      <span class="sr-only">${th('stars.gain', { n: gain })}</span></div>` : ''
+    const streak = FI.Streak.streakStats(state)
+    celebrateRoot.innerHTML = `<div class="celebrate-wrap">
+      <section class="celebrate ${group ? 'group' : 'round'} tier-${tier}" role="status" aria-atomic="true">
+        <div class="celebrate-scene">
+          <span class="celebrate-label">${esc(label)}</span>
+          <button class="celebrate-close" aria-label="${th('common.close')}" title="${th('celebrate.dismiss')}">${FI.icon('close')}</button>
+          ${art}
+          <div class="celebrate-sparks" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+        </div>
+        ${badge}
+        <div class="celebrate-copy">
+          <h4>${esc(title)}</h4>
+          <p>${[score, detail].filter(Boolean).join(' · ')}</p>
+          ${group ? `${groupReward(false)}<div class="celebrate-streak">${FI.icon('flame')}${th('celebrate.streakChip', { n: streak.current })}</div>` : ''}
+        </div>
+      </section>
+    </div>`
+    if (gain) collectStars(gain)
+    celebrateShownAt = Date.now()
+    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : group ? 2800 : 1900 + gain * 220)
   }
   const uiName = () => (FI.UI_LANG_NAME ?? {})[uiLang()] ?? uiLang()
   const kindName = (kind) => t(`head.kind.${kind}`)
@@ -743,10 +856,8 @@
     session.choicePercent = session.results.choice?.percent ?? 0
     session.clozePercent = session.results.cloze?.percent ?? 0
     FI.Store.recordComplete(state, session)
-    const groupDay = FI.Streak.markStudyDay(state)
+    FI.Streak.markStudyDay(state)
     sfx('complete')
-    const flowSteps = session.pipeline.filter((m) => m !== 'complete').length
-    showCelebration('group', { group: session, isNewDay: groupDay.isNewDay, steps: flowSteps })
     if (session.review && !session.recap) {
       const cleared = FI.Store.resolveMistakes(state, session.reviewCorrect ?? [], 'review')
       session.resolvedCount = cleared.length
@@ -756,6 +867,7 @@
     session.lastResult = null
     persist()
     render()
+    showCelebration()
   }
 
   function finishRound() {
@@ -802,14 +914,7 @@
       session.reviewCorrect = session.itemIds.filter(id => !pending.has(id))
     }
     FI.Store.recordRound(state, session, result)
-    const studyDay = FI.Streak.markStudyDay(state)
-    const roundSteps = session.pipeline.filter((m) => m !== 'complete').length
-    showCelebration('round', {
-      result,
-      isNewDay: studyDay.isNewDay,
-      step: Math.min(session.pipelineIndex + 1, Math.max(roundSteps, 1)),
-      steps: Math.max(roundSteps, 1),
-    })
+    FI.Streak.markStudyDay(state)
     session.results[r.mode] = result
     session.lastResult = result
     session.lastWrongIds = retryIds
@@ -817,6 +922,7 @@
     r.feedback = null
     persist()
     render()
+    showCelebration(result)
   }
 
   /** A one-item retry corrects a single word and calls it a round. Pull one
@@ -1930,7 +2036,7 @@
       <h4>${esc(groupTitle(g))}</h4>
       <div class="chips">${items}</div>
       <div class="gcard-foot">
-        <small>${foot}${p.stars ? `<span class="group-stars">${starSvg()}${starCount(FI.Study.groupStars(p))}</span>` : ''}</small>
+        <small>${foot}${p.stars ? `<span class="group-stars">${starSvg()}${FI.Study.groupStars(p)}</span>` : ''}</small>
         <button class="btn sm primary" data-act="${parked ? 'resume' : 'start-group'}" data-id="${esc(g.id)}">${button}</button>
       </div>
     </div>`
@@ -2353,7 +2459,7 @@
      ✕ · progress · step counter · music. The step counter is the stage
      ("1/7"); the bar itself is the overall progress of the whole group, so it
      never resets between stages. Item-level progress stays in the stage head. */
-  function focusBar({ pos, total, pct, closeAct, closeLabel }) {
+  function focusBar({ pos, total, pct, closeAct, closeLabel, stars }) {
     const p = pref()
     const bgmTitle = SHELL?.bgmTitle?.() ?? t('shell.bgm.title', { name: p.bgm ? bgmName(p.bgmTrack) : t('shell.bgm.muted') })
     const clamped = Math.max(0, Math.min(100, Math.round(pct)))
@@ -2362,6 +2468,7 @@
       <div class="focus-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${clamped}" aria-label="${esc(t('focus.progress'))}"><i style="width:${clamped}%"></i></div>
       <span class="focus-count">${pos}/${total}</span>
       <button class="focus-btn${p.bgm ? ' on' : ''}" data-act="focus-bgm" aria-label="${esc(bgmTitle)}" title="${esc(bgmTitle)}">${FI.icon('music')}</button>
+      ${stars == null ? '' : `<span class="focus-stars"><span class="sr-only">${th('stars.label')} </span>${starSvg()}<b>${stars}</b></span>`}
     </div>`
   }
 
@@ -2819,7 +2926,8 @@
     else if (p === 'match') stage = renderMatch(g)
     else if (LETTER_MODES.includes(p)) stage = renderLetters(g, p)
     else stage = renderComplete(g)
-    app.innerHTML = `${focusBar({ ...learnProgress(), closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${learnContext(g)}${stage}</div></div>`
+    const stars = session.review ? null : FI.Study.totalStars(state)
+    app.innerHTML = `${focusBar({ ...learnProgress(), stars, closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${learnContext(g)}${stage}</div></div>`
     // No automatic focus in letter modes: on a phone that opens the IME and
     // covers the letter keyboard. The active blank is marked by CSS instead.
     autoSpeak()
@@ -3320,9 +3428,9 @@
   // The dimming scrim takes pointer input while encouragement is up, so any
   // click lands on the card/wrapper and closes it early. The short guard keeps
   // the click that finished the stage from closing the card it just opened.
-  document.addEventListener('click', () => {
+  document.addEventListener('click', (event) => {
     if (!celebrateRoot.firstChild) return
-    if (Date.now() - celebrateShownAt < 150) return
+    if (Date.now() - celebrateShownAt < 150 && !event.target.closest?.('.celebrate-close')) return
     dismissCelebration()
   }, true)
   document.addEventListener('keydown', (e) => {
