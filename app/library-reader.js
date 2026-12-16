@@ -472,8 +472,8 @@
       if (read[view.text.id]) return
       read[view.text.id] = new Date().toISOString()
       const { milestone } = FI.Streak.markStudyDay(state())
-      persist()
       readingMilestone(milestone)
+      persist()
     }
     function savePosition() {
       const line = activeLine()
@@ -748,6 +748,7 @@
         case 'lib-add':
           if (el.dataset.modal) closeModal()
           if (FI.Store.addReadingCard(state(), id, el.dataset.line || null)) {
+            readingMilestone()
             persist()
             toast(t('lib.review.saved'))
           }

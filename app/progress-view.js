@@ -7,8 +7,8 @@
     const count = list => list.filter(b => b.earned).length + ' / ' + list.length
     const header = key => `<div class="info-head"><h3>${th(key)}</h3>
       <button class="info-close" data-modal="cancel" aria-label="${th('common.close')}">${FI.icon('close')}</button></div>`
-    const medal = b => `<span class="prize prize-${b.tone}${b.earned ? ' earned' : ''}" aria-hidden="true">
-      <span>${FI.icon(b.icon)}</span></span>`
+    const medal = b => `<span class="prize prize-${b.category}${b.earned ? ' earned' : ''}" aria-hidden="true">
+      <span>${FI.icon(b.icon, b.id === 'stars' ? 'medal-star' : '')}</span></span>`
 
     function links(state, counts, week) {
       const list = FI.Progress.badges(state, counts)
@@ -31,16 +31,56 @@
       </${tag}>`
     }
 
+    const nextBadge = list => list.filter(b => !b.earned).sort((a, b) => b.value / b.goal - a.value / a.goal)[0]
+    function showcase(list) {
+      const next = nextBadge(list)
+      const earned = list.filter(b => b.earned).sort((a, b) =>
+        String(typeof b.date === 'string' ? b.date : '').localeCompare(typeof a.date === 'string' ? a.date : ''))
+      // Prefer a mix of categories when several awards have the same date.
+      const pins = []
+      for (const b of earned) {
+        if (pins.length === 3) break
+        if (!pins.some(p => p.category === b.category && p.date === b.date)) pins.push(b)
+      }
+      if (!pins.length) pins.push(next)
+      else for (const b of earned) if (pins.length < 3 && !pins.includes(b)) pins.push(b)
+      return `<button class="me-awards" data-act="badges">
+        <span class="me-line"><b>${th('badge.title')}</b><span>${count(list)} ${FI.icon('right')}</span></span>
+        <span class="me-pins"><span aria-label="${pins.map(name).join(', ')}">${pins.map(medal).join('')}</span>
+          <span>${next ? `<b>${th('badge.next', { name: name(next) })}</b><small>${th('badge.' + next.id + '.goal')} · ${next.value}/${next.goal}</small>
+            <span class="level-track"><i style="width:${100 * next.value / next.goal}%"></i></span>` : th('badge.all')}</span>
+        </span></button>`
+    }
+
     function badges(list) {
-      const next = list.filter(b => !b.earned).sort((a, b) => b.value / b.goal - a.value / a.goal)[0]
+      const next = nextBadge(list)
+      const category = id => th('badge.category.' + id)
+      const sections = FI.Progress.categories.map(id => {
+        const items = list.filter(b => b.category === id)
+        return `<section class="prize-section" data-category="${id}">
+          <h4>${category(id)} <small>${count(items)}</small></h4>
+          <div class="prize-grid">${items.map(b => `<button class="prize-item${b.earned ? ' won' : ''}" data-modal="prize" data-badge="${b.id}">
+            ${medal(b)}<b>${name(b)}</b><small>${th('badge.' + b.id + '.goal')}</small>
+            ${b.earned ? `<strong>${FI.icon('check')}${th('badge.earned')}</strong>` :
+              `<span class="prize-progress"><i style="--fill:${100 * b.value / b.goal}%"></i>${b.value}/${b.goal}</span>`}
+          </button>`).join('')}</div>
+        </section>`
+      })
       return `${header('badge.title')}
         <div class="prize-summary">${FI.icon('medal')}<b>${count(list)}</b>
           <span>${next ? th('badge.next', { name: name(next) }) : th('badge.all')}</span></div>
-        <div class="prize-grid">${list.map(b => `<div class="prize-item${b.earned ? ' won' : ''}" data-badge="${b.id}">
-          ${medal(b)}<b>${name(b)}</b><small>${th('badge.' + b.id + '.goal')}</small>
-          ${b.earned ? `<strong>${FI.icon('check')}${th('badge.earned')}</strong>` :
-            `<span class="prize-progress"><i style="--fill:${100 * b.value / b.goal}%"></i>${b.value}/${b.goal}</span>`}
-        </div>`).join('')}</div>`
+        <div class="prize-filters">${['all', ...FI.Progress.categories].map(id =>
+          `<button data-modal="prize-filter" data-category="${id}" aria-pressed="${id === 'all'}">${id === 'all' ? th('mistake.all') : category(id)}</button>`).join('')}</div>
+        ${sections.join('')}`
+    }
+
+    function badgeDetail(b) {
+      const date = typeof b.date === 'string' ? th('badge.date', { date: b.date }) : th('badge.earlier')
+      return `${header('badge.title')}<div class="prize-detail">
+        ${medal(b)}<h3>${name(b)}</h3><p>${th('badge.' + b.id + '.goal')}</p>
+        <strong>${b.earned ? date : `${b.value} / ${b.goal}`}</strong>
+        <button class="btn" data-modal="prize-back">${FI.icon('arrowLeft')}${th('badge.viewAll')}</button>
+      </div>`
     }
 
     // Category spacing represents the five schedule steps. Only neighbours
@@ -93,6 +133,6 @@
         </section>
         <div class="memory-plan">${plan}</div>`
     }
-    return { links, unlock, badges, memory }
+    return { links, unlock, badges, badgeDetail, showcase, memory, header }
   }
 })()

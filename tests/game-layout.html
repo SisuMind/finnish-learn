@@ -58,6 +58,7 @@ window.Audio = class {
 <script src="app/store.js"></script>
 <script src="app/progress.js"></script>
 <script src="app/progress-view.js"></script>
+<script src="app/journey.js"></script>
 <script src="app/bgm.js"></script>
 <script src="app/sfx.js"></script>
 <script src="app/shell.js"></script>
@@ -167,9 +168,25 @@ window.Audio = class {
   }
 
   if (MODE === 'memory') {
+    click('.shell-tabs [data-tab="me"]')
+    const fits = node => node.scrollWidth <= node.clientWidth + 1
+    ok('profile: three stats and the gold star button fit', $$('.me-stats button').length === 3 &&
+      fits(document.documentElement) && fits($('.me-summary')) && box($('.star-balance')).h >= 44)
+    ok('profile: values align and both navigation bars select Me',
+      new Set($$('.me-stats button>span').map(node=>box(node).t)).size===1 &&
+      $$('.tab.active[data-tab="me"]').length === 2)
+    click('[data-act="journey"]')
+    ok('profile: the city passport fits the viewport', fits($('.trip-modal')) && !!$('.trip-modal .trip-art'))
+    click('[data-modal="cancel"]')
+    click('[data-act="me-calendar"]')
+    ok('profile: calendar fits the viewport', fits($('.calendar-modal')) && $$('.month-days>span').length >= 28)
+    click('[data-modal="cancel"]')
+    click('[data-act="settings"]')
+    ok('profile: settings stay reachable in a separate view', !!$('#me-goal') && !$('.me-summary') && fits(document.documentElement))
+    click('[data-act="back-me"]')
     click('[data-act="badges"]')
     const wall = $('.badge-modal')
-    ok('badges: all nine fit horizontally', $$('.prize-item').length === 9 && wall.scrollWidth <= wall.clientWidth + 1)
+    ok('badges: all 24 fit horizontally', $$('.prize-item').length === 24 && wall.scrollWidth <= wall.clientWidth + 1)
     click('[data-modal="cancel"]')
     click('[data-act="memory-curve"]')
     const curve = $('.memory-modal')

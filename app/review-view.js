@@ -12,7 +12,7 @@
       ${tooMany || mixedKinds ? `<span class="tip" role="status">${tooMany ? th('mistake.tooMany', { n: FI.GROUP_SIZE }) : th('mistake.sameKind')}</span>` : ''}`
   }
 
-  function render({ all, filtered, selected, kind, level, fromLibrary, confirmClear, controls, t, th, esc, kindName, meaningInline, imageAlt, speechButton, uiLang }) {
+  function render({ all, filtered, selected, kind, level, returnView, confirmClear, controls, t, th, esc, kindName, meaningInline, imageAlt, speechButton, uiLang }) {
     const kindTabs = [
       ['all', t('mistake.all')], ['word', t('mistake.kind.word')], ['sentence', t('mistake.kind.sentence')],
       ['library', t('head.kind.library')],
@@ -51,7 +51,7 @@
     return `<div class="wrap review-queue">
       <div class="page-head">
         <h2>${th('mistake.title')}</h2>
-        <button class="btn sm" data-act="mistakes-back">${FI.icon('arrowLeft')}<span>${th(fromLibrary ? 'articles.title' : 'mistake.back')}</span></button>
+        <button class="btn sm" data-act="mistakes-back">${FI.icon('arrowLeft')}<span>${th(returnView === 'articles' ? 'articles.title' : returnView === 'me' ? 'profile.back' : 'mistake.back')}</span></button>
       </div>
       <details class="review-help"><summary>${th('mistake.how')}</summary><p>${th('mistake.desc', { size: FI.GROUP_SIZE })}</p></details>
       <div class="mistake-tabs">${kindTabs}</div>

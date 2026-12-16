@@ -160,13 +160,14 @@
   /* ── display preferences ──────────────────────────────────── */
   FI.MEANING_LANGS = ['both', 'zh', 'en']
   FI.MEANING_LABEL = { both: '中英文都显示', zh: '只显示中文', en: '只显示英文' }
-  /* Four explicit palettes. The top-bar theme button cycles exactly these;
-     "system" stays a valid saved value (older saves have it) and is offered in
-     the appearance settings, but it is never produced by the cycle button. */
+  /* Aurora joins the regular palettes at the last stop. System follows
+     the device and is selected in Settings only. */
   FI.THEMES = ['light', 'dark', 'cool', 'warm']
   FI.THEME_OPTIONS = [...FI.THEMES, 'system']
+  FI.themeOptions = state => FI.Streak.streakStats(state).total >= FI.Progress.stops.at(-1).day
+    ? [...FI.THEME_OPTIONS, 'aurora'] : FI.THEME_OPTIONS
   FI.SPLASH_MODES = ['daily', 'always', 'off']
-  FI.THEME_LABEL = { light: '亮色', dark: '暗色', cool: '冷色', warm: '暖色', system: '跟随系统' }
+  FI.THEME_LABEL = { light: '亮色', dark: '暗色', cool: '冷色', warm: '暖色', system: '跟随系统', aurora: '极光' }
   FI.formatMeaning = function (zh, en, lang, sep = ' / ') {
     if (lang === 'zh') return String(zh ?? '')
     if (lang === 'en') return String(en ?? '')
@@ -184,7 +185,7 @@
       enabledModes: FI.sanitizeModes(p.enabledModes),
       meaningLang: FI.MEANING_LANGS.includes(p.meaningLang) ? p.meaningLang : 'both',
       uiLang: uiLangs.includes(p.uiLang) ? p.uiLang : 'zh',
-      theme: FI.THEME_OPTIONS.includes(p.theme) ? p.theme : 'light',
+      theme: FI.THEME_OPTIONS.includes(p.theme) || p.theme === 'aurora' ? p.theme : 'light',
       bgm: p.bgm === true,
       bgmTrack: FI.bgmTrackId(p.bgmTrack),
       bgmVolume: FI.sanitizeVolume(p.bgmVolume),

@@ -4,7 +4,9 @@
   const FI = (window.FI = window.FI || {})
   const KEY = 'finnish-learn:v1'
   const RANK = { 'not-started': 0, 'in-progress': 1, completed: 2 }
-  const MAX_STREAK_DAYS = 400
+  // A rolling 400-day window would change arrival dates and erase earlier
+  // calendar years. Even a century of ISO day keys fits in under 0.5 MB.
+  const MAX_STREAK_DAYS = 36600
   const REVIEW_INTERVALS = [1, 3, 7, 14, 30]
 
   let memoryFallback = null
@@ -23,10 +25,14 @@
     dt.setDate(dt.getDate() - 1)
     return localDay(dt)
   }
+  function validDay(day) {
+    return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+      Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day
+  }
   function cleanDays(list) {
     return [...new Set((Array.isArray(list) ? list : [])
       .map((x) => String(x))
-      .filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort()
+      .filter(validDay))].sort()
   }
   function longestRun(days) {
     const set = new Set(days)
@@ -122,6 +128,7 @@
       mistakes: {},
       reviews: {},
       recall: {},
+      badgeDates: {},
       streak: { days: [], longest: 0, lastDay: null },
       eventLog: [],
       clientSeq: 0,
@@ -161,6 +168,14 @@
     upgradeSessionStars(session.returnSession)
   }
 
+  function validBadgeDates(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+    const entries = Object.entries(data)
+    return entries.length <= 100 && entries.every(([id, date]) =>
+      /^[a-z][a-zA-Z0-9]{0,31}$/.test(id) && !Object.hasOwn(Object.prototype, id) &&
+      (date === true || validDay(date)))
+  }
+
   function load() {
     let raw = null
     try { raw = localStorage.getItem(KEY) } catch { /* private mode */ }
@@ -180,6 +195,7 @@
     state.mistakes = state.mistakes ?? {}
     state.reviews = state.reviews ?? {}
     state.recall ??= {}
+    if (!validBadgeDates(state.badgeDates)) state.badgeDates = {}
     state.streak = normalizeStreak(state.streak)
     state.eventLog = Array.isArray(state.eventLog) ? state.eventLog : []
     if (!state.anonId) state.anonId = base.anonId
@@ -563,6 +579,7 @@
       mistakes: state.mistakes,
       reviews: state.reviews ?? {},
       recall: state.recall ?? {},
+      badgeDates: state.badgeDates ?? {},
       streak: normalizeStreak(state.streak),
       eventLog: state.eventLog,
       clientSeq: state.clientSeq,
@@ -619,6 +636,7 @@
     if (data.reviews != null && (!isRecord(data.reviews) || Object.keys(data.reviews).length > 10000 || unsafeKey(data.reviews))) {
       return fail('import.err.invalid', '间隔复习记录格式无效')
     }
+    if (data.badgeDates != null && !validBadgeDates(data.badgeDates)) return fail('import.err.invalid', '勋章记录格式无效')
     if (data.recall != null && (!isRecord(data.recall) || Object.entries(data.recall).some(([days, bucket]) =>
       !REVIEW_INTERVALS.map(String).includes(days) || !isRecord(bucket) || unsafeKey(bucket) ||
       Object.keys(bucket).length > 10000 || Object.values(bucket).some(sample =>
@@ -773,6 +791,11 @@
       state.library.position = { ...position }
     }
     if (data.streak) mergeStreak(state, data.streak)
+    state.badgeDates ??= {}
+    for (const [id, date] of Object.entries(data.badgeDates ?? {})) {
+      const local = state.badgeDates[id]
+      if (!local || (date !== true && (local === true || date < local))) state.badgeDates[id] = date
+    }
     const seen = new Set(state.eventLog.map((e) => e.id ?? `${e.anonId}:${e.clientSeq}`))
     for (const e of data.eventLog ?? []) {
       const key = e.id ?? `${e.anonId}:${e.clientSeq}`
@@ -791,6 +814,7 @@
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))
     state.reviews = JSON.parse(JSON.stringify(data.reviews ?? {}))
     state.recall = JSON.parse(JSON.stringify(data.recall ?? {}))
+    state.badgeDates = { ...data.badgeDates }
     state.streak = normalizeStreak(data.streak)
     state.eventLog = JSON.parse(JSON.stringify(Array.isArray(data.eventLog) ? data.eventLog : []))
     state.clientSeq = state.eventLog.reduce((m, e) => Math.max(m, Number(e.clientSeq ?? 0)), 0)

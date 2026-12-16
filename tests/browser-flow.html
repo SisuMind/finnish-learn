@@ -50,6 +50,7 @@
 <script src="../app/store.js"></script>
 <script src="../app/progress.js"></script>
 <script src="../app/progress-view.js"></script>
+<script src="../app/journey.js"></script>
 <script src="../app/bgm.js"></script>
 <script src="../app/sfx.js"></script>
 <script src="../app/shell.js"></script>
@@ -231,6 +232,7 @@
   const tab = (id) => click(`.shell-tabs [data-tab="${id}"]`)
   function setPref(name, value) {
     tab('me')
+    click('[data-act="settings"]')
     click(`[data-act="me-pref"][data-key="${name}"][data-value="${value}"]`)
     tab('today')
   }
@@ -335,8 +337,8 @@
     ok('today: data management is not on the homepage',
       !$('[data-act="me-export"]') && !$('[data-act="me-import"]') && !$('[data-act="me-clear"]'))
     click('[data-act="badges"]')
-    ok('progress: the empty collection has nine goals and no unlocked badges',
-      $$('.prize-item').length === 9 && !$('.prize-item.won') && !!$('.prize-progress'))
+    ok('progress: the empty collection has 24 goals and no unlocked badges',
+      $$('.prize-item').length === 24 && $$('.prize-section').length === 6 && !$('.prize-item.won') && !!$('.prize-progress'))
     click('[data-modal="cancel"]')
     click('[data-act="memory-curve"]')
     ok('progress: no invented accuracy for a new profile',
@@ -601,10 +603,34 @@
       !window.FI.Store.load().reviews[savedId] && !$('.saved-detail') && Boolean($('.empty')))
     libAction('back')
 
-    /* ── 我的: the old settings dialog, now a page ──────────── */
+    /* Profile and preferences are separate destinations. */
     tab('me')
-    ok('me: settings are a page, not a modal', $('.modal') === null && Boolean($('#me-level')))
-    ok('me: learning status is the first card', $$('.card-title h3')[0]?.textContent === '学习状态')
+    ok('me: learning status has the persistent gold counter, with settings off the page',
+      $('.card-title h3')?.textContent === '学习状态' && !$('#me-level') && !$('.bgm-tracks') &&
+      getComputedStyle($('.star-balance .star')).fill.includes('star-gold') && $('.star-balance b').textContent === '0')
+    click('.star-balance')
+    ok('me: the balance opens its explanation', $('.modal')?.textContent.includes('累计星星'))
+    click('[data-modal="cancel"]')
+    click('[data-act="journey"]')
+    ok('journey: Helsinki is available on the first study day',
+      $$('.trip-stops button').length === 6 && $$('.trip-stops button:enabled').length === 1 &&
+      $('.trip-greeting b')?.textContent === 'Tervetuloa Helsinkiin!' && !$('[data-modal="trip-theme"]'))
+    click('[data-modal="trip-say"]')
+    ok('journey: city greeting uses Finnish pronunciation', window.__ttsCalls.at(-1) === 'Tervetuloa Helsinkiin!')
+    click('[data-modal="cancel"]')
+    click('[data-act="me-calendar"]')
+    ok('me: the calendar shows the real study day and year', !!$('.month-days .studied[aria-current]') && !!$('#trip-year'))
+    click('[data-modal="cancel"]')
+    click('.me-awards')
+    click('[data-modal="prize-filter"][data-category="reading"]')
+    click('[data-badge="read"]')
+    ok('me: all 4 reading goals have details', !!$('.prize-detail'))
+    click('[data-modal="prize-back"]')
+    ok('me: badge details restore the chosen category', $$('.prize-section:not([hidden]) .prize-item').length === 4 &&
+      !!$('.prize-section:not([hidden])[data-category="reading"]'))
+    click('[data-modal="cancel"]')
+    click('[data-act="settings"]')
+    ok('me: settings are a page, not a modal', $('.modal') === null && !!$('#me-level') && !$('.me-awards'))
     ok('me: six start levels are offered', $$('[data-act="me-level"]').length === 6)
     ok('me: the current start level is marked',
       $('[data-act="me-level"][data-level="A1"]')?.getAttribute('aria-pressed') === 'true')
@@ -631,8 +657,10 @@
       Boolean($('[data-act="me-import"]')) && Boolean($('[data-act="me-clear"]')) && Boolean($('#import-file')))
     ok('me: project info is reachable', Boolean($('[data-act="me-github"]')))
 
-    ok('goals: default goal is one group and each level can be browsed',
-      $('#me-goal .on')?.dataset.value === '1' && $$('[data-act="progress-level"]').length === 6)
+    ok('goals: default goal is one group', $('#me-goal .on')?.dataset.value === '1')
+    click('[data-act="back-me"]')
+    click('[data-act="me-progress"]')
+    ok('progress: all six levels can be browsed', $$('[data-act="progress-level"]').length === 6)
     const b1Count = window.FI_DATA.groups.groups.filter(group => group.level === 'B1').length
     click('[data-act="progress-level"][data-level="B1"]')
     ok('progress: level counts include both word and sentence groups',
@@ -676,6 +704,7 @@
     ok('start: one earlier group enters review without claiming any stars or completed groups',
       window.FI.Store.reviewQueueIds(plan).length === 5 && window.FI.Study.totalStars(plan) === 0 && !Object.keys(plan.groups).length)
     tab('me')
+    click('[data-act="settings"]')
     click('[data-act="me-level"][data-level="A1"]')
     ok('start: the previous sample is withdrawn on reset', window.FI.Store.reviewQueueIds(window.FI.Store.load()).length === 0)
     ok('me: and changed back', window.FI.Store.load().preferences.targetLevel === 'A1')
@@ -1382,6 +1411,7 @@
     click('[data-act="focus-close"]')
     clearSession()
     tab('me')
+    click('[data-act="settings"]')
     click('[data-act="me-bgm-track"][data-track="lake"]')
     tab('today')
 
@@ -1400,6 +1430,7 @@
       return good
     })())
     tab('me')
+    click('[data-act="settings"]')
     ok('uiLang: the Me page is English', $('#me-level .card-title h3')?.textContent === 'Starting level' &&
       $('#app')?.textContent.includes('Auto-play pronunciation'))
     ok('uiLang: music track names are English', $('.bgm-tracks')?.textContent.includes('Still Lake') &&
@@ -1567,6 +1598,7 @@
       !$('[data-act="start-game"][data-variant="sentence"]'))
     // Bring in two more completed groups through the real backup workflow.
     tab('me')
+    click('[data-act="settings"]')
     const fixture = FI.Store.load()
     for (const groupId of ['A1-W-03', 'A1-S-01']) fixture.groups[groupId] = { status: 'completed' }
     const backup = await FI.Store.buildExport(fixture)
@@ -1998,11 +2030,14 @@
     pending.recall = {}
     pending.reviews = { [dueId]: { intervalDays: 3, repetitions: 1, lastReviewedAt: '2020-01-01', dueAt: '2020-01-04' } }
     const reviewBackup = await FI.Store.buildExport(pending)
+    tab('me')
+    click('[data-act="settings"]')
     const dueImport = $('#import-file')
     Object.defineProperty(dueImport, 'files', { value: [new File([reviewBackup.text], 'due.json')] })
     dueImport.dispatchEvent(new Event('change', { bubbles: true }))
     for (let i = 0; i < 40 && !$('[data-modal="overwrite"]'); i++) await wait(TICK)
     click('[data-modal="overwrite"]')
+    click('[data-act="back-me"]')
     click('[data-act="memory-curve"]')
     ok('progress: old schedules supply bars but no inferred answers',
       $$('.interval-bars b')[1]?.textContent === '1' && !!$('.curve-empty'))
@@ -2025,6 +2060,44 @@
     click('[data-modal="memory-resume"]')
     ok('progress: a paused review resumes at its result without another observation',
       FI.Store.load().session?.phase === 'result' && FI.Progress.memory(FI.Store.load()).points[1].total === 1)
+    click('[data-act="focus-close"]')
+    tab('me')
+    click('[data-act="settings"]')
+    const travelState = FI.Store.load()
+    travelState.streak.days = Array.from({length:100},(_,i) => FI.Streak.localDay(new Date(2024, 0, i*3 + 1, 12)))
+    const travelBackup = await FI.Store.buildExport(travelState)
+    const travelImport = $('#import-file')
+    Object.defineProperty(travelImport,'files',{value:[new File([travelBackup.text], 'travel.json')]})
+    travelImport.dispatchEvent(new Event('change',{bubbles:true}))
+    for (let i=0; i<40 && !$('[data-modal="overwrite"]'); i++) await wait(TICK)
+    click('[data-modal="overwrite"]')
+    ok('journey: day 100 reveals the optional theme after import', !!$('[data-act="me-pref"][data-value="aurora"]'))
+    click('[data-act="back-me"]')
+    click('.trip-open')
+    ok('journey: all six stops and their stamp dates survive import', $$('.trip-stops button:enabled').length === 6 &&
+      $('.trip-stops button:last-child')?.textContent.includes(travelState.streak.days[99]))
+    click('[data-modal="trip-visit"][data-index="1"]')
+    ok('journey: revisiting a city does not change progress', $('.trip-greeting b')?.textContent === 'Tervetuloa Porvooseen!' &&
+      FI.Progress.journey(FI.Store.load()).current.name === 'Inari')
+    const oldClick = HTMLAnchorElement.prototype.click
+    let cardURL
+    try {
+      HTMLAnchorElement.prototype.click = function () { cardURL = this.href }
+      click('[data-modal="trip-save"]')
+      for (let i=0; i<50 && !cardURL; i++) await wait(TICK)
+      ok('journey: the postcard can render offline as PNG', cardURL?.startsWith('data:image/png;base64,') && cardURL.length > 10000)
+    } finally { HTMLAnchorElement.prototype.click = oldClick }
+    click('[data-modal="trip-theme"]')
+    ok('journey: Aurora is opt-in and persistent', document.documentElement.dataset.theme === 'aurora' &&
+      FI.Store.load().preferences.theme === 'aurora')
+    click('[data-act="me-calendar"]')
+    const years = $('#trip-year')
+    years.value = '2024'
+    years.dispatchEvent(new Event('change',{bubbles:true}))
+    ok('calendar: yearly history unlocks the four-season surprise', !!$('.trip-year strong'))
+    click('[data-modal="cal-next"]')
+    ok('calendar: leap February has 29 days', $$('.month-days>span').length === 29)
+    click('[data-modal="cancel"]')
   } catch (err) {
     out.push('FAIL exception :: ' + (err && err.stack ? err.stack : String(err)))
   }

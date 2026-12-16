@@ -140,12 +140,15 @@
   const t = (key, vars) => FI.tr(uiLang(), key, vars)            // plain text
   const th = (key, vars) => FI.trHtml(uiLang(), key, vars)        // HTML-safe
   const progress = FI.progressView({ th, uiLang })
-  const earnedBadges = () => FI.Progress.badges(state).filter(b => b.earned)
-  let awarded = new Set(earnedBadges().map(b => b.id))
-  function newBadges() {
-    const fresh = earnedBadges().filter(b => !awarded.has(b.id))
-    for (const badge of fresh) awarded.add(badge.id)
-    return fresh
+  const journey = FI.journeyView({ th, uiLang, header: progress.header })
+  let lastStop = FI.Progress.journey(state).current
+  // Rebuild from existing evidence silently. Only new activity should celebrate.
+  if (FI.Progress.award(state).length) FI.Store.save(state)
+  function newAchievements() {
+    const current = FI.Progress.journey(state).current
+    const arrival = current.index > lastStop.index ? current : null
+    lastStop = current
+    return { fresh: FI.Progress.award(state, today()), arrival }
   }
 
   let liveStatusFrame = 0
@@ -169,6 +172,12 @@
   const bgmDesc = (id) => FI.bgmDesc(id, uiLang())
 
   /* ── study streak ──────────────────────────────────────────── */
+  // Shared paint for the permanent counters, celebration and flying stars.
+  document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="star-gold" x2="0" y2="1">
+      <stop stop-color="#fff6a3"/><stop offset=".48" stop-color="#ffce47"/><stop offset="1" stop-color="#ff9b13"/>
+    </linearGradient>
+  </defs></svg>`)
   const starSvg = () => FI.icon('star', 'star')
   function showStreak() {
     const s = FI.Streak.streakStats(state)
@@ -195,7 +204,7 @@
       `<span class="${i <= n ? 'star-lit' : 'star-unlit'}">${starSvg()}</span>`).join('')}</span>`
   }
   function starBalance() {
-    return `<button class="star-balance" data-act="star-details">${starSvg()}<span>${th('stars.label')} <b>${FI.Study.totalStars(state)}</b></span></button>`
+    return `<button class="star-balance" data-act="star-details" title="${th('stars.label')}">${starSvg()}<span class="sr-only">${th('stars.label')} </span><b>${FI.Study.totalStars(state)}</b></button>`
   }
   function showStarDetails() {
     const full = Object.values(state.groups).reduce((n, g) =>
@@ -341,19 +350,18 @@
   }
   // Reading has no score card. A small banner lets the reader continue.
   function readingMilestone(days) {
-    const fresh = newBadges()
-    if (!days && !fresh.length) return
+    const { fresh, arrival } = newAchievements()
+    if (!days && !fresh.length && !arrival) return
     const banner = document.createElement('div')
     banner.className = 'reading-milestone'
     banner.setAttribute('role', 'status')
-    banner.innerHTML = (days ? milestoneBadge(days) : '') + progress.unlock(fresh)
+    banner.innerHTML = journey.arrival(arrival) + (days ? milestoneBadge(days) : '') + progress.unlock(fresh)
     document.body.append(banner)
     setTimeout(() => banner.remove(), FAST ? 60 : 3000)
   }
-  function showCelebration(result, milestone) {
+  function showCelebration(result, milestone, { fresh, arrival }) {
     clearTimeout(celebrateTimer)
     stopCollection?.()
-    const fresh = newBadges()
     const group = !result
     const tier = group ? 'group' : celebrationTier(result)
     const scored = result?.stars != null
@@ -370,12 +378,7 @@
       : scored && best < 3 && result.retryIds.length ? th('stars.gap', { n: 3 - best })
         : !result.perfect ? th(`celebrate.mode.${result.mode}`)
           : scored && !gain ? th('stars.best', { n: best }) : ''
-    const art = scored ? `<div class="celebrate-stars">
-      <svg width="0" height="0" aria-hidden="true"><defs>
-        <linearGradient id="star-gold" x2="0" y2="1">
-          <stop stop-color="#fff6a3"/><stop offset=".48" stop-color="#ffce47"/><stop offset="1" stop-color="#ff9b13"/>
-        </linearGradient>
-      </defs></svg>${starMeter(result.stars)}
+    const art = scored ? `<div class="celebrate-stars">${starMeter(result.stars)}
       <span class="sr-only">${th('stars.stage', { n: result.stars })}</span></div>`
       : `<div class="celebrate-medal">${FI.icon(session.review ? (group ? 'check' : 'refresh') : 'trophy')}</div>`
     const badge = gain ? `<div class="celebrate-gain">${starSvg()}<span aria-hidden="true">+${gain}</span>
@@ -394,6 +397,7 @@
           <h4>${esc(title)}</h4>
           <p>${[score, detail].filter(Boolean).join(' · ')}</p>
           ${group ? groupReward(false) : ''}
+          ${journey.arrival(arrival)}
           ${progress.unlock(fresh)}
           ${milestone ? milestoneBadge(milestone) : group
             ? `<div class="celebrate-streak">${FI.icon('flame')}${th('celebrate.streakChip', { n: streak.current })}</div>` : ''}
@@ -402,7 +406,7 @@
     </div>`
     if (gain) collectStars(gain)
     celebrateShownAt = Date.now()
-    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : fresh.length ? 3900 : milestone ? 3200 : group ? 2800 : 1900 + gain * 220)
+    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : fresh.length || arrival ? 3900 : milestone ? 3200 : group ? 2800 : 1900 + gain * 220)
   }
   const uiName = () => (FI.UI_LANG_NAME ?? {})[uiLang()] ?? uiLang()
   const kindName = (kind) => t(`head.kind.${kind}`)
@@ -410,6 +414,7 @@
 
   /* ── display preferences ───────────────────────────────────── */
   function applyTheme() {
+    if (pref().theme === 'aurora' && FI.Progress.journey(state).next) pref().theme = 'light'
     const choice = pref().theme
     const resolved = choice === 'system'
       ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -419,7 +424,7 @@
     if (meta) meta.setAttribute('content', THEME_COLOR[resolved] ?? THEME_COLOR.light)
   }
   // Browser chrome colour per palette, so a phone status bar matches the page.
-  const THEME_COLOR = { light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9' }
+  const THEME_COLOR = { light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9', aurora: '#0B2031' }
   function applyBgm() {
     if (!FI.Bgm) return
     FI.Bgm.setVolume(pref().bgmVolume)
@@ -598,6 +603,12 @@
   // flow transition always cancels a stale chain.
   let speechTimer = null
   function stopSpeech() { clearTimeout(speechTimer); speechTimer = null }
+  function stopSound() {
+    playToken++
+    stopClip()
+    stopSpeech()
+    try { window.speechSynthesis?.cancel() } catch { /* speech is optional */ }
+  }
   function stopClip() {
     clearVoice()
     if (!clipEl) return
@@ -996,9 +1007,10 @@
     session.phase = 'complete'
     session.round = null
     session.lastResult = null
+    const earned = newAchievements()
     persist()
     render()
-    showCelebration(null, milestone)
+    showCelebration(null, milestone, earned)
   }
 
   function finishRound() {
@@ -1051,9 +1063,10 @@
     session.lastWrongIds = retryIds
     session.phase = 'result'
     r.feedback = null
+    const earned = newAchievements()
     persist()
     render()
-    showCelebration(result, milestone)
+    showCelebration(result, milestone, earned)
   }
 
   /** A one-item retry corrects a single word and calls it a round. Pull one
@@ -1501,7 +1514,7 @@
     s.result = {
       total, correct, percent, wrongIds, best: best.best,
       plays: best.plays, improvement: prev.plays ? percent - prev.best : 0,
-      fresh: newBadges(), moves: s.moves, reviewed,
+      ...newAchievements(), moves: s.moves, reviewed,
     }
     if (s.game === 'flashcard') announce('game.flashcard.result', { known: correct, again: total - correct })
     else announce('game.result.score', { correct, total, percent })
@@ -1923,6 +1936,7 @@
     }
     return `<div class="game-highlights">
       ${facts.map(fact => `<span>${fact}</span>`).join('')}
+      ${journey.arrival(r.arrival, true)}
       ${progress.unlock(r.fresh, true)}
     </div>`
   }
@@ -2022,7 +2036,7 @@
     ui.mistakeLevel = 'all'
     ui.mistakeSelected = suggest ? FI.Study.reviewBatch(visibleReviews())?.ids ?? [] : selected
     ui.confirmMistakeClear = false
-    ui.reviewReturn = ui.view === 'articles' ? 'articles' : 'today'
+    ui.reviewReturn = ['articles', 'me'].includes(ui.view) ? ui.view : 'today'
     ui.view = 'mistakes'
     render()
     window.scrollTo(0, 0)
@@ -2324,7 +2338,7 @@
     ui.mistakeSelected = ui.mistakeSelected.filter((id) => visible.has(id))
     app.innerHTML = FI.ReviewView.render({
       all, filtered, selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
-      fromLibrary: ui.reviewReturn === 'articles', confirmClear: ui.confirmMistakeClear, controls: reviewTools(), t, th, esc, kindName,
+      returnView: ui.reviewReturn, confirmClear: ui.confirmMistakeClear, controls: reviewTools(), t, th, esc, kindName,
       meaningInline, imageAlt, speechButton, uiLang: uiLang(),
     })
   }
@@ -2396,14 +2410,6 @@
       </div>
     </div>`
   }
-  function streakDots(days = 14) {
-    const set = new Set(FI.Streak.streakStats(state).days)
-    const dots = []
-    let day = today()
-    for (let i = 0; i < days; i++) { dots.unshift(day); day = FI.Streak.dayBefore(day) }
-    return dots.map((d) => `<i class="${set.has(d) ? 'on' : ''}" title="${esc(d)}"></i>`).join('')
-  }
-
   /* ── 今日 tab ─────────────────────────────────────────────── */
   /** Local calendar day number: constant for the whole local day, so the
       "word of the day" and "reading of the day" never change on refresh. */
@@ -2645,12 +2651,7 @@
     t, th, esc, foldSearch, showModal, closeModal, play, toast, announce, readingMilestone,
     openCard: id => openCodexDetail(id, pack.words),
     openQueue: () => openReviews('library', true),
-    stopSound() {
-      playToken++
-      stopClip()
-      stopSpeech()
-      try { window.speechSynthesis?.cancel() } catch { /* speech is optional */ }
-    },
+    stopSound,
   })
 
   /* ── 我的 tab ─────────────────────────────────────────────── */
@@ -2676,7 +2677,7 @@
     const size = Math.min(FI.GROUP_SIZE, weak.filter(w => w.cefr === level).length)
     const range = `${date(week[0].day)} – ${date(week.at(-1).day)}`
     return `<section class="card week-panel" id="week-panel" aria-labelledby="week-title">
-      <div class="card-title">${FI.icon('calendar')}<h3 id="week-title" tabindex="-1">${th('week.title')}</h3><small>${esc(range)}</small></div>
+      <div class="card-title">${FI.icon('calendar')}<h3 id="week-title" tabindex="-1">${esc(range)}</h3></div>
       <div class="week-top"><b>${th('week.activity', { n: days })}</b>
         <span>${th(!days ? 'week.begin' : change > 0 ? 'week.more' : change < 0 ? 'week.less' : 'week.same', { n: Math.abs(change) })}</span>
       </div>
@@ -2702,11 +2703,45 @@
   }
 
   function renderMe() {
+    const info = FI.Streak.streakStats(state)
+    const counts = FI.Progress.counts(state)
+    const trip = FI.Progress.journey(state)
+    const memory = FI.Progress.memory(state)
+    const row = (act, icon, title, value) =>
+      `<button data-act="${act}">${FI.icon(icon)}<b>${th(title)}</b><small>${value}</small>${FI.icon('right')}</button>`
+    app.innerHTML = `<div class="wrap profile">
+      <div class="page-head"><h2>${th('me.title')}</h2><span class="spacer"></span>
+        <button class="btn sm" data-act="settings">${FI.icon('sliders')}${th('settings.title')}</button></div>
+      <div class="me-grid">
+        <section class="card me-summary">
+          <div class="card-title">${FI.icon('chart')}<h3>${th('me.status.title')}</h3>${starBalance()}</div>
+          ${journey.hero(trip)}
+          <div class="me-stats">
+            <button data-act="streak"><b>${FI.icon('flame')}<span class="day-number">${info.current}</span></b><span>${th('profile.streak')}</span></button>
+            <button data-act="me-progress"><b>${counts.words}</b><span>${th('me.status.words')}</span></button>
+            <button data-act="me-progress"><b>${counts.completed}</b><span>${th('me.status.groups')}</span></button>
+          </div>
+          ${!info.total && !counts.completed ? `<button class="me-first" data-act="go-today">${th('today.task.start')}${FI.icon('right')}</button>` : ''}
+        </section>
+        ${progress.showcase(FI.Progress.badges(state, counts))}
+        <div class="me-links">
+          ${row('week-report', 'calendar', 'week.title', th('week.activity', { n: FI.Study.weekReport(state).days }))}
+          ${row('memory-curve', 'chart', 'memory.title', th('memory.preview', { n: memory.longer }))}
+          ${row('me-progress', 'layers', 'profile.course', th('profile.groups', { n: counts.completed, max: groupIndex.groups.length }))}
+          ${row('me-calendar', 'flame', 'profile.calendar', th('profile.longest', { n: info.longest }))}
+          ${row('mistakes', 'refresh', 'me.status.mistakes', String(FI.Store.reviewQueueIds(state).length))}
+        </div>
+      </div>
+    </div>`
+  }
+
+  function profileHeading(key) {
+    return `<div class="page-head"><h2>${th(key)}</h2><span class="spacer"></span>
+      <button class="btn sm" data-act="back-me">${FI.icon('arrowLeft')}${th('profile.back')}</button></div>`
+  }
+
+  function renderSettings() {
     const p = pref()
-    const streakInfo = FI.Streak.streakStats(state)
-    const { completed, words } = FI.Progress.counts(state)
-    const mistakes = FI.Store.reviewQueueIds(state).length
-    const doneToday = FI.Store.todayGroups(state)
     const levels = groupIndex.levels
     const seg = (key, list, labels) => list.map((v) =>
       `<button class="segbtn${v === p[key] ? ' on' : ''}" data-act="me-pref" data-key="${key}" data-value="${v}" aria-pressed="${v === p[key]}">${esc(labels[v])}</button>`).join('')
@@ -2732,29 +2767,8 @@
       </div>`
     }).join('')
 
-    app.innerHTML = `<div class="wrap">
-      <div class="page-head"><h2>${th('me.title')}</h2></div>
-
-      <section class="card">
-        <div class="card-title">${FI.icon('flame')}<h3>${th('me.status.title')}</h3>${starBalance()}</div>
-        ${completed || streakInfo.total
-          ? `<div class="me-stats">
-              <div><span>${th('me.status.streak')}</span><b>${streakInfo.current}</b></div>
-              <div><span>${th('me.status.longest')}</span><b>${streakInfo.longest}</b></div>
-              <div><span>${th('me.status.days')}</span><b>${streakInfo.total}</b></div>
-              <div><span>${th('me.status.groups')}</span><b>${completed}<small> / ${groupIndex.groups.length}</small></b></div>
-              <div><span>${th('me.status.words')}</span><b>${words}<small> / ${pack.words.length}</small></b></div>
-              <div><span>${th('me.status.mistakes')}</span><b>${mistakes}</b></div>
-            </div>
-            <div class="me-streak"><div class="streak-week">${streakDots(14)}</div><span class="tip">${th(doneToday.length === 1 ? 'today.done.one' : 'today.done', { n: doneToday.length })}</span></div>`
-          : `<p class="tip">${th('me.status.empty')}</p>`}
-        ${progress.links(state, { completed, words })}
-        <div class="card-title tight"><h3>${th('me.progress.title')}</h3></div>
-        ${progressByLevel()}
-      </section>
-
-      ${weekPanel()}
-
+    app.innerHTML = `<div class="wrap profile-settings">
+      ${profileHeading('settings.title')}
       <section class="card" id="me-goal">
         <div class="card-title">${FI.icon('calendar')}<h3>${th('goal.title')}</h3></div>
         <div class="seg goal-options" role="group" aria-label="${th('goal.title')}">
@@ -2784,7 +2798,7 @@
 
       <section class="card">
         <div class="card-title">${FI.icon('theme')}<h3>${th('me.appearance.title')}</h3></div>
-        <div class="themes">${FI.THEME_OPTIONS.map((v) => `
+        <div class="themes">${FI.themeOptions(state).map((v) => `
           <button class="themecard${v === p.theme ? ' on' : ''}" data-act="me-pref" data-key="theme" data-value="${v}" aria-pressed="${v === p.theme}">
             <span class="swatch sw-${v}" aria-hidden="true"><i></i><i></i><i></i></span>
             <b>${esc(t('theme.' + v))}</b>
@@ -3387,7 +3401,7 @@
     codex: 'codex', codexDetail: 'codex',
     articles: 'articles',
     games: 'games', gameplay: 'games',
-    me: 'me',
+    me: 'me', settings: 'me', report: 'me', courses: 'me',
   }
   const FOCUS_VIEWS = ['learn', 'gameplay']
 
@@ -3440,6 +3454,10 @@
     else if (view === 'codexDetail') renderCodexDetail()
     else if (view === 'articles') reader.paint()
     else if (view === 'me') renderMe()
+    else if (view === 'settings') renderSettings()
+    else if (view === 'report') app.innerHTML = `<div class="wrap profile-report">${profileHeading('week.title')}${weekPanel()}</div>`
+    else if (view === 'courses') app.innerHTML = `<div class="wrap profile-report">${profileHeading('profile.course')}
+      <section class="card"><div class="card-title"><h3>${th('me.progress.title')}</h3></div>${progressByLevel()}</section></div>`
     else renderLearn()
     tagFinnish(app)
     syncVoice()
@@ -3450,14 +3468,15 @@
     if (viewChanged) focusPageHeading(view)
     else restoreFocus(focusSpec, view)
     if (viewChanged && view === 'articles') reader.restore()
-    if (viewChanged && (view === 'today' || view === 'games')) window.scrollTo(0, 0)
+    if (viewChanged && (view === 'today' || view === 'games' || TAB_OF_VIEW[view] === 'me')) window.scrollTo(0, 0)
     ui.renderedView = view
   }
 
   /** Leave the current view for a tab. A practice round is paused, never
       dropped: the session stays in the store and Today offers Continue. */
   function navigate(tab) {
-    if (!SHELL?.TABS.includes(tab)) return
+    if (!SHELL?.TABS.includes(tab) && !['settings','report','courses'].includes(tab)) return
+    if (ui.view === 'settings' && tab !== 'settings') FI.Bgm?.endPreview?.()
     if (ui.view === 'learn') pauseSession()
     gameSession = null
     ui.transition = false
@@ -3486,7 +3505,7 @@
     render()
   }
   function showModal(html, cls = '') {
-    modalReturnFocus = document.activeElement
+    if (!ui.modal) modalReturnFocus = document.activeElement
     modalRoot.innerHTML = `<div class="modal-mask"><div class="modal ${cls}">${html}</div></div>`
     const dialog = modalRoot.querySelector('.modal')
     dialog?.setAttribute('role', 'dialog')
@@ -3500,6 +3519,7 @@
     else dialog?.focus()
   }
   function closeModal() {
+    if (modalRoot.querySelector('.trip-card')) stopSound()
     if (modalRoot.querySelector('.lib-pop')) reader.stop()
     FI.Bgm?.endPreview?.()
     modalRoot.innerHTML = ''
@@ -3534,6 +3554,30 @@
         <button class="btn ghost" data-modal="cancel">${th('common.cancel')}</button>
       </div>`)
   }
+  function openJourney(selected) {
+    const trip = FI.Progress.journey(state)
+    if (selected && selected.day > trip.total) return
+    if (ui.modal) stopSound()
+    showModal(journey.passport(trip, selected), 'progress-modal trip-modal')
+    if (selected) modalRoot.querySelector('[data-modal="trip-say"]')?.focus()
+  }
+
+  function openCalendar(date, from) {
+    ui.month = new Date(date.getFullYear(), date.getMonth(), 1, 12)
+    showModal(journey.calendar(state, ui.month), 'progress-modal calendar-modal')
+    if (from) modalRoot.querySelector(from)?.focus({ preventScroll: true })
+  }
+
+  function filterBadges(category) {
+    for (const button of modalRoot.querySelectorAll('[data-modal="prize-filter"]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.category === category))
+    }
+    for (const section of modalRoot.querySelectorAll('.prize-section')) {
+      section.hidden = category !== 'all' && section.dataset.category !== category
+    }
+    modalRoot.querySelector('.badge-modal').scrollTop = 0
+  }
+
   function confirmClear() {
     showModal(`<h3>${th('clear.title')}</h3><p>${th('clear.desc')}</p>
       <div class="actions"><button class="btn danger" data-modal="clear-yes">${th('clear.confirm')}</button><button class="btn ghost" data-modal="cancel">${th('common.cancel')}</button></div>`)
@@ -3643,7 +3687,11 @@
       }
       case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null, el); break
       case 'home': navigate('today'); break
-      case 'settings': navigate('me'); break
+      case 'settings': navigate('settings'); break
+      case 'back-me': navigate('me'); break
+      case 'me-progress': navigate('courses'); break
+      case 'journey': openJourney(); break
+      case 'me-calendar': openCalendar(new Date()); break
       case 'progress-level':
         ui.level = el.dataset.level
         ui.groupsUnfinishedOnly = false
@@ -3664,15 +3712,10 @@
         break
       case 'badges': showModal(progress.badges(FI.Progress.badges(state)), 'progress-modal badge-modal'); break
       case 'memory-curve': showModal(progress.memory(state), 'progress-modal memory-modal'); break
-      case 'week-report':
-        ui.weekDay = null
-        navigate('me')
-        document.getElementById('week-title')?.focus({ preventScroll: true })
-        document.getElementById('week-panel')?.scrollIntoView({ block: 'center' })
-        break
+      case 'week-report': ui.weekDay = null; navigate('report'); break
       case 'go-level':
       case 'go-goal': {
-        navigate('me')
+        navigate('settings')
         const section = document.getElementById(act === 'go-goal' ? 'me-goal' : 'me-level')
         section?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
         section?.scrollIntoView({ block: 'center' })
@@ -3709,7 +3752,6 @@
       case 'puzzle-pick': puzzlePick(Number(el.dataset.i)); break
       case 'puzzle-undo': puzzleUndo(); break
       case 'puzzle-check': puzzleCheck(); break
-      case 'settings': navigate('me'); break
       case 'streak': showStreak(); break
       case 'star-details': showStarDetails(); break
       case 'resume': resumeSession(); break
@@ -3877,11 +3919,62 @@
       refreshCodexResults()
     }
   })
+  modalRoot.addEventListener('change', e => {
+    if (e.target.id !== 'trip-year') return
+    const year = Number(e.target.value)
+    const month = year === new Date().getFullYear() ? new Date().getMonth() : 0
+    openCalendar(new Date(year, month, 1, 12), '#trip-year')
+  })
   modalRoot.addEventListener('click', (e) => {
     const el = e.target.closest('[data-modal]')
     if (!el) return
     const act = el.dataset.modal
     if (act === 'cancel') { closeModal(); return }
+    if (act === 'cal-prev' || act === 'cal-next') {
+      const delta = act === 'cal-next' ? 1 : -1
+      openCalendar(new Date(ui.month.getFullYear(), ui.month.getMonth() + delta, 1, 12), `[data-modal="${act}"]:enabled`)
+      return
+    }
+    if (act === 'prize-filter') { filterBadges(el.dataset.category); return }
+    if (act === 'prize') {
+      const b = FI.Progress.badges(state).find(b => b.id === el.dataset.badge)
+      if (!b) return
+      ui.prizeReturn = {
+        id: b.id, category: modalRoot.querySelector('[data-modal="prize-filter"][aria-pressed="true"]').dataset.category,
+        top: modalRoot.querySelector('.badge-modal').scrollTop,
+      }
+      showModal(progress.badgeDetail(b), 'progress-modal badge-modal')
+      return
+    }
+    if (act === 'prize-back') {
+      const { id, category, top } = ui.prizeReturn
+      showModal(progress.badges(FI.Progress.badges(state)), 'progress-modal badge-modal')
+      filterBadges(category)
+      modalRoot.querySelector('.badge-modal').scrollTop = top
+      modalRoot.querySelector(`[data-badge="${id}"]`)?.focus({ preventScroll: true })
+      return
+    }
+    if (act.startsWith('trip-')) {
+      const trip = FI.Progress.journey(state)
+      if (act === 'trip-theme' && !trip.next) {
+        closeModal()
+        setPref('theme', 'aurora')
+        render()
+        toast(t('toast.theme', { name: themeName('aurora') }))
+        return
+      }
+      const stop = FI.Progress.stops[Number(el.dataset.index)]
+      if (!stop || stop.day > trip.total) return
+      if (act === 'trip-visit') openJourney(stop)
+      if (act === 'trip-say') speak(stop.greeting, 'normal', null, el)
+      if (act === 'trip-save') {
+        el.disabled = true
+        journey.postcard(stop, trip.days[stop.day-1] ?? '', journey.label(stop))
+          .then(() => toast(t('share.saved')), () => toast(t('journey.failed')))
+          .finally(() => { el.disabled = false })
+      }
+      return
+    }
     if (act === 'curve-point') {
       for (const point of modalRoot.querySelectorAll('[data-modal="curve-point"]')) {
         point.setAttribute('aria-pressed', String(point === el))
@@ -3906,7 +3999,7 @@
       // A full reset also drops the intro flags, so the next visit starts
       // from the splash and the tour again, exactly like a first run.
       reader.reset(); state = FI.Store.reset(); session = null; ui.view = 'today'
-      awarded.clear()
+      lastStop = FI.Progress.stops[0]
       FI.Store.save(state); applyPrefs(); closeModal(); render(); toast(t('toast.cleared')); return
     }
     if (act === 'export-progress') { doExport(); return }
@@ -3916,7 +4009,8 @@
     reader.reset()
     if (act === 'merge') state = FI.Store.merge(state, pendingImport)
     else state = FI.Store.overwrite(state, pendingImport)
-    awarded = new Set(earnedBadges().map(b => b.id))
+    FI.Progress.award(state)
+    lastStop = FI.Progress.journey(state).current
     state.preferences = FI.sanitizePrefs(state.preferences)
     ui.level = pref().targetLevel
     ui.gameLevel = null

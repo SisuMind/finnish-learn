@@ -477,9 +477,11 @@
         FI.Sfx?.play('tap')
         toggleBgm()
       } else if (act === 'theme') {
-        const cur = FI.THEMES.includes(pref().theme) ? pref().theme : 'light'
-        const next = FI.THEMES[(FI.THEMES.indexOf(cur) + 1) % FI.THEMES.length]
+        const options = FI.themeOptions(state()).filter(name => name !== 'system')
+        const cur = options.includes(pref().theme) ? pref().theme : 'light'
+        const next = options[(options.indexOf(cur) + 1) % options.length]
         hooks.setPref('theme', next)
+        if (ui.active === 'me') hooks.rerender?.()
       } else if (act === 'lang') {
         FI.Sfx?.play('tap')
         hooks.setPref('uiLang', pref().uiLang === 'en' ? 'zh' : 'en')

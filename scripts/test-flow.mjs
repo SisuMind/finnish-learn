@@ -949,6 +949,68 @@ ok('clear empties the book and logs the removal',
   !clearState.reviews.talo && clearState.reviews.koti?.intervalDays === 3 &&
   clearState.eventLog.at(-1).type === 'mistake_cleared')
 
+console.log('Journey, achievement history and calendar')
+{
+  const state = FI.Store.reset()
+  const travel = () => FI.Progress.journey(state)
+  const day = n => FI.Streak.localDay(new Date(2024, 0, n, 12))
+  const all = FI.Progress.badges(state)
+  ok('six badge categories, four goals each, with translated labels and valid icons',
+    new Set(all.map(b => b.id)).size === 24 && FI.Progress.categories.every(c => all.filter(b => b.category === c).length === 4) &&
+    all.every(b => FI.ICON_NAMES.includes(b.icon) && ['en','zh'].every(lang => ['','.goal'].every(end => {
+      const key = 'badge.' + b.id + end
+      return FI.tr(lang, key) && FI.tr(lang, key) !== key
+    }))))
+  state.streak.longest = 6
+  ok('an interrupted streak does not imply that tomorrow earns a weekly badge',
+    FI.Progress.badges(state).find(b => b.id === 'week').value === 0)
+  ok('new learners start in Helsinki without gifted scores', travel().current.name === 'Helsinki' &&
+    travel().remaining === 3 && travel().percent === 0 && !FI.themeOptions(state).includes('aurora'))
+  for (const stop of FI.Progress.stops.slice(1)) {
+    state.streak.days = Array.from({ length: stop.day - 1 }, (_, i) => day(i + 1))
+    ok(stop.name + ' is locked one day early', travel().next === stop && travel().remaining === 1)
+    FI.Streak.markStudyDay(state, day(stop.day))
+    FI.Streak.markStudyDay(state, day(stop.day))
+    ok(stop.name + ' unlocks exactly once on its threshold',
+      travel().current === stop && travel().total === stop.day && travel().percent === (travel().next ? 0 : 100))
+  }
+  ok('Aurora is available after 100 days, without forcing a theme change',
+    FI.themeOptions(state).includes('aurora') && state.preferences.theme === 'light' &&
+    FI.sanitizePrefs({ theme: 'aurora' }).theme === 'aurora')
+  state.streak.days = Array.from({ length: 415 }, (_, i) => day(i + 1))
+  state.streak.days.push(day(1), '2026-02-31')
+  const long = travel()
+  ok('study days retain early dates across years and ignore invalid or duplicate dates',
+    long.total === 415 && long.days[2] === day(3) && long.days[99] === day(100))
+  const old = FI.Progress.award(state)
+  ok('backfilled achievements are undated and never celebrated twice',
+    old.some(b => b.id === 'week') && state.badgeDates.week === true && !FI.Progress.award(state, day(415)).length)
+  const ids = pack.words.slice(0, 20).map(w => w.id)
+  state.recall[7] = Object.fromEntries(ids.map((id,i) => [id,[100,i<10]]))
+  state.recall[14] = Object.fromEntries(ids.map(id => [id,[120,true]]))
+  state.library.saved = Object.fromEntries(ids.map(id => ['lib:' + id, null]))
+  state.games[FI.gameKey('weak')] = { plays: 10 }
+  const awards = FI.Progress.award(state, day(415)).map(b => b.id)
+  ok('real progress unlocks review, reading and drill badges',
+    ['firstDue','weekRecall','longRecall','saved10','drill'].every(id=>awards.includes(id)))
+  state.library.saved = {}
+  state.recall[7][ids[0]] = [101, false]
+  const snapshot = await FI.Store.buildExport(state)
+  const parsed = FI.Store.parseImport(snapshot.text)
+  const copy = FI.Store.overwrite(FI.Store.reset(), parsed.file)
+  ok('removals, misses and backup restoration preserve first award dates',
+    ['weekRecall','saved10'].every(id => FI.Progress.badges(copy).some(b => b.id===id && b.earned && b.date===day(415))))
+  copy.badgeDates.saved10 = day(414)
+  FI.Store.merge(copy, parsed.file)
+  ok('merging preserves the earliest known award and days', copy.badgeDates.saved10 === day(414) && FI.Progress.journey(copy).total === 415)
+  parsed.file.data.badgeDates.week = '<bad>'
+  ok('invalid imported award dates are rejected', !FI.Store.parseImport(JSON.stringify(parsed.file)).ok)
+  delete parsed.file.data.badgeDates
+  const older = FI.Store.overwrite(copy,parsed.file)
+  ok('pre-journey backups compute only the achievements evidenced in them',
+    !FI.Progress.badges(older).some(b => b.id==='saved10' && b.earned) && FI.Progress.journey(older).current.name==='Inari')
+}
+
 console.log('Learning badges and memory by scheduled interval')
 {
   const state = FI.Store.reset()
