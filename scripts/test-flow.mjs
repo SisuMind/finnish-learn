@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/games.js', 'app/study.js', 'app/store.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -513,12 +513,23 @@ ok('refresh and history restore skip all automatic welcomes', FI.SPLASH_MODES.ev
 ok('active sessions resume while paused practice stays on Today', FI.SPLASH_MODES.every(splash =>
   opening(splash, { session: {} }, 'reload') === 'resume' && opening(splash, { session: {}, paused: true }) === 'today'))
 
+console.log('Interface icons')
+const iconViews = ['main', 'shell', 'library-reader', 'review-view'].map(name =>
+  readFileSync(join(root, 'app', `${name}.js`), 'utf8'))
+const requiredIcons = new Set(['today', 'codex', 'articles', 'games', 'me', 'musicOff', 'music', 'stop', 'play',
+  ...iconViews.flatMap(src => [...src.matchAll(/FI\.icon\(['"]([\w]+)['"]/g)].map(m => m[1]))])
+const missingIcons = [...requiredIcons].filter(name => !FI.ICON_NAMES.includes(name))
+ok('all named icons resolve', !missingIcons.length, missingIcons.join(', '))
+ok('every icon is an offline decorative SVG with a shape', FI.ICON_NAMES.every(name =>
+  /aria-hidden="true"><(?:path|circle|rect) /.test(FI.icon(name))))
+ok('pronunciation controls use SVG instead of system emoji in both languages',
+  ![...iconViews, JSON.stringify(FI.I18N)].some(src => /[🔊🐢🎧]/u.test(src)))
 console.log('Background music tracks')
 const tracks = FI.BGM_TRACKS
 ok('five gentle tracks are registered', tracks.length === 5)
 ok('track ids are unique', new Set(tracks.map((x) => x.id)).size === tracks.length)
 ok('default track is one of the five', tracks.some((x) => x.id === FI.DEFAULT_BGM_TRACK))
-ok('the icon cycle covers every track in order', FI.BGM_CYCLE.join(',') === tracks.map((x) => x.id).join(','))
+ok('the track picker covers every track in order', FI.BGM_TRACK_IDS.join(',') === tracks.map((x) => x.id).join(','))
 ok('every track has a valid recipe', tracks.every((x) =>
   Number.isFinite(x.bpm) && x.bpm >= 40 && x.bpm <= 80 && Number.isFinite(x.key) &&
   Array.isArray(x.chords) && x.chords.length === 4 && x.chords.every((c) => c.length === 4) &&

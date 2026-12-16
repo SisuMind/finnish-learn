@@ -160,7 +160,7 @@
   const bgmDesc = (id) => FI.bgmDesc(id, uiLang())
 
   /* ── study streak ──────────────────────────────────────────── */
-  const starSvg = () => '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.85 5.9 6.5.9-4.7 4.55 1.13 6.45L12 17.4l-5.78 3 1.13-6.45-4.7-4.55 6.5-.9z"/></svg>'
+  const starSvg = () => FI.icon('star', 'star')
   function showStreak() {
     const s = FI.Streak.streakStats(state)
     const set = new Set(s.days)
@@ -458,7 +458,7 @@
     // speaker button. Provenance notes live in the ⓘ panel, not on the card.
     return `<div class="example">
       <div class="example-head"><b>${th('mem.example')}</b></div>
-      <div class="example-fi fi">${exampleSentence(ex)} <button class="btn sm ex-speak only-ico" data-act="speak" data-text="${esc(ex.fi)}" data-audio="${esc(ex.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></div>
+      <div class="example-fi fi">${exampleSentence(ex)} ${speechButton(ex.fi, ex.audio?.path, 'audio.example', 'ex-speak')}</div>
       <div class="example-meaning">${meaningLines(ex.zh, ex.en)}</div>
     </div>`
   }
@@ -535,6 +535,49 @@
      many engines clamp. Only items without a clip fall back to browser TTS;
      most devices have no fi-FI voice, so that fallback is called out in the
      Settings dialog and in the listen/dictation prompts.                    */
+  function speechButton(text, path, label, cls = '', action = 'speak') {
+    const name = th(label, { text })
+    return `<button class="btn sm only-ico${cls ? ' ' + cls : ''}" data-act="${action}" data-text="${esc(text)}" data-audio="${esc(path ?? '')}" title="${name}" aria-label="${name}">${FI.icon('speaker')}</button>`
+  }
+  function replayButton(q, cls) {
+    return `<button class="btn ${cls}" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}">${FI.icon('speaker')}${th('game.sound.replay')}</button>`
+  }
+  function speedButtons(q) {
+    // The prompt stays out of accessible names in listening exercises.
+    const buttons = ['normal', 'slow'].map(speed => {
+      const rate = FI.SPEECH_RATE[speed]
+      return `<button class="btn${speed === 'normal' ? ' primary' : ''}" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" data-speed="${speed}" data-rate="${rate}">${FI.icon('speaker')}${th('audio.' + speed, { rate })}</button>`
+    }).join('')
+    const hint = !q.audioFile && !/\s/.test(q.audioText.trim()) ? `<p class="hintline">${th('audio.slowSyllables')}</p>` : ''
+    return `<div class="audio-row">${buttons}</div>${hint}${voiceHint(q.audioFile)}`
+  }
+
+  // The reader and the practice views replace their DOM on a re-render.
+  // Reattach the indicator to the same utterance, never to the next question.
+  let voiceControl = null
+  function syncVoice() {
+    if (!voiceControl) return
+    const { button, status } = voiceControl
+    if (!button.isConnected) {
+      const keys = Object.keys(button.dataset).filter(k => k !== 'voice')
+      voiceControl.button = [...app.querySelectorAll('.speaker')].map(svg => svg.closest('button'))
+        .find(b => b && keys.every(k => b.dataset[k] === button.dataset[k]))
+      if (!voiceControl.button && button.dataset.act === 'lib-line-play') {
+        voiceControl.button = app.querySelector('[data-act="lib-current"]')
+      }
+      if (!voiceControl.button) { voiceControl = null; return }
+    }
+    const el = voiceControl.button
+    el.dataset.voice = status
+    if (status === 'loading') el.setAttribute('aria-busy', 'true')
+    else el.removeAttribute('aria-busy')
+  }
+  function clearVoice() {
+    if (!voiceControl) return
+    delete voiceControl.button.dataset.voice
+    voiceControl.button.removeAttribute('aria-busy')
+    voiceControl = null
+  }
   let clipEl = null
   let playToken = 0
   // A queued clip that has not started yet (word → example chains). Kept apart
@@ -543,7 +586,9 @@
   let speechTimer = null
   function stopSpeech() { clearTimeout(speechTimer); speechTimer = null }
   function stopClip() {
+    clearVoice()
     if (!clipEl) return
+    clipEl.onplaying = clipEl.onwaiting = clipEl.onended = clipEl.onerror = null
     try { clipEl.pause(); clipEl.currentTime = 0 } catch { /* not loaded yet */ }
   }
   function finnishVoice() {
@@ -554,7 +599,7 @@
     if (hasClip || finnishVoice() || !window.speechSynthesis) return ''
     return `<p class="hintline">${th('audio.voiceWarning')}</p>`
   }
-  function ttsSpeak(text, slow, onDone) {
+  function ttsSpeak(text, slow, onStart, onDone) {
     if (!window.speechSynthesis) { toast(t('toast.audioUnsupported')); onDone?.(false); return }
     try {
       window.speechSynthesis.cancel()
@@ -567,18 +612,19 @@
       u.pitch = slow ? 0.95 : 1
       const voice = (window.speechSynthesis.getVoices?.() ?? []).find((v) => /^fi/i.test(v.lang))
       if (voice) u.voice = voice
+      u.onstart = onStart
       u.onend = () => onDone?.()
       u.onerror = () => onDone?.(false)
       window.speechSynthesis.speak(u)
     } catch { onDone?.(false) }
   }
-  function speak(text, speed, audioPath) {
+  function speak(text, speed, audioPath, button) {
     stopSpeech()
-    play(text, speed, audioPath)
+    play(text, speed, audioPath, null, button)
   }
   /** One clip, no queue handling. `speak` and `speakSequence` both go through
       here so the clip-first / TTS-fallback logic exists exactly once. */
-  function play(text, speed, audioPath, onDone) {
+  function play(text, speed, audioPath, onDone, button) {
     const slow = speed === 'slow'
     const token = ++playToken
     stopClip()
@@ -587,11 +633,27 @@
     // so a stale `ended` from a superseded clip can never advance a sequence.
     let fired = false
     let usingFallback = false
-    const done = (ok = true) => { if (!fired && token === playToken) { fired = true; onDone?.(ok) } }
+    // Automatic playback can also start before the user touches the button.
+    button ??= [...app.querySelectorAll('[data-act="speak"]')].find(b =>
+      b.dataset.text === text && (b.dataset.speed ?? 'normal') === (speed ?? 'normal'))
+    if (button) voiceControl = { button, status: 'loading' }
+    syncVoice()
+    const mark = status => {
+      if (fired || token !== playToken || !voiceControl) return
+      voiceControl.status = status
+      syncVoice()
+    }
+    const done = (ok = true) => {
+      if (fired || token !== playToken) return
+      fired = true
+      clearVoice()
+      onDone?.(ok)
+    }
     const fallback = () => {
       if (fired || usingFallback || token !== playToken) return
       usingFallback = true
-      ttsSpeak(text, slow, done)
+      mark('loading')
+      ttsSpeak(text, slow, () => mark('playing'), done)
     }
     // Browser regression stubs window.Audio, so this path is exercised there
     // without touching the network or a real sound device.
@@ -602,7 +664,9 @@
       clipEl.playbackRate = slow ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
       clipEl.preservesPitch = true
       clipEl.onerror = fallback
-      clipEl.onended = () => done()
+      clipEl.onplaying = () => { if (!usingFallback) mark('playing') }
+      clipEl.onwaiting = () => { if (!usingFallback) mark('loading') }
+      clipEl.onended = () => { if (!usingFallback) done() }
       const playing = clipEl.play()
       if (playing && typeof playing.catch === 'function') playing.catch(fallback)
     } catch { fallback() }
@@ -1575,7 +1639,7 @@
     }).join('')
     return `<div class="game-quiz">
       <div class="listen-hero"><p class="tip">${th('game.sound.hint')}</p>
-        <div class="audio-row"><button class="btn primary" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" title="${th('audio.pronounceTitle')}">🔊 ${th('game.sound.replay')}</button></div>
+        <div class="audio-row">${replayButton(q, 'primary')}</div>
         ${voiceHint(q.audioFile)}
       </div>
       <div class="optcards with-meaning">${opts}</div>
@@ -1635,7 +1699,7 @@
         <div class="flash-face front${s.flipped ? '' : ' active'}" aria-hidden="${s.flipped ? 'true' : 'false'}" ${s.flipped ? 'inert' : ''}>
           ${front}
           <div class="flash-actions"><button class="btn primary" data-act="flash-flip">${th('game.flashcard.flip')}</button>
-            <button class="btn sm ghost" data-act="speak" data-text="${esc(card.audioText)}" data-audio="${esc(card.audioFile ?? '')}">${th('game.sound.replay')}</button></div>
+            ${replayButton(card, 'sm ghost')}</div>
         </div>
         <div class="flash-face back${s.flipped ? ' active' : ''}" aria-hidden="${s.flipped ? 'false' : 'true'}" ${s.flipped ? '' : 'inert'}>
           <span class="tip">${th('game.flashcard.answer')}</span>${back}
@@ -1960,9 +2024,9 @@
       <div class="stage">
         ${memorizeWord(item)}
         <div class="stage-foot">
-          <button class="btn sm" data-act="codex-prev" data-id="${esc(prev?.id ?? '')}" ${prev ? '' : 'disabled'}>← ${th('codex.detail.prev')}</button>
+          <button class="btn sm" data-act="codex-prev" data-id="${esc(prev?.id ?? '')}" ${prev ? '' : 'disabled'}>${FI.icon('arrowLeft')}${th('codex.detail.prev')}</button>
           <span class="spacer"></span><span class="tip">${th('codex.detail.keys')}</span>
-          <button class="btn sm" data-act="codex-next" data-id="${esc(next?.id ?? '')}" ${next ? '' : 'disabled'}>${th('codex.detail.next')} →</button>
+          <button class="btn sm" data-act="codex-next" data-id="${esc(next?.id ?? '')}" ${next ? '' : 'disabled'}>${th('codex.detail.next')}${FI.icon('arrowRight')}</button>
         </div>
       </div>
     </div>`
@@ -2009,7 +2073,7 @@
     app.innerHTML = FI.ReviewView.render({
       all, filtered, selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
       fromLibrary: ui.reviewReturn === 'articles', confirmClear: ui.confirmMistakeClear, groupSize: FI.GROUP_SIZE, t, th, esc, kindName,
-      meaningInline, imageAlt, uiLang: uiLang(),
+      meaningInline, imageAlt, speechButton, uiLang: uiLang(),
     })
   }
 
@@ -2209,9 +2273,9 @@
           ${picture(s.image, word.id, 'today-word-pic', imageAlt(s.image))}
           <div class="today-word-body">
             <p class="today-word-lemma fi">${esc(word.lemma)}</p>
-            <p class="today-word-ipa">${esc(word.ipa)}<button class="btn sm only-ico" data-act="speak" data-text="${esc(word.lemma)}" data-audio="${esc(FI.itemAudio(word) ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
+            <p class="today-word-ipa">${esc(word.ipa)}${speechButton(word.lemma, FI.itemAudio(word), 'audio.word')}</p>
             <p class="today-word-mean">${esc(s.zh)} · ${esc(s.en)}</p>
-            <button class="today-pick-go" data-act="open-word" data-id="${esc(word.id)}">${th('today.word.card')} ›</button>
+            <button class="today-pick-go" data-act="open-word" data-id="${esc(word.id)}">${th('today.word.card')}${FI.icon('right')}</button>
           </div>
         </div>
       </section>`
@@ -2226,7 +2290,7 @@
         <h3 class="today-read-title">${esc(text.title)}</h3>
         <p class="today-read-src">${esc(LIB.title)} · ${esc(chapter?.title ?? '')}</p>
         ${preview.map((line) => `<p class="today-read-line">${esc(line)}</p>`).join('')}
-        <p class="today-pick-go">${th('today.read.go')} ›</p>
+        <p class="today-pick-go">${th('today.read.go')}${FI.icon('right')}</p>
       </a>`
     })() : ''
 
@@ -2256,7 +2320,7 @@
           <b>${th('today.all.title')}</b>
           <small>${th('today.entry.meta', { level: ui.level, n: levelGroups.length, done: doneInLevel })}</small>
         </span>
-        <span class="today-entry-arrow">›</span>
+        <span class="today-entry-arrow">${FI.icon('right')}</span>
       </button>
     </div>`
   }
@@ -2355,7 +2419,7 @@
         <button class="bgm-track-main" data-act="me-bgm-track" data-track="${esc(track.id)}" aria-pressed="${on}">
           <span><b>${esc(bgmName(track.id))}</b><small>${esc(bgmDesc(track.id))}</small></span>
         </button>
-        <button type="button" class="btn sm${previewing ? ' on' : ''}" data-act="me-bgm-preview" data-track="${esc(track.id)}">${th(previewing ? 'settings.bgm.stopPreview' : 'settings.bgm.preview')}</button>
+        <button type="button" class="btn sm${previewing ? ' on' : ''}" data-act="me-bgm-preview" data-track="${esc(track.id)}">${FI.icon(previewing ? 'stop' : 'play')}${th(previewing ? 'settings.bgm.stopPreview' : 'settings.bgm.preview')}</button>
       </div>`
     }).join('')
 
@@ -2488,7 +2552,7 @@
     if (step === 1) {
       const flow = ['memorize', ...FI.PRACTICE_MODES]
       return `<div class="mock-flow">${flow.map((m, i) =>
-        `<span class="mock-step"><i>${i + 1}</i>${esc(modeShort(m))}</span>`).join('<b class="mock-arrow" aria-hidden="true">›</b>')}</div>`
+        `<span class="mock-step"><i>${i + 1}</i>${esc(modeShort(m))}</span>`).join(FI.icon('right', 'mock-arrow'))}</div>`
     }
     if (step === 2) {
       return `<div class="mock-grid">${words.slice(0, 4).map((w) => `
@@ -2515,13 +2579,13 @@
      never resets between stages. Item-level progress stays in the stage head. */
   function focusBar({ pos, total, pct, closeAct, closeLabel, stars }) {
     const p = pref()
-    const bgmTitle = SHELL?.bgmTitle?.() ?? t('shell.bgm.title', { name: p.bgm ? bgmName(p.bgmTrack) : t('shell.bgm.muted') })
+    const bgmTitle = SHELL?.bgmTitle() ?? t(p.bgm ? 'shell.bgm.mute' : 'shell.bgm.play', { name: bgmName(p.bgmTrack) })
     const clamped = Math.max(0, Math.min(100, Math.round(pct)))
     return `<div class="focus-bar">
       <button class="focus-btn" data-act="${closeAct}" aria-label="${esc(closeLabel)}" title="${esc(closeLabel)}">${FI.icon('close')}</button>
       <div class="focus-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${clamped}" aria-label="${esc(t('focus.progress'))}"><i style="width:${clamped}%"></i></div>
       <span class="focus-count">${pos}/${total}</span>
-      <button class="focus-btn${p.bgm ? ' on' : ''}" data-act="focus-bgm" aria-label="${esc(bgmTitle)}" title="${esc(bgmTitle)}">${FI.icon('music')}</button>
+      <button class="focus-btn${p.bgm ? ' on' : ''}" data-act="focus-bgm" aria-pressed="${p.bgm === true}" aria-label="${esc(bgmTitle)}" title="${esc(bgmTitle)}">${FI.icon(p.bgm ? 'music' : 'musicOff')}</button>
       ${stars == null ? '' : `<span class="focus-stars"><span class="sr-only">${th('stars.label')} </span>${starSvg()}<b>${stars}</b></span>`}
     </div>`
   }
@@ -2580,7 +2644,7 @@
       : `<dt>${th('mem.singular')}</dt><dd class="fi">${esc(item.number.singular)}</dd><dt>${th('mem.plural')}</dt><dd class="fi">${esc(item.number.plural)}</dd>`
     const verbBadge = isVerb ? `<span class="badge amber">${th('mem.verbType', { n: item.verb.verbType, irr: item.verb.irregular ? t('mem.irregular') : '' })}</span>` : ''
     const more = isVerb
-      ? `<details class="more"><summary>${th('mem.verbDetails', { n: item.verb.verbType })}</summary>
+      ? `<details class="more"><summary>${FI.icon('right')}${th('mem.verbDetails', { n: item.verb.verbType })}</summary>
           <div class="vrow">
             <div><span>${th('mem.infEnding')}</span><b>${esc(item.verb.infinitiveEnding)}</b></div>
             <div><span>${th('mem.presentStem')}</span><b>${esc(item.verb.presentStem)}</b></div>
@@ -2593,7 +2657,7 @@
             note: FI.verbNote(item.verb.note, uiLang()),
           })}</p>
         </details>`
-      : `<details class="more"><summary>${th('mem.nominalDetails')}</summary>
+      : `<details class="more"><summary>${FI.icon('right')}${th('mem.nominalDetails')}</summary>
           <div class="vrow">
             <div><span>${th('mem.stemStrong')}</span><b>${esc(item.nominal.stems.strong)}</b></div>
             <div><span>${th('mem.stemWeak')}</span><b>${esc(item.nominal.stems.weak)}</b></div>
@@ -2608,7 +2672,7 @@
       ${picture(s.image, item.id, 'mem-pic')}
       <div>
         <p class="lemma">${esc(item.lemma)}</p>
-        <p class="ipa">${esc(item.ipa)}<button class="btn sm ghost only-ico" data-act="speak" data-text="${esc(item.lemma)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></p>
+        <p class="ipa">${esc(item.ipa)}${speechButton(item.lemma, item.audio?.path, 'audio.word')}</p>
         <div class="badges"><span class="badge blue">${esc(item.cefr)}</span><span class="badge">${esc(FI.posText(item, uiLang()))}</span>${verbBadge}</div>
         <dl class="kv">${numberBlock}<dt>${th('mem.morphClass')}</dt><dd>${isVerb ? th('mem.kotus', { n: item.verb.kotusType ?? '—' }) : esc(FI.declText(item.nominal.declensionClass, uiLang()))}</dd></dl>
         <div class="gloss-box">${meaningLines(s.zh, s.en)}</div>
@@ -2620,7 +2684,7 @@
 
   function memorizeSentence(item) {
     return `<div class="cloze-q" style="text-align:left">
-        <div class="fi" style="font-size:26px">${esc(item.fiText)} <button class="btn sm ghost only-ico" data-act="speak" data-text="${esc(item.fiText)}" data-audio="${esc(item.audio?.path ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button></div>
+        <div class="fi" style="font-size:26px">${esc(item.fiText)} ${speechButton(item.fiText, item.audio?.path, 'audio.sentence')}</div>
         ${meaningLines(item.zhText, item.enText)}
       </div>
       <div class="badges"><span class="badge blue">${esc(item.cefr)}</span>${item.grammarPoints.map((c) => `<span class="badge amber">${esc(FI.caseName(c, uiLang()))}</span>`).join('')}</div>
@@ -2655,7 +2719,7 @@
   function answerMarker(state) {
     if (!state) return ''
     const correct = state !== 'incorrect'
-    return `<span class="answer-marker ${correct ? 'is-correct' : 'is-incorrect'}" aria-hidden="true">${correct ? '✓' : '×'}</span><span class="sr-only">${th(`answer.${state}`)}</span>`
+    return `<span class="answer-marker ${correct ? 'is-correct' : 'is-incorrect'}" aria-hidden="true">${FI.icon(correct ? 'check' : 'close')}</span><span class="sr-only">${th(`answer.${state}`)}</span>`
   }
 
   function renderMemorize(g) {
@@ -2670,9 +2734,9 @@
       ${stageHead(th('mem.title'), 'memorize', `<span class="pill">${index + 1} / ${scope.length}</span>`)}
       ${body}
       <div class="stage-foot">
-        <button class="btn sm" data-act="mem-prev" ${index === 0 || ui.transition ? 'disabled' : ''}>${th('mem.prev')}</button>
+        <button class="btn sm" data-act="mem-prev" ${index === 0 || ui.transition ? 'disabled' : ''}>${FI.icon('arrowLeft')}${th('mem.prev')}</button>
         <span class="spacer"></span>
-        <button class="btn primary" data-act="mem-next" ${ui.transition ? 'disabled' : ''}>${index < scope.length - 1 ? th('mem.next') : th('mem.finish', { mode: modeShort(session.pipeline[1] ?? 'complete') })}</button>
+        <button class="btn primary" data-act="mem-next" ${ui.transition ? 'disabled' : ''}>${index < scope.length - 1 ? th('mem.next') : th('mem.finish', { mode: modeShort(session.pipeline[1] ?? 'complete') })}${FI.icon('arrowRight')}</button>
       </div>
     </div>`
   }
@@ -2756,12 +2820,8 @@
     }).join('')
     const prompt = isListen
       ? `<div class="listen-hero">
-          <div class="audio-big">🎧</div>
-          <div class="audio-row">
-            <button class="btn primary" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" data-speed="normal" data-rate="${FI.SPEECH_RATE.normal}">${th('audio.normal')}</button>
-            <button class="btn sm" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" data-speed="slow" data-rate="${FI.SPEECH_RATE.slow}">${th('audio.slow')}${q.audioFile ? '' : th('audio.slowSyllables')}</button>
-          </div>
-          ${voiceHint(q.audioFile)}
+          <div class="audio-big">${FI.icon('headphones')}</div>
+          ${speedButtons(q)}
         </div>`
       : `<div class="quiz-prompt find-prompt">
           ${meaningLines(q.promptZh, q.promptEn)}
@@ -2793,7 +2853,7 @@
       <div class="match-row">${alive('left').map((x) => tile('left', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
       <div class="match-row">${alive('right').map((x) => tile('right', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
       ${r.mismatches.length ? `<p class="tip" style="margin-top:12px;color:var(--no-text)">${th('match.mismatch', { n: r.mismatches.length / 2 })}</p>` : ''}
-      ${done ? `<div class="feedback ok">${th('match.done')}</div>` : ''}
+      ${done ? `<div class="feedback ok">${FI.icon('check')}${th('match.done')}</div>` : ''}
     </div>`
   }
 
@@ -2819,10 +2879,7 @@
       // Physical keyboards are handled globally (see the keydown listener).
       return `<input class="slot ${cls}" data-slot="${i}" maxlength="1" value="${esc(shown)}" aria-label="${th('letters.aria.slot', { n: i + 1 })}" autocomplete="off" autocapitalize="off" spellcheck="false" readonly inputmode="none" ${fb ? 'disabled' : ''}>`
     }).join('')
-    const audio = `<div class="audio-row">
-        <button class="btn primary" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" data-speed="normal" data-rate="${FI.SPEECH_RATE.normal}">${th('audio.normal')}</button>
-        <button class="btn" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" data-speed="slow" data-rate="${FI.SPEECH_RATE.slow}">${th('audio.slow')}</button>
-      </div>${voiceHint(q.audioFile)}`
+    const audio = isDictation ? speedButtons(q) : ''
     const clozePrompt = `<div class="cloze-q cloze-with-pic">
         ${picture(q.image, q.itemId, 'cloze-pic')}
         ${meaningLines(q.promptZh, q.promptEn)}
@@ -2848,7 +2905,7 @@
       <div class="answer-row">
         <button class="btn sm" data-act="hint" ${fb || peeking ? 'disabled' : ''}>${th('letters.hint')}</button>
         <span class="spacer"></span>
-        ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}</button>` : ''}
+        ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>` : ''}
       </div>
     </div>`
   }
@@ -2882,7 +2939,7 @@
       ${stageReward(r)}
       ${reviewIds.length ? `<p class="tip">${th('result.reviewTitle')}</p><div class="wrong-list">${listOf(reviewIds)}</div>` : ''}
       <div class="actions">
-        <button class="btn primary" data-act="result-continue">${th('result.continue', { mode: nextModeLabel() })}</button>
+        <button class="btn primary" data-act="result-continue">${th('result.continue', { mode: nextModeLabel() })}${FI.icon('arrowRight')}</button>
         ${r.perfect ? '' : `<button class="btn" data-act="result-retry">${retryLabel}</button>`}
         <button class="btn ghost" data-act="pause">${th('common.backToday')}</button>
       </div>
@@ -2960,7 +3017,7 @@
         ? th('mistake.resultTip', { n: session.resolvedCount ?? 0 })
         : th('complete.tip', { id: g.id, title: groupTitle(g) })}</p>
       <div class="actions">
-        ${!session.review && next ? `<button class="btn primary" data-act="complete-next" data-id="${esc(next)}">${th('complete.next', { id: next })}</button>` : ''}
+        ${!session.review && next ? `<button class="btn primary" data-act="complete-next" data-id="${esc(next)}">${th('complete.next', { id: next })}${FI.icon('arrowRight')}</button>` : ''}
         ${session.review ? '' : `<button class="btn ghost" data-act="share-card">${FI.icon('download')}${th('complete.share')}</button>`}
         <button class="btn ${next ? 'ghost' : 'primary'}" data-act="complete-pause">${th('common.backToday')}</button>
       </div>
@@ -3005,7 +3062,7 @@
     if (active.id) return { id: active.id }
     const anchor = active.closest?.('[data-act], [data-slot]')
     if (!anchor) return null
-    const keys = ['act', 'id', 'idx', 'i', 'value', 'side', 'letter', 'slot', 'mode', 'key', 'level', 'kind', 'game', 'variant', 'preset']
+    const keys = ['act', 'speed', 'track', 'text', 'id', 'idx', 'i', 'value', 'side', 'letter', 'slot', 'mode', 'key', 'level', 'kind', 'game', 'variant', 'preset']
     const data = Object.fromEntries(keys.filter((key) => anchor.dataset[key] != null)
       .map((key) => [key, anchor.dataset[key]]))
     return { data }
@@ -3050,6 +3107,7 @@
     else if (view === 'me') renderMe()
     else renderLearn()
     tagFinnish(app)
+    syncVoice()
     SHELL?.setActive(TAB_OF_VIEW[view] ?? 'today')
     const focus = FOCUS_VIEWS.includes(view)
     SHELL?.setMode(focus ? 'focus' : 'browse')
@@ -3247,7 +3305,7 @@
         persist(); render(); toast(t('mistake.toast.cleared'))
         break
       }
-      case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null); break
+      case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null, el); break
       case 'home': navigate('today'); break
       case 'settings': navigate('me'); break
       case 'go-groups': ui.view = 'groups'; stopTimers(); render(); break
@@ -3293,8 +3351,7 @@
         break
       case 'focus-bgm':
         sfx('tap')
-        SHELL?.cycleBgm?.()
-        render()
+        SHELL?.toggleBgm(el)
         break
       case 'mem-prev': {
         const r = session?.round
@@ -3361,7 +3418,7 @@
           session.round.speed = speed
           persist()
         }
-        speak(el.dataset.text, speed, el.dataset.audio)
+        speak(el.dataset.text, speed, el.dataset.audio, el)
         break
       }
     }

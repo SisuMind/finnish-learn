@@ -7,16 +7,18 @@
 
   const P = {
     today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
-    codex: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-    articles: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
-    games: '<rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/>',
+    codex: '<path d="M3 16V5a2 2 0 0 1 2-2h11"/><rect x="6.5" y="6.5" width="15" height="14.5" rx="2.4"/><circle cx="11" cy="11" r="1.2" fill="currentColor" stroke="none"/><path d="m7 18 4-3 2.4 2 4.4-4 3.4 3.5"/>',
+    articles: '<path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6Zm0 0v14"/>',
+    games: '<path d="M8 5.2q4 1.1 8 0c3.1-.6 4.4 1.3 5 4.8l1 6.1c.5 3.4-2.2 4.1-4 2.4L15.3 16H8.7L6 18.5c-1.8 1.7-4.5 1-4-2.4L3 10c.6-3.5 1.9-5.4 5-4.8Z"/><path d="M6 10.8h4M8 8.8v4M15.3 11.9h.1M18 9.5h.1" stroke-width="2.1"/>',
     me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    musicOff: '<path d="M9 18v-5M9 5l12-2v13M3 3l18 18"/><circle cx="6" cy="18" r="3"/><path d="M21 16a3 3 0 0 0-3.6-2.94M15 16.3a3 3 0 0 0 2.7 2.7"/>',
     theme: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
     github: '<path fill="currentColor" stroke="none" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.21-3.37-1.21-.45-1.19-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>',
     close: '<path d="M18 6 6 18M6 6l12 12"/>',
     left: '<path d="m15 18-6-6 6-6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
     right: '<path d="m9 18 6-6-6-6"/>',
     arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
@@ -29,10 +31,11 @@
     play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>',
     mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 7.5l9 6 9-6"/>',
+    repeatOne: '<path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3M10.5 10.5l2-1.5v6"/>',
     volume: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
     // iOS-style speaker with two waves; used wherever a pronunciation button
     // replaced its "发音" label with an icon.
-    speaker: '<path d="M3.5 9.8v4.4a1.3 1.3 0 0 0 1.3 1.3h2.4l3.6 3a.9.9 0 0 0 1.4-.7V6.2a.9.9 0 0 0-1.4-.7l-3.6 3H4.8a1.3 1.3 0 0 0-1.3 1.3z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/>',
+    speaker: '<path d="M3.5 9.8v4.4a1.3 1.3 0 0 0 1.3 1.3h2.4l3.6 3a.9.9 0 0 0 1.4-.7V6.2a.9.9 0 0 0-1.4-.7l-3.6 3H4.8a1.3 1.3 0 0 0-1.3 1.3z"/><path class="wave-near" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="wave-far" d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/>',
     sparkles: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     book: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
     trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',
@@ -57,6 +60,7 @@
   /** One inline <svg>. `cls` is appended to the shared `.ico` class. */
   FI.icon = function (name, cls) {
     const body = P[name] ?? ''
+    if (name === 'speaker') cls = 'speaker' + (cls ? ' ' + cls : '')
     return `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
   }
   FI.ICON_NAMES = Object.keys(P)

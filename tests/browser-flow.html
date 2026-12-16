@@ -19,7 +19,7 @@
       configurable: true,
       value: {
         cancel() {},
-        speak(u) { window.__ttsCalls.push(u.text) },
+        speak(u) { window.__ttsCalls.push(u.text); window.__utterance = u; u.onstart?.() },
         getVoices() { return [] },
       },
     })
@@ -32,6 +32,8 @@
     get currentTime() { return this._time ?? 0 }
     pause() { this.paused = true }
     play() {
+      window.__clip = this
+      this.onplaying?.()
       window.__audioCalls.push({ src: this._src, playbackRate: this.playbackRate, preservesPitch: this.preservesPitch })
       return Promise.resolve()
     }
@@ -360,6 +362,17 @@
     ok('library: contents list every chapter with its texts',
       $$('.lib-chapter').length === 10 && $$('.lib-item[data-act="lib-text"]').length === 24)
     click('.lib-item[data-id="ch1-hei-ja-tervetuloa"]')
+    ok('library: the current line has a visible replay action and repeat is labelled',
+      $('[data-act="lib-current"] .speaker')?.getBoundingClientRect().width > 0 &&
+      Boolean($('[data-act="lib-repeat"]')?.getAttribute('aria-label')))
+    click('[data-act="lib-current"]')
+    ok('library: replay animates the counter', !!$('[data-act="lib-current"][data-voice="playing"]'))
+    click('[data-act="lib-listen"]')
+    ok('library: listen-only keeps the current voice while redrawing the player',
+      Boolean($('[data-act="lib-current"][data-voice="playing"]')))
+    click('[data-act="lib-play"]')
+    ok('library: stop clears the indicator', !$('[data-voice]'))
+    click('[data-act="lib-listen"]')
     ok('library: the reading view renders the dialogue line by line',
       $$('.lib-line').length === 18 && $$('.lib-line .lib-who').length === 18)
     ok('library: chapter vocabulary is highlighted in the text', $$('.lib-line .lib-w').length > 0)
@@ -537,24 +550,21 @@
       })
     })())
 
-    /* ── the top-bar icon cycles the five tracks, then mutes ─── */
-    const cycle = []
-    for (let i = 0; i < 6; i++) {
-      click('#shell-bgm')
-      const p = window.FI.Store.load().preferences
-      cycle.push(p.bgm ? p.bgmTrack : 'muted')
-    }
-    ok('music: the icon cycles 薄雾 → 落雪 → 极光 → 静湖 → 林间 → 静音',
-      cycle.join(',') === 'mist,snow,aurora,lake,forest,muted', cycle.join(','))
-    ok('music: muting stops the engine',
-      window.FI.Bgm.available === false || window.FI.Bgm.isOn() === false)
+    /* ── the top bar toggles the selected track in one tap ── */
+    const mutedMark = $('#shell-bgm').innerHTML
     click('#shell-bgm')
-    ok('music: the next click starts the first track again',
-      window.FI.Store.load().preferences.bgm === true &&
-      window.FI.Store.load().preferences.bgmTrack === 'mist' &&
-      (window.FI.Bgm.available === false || window.FI.Bgm.isOn() === true))
-    ok('music: the tooltip names the current track',
-      $('#shell-bgm')?.title.includes('薄雾'), $('#shell-bgm')?.title)
+    ok('music: one tap resumes the selected track and switches the note',
+      window.FI.Store.load().preferences.bgm && window.FI.Store.load().preferences.bgmTrack === 'lake' &&
+      $('#shell-bgm').title.includes('静湖') && $('#shell-bgm').innerHTML !== mutedMark &&
+      $('[data-act="me-toggle"][data-key="bgm"]').getAttribute('aria-checked') === 'true')
+    click('#shell-bgm')
+    ok('music: a second tap stops playback without changing tracks',
+      !window.FI.Store.load().preferences.bgm && window.FI.Store.load().preferences.bgmTrack === 'lake' &&
+      !window.FI.Bgm.isOn() && $('#shell-bgm').innerHTML === mutedMark &&
+      $('#shell-bgm').getAttribute('aria-pressed') === 'false')
+    click('#shell-bgm')
+    ok('music: re-enabling music plays the same track',
+      window.FI.Bgm.available === false || window.FI.Bgm.isOn() && window.FI.Bgm.currentTrack() === 'lake')
 
     /* ── every recipe renders real, audible, unclipped audio ── */
     const rendered = await Promise.all(
@@ -656,10 +666,34 @@
     ok('memorize: example sentence shown under the word', $('.example .example-fi')?.textContent.includes(wordById('talo').example.fi))
     ok('memorize: example highlights the word form', $('.example .ex-word')?.textContent === wordById('talo').example.token)
     ok('memorize: example speaker reads the whole sentence', $('.example [data-act="speak"]')?.dataset.text === wordById('talo').example.fi)
+    const staleEnd = window.__clip.onended
+    const stalePlaying = window.__clip.onplaying
+    ok('audio: the current word shows sound waves and has a contextual name',
+      Boolean($('.ipa [data-voice="playing"] .speaker .wave-far')) &&
+      $('.ipa button').getAttribute('aria-label').includes('talo'))
+    window.__clip.onwaiting()
+    ok('audio: buffering temporarily clears the playing state', Boolean($('.ipa [aria-busy="true"]')) &&
+      !$('[data-voice="playing"]'))
     click('.example [data-act="speak"]')
+    staleEnd()
+    stalePlaying()
+    ok('audio: stale events cannot stop or replace the active example',
+      $$('[data-voice="playing"]').length === 1 && Boolean($('.example [data-voice="playing"] .speaker')) &&
+      !$('.ipa [aria-busy]'))
+    window.__clip.onended()
+    ok('audio: ending the clip clears the indicator', !$('[data-voice]'))
     ok('audio: clicking the example speaker reads the sentence on demand',
       window.__audioCalls.at(-1)?.src === exampleClip,
       `last=${window.__audioCalls.at(-1)?.src} want=${exampleClip}`)
+    // A failed clip can transfer playback to speech synthesis. Late events
+    // from the clip must not clear its successor's indicator.
+    click('.ipa [data-act="speak"]')
+    window.__clip.onerror()
+    window.__clip.onended()
+    ok('audio: TTS fallback retains the correct speaker',
+      window.__utterance?.text === 'talo' && !!$('.ipa [data-voice="playing"]'))
+    window.__utterance?.onerror()
+    ok('audio: synthesis failure clears the indicator', !$('[data-voice]'))
     ok('memorize: the example carries no explanatory text any more',
       $('.example .example-manual') === null && $('.example-head .tip') === null)
     ok('memorize: the mode guide sits right next to the title',
@@ -695,11 +729,13 @@
     const focusBarBox = $('.focus-bar').getBoundingClientRect()
     const focusStageBox = $('.stage').getBoundingClientRect()
     const focusCloseBox = $('.focus-bar [data-act="focus-close"]').getBoundingClientRect()
-    const focusPad = innerWidth <= 640 ? 12 : 24
+    // The layout viewport excludes any non-overlay scrollbar.
+    const canvasWidth = document.documentElement.clientWidth
+    const focusPad = innerWidth <= 860 ? 12 : 24
     ok('focus bar: full-width canvas, stage on the 1040px column, controls aligned',
       focusWidth === 1040 &&
-      Math.abs(focusBarBox.left) < 1 && Math.abs(focusBarBox.width - innerWidth) < 1 &&
-      Math.abs(focusStageBox.width - Math.min(focusWidth, innerWidth)) < 1 &&
+      Math.abs(focusBarBox.left) < 1 && Math.abs(focusBarBox.width - canvasWidth) < 1 &&
+      Math.abs(focusStageBox.width - Math.min(focusWidth, canvasWidth)) < 1 &&
       Math.abs((focusStageBox.left + focusPad) - focusCloseBox.left) < 1,
       `bar=${Math.round(focusBarBox.left)}/${Math.round(focusBarBox.width)} stage=${Math.round(focusStageBox.left)}/${Math.round(focusStageBox.width)} close=${Math.round(focusCloseBox.left)} want=${Math.round(focusStageBox.left + focusPad)}`)
     ok('focus bar: the group is still named above the stage',
@@ -802,6 +838,10 @@
       window.__audioCalls.at(-1)?.src === stubClip &&
       window.__audioCalls.at(-1)?.playbackRate === 0.5 &&
       window.__audioCalls.at(-1)?.preservesPitch === true)
+    ok('listen: slow playback highlights only its own speaker without revealing the word',
+      !!$('.audio-row [data-speed="slow"][data-voice="playing"] .speaker') &&
+      $$('.audio-row [data-voice]').length === 1 &&
+      $$('.audio-row .speaker').length === 2 && !$('.audio-row').textContent.includes(audioWord()))
     ok('listen: four options', $$('.optcard').length === 4)
     ok('listen: every option has a picture', $$('.optcard-pic').length === 4)
     ok('listen: every option has a meaning', $$('.optcard-meaning').length === 4 &&
@@ -1081,23 +1121,22 @@
     click('[data-act="focus-close"]')
     clearSession()
 
-    /* ── the focus bar's music icon cycles like the top-bar one ─ */
+    /* ── one-tap music also works without leaving practice ── */
     click('[data-act="start-group"][data-id="A1-W-02"]')
-    click('[data-act="focus-bgm"]')
-    ok('focus bar: the first tap starts the music on the first track',
-      window.FI.Store.load().preferences.bgm === true &&
-      window.FI.Store.load().preferences.bgmTrack === window.FI.BGM_CYCLE[0],
-      `track=${window.FI.Store.load().preferences.bgmTrack}`)
-    click('[data-act="focus-bgm"]')
-    ok('focus bar: the next tap moves to the second track',
-      window.FI.Store.load().preferences.bgm === true &&
-      window.FI.Store.load().preferences.bgmTrack === window.FI.BGM_CYCLE[1])
-    ok('focus bar: the icon shows that music is playing',
-      $('.focus-bar [data-act="focus-bgm"]')?.classList.contains('on'))
-    for (let i = 0; i < 6 && window.FI.Store.load().preferences.bgm; i++) click('[data-act="focus-bgm"]')
-    ok('focus bar: cycling ends in silence',
-      window.FI.Store.load().preferences.bgm === false &&
-      !$('.focus-bar [data-act="focus-bgm"]')?.classList.contains('on'))
+    const focusMusic = () => $('[data-act="focus-bgm"]')
+    const beforeMusic = audioWord()
+    const moreBeforeMusic = $('details.more')
+    if (moreBeforeMusic) moreBeforeMusic.open = true
+    focusMusic().click()
+    ok('focus bar: the saved track starts, with the same icon state as the shell',
+      window.FI.Store.load().preferences.bgm && window.FI.Store.load().preferences.bgmTrack === 'lake' &&
+      focusMusic().getAttribute('aria-pressed') === 'true' && focusMusic().innerHTML === $('#shell-bgm').innerHTML)
+    focusMusic().click()
+    ok('focus bar: music toggles keep word details open',
+      moreBeforeMusic && moreBeforeMusic.isConnected && moreBeforeMusic.open)
+    ok('focus bar: one tap mutes and keeps the current word',
+      !window.FI.Store.load().preferences.bgm && focusMusic().getAttribute('aria-pressed') === 'false' &&
+      focusMusic().innerHTML === mutedMark && audioWord() === beforeMusic)
     click('[data-act="focus-close"]')
     clearSession()
     tab('me')

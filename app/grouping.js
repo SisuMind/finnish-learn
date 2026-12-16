@@ -136,9 +136,6 @@
   ]
   FI.DEFAULT_BGM_TRACK = 'mist'
   FI.BGM_TRACK_IDS = FI.BGM_TRACKS.map((x) => x.id)
-  /* The top-bar music icon walks this order and then falls silent, so one
-     button covers "which track" and "off". */
-  FI.BGM_CYCLE = FI.BGM_TRACK_IDS.slice()
   FI.bgmTrack = function (id) {
     return FI.BGM_TRACKS.find((x) => x.id === id) ?? FI.BGM_TRACKS[0]
   }

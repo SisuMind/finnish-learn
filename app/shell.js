@@ -96,32 +96,36 @@
     }
   }
 
-  function tabsHTML() {
-    return TABS.map((id) => {
-      const on = id === ui.active
-      return `<button class="tab${on ? ' active' : ''}" data-shell="tab" data-tab="${id}" aria-current="${on ? 'page' : 'false'}">
-        ${FI.icon(TAB_ICON[id] ?? 'list')}<span>${th('tab.' + id)}</span></button>`
-    }).join('')
+  // Keep both sets of buttons mounted for focus and selection transitions.
+  function syncTabs(nav) {
+    if (!nav.childElementCount) {
+      nav.innerHTML = TABS.map(id => `<button class="tab" data-shell="tab" data-tab="${id}">
+        ${FI.icon(id)}<span></span></button>`).join('')
+    }
+    nav.setAttribute('aria-label', t('shell.nav.label'))
+    for (const button of nav.children) {
+      const id = button.dataset.tab
+      const active = id === ui.active
+      button.classList.toggle('active', active)
+      button.setAttribute('aria-current', active ? 'page' : 'false')
+      const label = button.querySelector('span')
+      const text = t('tab.' + id)
+      if (label.textContent !== text) label.textContent = text
+    }
   }
-  const TAB_ICON = { today: 'today', codex: 'codex', articles: 'articles', games: 'games', me: 'me' }
 
   /* ── sync: repaint everything except the search input ─────── */
   function sync() {
     if (!els) return
     const p = pref()
     document.documentElement.lang = lang() === 'en' ? 'en' : 'zh-CN'
-    els.tabsTop.innerHTML = tabsHTML()
-    els.bar.innerHTML = tabsHTML()
-    els.tabsTop.setAttribute('aria-label', t('shell.nav.label'))
-    els.bar.setAttribute('aria-label', t('shell.nav.label'))
+    syncTabs(els.tabsTop)
+    syncTabs(els.bar)
     els.sub.textContent = t('brand.subtitle')
     els.q.placeholder = t('shell.search.placeholder')
     els.q.setAttribute('aria-label', t('shell.search.label'))
     els.results.setAttribute('aria-label', t('shell.search.results'))
-    els.bgm.classList.toggle('on', p.bgm === true)
-    els.bgm.title = t('shell.bgm.title', { name: p.bgm ? trackName(p.bgmTrack) : t('shell.bgm.muted') })
-    els.bgm.setAttribute('aria-label', els.bgm.title)
-    els.bgm.setAttribute('aria-pressed', String(p.bgm === true))
+    syncMusic(els.bgm)
     els.theme.title = t('shell.theme.title', { name: themeName(p.theme) })
     els.theme.setAttribute('aria-label', els.theme.title)
     els.lang.title = t('shell.lang.title')
@@ -137,28 +141,29 @@
     return FI.bgmName(id, lang())
   }
 
-  /** One button covers both questions — "which track?" and "on or off?":
-      薄雾 → 落雪 → 极光 → 静湖 → 林间 → 静音 → 薄雾 … */
-  function cycleBgm() {
+  function bgmTitle() {
     const p = pref()
-    const order = FI.BGM_CYCLE ?? FI.BGM_TRACK_IDS ?? []
-    if (!order.length) return
-    if (p.bgm !== true) {
-      hooks.setPref('bgmTrack', order[0])
-      hooks.setPref('bgm', true)
-      hooks.toast?.(t('toast.bgmTrack', { name: trackName(order[0]) }))
-      return
+    return t(p.bgm ? 'shell.bgm.mute' : 'shell.bgm.play', { name: trackName(p.bgmTrack) })
+  }
+
+  function syncMusic(button) {
+    const enabled = pref().bgm === true
+    if (button.getAttribute('aria-pressed') !== String(enabled)) {
+      button.classList.toggle('on', enabled)
+      button.innerHTML = FI.icon(enabled ? 'music' : 'musicOff')
+      button.setAttribute('aria-pressed', String(enabled))
     }
-    const i = order.indexOf(p.bgmTrack)
-    const next = i < 0 || i + 1 >= order.length ? null : order[i + 1]
-    if (next) {
-      hooks.setPref('bgmTrack', next)
-      hooks.setPref('bgm', true)
-      hooks.toast?.(t('toast.bgmTrack', { name: trackName(next) }))
-    } else {
-      hooks.setPref('bgm', false)
-      hooks.toast?.(t('toast.bgmMuted'))
-    }
+    button.title = bgmTitle()
+    button.setAttribute('aria-label', button.title)
+  }
+
+  // Update the focus bar in place to preserve keyboard focus and word details.
+  function toggleBgm(focusButton) {
+    const enabled = !pref().bgm
+    hooks.setPref('bgm', enabled)
+    if (focusButton) syncMusic(focusButton)
+    else if (ui.active === 'me') hooks.rerender?.()
+    hooks.toast?.(enabled ? t('toast.bgmTrack', { name: trackName(pref().bgmTrack) }) : t('toast.bgmMuted'))
   }
 
   function themeName(v) {
@@ -470,7 +475,7 @@
         hooks.navigate(el.dataset.tab)
       } else if (act === 'bgm') {
         FI.Sfx?.play('tap')
-        cycleBgm()
+        toggleBgm()
       } else if (act === 'theme') {
         const cur = FI.THEMES.includes(pref().theme) ? pref().theme : 'light'
         const next = FI.THEMES[(FI.THEMES.indexOf(cur) + 1) % FI.THEMES.length]
@@ -570,10 +575,8 @@
     closeAbout,
     isAboutOpen() { return Boolean(els?.modalRoot.firstChild) },
     searchWords,
-    /** The focus bar (practice / games) reuses the exact same track cycle as
-        the top-bar music icon, so one behaviour covers both places. */
-    cycleBgm,
-    bgmTitle: () => t('shell.bgm.title', { name: pref().bgm ? trackName(pref().bgmTrack) : t('shell.bgm.muted') }),
+    toggleBgm,
+    bgmTitle,
     isBgmOn: () => pref().bgm === true,
   }
 })()

@@ -118,9 +118,9 @@
       const word = words.get(entry.wordId)
       return sameLemma(word, entry) ? FI.itemAudio(word) : null
     }
-    function speakWord(entry) {
+    function speakWord(entry, button) {
       stop()
-      play(spokenTerm(entry), 'normal', wordSound(entry))
+      play(spokenTerm(entry), 'normal', wordSound(entry), null, button)
     }
     function highlight(line) {
       let out = '', cursor = 0
@@ -143,14 +143,14 @@
       if (open) indexChapter(chapter)
       return `<div class="lib-chapter-vocab">
         <button class="lib-item vocab" data-act="lib-vocab" data-id="${esc(chapter.id)}" aria-expanded="${open}">
-          <b>${th('lib.vocab', { n: items.length })}</b><span class="lib-tick">${open ? '▾' : '▸'}</span>
+          <b>${th('lib.vocab', { n: items.length })}</b><span class="lib-tick">${FI.icon(open ? 'down' : 'right')}</span>
         </button>
         ${open ? `<p class="tip lib-gloss-note">${th('lib.translation.draft')} ${items.some(e => e.enReviewStatus === 'auto-derived') ? th('lib.gloss.auto') : ''}</p>
         <ul class="lib-vocab">${items.map(e => {
           const ids = contexts.get(e.id) ?? []
           const lineId = ids.find(id => lines.get(id).text === view.text) ?? ids[0]
           return `<li>
-            <button class="lib-vocab-fi" data-act="lib-say" data-id="${esc(e.id)}">
+            <button class="lib-vocab-fi" data-act="lib-say" data-id="${esc(e.id)}" aria-label="${th('audio.word', { text: e.fi })}">
               ${FI.icon('speaker')}<b lang="fi">${esc(e.fi)}</b>${e.colloquial ? `<span class="pill amber">${th('lib.colloquial')}</span>` : ''}
               ${e.standard ? `<span class="lib-std" lang="fi">= ${esc(e.standard)}</span>` : ''}
             </button>
@@ -185,7 +185,7 @@
         <p class="tip">${th(entry.enReviewStatus === 'auto-derived' ? 'lib.gloss.autoEntry' : 'lib.translation.draft')}</p>`
     }
     function soundButton(entry) {
-      return `<button class="btn sm only-ico" data-modal="lib-say" data-id="${esc(entry.id)}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>`
+      return `<button class="btn sm only-ico" data-modal="lib-say" data-id="${esc(entry.id)}" aria-label="${th('audio.word', { text: entry.fi })}">${FI.icon('speaker')}</button>`
     }
     function showWord(ctx, hit) {
       const { entry } = hit
@@ -285,7 +285,7 @@
             return `<button class="lib-item${read ? ' read' : ''}" data-act="lib-text" data-id="${esc(text.id)}">
               <span class="lib-title-group"><b lang="fi">${esc(text.title)}</b>
               ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}</span>
-              ${tag(text.kind)}<span class="lib-tick">${read ? '✓' : ''}</span>
+              ${tag(text.kind)}<span class="lib-tick">${read ? FI.icon('check') + `<span class="sr-only">${th('lib.done')}</span>` : ''}</span>
             </button>`
           }).join('')}
           ${vocab(ch)}
@@ -300,7 +300,7 @@
       return `<section class="lib-quiz" id="lib-quiz">
         <button class="lib-item" data-act="lib-quiz" aria-expanded="${view.quizOpen}">
           <b>${th('lib.quiz.title')} · ${questions.length}</b>
-          ${done ? th('lib.quiz.score', { n: count, total: questions.length }) : ''} ${view.quizOpen ? '▾' : '▸'}
+          ${done ? th('lib.quiz.score', { n: count, total: questions.length }) : ''} ${FI.icon(view.quizOpen ? 'down' : 'right')}
         </button>
         ${view.quizOpen ? questions.map((q, i) => {
           const answer = view.answers[i]
@@ -308,7 +308,7 @@
           return `<fieldset><legend>${i + 1}. ${esc(q[prefs().uiLang])}</legend>
             <div class="actions">${q.options.map((option, j) =>
               `<button class="btn sm" lang="fi" data-act="lib-answer" data-i="${i}" data-idx="${j}"
-                ${answer ? 'disabled' : ''}>${answer && option === q.answer ? '✓ ' : option === answer ? '✗ ' : ''}${esc(option)}</button>`).join('')}</div>
+                ${answer ? 'disabled' : ''}>${answer && option === q.answer ? FI.icon('check') : option === answer ? FI.icon('close') : ''}${esc(option)}</button>`).join('')}</div>
             ${answer ? `<p class="lib-feedback">${th(correct ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })}
               <button class="lib-card-link" data-act="lib-evidence" data-i="${i}">${th('lib.quiz.source', { n: lines.get(q.lineId).i + 1 })}</button></p>` : ''}
           </fieldset>`
@@ -337,12 +337,12 @@
           <button class="btn sm" data-act="lib-from">${th('lib.audio.from')}</button>
           <button class="btn sm" data-act="lib-speed" aria-label="${th('lib.audio.speed')} ${FI.SPEECH_RATE[view.speed]}×">${FI.SPEECH_RATE[view.speed]}×</button>
         </div>
-        <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}">${th('lib.audio.repeat')}</button>
+        <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}" title="${th('lib.audio.repeat')}" aria-label="${th('lib.audio.repeat')}">${FI.icon('repeatOne')}<span>${th('lib.audio.repeat')}</span></button>
         <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}">${th(view.listen ? 'lib.audio.read' : 'lib.audio.listen')}</button>
         <div class="lib-track">
-          <button class="lib-card-link" data-act="lib-prev-line" aria-label="${th('lib.audio.prev')}" ${view.current === 0 ? 'disabled' : ''}>←</button>
+          <button class="lib-card-link" data-act="lib-prev-line" aria-label="${th('lib.audio.prev')}" ${view.current === 0 ? 'disabled' : ''}>${FI.icon('left')}</button>
           <button class="lib-card-link" data-act="lib-current" aria-label="${th('lib.audio.current')} · ${esc(positionLabel())}">${FI.icon('speaker')}<span>${view.current + 1} / ${view.text.lines.length}</span></button>
-          <button class="lib-card-link" data-act="lib-next-line" aria-label="${th('lib.audio.next')}" ${view.current === view.text.lines.length - 1 ? 'disabled' : ''}>→</button>
+          <button class="lib-card-link" data-act="lib-next-line" aria-label="${th('lib.audio.next')}" ${view.current === view.text.lines.length - 1 ? 'disabled' : ''}>${FI.icon('right')}</button>
         </div>
         ${view.evidence != null ? `<button class="lib-card-link" data-act="lib-return-quiz">${th('lib.quiz.back')}</button>` : ''}
       </div>`
@@ -372,12 +372,12 @@
         <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
         ${quiz()}`}
         <div class="lib-foot">
-          ${prev ? `<button class="btn sm" data-act="lib-text" data-id="${prev.id}">${th('lib.prev')}</button>` : ''}
+          ${prev ? `<button class="btn sm" data-act="lib-text" data-id="${prev.id}">${FI.icon('arrowLeft')}${th('lib.prev')}</button>` : ''}
           <span class="spacer"></span>
           ${hasDueCards() ? `<button class="btn sm" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
           ${state().library.read[text.id] ? `<span class="pill teal">${th('lib.done')}</span>` :
             `<button class="btn sm" data-act="lib-finish">${th('lib.doneAction')}</button>`}
-          ${next ? `<button class="btn primary sm" data-act="lib-next" data-id="${next.id}">${th('lib.next')}</button>` : ''}
+          ${next ? `<button class="btn primary sm" data-act="lib-next" data-id="${next.id}">${th('lib.next')}${FI.icon('arrowRight')}</button>` : ''}
         </div>
         ${view.listen ? '' : vocab(chapter)}
       </div>`
@@ -481,10 +481,10 @@
       app.querySelector('.lib-line.playing')?.classList.remove('playing')
       syncPlay()
     }
-    function startAudio(i, sequence) {
+    function startAudio(i, sequence, inline = false) {
       if (!view.text.lines[i]) return
       stop()
-      const run = { sequence }
+      const run = { sequence, inline }
       playback = run
       syncPlay()
       function step(index) {
@@ -508,7 +508,8 @@
         }
         // The offline browser harness uses an Audio stub without ended events.
         if (window.FI_FAST_TEST) run.timer = setTimeout(done, 6)
-        play(line.text, view.speed, line.audio?.path, done)
+        const speaker = run.inline && lineNode(index)?.querySelector('[data-act="lib-line-play"]')
+        play(line.text, view.speed, line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
       }
       step(i)
     }
@@ -550,7 +551,7 @@
           if (!playback) selectLine(lines.get(id).i)
           break
         case 'lib-line':
-        case 'lib-line-play': startAudio(i, false); return
+        case 'lib-line-play': startAudio(i, false, true); return
         case 'lib-play':
           if (playback) stop()
           else startAudio(view.repeat ? view.current : 0, true)
@@ -561,7 +562,7 @@
         case 'lib-next-line': startAudio(view.current + 1, false); return
         case 'lib-speed':
           view.speed = view.speed === 'slow' ? 'normal' : 'slow'
-          if (playback) startAudio(view.current, playback.sequence)
+          if (playback) startAudio(view.current, playback.sequence, playback.inline)
           break
         case 'lib-listen':
           view.listen = !view.listen
@@ -576,10 +577,10 @@
           showWord(ctx, ctx.hits[idx])
           return
         }
-        case 'lib-say': speakWord(entry); return
+        case 'lib-say': speakWord(entry, el); return
         case 'lib-example': {
           const { line } = lines.get(id)
-          play(line.text, view.speed, line.audio?.path)
+          play(line.text, view.speed, line.audio?.path, null, el)
           return
         }
         case 'lib-card':

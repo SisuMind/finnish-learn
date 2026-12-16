@@ -51,6 +51,9 @@ let beforeJS = """
     '<button class="optcard"><span class="num">' + (i+1) + '</span>' +
     '<span class="optcard-pic"></span><span class="optcard-meaning">' +
     '<span class="om zh">商店</span><span class="om en">shop</span></span></button>').join('');
+  // Measure card shrink-wrapping at the live grid width, outside document
+  // flow. Otherwise the probe itself can introduce a 15px scrollbar.
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:' + rect(grid)[0] + 'px';
   stage.appendChild(probe);
   const listen = {
     cols: getComputedStyle(probe).gridTemplateColumns.split(/\\s+/).filter(Boolean).length,

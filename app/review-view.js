@@ -2,7 +2,7 @@
 (function () {
   const FI = window.FI
 
-  function render({ all, filtered, selected, kind, level, fromLibrary, confirmClear, groupSize, t, th, esc, kindName, meaningInline, imageAlt, uiLang }) {
+  function render({ all, filtered, selected, kind, level, fromLibrary, confirmClear, groupSize, t, th, esc, kindName, meaningInline, imageAlt, speechButton, uiLang }) {
     const kindTabs = [
       ['all', t('mistake.all')], ['word', t('mistake.kind.word')], ['sentence', t('mistake.kind.sentence')],
       ['library', t('head.kind.library')],
@@ -33,7 +33,7 @@
           </span>
         </label>
         ${x.image?.path ? `<img class="mistake-thumb" src="${esc(x.image.path)}" alt="${esc(imageAlt(x.image))}" loading="lazy">` : ''}
-        <button class="btn sm icon only-ico" data-act="mistake-speak" data-text="${esc(x.spoken ?? x.label)}" data-audio="${esc(x.audio ?? '')}" title="${th('audio.pronounceTitle')}" aria-label="${th('audio.pronounceTitle')}">${FI.icon('speaker')}</button>
+        ${speechButton(x.spoken ?? x.label, x.audio, 'audio.review', '', 'mistake-speak')}
         <button class="btn sm ghost" data-act="mistake-remove" data-id="${esc(x.id)}">${th('mistake.remove')}</button>
       </div>`
     }).join('')

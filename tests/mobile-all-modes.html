@@ -123,14 +123,21 @@ window.Audio = class {
       const cs = getComputedStyle(input)
       const probe = document.createElement('canvas').getContext('2d')
       if (probe) {
-        probe.font = cs.font
+        const placeholder = getComputedStyle(input, '::placeholder')
+        probe.font = placeholder.font || cs.font
         const available = input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
         placeholderFits = probe.measureText(input.placeholder).width <= available
       }
     }
     window.__shellProbe = {
-      rightGap: toolsBox ? +(window.innerWidth - toolsBox.right).toFixed(1) : -1,
+      rightGap: toolsBox ? +(document.documentElement.clientWidth - toolsBox.right).toFixed(1) : -1,
       searchWidth,
+      toolsFit: ['bgm', 'theme', 'lang'].every(id => {
+        const b = $('#shell-' + id).getBoundingClientRect()
+        return b.width >= 44 && b.height >= 44
+      }) && getComputedStyle($('#shell-github')).display === 'none',
+      navReady: $$('.shell-tabbar .tab').length === 5 &&
+        $('.shell-tabbar [aria-current="page"] .ico')?.getBoundingClientRect().width === 23,
       placeholderFits,
       placeholder: input?.placeholder || '',
     }
@@ -145,6 +152,8 @@ window.Audio = class {
   const ok = (name, cond, detail = '') => checks.push({ name, pass: Boolean(cond), detail: cond ? '' : String(detail) })
   if (MODE === 'choice' && window.__shellProbe) {
     const p = window.__shellProbe
+    ok('mobile shell: all three phone tools have 44px targets', p.toolsFit)
+    ok('mobile shell: five tabs share the larger navigation icons', p.navReady)
     ok('mobile shell: tools align to the 12px right gutter',
       Math.abs(p.rightGap - 12) < 1, `rightGap=${p.rightGap}`)
     ok('mobile shell: search shows its full placeholder',
@@ -180,11 +189,18 @@ window.Audio = class {
     Boolean($('.focus-bar [data-act="focus-close"]')) && Boolean($('.focus-bar .focus-progress')) &&
     Boolean($('.focus-bar [data-act="focus-bgm"]')) && /^\d+\/\d+$/.test($('.focus-count')?.textContent.trim() ?? ''),
     $('.focus-count')?.textContent)
-  ok('focus bar: the touch targets are at least 36px',
+  const touchSize = window.innerWidth <= 860 ? 44 : 36
+  ok(`focus bar: the touch targets are at least ${touchSize}px`,
     ['focus-close', 'focus-bgm'].every((act) => {
       const b = rect($(`.focus-bar [data-act="${act}"]`))
-      return b && b[0] >= 36 && b[1] >= 36
+      return b && b[0] >= touchSize && b[1] >= touchSize
     }))
+  if (MODE === 'listen' || MODE === 'dictation') {
+    const voices = $$('.audio-row [data-act="speak"]')
+    ok('audio: both speeds have full-size speaker buttons on one row',
+      voices.length === 2 && voices.every(b => b.querySelector('.speaker') && b.getBoundingClientRect().height >= 44) &&
+      close(voices[0].getBoundingClientRect().top, voices[1].getBoundingClientRect().top))
+  }
   ok('focus bar: the old header card is gone', $('.learn-head') === null)
 
   /* Illustration theme checks run AFTER the interaction: find-image has no
