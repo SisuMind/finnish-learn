@@ -5,6 +5,7 @@
 
   FI.CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
   FI.GROUP_SIZE = 5
+  FI.DAILY_GOALS = [1, 2, 3]
 
   /* ── practice mode registry ──────────────────────────────────
      Word groups run all six rounds; sentence groups skip the word-only
@@ -178,6 +179,7 @@
     return {
       ...p,
       targetLevel: FI.CEFR.includes(p.targetLevel) ? p.targetLevel : 'A1',
+      dailyGoal: FI.DAILY_GOALS.includes(p.dailyGoal) ? p.dailyGoal : 1,
       targetGroupId: typeof p.targetGroupId === 'string' ? p.targetGroupId : null,
       enabledModes: FI.sanitizeModes(p.enabledModes),
       meaningLang: FI.MEANING_LANGS.includes(p.meaningLang) ? p.meaningLang : 'both',

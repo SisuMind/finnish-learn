@@ -53,7 +53,7 @@
   }
 
   FI.createReader = function ({ book, app, words, state, render, persist, setPref, t, th, esc,
-    showModal, closeModal, openCard, play, stopSound, toast, announce, openQueue, readingMilestone }) {
+    foldSearch, showModal, closeModal, openCard, play, stopSound, toast, announce, openQueue, readingMilestone }) {
     const chapters = book?.chapters ?? []
     const texts = chapters.flatMap(ch => ch.texts)
     const chapterOf = id => chapters.find(ch => ch.texts.some(text => text.id === id))
@@ -82,7 +82,9 @@
       }
       indexed.add(chapter.id)
     }
+    const pageSize = 30
     const fresh = () => ({
+      query: '', limit: pageSize, fromSaved: null,
       screen: 'shelf', text: null, current: 0, expanded: new Set(), vocab: new Set(),
       answers: [], quizOpen: false, listen: false, repeat: false, speed: 'normal',
     })
@@ -135,9 +137,11 @@
       return out + esc(line.text.slice(cursor))
     }
     function addButton(entry, lineId, modal = false) {
-      const saved = !!state().reviews[entry.id]
-      return `<button class="btn sm${modal ? ' primary' : ''}" data-${modal ? 'modal' : 'act'}="lib-add"
-        data-id="${esc(entry.id)}" data-line="${esc(lineId)}" ${saved ? 'disabled' : ''}>${th(saved ? 'lib.review.saved' : 'lib.review.add')}</button>`
+      const scheduled = !!state().reviews[entry.id]
+      const saved = Object.hasOwn(state().library.saved, entry.id)
+      const label = scheduled ? 'lib.review.saved' : saved ? 'lib.saved.restart' : 'lib.review.add'
+      return `<button class="btn sm${modal && !scheduled ? ' primary' : ''}" data-${modal ? 'modal' : 'act'}="lib-add"
+        data-id="${esc(entry.id)}" data-line="${esc(lineId)}" ${scheduled ? 'disabled' : ''}>${FI.icon(scheduled ? 'check' : saved ? 'refresh' : 'bookmark')}${th(label)}</button>`
     }
     function vocab(chapter) {
       const items = chapter.vocab
@@ -251,9 +255,74 @@
     function hasDueCards() {
       return FI.Store.dueReviewIds(state()).some(id => entries.has(id))
     }
+    function savedEntries() {
+      return Object.keys(state().library.saved).reverse().filter(id => entries.has(id))
+    }
+    function savedResults(ids) {
+      const query = foldSearch(view.query)
+      const found = ids.filter(id => {
+        if (!query) return true
+        const e = entries.get(id).entry
+        const ctx = lines.get(state().library.saved[id])
+        return [e.fi, e.standard, e.zh, e.en, ctx?.text.title, ctx?.line.text].some(s => foldSearch(s).includes(query))
+      })
+      if (!found.length) return `<p class="empty" role="status">${th('lib.saved.noMatch')}</p>`
+      const now = Date.now()
+      const due = id => Date.parse(state().reviews[id]?.dueAt) <= now
+      found.sort((a, b) => Number(due(b)) - Number(due(a)))
+      return `<ul class="saved-list">${found.slice(0, view.limit).map(id => {
+        const { entry, chapter } = entries.get(id)
+        const schedule = state().reviews[id]
+        const ctx = lines.get(state().library.saved[id])
+        const date = schedule && new Date(schedule.dueAt).toLocaleDateString(prefs().uiLang === 'en' ? 'en-GB' : 'zh-CN',
+          { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        return `<li>
+          <button class="btn sm only-ico" data-act="lib-say" data-id="${esc(id)}" aria-label="${th('audio.word', { text: entry.fi })}">${FI.icon('speaker')}</button>
+          <button class="saved-detail" data-act="lib-detail" data-id="${esc(id)}">
+            <span><b lang="fi">${esc(entry.fi)}</b><span class="lib-vocab-meaning">${gloss(entry)}</span>
+            <small>${esc(ctx?.text.title ?? chapterName(chapter))} · <span class="${due(id) ? 'due' : ''}">${th(!schedule ? 'lib.saved.paused' : due(id) ? 'lib.saved.due' : 'lib.saved.next', { date })}</span></small></span>
+            ${FI.icon('right')}
+          </button>
+        </li>`
+      }).join('')}</ul>
+      ${found.length > view.limit ? `<button class="btn sm" data-act="lib-more">${th('lib.saved.more', { n: found.length - view.limit })}</button>` : ''}`
+    }
+    function searchSaved(query) {
+      view.query = query
+      view.limit = pageSize
+      app.querySelector('#lib-saved-results').innerHTML = savedResults(savedEntries())
+    }
+    function savedPage() {
+      const ids = savedEntries()
+      return `<div class="wrap">
+        <div class="page-head"><h2>${th('lib.saved.title')} · ${ids.length}</h2><span class="spacer"></span>${back('lib.back.shelf')}</div>
+        ${!ids.length ? `<div class="empty">${th('lib.saved.empty')}</div>` : `
+          <div class="lib-toolbar saved-controls">${languageSwitch()}
+            ${hasDueCards() ? `<button class="btn sm primary" data-act="lib-queue">${FI.icon('refresh')}${th('lib.review.open')}</button>` : ''}
+          </div>
+          <div class="codex-search"><input type="search" id="lib-saved-q" placeholder="${th('lib.saved.search')}" aria-label="${th('lib.saved.search')}" value="${esc(view.query)}"></div>
+          <div id="lib-saved-results">${savedResults(ids)}</div>`}
+      </div>`
+    }
+    function savedDetail(id) {
+      const { entry, chapter } = entries.get(id)
+      indexChapter(chapter)
+      const ctx = lines.get(state().library.saved[id])
+      const hit = ctx?.hits?.find(h => h.entry.id === id)
+      showModal(`<div class="lib-pop">
+        <div class="info-head"><h3 lang="fi">${esc(entry.fi)}</h3>${soundButton(entry)}${close()}</div>
+        ${entryInfo(entry, hit)}${original(ctx, hit)}
+        <div class="actions">
+          ${ctx ? `<button class="btn sm" data-modal="lib-source" data-id="${esc(id)}">${FI.icon('articles')}${th('lib.saved.source')}</button>` : ''}
+          ${state().reviews[id] ? '' : addButton(entry, ctx?.line.id, true)}
+          <button class="btn sm danger" data-modal="lib-forget" data-id="${esc(id)}">${th('lib.saved.remove')}</button>
+        </div>
+      </div>`, 'info-modal')
+    }
     function shelf() {
       if (!book) return ''
       const read = readCount()
+      const saved = savedEntries()
       const last = lines.get(state().library.position?.lineId)
       return `<div class="wrap">
         <div class="page-head"><h2>${th('articles.title')}</h2></div>
@@ -267,12 +336,20 @@
           </span>
           <span class="btn sm${last ? '' : ' primary'}">${th(last ? 'lib.toc' : 'lib.shelf.start')}</span>
         </button>
-        ${hasDueCards() ? `<button class="btn sm lib-continue" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
         ${last ? `<button class="lib-item lib-continue" data-act="lib-resume">
           <span class="lib-title-group"><b lang="fi">${esc(last.text.title)}</b>
           <small>${th('lib.position', { n: last.i + 1, total: last.text.lines.length })}</small></span>
           <span class="btn primary sm">${th('lib.shelf.continue')}</span>
         </button>` : ''}
+        <div class="saved-shelf">
+          <button class="lib-item" data-act="lib-saved">
+            ${FI.icon('bookmark')}
+            <span class="lib-title-group"><b>${th('lib.saved.title')} · ${saved.length}</b>
+              <small>${th(saved.length ? 'lib.saved.hint' : 'lib.saved.empty')}</small></span>
+            ${FI.icon('right')}
+          </button>
+          ${hasDueCards() ? `<button class="btn sm" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
+        </div>
       </div>`
     }
     function contents() {
@@ -364,7 +441,7 @@
             <h2 lang="fi">${esc(text.title)}</h2>
             ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}
           </div>
-          ${tag(text.kind)}<span class="spacer"></span>${back('lib.back.toc')}
+          ${tag(text.kind)}<span class="spacer"></span>${back(view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
         </div>
         ${player()}
         ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
@@ -388,7 +465,7 @@
     }
 
     function paint() {
-      app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : shelf()
+      app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : view.screen === 'saved' ? savedPage() : shelf()
     }
     function markRead() {
       const { read } = state().library
@@ -439,11 +516,12 @@
       }
       if (focus) node.focus({ preventScroll: true })
     }
-    function open(id, i = 0) {
+    function open(id, i = 0, fromSaved = null) {
       const text = texts.find(x => x.id === id)
       if (!text) return
       stop()
-      view = { ...fresh(), text, screen: 'read', current: i, speed: view.speed }
+      view = { ...fresh(), text, screen: 'read', current: i, speed: view.speed,
+        fromSaved, query: view.query, limit: view.limit }
       savePosition()
       render()
       if (i) reveal(i, true)
@@ -566,13 +644,47 @@
       const { text } = view
       const entry = entries.get(id)?.entry
       switch (act) {
+        case 'lib-saved':
         case 'lib-open':
         case 'lib-back':
           stop()
-          view.screen = act === 'lib-open' || view.screen === 'read' ? 'toc' : 'shelf'
+          if (act === 'lib-saved') {
+            view.query = ''
+            view.limit = pageSize
+            view.screen = 'saved'
+          } else if (act === 'lib-open') view.screen = 'toc'
+          else view.screen = view.screen === 'read' ? (view.fromSaved ? 'saved' : 'toc') : 'shelf'
           render()
           window.scrollTo(0, 0)
+          if (view.screen === 'saved' && act === 'lib-back') {
+            const prior = [...app.querySelectorAll('.saved-detail')].find(button => button.dataset.id === view.fromSaved)
+            prior?.scrollIntoView({ block: 'center' })
+            prior?.focus({ preventScroll: true })
+          }
           return
+        case 'lib-detail': stop(); savedDetail(id); return
+        case 'lib-more': view.limit += pageSize; break
+        case 'lib-source': {
+          closeModal()
+          const ctx = lines.get(state().library.saved[id])
+          if (ctx) open(ctx.text.id, ctx.i, id)
+          return
+        }
+        case 'lib-forget':
+          closeModal()
+          showModal(`<div class="lib-pop">
+            <h3>${th('lib.saved.remove')} · <span lang="fi">${esc(entry.fi)}</span></h3>
+            <p>${th('lib.saved.confirm')}</p>
+            <div class="actions"><button class="btn" data-modal="cancel">${th('common.cancel')}</button>
+            <button class="btn danger" data-modal="lib-forget-confirm" data-id="${esc(id)}">${th('lib.saved.remove')}</button></div>
+          </div>`)
+          return
+        case 'lib-forget-confirm':
+          closeModal()
+          FI.Store.forgetExpression(state(), id)
+          persist()
+          toast(t('lib.saved.removed'))
+          break
         case 'lib-resume': {
           const last = lines.get(state().library.position?.lineId)
           if (last) open(last.text.id, last.i)
@@ -689,7 +801,7 @@
       render()
     }
     return {
-      texts, chapterOf, paint, handle, stop, open, reviewEntry, startReview,
+      texts, chapterOf, paint, handle, stop, open, reviewEntry, startReview, searchSaved,
       restore() {
         if (view.screen === 'read' && !view.listen) reveal(view.current, true)
       },

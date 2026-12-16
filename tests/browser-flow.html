@@ -491,6 +491,77 @@
     ok('library: reading never writes practice progress',
       Object.keys(window.FI.Store.load().groups).length === 0)
 
+    // A saved expression stays accessible after its next review moves into the future.
+    libAction('saved')
+    ok('saved words: a new collection explains how to save words', Boolean($('.empty')) && !$('#lib-saved-q'))
+    libAction('back')
+    libAction('resume')
+    const hit = $('.lib-w')
+    const hitLine = hit.closest('.lib-line').dataset.i
+    hit.click()
+    const bookmark = $('[data-modal="lib-add"]')
+    const savedId = bookmark.dataset.id
+    const savedLine = bookmark.dataset.line
+    const modalAction = name => click(`[data-modal="lib-${name}"]`)
+    modalAction('add')
+    ok('saved words: a highlighted word stores its source and becomes due',
+      window.FI.Store.load().library.saved[savedId] === savedLine && window.FI.Store.dueReviewIds(window.FI.Store.load()).includes(savedId))
+    libAction('back')
+    libAction('back')
+    libAction('saved')
+    const searchSaved = q => {
+      const input = $('#lib-saved-q')
+      input.value = q
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      return input === $('#lib-saved-q')
+    }
+    const term = $('.saved-detail b').textContent
+    ok('saved words: search keeps the input and supports clearing', searchSaved('xyzzyx') && !$('.saved-detail') &&
+      searchSaved(term) && $$('.saved-detail').length === 1)
+    const firstGloss = lang => $(`.saved-detail .lib-vocab-${lang}`).textContent
+    const zhGloss = firstGloss('zh'), enGloss = firstGloss('en')
+    click('[data-act="lib-meaning-lang"][data-value="en"]')
+    ok('saved words: both meanings are searchable even with a single display language',
+      searchSaved(zhGloss) && !!$('.saved-detail') && !$('.saved-detail .lib-vocab-zh') &&
+      searchSaved(enGloss) && firstGloss('en') === enGloss)
+    click('[data-act="lib-meaning-lang"][data-value="both"]')
+    ok('saved words: the source title also finds a word', searchSaved('tervetuloa') && !!$('.saved-detail'))
+    libAction('detail')
+    ok('saved words: the original example and audio are accessible', !!$('.lib-context strong') &&
+      $('[data-modal="lib-example"]')?.dataset.id === savedLine)
+    modalAction('source')
+    ok('saved words: jump to the original line', currentLine() === hitLine)
+    libAction('back')
+    ok('saved words: going back preserves search and restores focus',
+      $('#lib-saved-q')?.value === 'tervetuloa' && document.activeElement?.dataset.id === savedId)
+    libAction('queue')
+    ok('saved words: the queue preselects only the library set',
+      $('.mistake-row.selected input')?.dataset.id === savedId && !$('#app [data-act="mistake-review"]').disabled)
+    click('[data-act="mistake-remove"]')
+    click('[data-act="mistakes-back"]')
+    ok('saved words: clearing a review does not delete a saved word', !!$('.saved-detail') && !$('[data-act="lib-queue"]'))
+    libAction('detail')
+    modalAction('add')
+    libAction('queue')
+    click('[data-act="mistake-review"]')
+    modalAction('reveal')
+    modalAction('known')
+    click('[data-act="mistakes-back"]')
+    const schedule = window.FI.Store.load().reviews[savedId]
+    ok('saved words: known terms remain available with their original context and next date',
+      schedule.intervalDays === 1 && schedule.lineId === savedLine && !$('.saved-detail .due') &&
+      $('.saved-detail small')?.textContent.includes('下次复习') && !$('[data-act="lib-queue"]'))
+    libAction('detail')
+    modalAction('forget')
+    click('[data-modal="cancel"]')
+    ok('saved words: removal can be cancelled', Boolean(window.FI.Store.load().reviews[savedId]))
+    libAction('detail')
+    modalAction('forget')
+    modalAction('forget-confirm')
+    ok('saved words: confirmed removal clears the schedule and collection entry',
+      !window.FI.Store.load().reviews[savedId] && !$('.saved-detail') && Boolean($('.empty')))
+    libAction('back')
+
     /* ── 我的: the old settings dialog, now a page ──────────── */
     tab('me')
     ok('me: settings are a page, not a modal', $('.modal') === null && Boolean($('#me-level')))
@@ -521,6 +592,23 @@
       Boolean($('[data-act="me-import"]')) && Boolean($('[data-act="me-clear"]')) && Boolean($('#import-file')))
     ok('me: project info is reachable', Boolean($('[data-act="me-github"]')))
 
+    ok('goals: default goal is one group and each level can be browsed',
+      $('#me-goal .on')?.dataset.value === '1' && $$('[data-act="progress-level"]').length === 6)
+    const b1Count = window.FI_DATA.groups.groups.filter(group => group.level === 'B1').length
+    click('[data-act="progress-level"][data-level="B1"]')
+    ok('progress: level counts include both word and sentence groups',
+      $('.leveltab.active span').textContent.includes(String(b1Count)))
+    ok('progress: the selected level opens without changing the learning path',
+      $('.leveltab.active')?.dataset.level === 'B1' && window.FI.Store.load().preferences.targetLevel === 'A1')
+    click('[data-act="go-today"]')
+    click('[data-act="go-goal"]')
+    click('#me-goal [data-value="3"]')
+    tab('today')
+    ok('goals: today reflects a three-group goal', $$('.goal-track i').length === 3 &&
+      !$('.goal-link .reached') && window.FI.Store.load().preferences.dailyGoal === 3)
+    click('[data-act="go-goal"]')
+    click('#me-goal [data-value="1"]')
+
     /* ── 我的: every control really changes the store ───────── */
     click('[data-act="me-toggle"][data-key="autoplay"]')
     ok('me: autoplay can be switched off', window.FI.Store.load().preferences.autoplay === false &&
@@ -545,6 +633,7 @@
     const plan = window.FI.Store.load()
     ok('start: sentence group is the daily target', $('.today-foot [data-act="start-group"]')?.dataset.id === 'B1-S-02' &&
       Boolean($('.today-sentences [lang="fi"]')))
+    ok('start: earlier practice has a distinct explanation', $('.review-reason')?.textContent.includes('起点前抽练'))
     ok('start: one earlier group enters review without claiming any stars or completed groups',
       window.FI.Store.reviewQueueIds(plan).length === 5 && window.FI.Study.totalStars(plan) === 0 && !Object.keys(plan.groups).length)
     tab('me')
@@ -1126,6 +1215,7 @@
     ok('complete: summary shown', headIs('本组完成'))
     ok('group completion: summarize stage totals without a second award',
       Boolean($('.celebrate.group .group-reward')) && !$('.celebrate-gain') && !$('.star-flight'))
+    ok('complete: goal progress is visible after the final stage', !!$('.stage .goal-meter.reached'))
     ok('complete: all six mode scores shown', $$('.complete-grid div').length >= 7)
     ok('complete: next group offered', $('[data-act="complete-next"]')?.textContent.includes('A1-W-02'))
     ok('complete: pause offered', $('[data-act="complete-pause"]') !== null)
@@ -1140,6 +1230,13 @@
     ok('home: review and next group are both available after completion',
       Boolean($('.today-actions [data-act="mistakes"]')) && Boolean($('.today-actions [data-act="start-group"]')))
 
+    ok('goals: finishing the daily goal promotes review and keeps the next group available',
+      !!$('.goal-link .reached') && !!$('.today-actions .primary[data-act="mistakes"]') &&
+      $('.review-reason')?.textContent.includes('错题'))
+    click('.today-actions [data-act="mistakes"]')
+    ok('goals: suggested review is ready to start', $$('.mistake-row.selected').length > 0 &&
+      !$('[data-act="mistake-review"]').disabled)
+    click('[data-act="mistakes-back"]')
     const st = window.FI.Store.load()
     ok('store: completed group persisted', st.groups['A1-W-01']?.status === 'completed')
     ok('store: mistake book has wrong words', Object.keys(st.mistakes).length >= 2)

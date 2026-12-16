@@ -94,7 +94,7 @@
       contentVersion: window.FI_DATA?.pack?.version ?? 'unknown',
       previousContentVersion: null,
       preferences: {
-        targetLevel: 'A1',
+        targetLevel: 'A1', dailyGoal: 1,
         enabledModes: ['choice', 'listen', 'findImage', 'match', 'cloze', 'dictation'],
         meaningLang: 'both',
         uiLang: 'zh',
@@ -117,7 +117,7 @@
       groups: {},
       // 文库 stores read dates and the optional last position independently
       // of practice groups. Reading vocabulary is scheduled in reviews.
-      library: { read: {} },
+      library: { read: {}, saved: {} },
       games: {},
       mistakes: {},
       reviews: {},
@@ -174,7 +174,7 @@
     const base = defaults()
     state = { ...base, ...state, preferences: { ...base.preferences, ...(state.preferences ?? {}) } }
     state.groups = state.groups ?? {}
-    state.library = { read: {}, ...(state.library ?? {}) }
+    state.library = { read: {}, ...state.library, saved: savedExpressions(state) }
     state.games = state.games ?? {}
     state.mistakes = state.mistakes ?? {}
     state.reviews = state.reviews ?? {}
@@ -282,10 +282,27 @@
     const sample = FI.Study.sampleIds(state, localDay(new Date(now)))
     return [...new Set([...Object.keys(state?.mistakes ?? {}), ...dueReviewIds(state, now), ...sample])]
   }
+  // Older saves kept expressions only in the schedule. Keep their original
+  // line even after the learner clears the queue or suspends a card.
+  function savedExpressions(data) {
+    const saved = { ...data.library?.saved }
+    for (const [id, review] of Object.entries(data.reviews ?? {})) {
+      if (id.startsWith('lib:')) saved[id] = saved[id] ?? review?.lineId ?? null
+    }
+    return saved
+  }
+  function forgetExpression(state, id) {
+    if (!Object.hasOwn(state.library.saved, id)) return
+    delete state.library.saved[id]
+    removeReviewItem(state, id)
+    event(state, 'reading_card_forgotten', { id })
+  }
   // A saved reading expression is due immediately. Keep it separate from
   // the dictionary lemma, which may have a different sense or schedule.
   function addReadingCard(state, id, lineId) {
-    if (state.reviews[id]) return false
+    if (!id.startsWith('lib:') || state.reviews[id]) return false
+    state.library.saved[id] = state.library.saved[id] ?? lineId ?? null
+    lineId = state.library.saved[id]
     const at = new Date().toISOString()
     state.reviews[id] = {
       repetitions: 0, intervalDays: 0, dueAt: at, lastReviewedAt: at,
@@ -457,9 +474,18 @@
   /** Groups finished on the current local day. The log rolls over by itself,
       so nothing has to be reset by a timer or by the learner. */
   function todayGroups(state, day = localDay()) {
-    const log = state.todayLog
+    const log = state?.todayLog
     if (!log || log.day !== day) return []
     return Array.isArray(log.groups) ? log.groups : []
+  }
+  // An overwrite must replace the previous learner's tally. Merge only
+  // distinct completions for the current local day, including older exports.
+  function importedToday(data, local) {
+    const day = localDay()
+    const ids = data.todayLog ? todayGroups(data, day) : Object.keys(data.groups)
+      .filter(id => localDay(new Date(data.groups[id].completedAt)) === day)
+    const valid = ids.filter(id => data.groups[id]?.status === 'completed')
+    return { day, groups: [...new Set([...todayGroups(local, day), ...valid])] }
   }
   function logToday(state, groupId, day = localDay()) {
     const groups = todayGroups(state, day)
@@ -498,6 +524,7 @@
   function portableData(state) {
     return {
       preferences: state.preferences,
+      todayLog: state.todayLog,
       onboarded: state.onboarded === true,
       starUnit: 'whole',
       groups: state.groups,
@@ -598,6 +625,16 @@
     if (data.library != null && (!isRecord(data.library) || (data.library.read != null && (!isRecord(data.library.read) || unsafeKey(data.library.read))))) {
       return fail('import.err.invalid', '阅读进度格式无效')
     }
+    const log = data.todayLog
+    if (log != null && (!isRecord(log) || (log.day != null && !/^\d{4}-\d{2}-\d{2}$/.test(log.day)) ||
+        !Array.isArray(log.groups) || log.groups.length > 10000 || log.groups.some(id => typeof id !== 'string'))) {
+      return fail('import.err.invalid', '每日学习记录格式无效')
+    }
+    const saved = data.library?.saved
+    if (saved != null && (!isRecord(saved) || Object.keys(saved).length > 10000 ||
+        Object.entries(saved).some(([id, line]) => !id.startsWith('lib:') || (line !== null && typeof line !== 'string')))) {
+      return fail('import.err.invalid', '文库生词记录格式无效')
+    }
     const position = data.library?.position
     if (position != null && (!isRecord(position) || typeof position.textId !== 'string' ||
         typeof position.lineId !== 'string' || !Number.isFinite(Date.parse(position.updatedAt)))) {
@@ -686,6 +723,8 @@
     for (const id of Object.keys(data.library?.read ?? {})) {
       if (!state.library.read[id]) state.library.read[id] = data.library.read[id]
     }
+    state.todayLog = importedToday(data, state)
+    state.library.saved = { ...savedExpressions(data), ...state.library.saved }
     const position = data.library?.position
     if (position && (!state.library.position || Date.parse(position.updatedAt) > Date.parse(state.library.position.updatedAt))) {
       state.library.position = { ...position }
@@ -703,7 +742,8 @@
   function overwrite(state, file) {
     const data = file.data
     state.groups = JSON.parse(JSON.stringify(wholeStarGroups(data)))
-    state.library = { ...(data.library ?? {}), read: { ...data.library?.read } }
+    state.todayLog = importedToday(data)
+    state.library = { ...(data.library ?? {}), read: { ...data.library?.read }, saved: savedExpressions(data) }
     state.games = JSON.parse(JSON.stringify(data.games ?? {}))
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))
     state.reviews = JSON.parse(JSON.stringify(data.reviews ?? {}))
@@ -713,7 +753,7 @@
     // Overwrite restores the saved starting point. A merge keeps the local one.
     delete state.startSample
     state.preferences = FI.sanitizePrefs
-      ? FI.sanitizePrefs({ ...state.preferences, targetGroupId: null, ...(data.preferences ?? {}) })
+      ? FI.sanitizePrefs({ ...state.preferences, targetGroupId: null, dailyGoal: 1, ...(data.preferences ?? {}) })
       : state.preferences
     if (data.onboarded === true) state.onboarded = true
     state.session = null
@@ -721,5 +761,5 @@
     return state
   }
 
-  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
+  FI.Store = { KEY, load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
 })()

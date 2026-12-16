@@ -1814,15 +1814,7 @@
   function openReviews(kind = 'all', suggest = false) {
     ui.mistakeKind = kind
     ui.mistakeLevel = 'all'
-    ui.mistakeSelected = []
-    if (suggest) {
-      const entries = mistakeEntries()
-      const sameKind = entries.filter(item => item.kind === entries[0]?.kind)
-      const batch = sameKind.slice(0, FI.GROUP_SIZE)
-      const earlier = sameKind.find(item => item.earlier)
-      if (earlier && !batch.includes(earlier)) batch[batch.length - 1] = earlier
-      ui.mistakeSelected = batch.map(item => item.id)
-    }
+    ui.mistakeSelected = suggest ? FI.Study.reviewBatch(visibleReviews())?.ids ?? [] : []
     ui.confirmMistakeClear = false
     ui.reviewReturn = ui.view === 'articles' ? 'articles' : 'today'
     ui.view = 'mistakes'
@@ -1851,12 +1843,7 @@
         audio: FI.itemAudio(item),
       })
     }
-    out.sort((a, b) =>
-      Number(!!a.earlier) - Number(!!b.earlier) ||
-      (Number(b.rec.count) || 0) - (Number(a.rec.count) || 0) ||
-      String(a.schedule?.dueAt ?? '').localeCompare(String(b.schedule?.dueAt ?? '')) ||
-      String(b.rec.lastWrongAt ?? '').localeCompare(String(a.rec.lastWrongAt ?? '')))
-    return out
+    return out.sort(FI.Study.compareReviews)
   }
 
   /* ── codex (图鉴) ───────────────────────────────────────────
@@ -2242,12 +2229,25 @@
   }
   const clipText = (str, n) => (str.length > n ? `${str.slice(0, n)}…` : str)
 
+  function goalMeter(n) {
+    const goal = pref().dailyGoal
+    const reached = n >= goal
+    return `<span class="goal-meter${reached ? ' reached' : ''}">
+      ${FI.icon(reached ? 'check' : 'target')}
+      <b>${th(reached ? 'goal.reached' : 'goal.progress', { n, goal })}</b>
+      <span class="goal-track" aria-hidden="true">${Array.from({ length: goal }, (_, i) =>
+        `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>
+    </span>`
+  }
   function renderToday() {
     const target = todayTarget()
     const doneToday = FI.Store.todayGroups(state)
     const streakInfo = FI.Streak.streakStats(state)
     const completed = completedGroupCount()
-    const mistakes = FI.Store.reviewQueueIds(state).length
+    const reviews = mistakeEntries()
+    const mistakes = reviews.length
+    const batch = state.session?.review ? null : FI.Study.reviewBatch(reviews)
+    const reached = doneToday.length >= pref().dailyGoal
     const words = learnedWordCount()
     const slot = FI.Study.greeting()
     const word = todayWord()
@@ -2268,6 +2268,7 @@
       const parked = currentGroup(state.session)
       const paused = parked?.id === g.id
       const recent = groupById.get(doneToday.at(-1))
+      const reviewFirst = batch && !parked && (reached || target.allDone)
       const cta = paused ? t('today.task.continue')
         : target.allDone ? t('today.task.relearn')
           : doneToday.length ? t('today.task.next') : t('today.task.start')
@@ -2287,13 +2288,16 @@
         ${target.allDone ? `<p class="tip">${th('today.allFinished')}</p>` : ''}
         <div class="today-foot">
           <div class="today-progress">
-            <b>${doneToday.length ? th('today.done', { n: doneToday.length }) : th('today.done.none')}</b>
-            <div class="streak-week">${streakDots(7)}</div>
+            <button class="goal-link" data-act="go-goal" title="${th('goal.edit')}">
+              ${goalMeter(doneToday.length)}${FI.icon('right')}
+              <span class="sr-only">${th('goal.edit')}</span>
+            </button>
+            ${batch ? `<small class="review-reason">${th(`review.focus.${batch.reason}`)} · ${esc(kindName(batch.kind))}</small>` : ''}
           </div>
           <div class="today-actions">
-            ${!state.session?.review && (mistakes || recent)
-              ? `<button class="btn lg" data-act="${mistakes ? 'mistakes' : 'recap'}" data-id="${esc(recent?.id)}">${FI.icon('refresh')}<span>${mistakes ? th('today.reviewDue', { n: mistakes }) : th('today.recap')}</span></button>` : ''}
-            <button class="btn primary lg" data-act="${act}" ${paused ? '' : `data-id="${esc(g.id)}"`}>${FI.icon('play')}<span>${esc(cta)}</span></button>
+            ${!state.session?.review && (batch || recent)
+              ? `<button class="btn lg${reviewFirst ? ' primary' : ''}" data-act="${batch ? 'mistakes' : 'recap'}" ${batch ? '' : `data-id="${esc(recent.id)}"`}>${FI.icon('refresh')}<span>${batch ? th('today.reviewDue', { n: batch.ids.length }) : th('today.recap')}</span></button>` : ''}
+            <button class="btn lg${reviewFirst ? '' : ' primary'}" data-act="${act}" ${paused ? '' : `data-id="${esc(g.id)}"`}>${FI.icon('play')}<span>${esc(cta)}</span></button>
           </div>
         </div>
         ${parked && !paused ? `<button class="btn sm parked-link" data-act="resume">${th('today.resumeOther', { group: state.session.review ? groupTitle(parked) : parked.id })}</button>` : ''}
@@ -2343,8 +2347,8 @@
       <div class="stats">
         <div class="stat"><span>${th('today.stat.groups')}</span><b>${completed}<small> / ${groupIndex.groups.length}</small></b></div>
         <div class="stat"><span>${th('today.stat.words')}</span><b>${words}<small> / ${pack.words.length}</small></b></div>
-        <button class="stat stat-btn" data-act="streak" title="${th('streak.stat.title', streakInfo)}"><span>${th('today.stat.days')}</span><b>${streakInfo.total}<small>${th('streak.stat.unit')}</small></b></button>
-        <button class="stat stat-btn" data-act="mistakes" title="${th('mistake.entry.title')}"><span>${th('today.stat.mistakes')}</span><b>${mistakes}<small>${th('home.stat.unit')}</small></b></button>
+        <button class="stat stat-btn" data-act="streak" title="${th('streak.stat.title', streakInfo)}"><span>${th('today.stat.days')}</span><b>${streakInfo.total}<small>${th(streakInfo.total === 1 ? 'streak.stat.one' : 'streak.stat.unit')}</small></b></button>
+        <button class="stat stat-btn" data-act="mistakes" title="${th('mistake.entry.title')}"><span>${th('today.stat.mistakes')}</span><b>${mistakes}<small>${th(mistakes === 1 ? 'home.stat.one' : 'home.stat.unit')}</small></b></button>
       </div>
 
       ${wordCard}
@@ -2379,7 +2383,7 @@
       .map((x) => x.g)
     const levelTabs = FI.CEFR.map((l) => {
       const info = groupIndex.levels.find((x) => x.level === l)
-      return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups })}</span></button>`
+      return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups + info.sentenceGroups })}</span></button>`
     }).join('')
     const earlier = groupIndex.groups.filter(g => g.level === ui.level && FI.Study.assumed(state, g)).length
     const visibleWords = ordered(wordGroups).slice(0, ui.groupCatalogLimit)
@@ -2414,9 +2418,9 @@
   const LIB = window.FI_LIBRARY ?? null
   const reader = FI.createReader({
     book: LIB, app, words: maps.words, state: () => state, render, persist, setPref,
-    t, th, esc, showModal, closeModal, play, toast, announce, readingMilestone,
+    t, th, esc, foldSearch, showModal, closeModal, play, toast, announce, readingMilestone,
     openCard: id => openCodexDetail(id, pack.words),
-    openQueue: () => openReviews('library'),
+    openQueue: () => openReviews('library', true),
     stopSound() {
       playToken++
       stopClip()
@@ -2426,6 +2430,15 @@
   })
 
   /* ── 我的 tab ─────────────────────────────────────────────── */
+  function progressByLevel() {
+    return `<div class="progress-levels">${FI.Study.levelProgress(state).filter(row => row.total).map(({ level, done, total }) =>
+      `<button data-act="progress-level" data-level="${level}" aria-label="${th('me.progress.open', { level, done, total })}">
+        <b>${level}</b>
+        <span class="level-track"><i style="width:${100 * done / total}%"></i></span>
+        <span>${done} / ${total}</span>${FI.icon('right')}
+      </button>`).join('')}</div>`
+  }
+
   function renderMe() {
     const p = pref()
     const streakInfo = FI.Streak.streakStats(state)
@@ -2472,8 +2485,18 @@
               <div><span>${th('me.status.words')}</span><b>${words}<small> / ${pack.words.length}</small></b></div>
               <div><span>${th('me.status.mistakes')}</span><b>${mistakes}</b></div>
             </div>
-            <div class="me-streak"><div class="streak-week">${streakDots(14)}</div><span class="tip">${th('today.done', { n: doneToday.length })}</span></div>`
+            <div class="me-streak"><div class="streak-week">${streakDots(14)}</div><span class="tip">${th(doneToday.length === 1 ? 'today.done.one' : 'today.done', { n: doneToday.length })}</span></div>`
           : `<p class="tip">${th('me.status.empty')}</p>`}
+        <div class="card-title tight"><h3>${th('me.progress.title')}</h3></div>
+        ${progressByLevel()}
+      </section>
+
+      <section class="card" id="me-goal">
+        <div class="card-title">${FI.icon('calendar')}<h3>${th('goal.title')}</h3></div>
+        <div class="seg goal-options" role="group" aria-label="${th('goal.title')}">
+          ${seg('dailyGoal', FI.DAILY_GOALS, Object.fromEntries(FI.DAILY_GOALS.map(n => [n, t(n === 1 ? 'goal.one' : 'goal.many', { n })])))}
+        </div>
+        <p class="tip">${th('goal.hint')}</p>
       </section>
 
       <section class="card" id="me-level">
@@ -3048,6 +3071,7 @@
       ${stageHead(session.recap ? th('start.recapTitle') : session.review ? th('mistake.review.title') : th('complete.title'), null, `<span class="pill teal">${th(session.review && !session.recap ? 'mistake.review.pill' : 'complete.pill')}</span>`)}
       <div class="complete-grid">${grid || `<div><span>${th('complete.grid.group')}</span><b>${th('complete.grid.done')}</b></div>`}<div><span>${th('complete.grid.retries')}</span><b>${session.retryCount}</b></div></div>
       ${groupReward()}
+      ${session.review ? '' : goalMeter(FI.Store.todayGroups(state).length)}
       <p class="tip">${session.recap ? th('start.reviewDone') : session.review
         ? th('mistake.resultTip', { n: session.resolvedCount ?? 0 })
         : th('complete.tip', { id: g.id, title: groupTitle(g) })}</p>
@@ -3315,9 +3339,7 @@
         break
       }
       case 'mistake-pick-five': {
-        const available = visibleReviews()
-        const kind = ui.mistakeKind === 'all' ? available[0]?.kind : ui.mistakeKind
-        ui.mistakeSelected = available.filter((x) => !kind || x.kind === kind).slice(0, FI.GROUP_SIZE).map((x) => x.id)
+        ui.mistakeSelected = FI.Study.reviewBatch(visibleReviews())?.ids ?? []
         render()
         break
       }
@@ -3343,11 +3365,27 @@
       case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null, el); break
       case 'home': navigate('today'); break
       case 'settings': navigate('me'); break
+      case 'progress-level':
+        ui.level = el.dataset.level
+        ui.groupsUnfinishedOnly = false
+        ui.groupCatalogLimit = 20
+        ui.view = 'groups'
+        stopTimers()
+        render()
+        window.scrollTo(0, 0)
+        break
       case 'go-groups': ui.view = 'groups'; stopTimers(); render(); break
       case 'go-today': ui.view = 'today'; stopTimers(); render(); break
       case 'open-word': openCodexDetail(el.dataset.id, pack.words); break
       case 'open-text': ui.view = 'articles'; stopTimers(); reader.open(el.dataset.id); break
-      case 'go-level': navigate('me'); requestAnimationFrame(() => document.getElementById('me-level')?.scrollIntoView({ block: 'center' })); break
+      case 'go-level':
+      case 'go-goal': {
+        navigate('me')
+        const section = document.getElementById(act === 'go-goal' ? 'me-goal' : 'me-level')
+        section?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+        section?.scrollIntoView({ block: 'center' })
+        break
+      }
       case 'game-level':
         if (FI.CEFR.includes(el.dataset.level)) ui.gameLevel = el.dataset.level
         render()
@@ -3409,7 +3447,7 @@
       case 'share-card': openSharePreview(); break
       /* ── 我的 tab ── */
       case 'me-pref': {
-        setPref(el.dataset.key, el.dataset.value)
+        setPref(el.dataset.key, el.dataset.key === 'dailyGoal' ? Number(el.dataset.value) : el.dataset.value)
         if (el.dataset.key === 'theme') toast(t('toast.theme', { name: themeName(el.dataset.value) }))
         if (el.dataset.key === 'uiLang') toast(t('toast.uiLang', { name: uiName() }))
         sfx('tap'); render()
@@ -3490,8 +3528,12 @@
       if (out) out.textContent = `${n}%`
       return
     }
-    // Codex search: refresh the grid only, never the input the learner is
+    // Search: refresh the results only, never the input the learner is
     // typing into (a re-render mid-composition breaks phone IMEs).
+    if (e.target?.id === 'lib-saved-q') {
+      reader.searchSaved(e.target.value)
+      return
+    }
     if (e.target?.id === 'codex-q') {
       ui.codex.q = e.target.value
       resetCodexPaging()

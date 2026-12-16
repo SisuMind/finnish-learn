@@ -69,6 +69,33 @@
     return source.itemIds.filter(id => sample.ids.includes(id) && !state.mistakes[id] && !state.reviews[id])
   }
 
+  // Earlier samples fill spare slots, but never displace a mistake or a due card.
+  function reviewReason(item) {
+    if (item.earlier) return 'sample'
+    if (item.rec.count > 0 || item.schedule?.relearning || !item.schedule) return 'weak'
+    return Number(item.schedule.intervalDays) === 0 ? 'new' : 'due'
+  }
+  const priority = { weak: 0, due: 1, new: 2, sample: 3 }
+  function compareReviews(a, b) {
+    return priority[reviewReason(a)] - priority[reviewReason(b)] ||
+      (Number(b.rec.count) || 0) - (Number(a.rec.count) || 0) ||
+      (Date.parse(a.schedule?.dueAt) || 0) - (Date.parse(b.schedule?.dueAt) || 0) ||
+      (Date.parse(b.rec.lastWrongAt) || 0) - (Date.parse(a.rec.lastWrongAt) || 0)
+  }
+  function reviewBatch(sorted) {
+    const first = sorted[0]
+    if (!first) return null
+    const ids = sorted.filter(item => item.kind === first.kind).slice(0, FI.GROUP_SIZE).map(item => item.id)
+    return { ids, kind: first.kind, reason: reviewReason(first) }
+  }
+  function levelProgress(state) {
+    return FI.CEFR.map(level => {
+      const list = groups.filter(g => g.level === level)
+      const done = list.filter(g => state.groups[g.id]?.status === 'completed').length
+      return { level, done, total: list.length }
+    })
+  }
+
   // Reserve the third star for a clean round, including a corrected one.
   function starsFor(correct, total) {
     if (!total || !correct) return 0
@@ -116,5 +143,5 @@
     }
     return merged
   }
-  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, starsFor, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, starsFor, reward, totalStars, groupStars, mergeStars }
 })()

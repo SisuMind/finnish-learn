@@ -227,6 +227,52 @@ ok('moving back restores unfinished groups and preserves real reviews',
 FI.Store.overwrite(plan, planBackup.file)
 ok('restoring the backup also restores the chosen starting group', FI.Study.next(plan).id === 'A2-S-02')
 
+console.log('Daily goals and review suggestions')
+ok('daily goal defaults to one and rejects out-of-range and malformed imports',
+  [undefined, 0, 4, '2', {}, []].every(dailyGoal => FI.sanitizePrefs({ dailyGoal }).dailyGoal === 1))
+ok('level progress ignores inferred mastery', FI.Study.levelProgress(plan).every(row => row.done === 0))
+const goals = FI.Store.load()
+goals.preferences.dailyGoal = 3
+for (const groupId of ['A1-W-01', 'A1-W-01', 'A1-S-01']) FI.Store.recordComplete(goals, { groupId })
+FI.Store.recordComplete(goals, { groupId: 'MISTAKE-REVIEW', review: true })
+ok('replays and review batches do not inflate daily goals', FI.Store.todayGroups(goals).length === 2 &&
+  FI.Store.todayGroups(goals, FI.Streak.dayBefore(FI.Streak.localDay())).length === 0)
+const byLevel = FI.Study.levelProgress(goals)
+ok('progress counts completed word and sentence groups against the entire catalogue',
+  byLevel[0].done === 2 && byLevel.reduce((n, row) => n + row.total, 0) === groups.groups.length)
+const exportedGoals = await FI.Store.buildExport(goals)
+const deviceGoals = FI.Store.load()
+FI.Store.recordComplete(deviceGoals, { groupId: 'A2-W-01' })
+FI.Store.merge(deviceGoals, exportedGoals.file)
+FI.Store.merge(deviceGoals, exportedGoals.file)
+ok('merge keeps the local goal and combines today’s completions once',
+  deviceGoals.preferences.dailyGoal === 1 && FI.Store.todayGroups(deviceGoals).length === 3)
+FI.Store.overwrite(deviceGoals, exportedGoals.file)
+ok('overwrite restores the exported goal and its own daily tally',
+  deviceGoals.preferences.dailyGoal === 3 && FI.Store.todayGroups(deviceGoals).length === 2)
+const oldGoals = JSON.parse(exportedGoals.text)
+delete oldGoals.data.todayLog
+delete oldGoals.data.preferences.dailyGoal
+FI.Store.overwrite(deviceGoals, oldGoals)
+ok('old backups use actual completion dates and the default goal',
+  deviceGoals.preferences.dailyGoal === 1 && FI.Store.todayGroups(deviceGoals).length === 2)
+const queued = (id, kind, schedule, count = 0, earlier = false) => ({ id, kind, rec: { count }, schedule, earlier })
+const dueWord = n => queued(n, 'word', { intervalDays: 1, dueAt: `2026-01-0${n}T00:00:00Z` })
+const earlierWord = queued('sample', 'word', null, 0, true)
+const newCard = queued('new', 'library', { intervalDays: 0 })
+const againCard = queued('again', 'library', { intervalDays: 0, relearning: true })
+const suggestions = rows => FI.Study.reviewBatch(rows.sort(FI.Study.compareReviews))
+ok('empty queues have no recommended set', suggestions([]) === null)
+ok('relearning beats due items and new library cards, without mixing types',
+  suggestions([newCard, dueWord(1), againCard]).ids.join() === 'again,new')
+ok('due items are oldest first and samples cannot displace them or mistakes',
+  suggestions([earlierWord, dueWord(3), queued('error', 'word', null, 2), dueWord(4), newCard,
+    queued('hard', 'word', null, 4), dueWord(1), dueWord(2)]).ids.join() === 'hard,error,1,2,3')
+ok('earlier practice fills spare slots and the explanation matches the top priority',
+  suggestions([newCard, earlierWord, dueWord(1)]).ids.join() === '1,sample' &&
+  suggestions([newCard, dueWord(1)]).reason === 'due' && suggestions([earlierWord]).reason === 'sample' &&
+  suggestions([newCard]).reason === 'new' && suggestions([againCard]).reason === 'weak')
+
 console.log('Stage star credit')
 const starState = FI.Store.load()
 const run = { groupId: 'A1-W-01', round: {}, attempt: 1 }
@@ -867,6 +913,26 @@ mergedReading.mistakes.talo = { count: 1 }
 FI.Store.clearMistakes(mergedReading, new Set([readingId]))
 ok('clearing only the library filter preserves other mistakes',
   !mergedReading.reviews[readingId] && mergedReading.mistakes.talo.count === 1)
+
+ok('clearing scheduled reviews preserves saved words and their original context',
+  mergedReading.library.saved[readingId] === lineId)
+const noSchedule = await FI.Store.buildExport(mergedReading)
+const restored = FI.Store.overwrite(FI.Store.load(), noSchedule.file)
+ok('saved words without schedules survive backups and can be scheduled again',
+  !restored.reviews[readingId] && FI.Store.addReadingCard(restored, readingId, 'different') &&
+  restored.reviews[readingId].lineId === lineId)
+FI.Store.forgetExpression(restored, readingId)
+ok('forgetting a saved word removes only that word and its schedule',
+  !Object.hasOwn(restored.library.saved, readingId) && !restored.reviews[readingId] && restored.mistakes.talo.count === 1)
+const oldReading = JSON.parse(readingExport.text)
+delete oldReading.data.library.saved
+FI.Store.merge(restored, oldReading)
+ok('pre-collection backups recover saved words from the old review schedule',
+  restored.library.saved[readingId] === lineId && restored.reviews[readingId].relearning)
+oldReading.data.library.saved = { [readingId]: { invalid: 1 } }
+ok('malformed saved examples are rejected', !FI.Store.parseImport(JSON.stringify(oldReading)).ok)
+oldReading.data.library.saved = { talo: 'ordinary-word' }
+ok('a dictionary item cannot be imported as a saved library word', !FI.Store.parseImport(JSON.stringify(oldReading)).ok)
 
 // An old saved content version is adopted on load; every learner record stays.
 const oldPackState = FI.Store.load()

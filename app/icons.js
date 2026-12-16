@@ -11,6 +11,7 @@
     articles: '<path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6Zm0 0v14"/>',
     games: '<path d="M8 5.2q4 1.1 8 0c3.1-.6 4.4 1.3 5 4.8l1 6.1c.5 3.4-2.2 4.1-4 2.4L15.3 16H8.7L6 18.5c-1.8 1.7-4.5 1-4-2.4L3 10c.6-3.5 1.9-5.4 5-4.8Z"/><path d="M6 10.8h4M8 8.8v4M15.3 11.9h.1M18 9.5h.1" stroke-width="2.1"/>',
     me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    bookmark: '<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4Z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     musicOff: '<path d="M9 18v-5M9 5l12-2v13M3 3l18 18"/><circle cx="6" cy="18" r="3"/><path d="M21 16a3 3 0 0 0-3.6-2.94M15 16.3a3 3 0 0 0 2.7 2.7"/>',

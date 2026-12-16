@@ -46,20 +46,18 @@
         <h2>${th('mistake.title')}</h2>
         <button class="btn sm" data-act="mistakes-back">${FI.icon('arrowLeft')}<span>${th(fromLibrary ? 'articles.title' : 'mistake.back')}</span></button>
       </div>
-      <div class="hero"><p>${th('mistake.desc', { size: groupSize })}</p></div>
+      <details class="review-help"><summary>${th('mistake.how')}</summary><p>${th('mistake.desc', { size: groupSize })}</p></details>
       <div class="mistake-tabs">${kindTabs}</div>
       ${levels.length ? `<div class="mistake-tabs">${levelTabs}</div>` : ''}
-      ${all.length ? (filtered.length
-        ? `<div class="mistake-list">${rows}</div>`
-        : `<div class="empty">${th('mistake.emptyFilter')}</div>`)
-        : `<div class="empty">${th('mistake.empty')}</div>`}
-      <div class="mistake-tools">
-        <button class="btn sm" data-act="mistake-pick-five" ${filtered.length ? '' : 'disabled'}>${th('mistake.pickFive')}</button>
-        <button class="btn primary" data-act="mistake-review" ${selected.length && !tooMany && !mixedKinds ? '' : 'disabled'}>${th('mistake.review', { n: selected.length })}</button>
-        ${tooMany ? `<span class="tip">${th('mistake.tooMany', { n: groupSize })}</span>` : ''}
-        ${mixedKinds ? `<span class="tip">${th('mistake.sameKind')}</span>` : ''}
-        <button class="btn sm danger" data-act="mistake-clear" ${filtered.length ? '' : 'disabled'}>${th(confirmClear ? 'mistake.clearConfirm' : 'mistake.clear')}</button>
+      ${filtered.length ? `<div class="mistake-tools">
+        <button class="btn sm" data-act="mistake-pick-five">${FI.icon('sparkles')}${th('mistake.pickFive')}</button>
+        <button class="btn primary" data-act="mistake-review" ${selected.length && !tooMany && !mixedKinds ? '' : 'disabled'}>${th(selected.length === 1 ? 'mistake.review.one' : 'mistake.review', { n: selected.length })}</button>
+        ${tooMany ? `<span class="tip" role="status">${th('mistake.tooMany', { n: groupSize })}</span>` : ''}
+        ${mixedKinds ? `<span class="tip" role="status">${th('mistake.sameKind')}</span>` : ''}
       </div>
+      <div class="mistake-list">${rows}</div>
+      <button class="btn sm danger" data-act="mistake-clear">${th(confirmClear ? 'mistake.clearConfirm' : 'mistake.clear')}</button>`
+        : `<div class="empty">${th(all.length ? 'mistake.emptyFilter' : 'mistake.empty')}</div>`}
     </div>`
   }
 
