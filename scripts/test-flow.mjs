@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js', 'app/progress.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js', 'app/progress.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -1285,6 +1285,110 @@ ok('content migration notice is shown only once',
   migrationNotice?.from === 'fi-core-2026.11-demo' &&
   migrationNotice?.to === pack.version &&
   FI.Store.takeContentMigration() === null)
+
+// The two review methods measure different skills and cannot share a sample.
+{
+  const state = FI.Store.reset()
+  const ids = ['kauppa', 'kirja', 'talo']
+  const startedAt = new Date().toISOString()
+  const dueAt = new Date(Date.now() - 60000).toISOString()
+  const session = { itemIds: ids, groupId: FI.Store.REVIEW_ID, phase: 'choice', review: true,
+    startedAt, quick: { first: [], index: 0, retry: false } }
+  for (const id of ids) state.reviews[id] = { intervalDays: 1, repetitions: 0, dueAt, lastReviewedAt: dueAt }
+  state.reviews.kauppa.lastMethod = 'full'
+  const submit = answer => FI.Store.recordQuickAnswer(state, session, answer)
+  submit({ correct: true })
+  submit({ correct: true })
+  ok('quick: duplicate answer cannot schedule a second interval', state.reviews.kauppa.intervalDays === 3 &&
+    session.quick.first.length === 1 && state.unaided[1].kauppa[1] === true)
+  ok('quick: next due observation retains its prior method and updates the next one',
+    session.quick.first[0].after === 'full' && state.reviews.kauppa.lastMethod === 'quick')
+  session.quick.index++
+  submit({ correct: false, hintUsed: true })
+  ok('quick: help counts as a miss before relearning', state.reviews.kirja.relearning &&
+    !state.unaided[1].kirja[1] && state.mistakes.kirja.count === 1)
+  session.quick.retry = true
+  submit({ correct: true })
+  submit({ correct: true })
+  ok('quick: one correction resets the schedule without changing first recall',
+    state.reviews.kirja.intervalDays === 1 && !state.mistakes.kirja && session.quick.first[1].corrected &&
+    !session.quick.first[1].correct && !state.unaided[1].kirja[1])
+  session.quick.index++
+  session.quick.retry = false
+  session.phase = 'dictation'
+  submit({ correct: false })
+  const curve = FI.Progress.memory(state)
+  ok('quick: independent curve counts only first responses from due cards',
+    curve.unaided[0].total === 3 && curve.unaided[0].rate === 33 && !curve.points[0].total)
+  ok('quick: reviews do not add daily groups, group scores or stars',
+    !FI.Study.totalStars(state) && !FI.Store.todayGroups(state).length && !Object.keys(state.groups).length)
+  ok('quick: select practice mode based on actual missed skill',
+    FI.Study.recallMode(state, 'talo', 'word') === 'dictation' &&
+    FI.Study.recallMode(state, 'talo', 'sentence') === 'cloze' &&
+    FI.Study.recallMode(state, 'kauppa', 'word') === 'choice')
+  const card = { id: 'talo', rec: state.mistakes.talo, kind: 'word' }
+  ok('week: recommendation is tied to a real recent error',
+    FI.Study.weekDrill(state, [card])?.mode === 'dictation' &&
+    !FI.Study.weekDrill(state, [{ ...card, rec: { count: 1, lastWrongAt: '2025-02-01' } }]) &&
+    !FI.Study.weekDrill(state, [{ ...card, kind: 'library' }]))
+  state.eventLog.push({ type: 'listen_round', payload: { wrongIds: ['kirja'] }, createdAt: startedAt })
+  ok('quick: old records use last recorded skill', FI.Study.recallMode(state, 'kirja', 'word') === 'listen')
+  const seed = { total: 5, correct: 5, wrongIds: [], percent: 100 }
+  FI.Store.recordGame(state, 'memory', 'pic', seed)
+  FI.Store.recordGame(state, 'memory', 'pic', { ...seed, level: 'A1', correct: 2, percent: 40 })
+  const rec = FI.Store.recordGame(state, 'memory', 'pic', { ...seed, level: 'A2', correct: 4, percent: 80 })
+  ok('game: retain old best but do not assign an unknown level', rec.best === 100 &&
+    rec.plays === 3 && rec.levels.A1.best === 40 && rec.levels.A2.best === 80 && rec.levels.A2.plays === 1)
+  const lesson = { groupId: 'A1-W-01', itemIds: ids, results: {
+    choice: { correct: 5, total: 5, percent: 100 }, dictation: { correct: 1, total: 5, percent: 20 },
+  } }
+  FI.Store.recordComplete(state, lesson)
+  const record = state.groups[lesson.groupId]
+  ok('group: single-stage best is distinct from whole-group first accuracy',
+    record.bestScore === 100 && record.lastAccuracy === 60)
+  state.scenes.cafe = 'done'
+  const exported = await FI.Store.buildExport(state)
+  const file = exported.file
+  ok('backup: new fields pass import validation', FI.Store.parseImport(exported.text).ok)
+  const copy = FI.Store.reset()
+  FI.Store.merge(copy, file)
+  ok('backup: retain both metrics, per-level games and scenarios', copy.unaided[1]?.kirja[1] === false &&
+    copy.scenes.cafe === 'done' && copy.games['memory:pic'].levels.A1.best === 40 &&
+    copy.groups[lesson.groupId].lastAccuracy === 60)
+  const old = JSON.parse(exported.text)
+  delete old.data.unaided
+  delete old.data.scenes
+  delete old.data.groups['A1-W-01'].lastAccuracy
+  delete old.data.groups['A1-W-01'].lastScoreAt
+  delete old.data.games['memory:pic'].levels
+  const legacy = FI.Store.overwrite(FI.Store.reset(), old)
+  FI.Store.save(legacy)
+  const migrated = FI.Store.load()
+  ok('legacy: recover previous group accuracy without inventing game levels or recall history',
+    migrated.groups['A1-W-01'].lastAccuracy === 60 && !migrated.games['memory:pic'].levels &&
+    !Object.keys(migrated.unaided).length && !Object.keys(migrated.scenes).length)
+  file.data.unaided[1].kirja[1] = 'false'
+  ok('backup: reject non-boolean recall results', !FI.Store.parseImport(JSON.stringify(file)).ok)
+}
+
+{
+  const targets = pack.sentences.map(item => FI.sentenceTarget(item))
+  ok('curriculum: each objective names a unique token and retains punctuation',
+    targets.every((target,i) => target?.zh && target.en && target.fiLine.replace('______', target.answer) === pack.sentences[i].fiText))
+  ok('curriculum: reject duplicate and missing targets', !FI.sentenceTarget({ id: 'a1-s01', fiText: 'talossa talossa' }) &&
+    !FI.sentenceTarget({ id: 'a1-s01', fiText: 'talossani' }))
+  ok('curriculum: optional scenes have valid A1 prerequisites, clips and choices', FI.scenes.length === 3 &&
+    FI.scenes.every(scene => scene.groups.every(id => g(id)?.level === 'A1') &&
+      FI.itemAudio(pack.sentences.find(q => q.id === scene.sentence)) &&
+      ['en','zh'].every(lang => FI.tr(lang, 'scene.' + scene.id + '.choices').split('\uff0f').length === 3)))
+  const state = FI.Store.reset()
+  FI.Study.setStart(state, 'A2', 'A2-W-01')
+  ok('scenes: assumed mastery does not qualify', !FI.nextScene(state))
+  for (const id of FI.scenes[0].groups) state.groups[id] = { status: 'completed' }
+  ok('scenes: two completed groups qualify', FI.nextScene(state)?.id === 'cafe')
+  state.scenes.cafe = 'skip'
+  ok('scenes: skip is respected', !FI.nextScene(state))
+}
 
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exitCode = 1

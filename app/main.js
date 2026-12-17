@@ -71,6 +71,7 @@
   saveAlert.hidden = true
   app.before(saveAlert)
   let session = null
+  let reviewedSince = null
   // Review games live in their own layer: they never replace the paused
   // practice session and never reorder the fixed seven-stage pipeline.
   let gameSession = null
@@ -512,7 +513,19 @@
     if ((event.key === FI.Store.KEY || event.key === null) && FI.Store.stale(state)) showSaveIssue()
   })
 
+  function updateReviewClock() {
+    const now = performance.now()
+    if (session?.review && !session.recap && session.phase !== 'complete') {
+      if (reviewedSince != null) session.activeMs = Math.round((session.activeMs ?? 0) + now - reviewedSince)
+      reviewedSince = !document.hidden && ui.view === 'learn' && !state.paused ? now : null
+    } else reviewedSince = null
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (session?.review && session.phase !== 'complete') persist()
+  })
+
   function persist() {
+    updateReviewClock()
     // Active sessions are held by reference. Completing a group releases it
     // before the summary is shown, so that screen cannot resurrect it.
     const saved = FI.Store.save(state)
@@ -883,6 +896,13 @@
       r.pairs = FI.buildMatchPairs(g, pack, order, seed, pref().meaningLang)
     } else if (LETTER_MODES.includes(mode)) {
       r.questions = FI.buildLetterQuestions(g, pack, order, mode, pref().meaningLang)
+      // Do not pre-fill letters on an unaided sentence attempt. Corrections
+      // and normal lessons keep the usual scaffolded cloze keyboard.
+      if (session.quick && !session.quick.retry && mode === 'cloze') {
+        const q = r.questions[0]
+        q.reveal = q.letters.map(ch => !FI.isFinnishLetter(ch))
+        q.keyboard = FI.buildLetterPool(q.letters, q.reveal, seed)
+      }
       r.slots = initSlots(r.questions[0])
     }
     return r
@@ -907,6 +927,7 @@
   }
 
   function beginSession(g, opts = {}, review = false) {
+    reviewedSince = null
     stopTimers()
     ui.transition = false
     toastEl.classList.remove('show')
@@ -936,11 +957,27 @@
       corrections: {},
       lastResult: null,
       lastWrongIds: [],
-      startedAt: new Date().toISOString(),
+      startedAt: opts.switchFrom?.startedAt ?? new Date().toISOString(),
       _spoken: null,
       _flipSpoken: null,
     }
-    session.round = makeRound('memorize', session.scopeIds, false)
+    if (opts.quick) {
+      session.quick = { index: 0, first: [], retry: false,
+        modes: session.itemIds.map(id => FI.Study.recallMode(state, id, g.kind)) }
+      setupQuickQuestion()
+    } else session.round = makeRound('memorize', session.scopeIds, false)
+    // Switching before the first answer is still one batch. Attribute the
+    // original start to the selected method instead of recording a dropout.
+    const startEvent = opts.switchFrom && state.eventLog.findLast(e =>
+      e.type === 'review_started' && e.payload?.startedAt === session.startedAt)
+    if (startEvent) startEvent.payload.method = 'full'
+    else if (review && !opts.recap) FI.Store.event(state, 'review_started', {
+      method: opts.quick ? 'quick' : 'full', total: g.itemIds.length, startedAt: session.startedAt,
+      ids: session.itemIds, due: session.itemIds.filter(id => {
+        const review = state.reviews[id]
+        return review?.intervalDays > 0 && !review.relearning && Date.parse(review.dueAt) <= Date.parse(session.startedAt)
+      }),
+    })
     FI.Store.activate(state, session)
     ui.view = 'learn'
     persist()
@@ -954,7 +991,7 @@
     beginSession(g, opts, false)
   }
 
-  function startReview(ids, recap = false) {
+  function startReview(ids, options = {}) {
     const itemIds = ids.slice(0, FI.GROUP_SIZE)
     if (!itemIds.length) return
     if (itemIds.every(id => reader.reviewEntry(id))) {
@@ -973,7 +1010,62 @@
       itemIds,
       size: itemIds.length,
     }
-    beginSession(g, { scopeIds: itemIds, recap }, true)
+    beginSession(g, { scopeIds: itemIds, ...options }, true)
+  }
+
+  // A quick batch has one first attempt per item and at most one correction.
+  // Only the current question is built, preserving the existing input controls.
+  function setupQuickQuestion() {
+    const quick = session.quick
+    const id = session.itemIds[quick.index]
+    session.phase = quick.modes[quick.index]
+    session._spoken = null
+    session.attempt = 2 * quick.index + (quick.retry ? 2 : 1)
+    session.round = makeRound(session.phase, [id], quick.retry)
+    if (!session.round.questions.length) {
+      session.phase = 'cloze'
+      session.round = makeRound('cloze', [id], quick.retry)
+    }
+  }
+
+  function answerQuick(answer) {
+    const r = session.round
+    if (r.feedback) return
+    stopTimers()
+    const correct = answer.correct && !answer.near && !answer.hintUsed
+    r.feedback = { ...answer, correct }
+    FI.Store.recordQuickAnswer(state, session, answer)
+    announce(correct ? 'answer.correct' : 'answer.incorrect', { answer: FI.itemLabel(source(session.kind).get(answer.itemId), session.kind) })
+    sfx(correct ? 'correct' : answer.hintUsed ? 'tap' : 'wrong')
+    persist()
+    render()
+    if (correct) later(advanceQuick, r.questions[0].target && !FAST ? 4500 : DELAY.feedback)
+    else window.scrollTo(0, 0)
+  }
+
+  function advanceQuick(retry = false) {
+    if (!session?.quick || !session.round?.feedback) return
+    stopTimers()
+    const q = session.quick
+    if (retry && !q.retry && !session.round.feedback.correct) q.retry = true
+    else { q.index++; q.retry = false }
+    if (q.index >= session.itemIds.length) {
+      session.resolvedCount = q.first.filter(x => x.correct || x.corrected).length
+      FI.Store.event(state, 'quick_round', {
+        total: q.first.length, correct: q.first.filter(x => x.correct).length,
+        corrected: q.first.filter(x => x.corrected).length,
+        wrongIds: q.first.filter(x => !x.correct).map(x => x.id),
+        // Optional local comparison of next-due recall after quick/full review.
+        followUp: q.first.filter(x => x.after).map(({ id, after, correct }) => ({ id, after, correct })),
+      })
+      finishGroup()
+      return
+    }
+    setupQuickQuestion()
+    persist()
+    render()
+    window.scrollTo(0, 0)
+    focusPageHeading('learn')
   }
 
   function enterMode(mode, scope, isRetry = false) {
@@ -1014,6 +1106,7 @@
   }
 
   function finishGroup() {
+    updateReviewClock()
     stopTimers()
     session.choicePercent = session.results.choice?.percent ?? 0
     session.clozePercent = session.results.cloze?.percent ?? 0
@@ -1026,8 +1119,11 @@
     const { milestone } = FI.Streak.markStudyDay(state)
     sfx('complete')
     if (session.review && !session.recap) {
-      const cleared = FI.Store.resolveMistakes(state, session.reviewCorrect ?? [], 'review')
-      session.resolvedCount = cleared.length
+      if (!session.quick) session.resolvedCount = FI.Store.resolveMistakes(state, session.reviewCorrect ?? [], 'review').length
+      FI.Store.event(state, 'review_finished', {
+        method: session.quick ? 'quick' : 'full', total: session.itemIds.length, startedAt: session.startedAt,
+        activeMs: session.activeMs ?? 0, resolved: session.resolvedCount,
+      })
     }
     session.phase = 'complete'
     session.round = null
@@ -1035,7 +1131,7 @@
     const earned = collectAchievements(milestone)
     persist()
     render()
-    showCelebration(null, milestone, earned)
+    if (!session.quick) showCelebration(null, milestone, earned)
   }
 
   function finishRound() {
@@ -1159,8 +1255,19 @@
         }
       }
       r.scopeIds = r.questions.map(q => q.itemId)
+      if (!r.questions.length && session.quick) {
+        setupQuickQuestion()
+        persist()
+        render()
+        return
+      }
       if (!r.questions.length) { advance(); return }
       if (r.index >= r.questions.length) { finishRound(); return }
+    }
+    if (session.quick && r.feedback) {
+      if (r.feedback.correct) advanceQuick()
+      else { persist(); render() }
+      return
     }
     // Feedback timers disappear on reload or pause. Complete the pending
     // transition once, without submitting the learner's answer again.
@@ -1191,6 +1298,7 @@
   function nextQuestion() {
     const r = session.round
     if (!r) return
+    if (session.quick) return advanceQuick()
     clearPeek()
     // Only a question that is showing feedback may advance. Auto-playback now
     // holds the screen longer than the old fixed delay, so the "next" button
@@ -1221,6 +1329,7 @@
     const opt = q.options[idx]
     if (!opt) return
     const correct = opt.id === q.itemId
+    if (session.quick) return answerQuick({ itemId: q.itemId, chosenId: opt.id, correct })
     r.answers.push({ itemId: q.itemId, chosenId: opt.id, correct, hintUsed: false })
     r.feedback = { idx, correct, correctIdx: q.options.findIndex((o) => o.id === q.itemId) }
     const answer = q.options[r.feedback.correctIdx]?.label ?? ''
@@ -1268,6 +1377,7 @@
     if (outstanding) { toast(t('toast.slotsIncomplete')); return }
     const val = assemble(q, r)
     const { correct, near } = FI.gradeSpelling(val, q.answer, r.mode)
+    if (session.quick) return answerQuick({ itemId: q.itemId, typed: val, correct, near })
     r.lastInput = val
     r.answers.push({ itemId: q.itemId, correct, near, hintUsed: r.hintsUsed > 0, typed: val })
     r.feedback = { correct, near, answer: q.answer, val }
@@ -1284,7 +1394,7 @@
       hold = Math.max(hold, holdFor(q.audioSec))
     }
     // Let the learner compare the marked letters before moving on.
-    if (!near) later(nextQuestion, hold)
+    if (!near) later(nextQuestion, q.target && !FAST ? Math.max(hold, 4500) : hold)
   }
 
   /** One tap shows the whole word for three seconds. The slots are never
@@ -1295,6 +1405,7 @@
     if (!r || r.feedback || peek) return
     const q = r.questions[r.index]
     if (!q) return
+    if (session.quick) return answerQuick({ itemId: q.itemId, hintUsed: true, correct: false })
     r.hintsUsed++
     peek = { itemId: q.itemId, answer: q.answer }
     clearTimeout(peekTimer)
@@ -1544,11 +1655,11 @@
     const prev = gameRecord(s.game, s.variant)
     const reviewed = s.answers.length
     const best = FI.Store.recordGame(state, s.game, s.variant, {
-      total, correct, percent, wrongIds, reviewed,
+      level: s.level, total, correct, percent, wrongIds, reviewed,
       correctIds: s.answers.filter(a => a.correct).map(a => a.itemId),
     })
     s.result = {
-      total, correct, percent, wrongIds, best: best.best,
+      total, correct, percent, wrongIds, best: best.best, levelBest: best.levels[s.level]?.best,
       plays: best.plays, improvement: prev.plays ? percent - prev.best : 0,
       ...newAchievements(), moves: s.moves, reviewed,
     }
@@ -1728,6 +1839,7 @@
         game, choices, ready: choices.some(c => c.size > 0),
         plays: choices.reduce((n, r) => n + r.plays, 0),
         best: Math.max(...choices.map(r => r.best)),
+        levelBest: Math.max(-1, ...choices.map(r => r.levels?.[level]?.best ?? -1)),
         reviewed: choices.reduce((n, r) => n + (r.reviewed ?? 0), 0),
         lastAt: choices.map(r => r.lastAt).filter(Boolean).sort().at(-1),
       }
@@ -1744,8 +1856,10 @@
       const word = pictures[weak.length ? i : (dayNumber() + i) % pictures.length]
       return picture(FI.itemImage(word, 'word'), word.id, 'game-art', '')
     }).join('')
-    const cards = stats.map(({ game, choices, ready, best, plays, reviewed, lastAt }) => {
-      const first = game === 'flashcard' ? th('game.flashcard.hub', { n: reviewed }) : th('game.hub.best', { n: best })
+    const cards = stats.map(({ game, choices, ready, best, levelBest, plays, reviewed, lastAt }) => {
+      const first = game === 'flashcard' ? th('game.flashcard.hub', { n: reviewed }) : [
+        levelBest >= 0 ? th('game.levelBest', { level, n: levelBest }) : '', th('game.hub.best', { n: best }),
+      ].filter(Boolean).join(' · ')
       const record = !ready ? th('games.locked') : plays ? first + ' · ' + th('game.hub.played', { n: plays }) : th('games.unplayed')
       const actions = !ready && game === 'memory' ? choices.slice(0, 1) : choices
       const buttons = actions.map(({ variant, size }) => {
@@ -2013,7 +2127,7 @@
       <div class="stage-head"><h3>${th('game.result.title', { name })}</h3><span class="spacer"></span><span class="pill ${r.percent === 100 ? 'teal' : 'amber'}">${badge}</span></div>
       <div class="score"><div class="score-ring" style="--pct:${r.percent}%"><i>${r.percent}%</i></div>
         <div class="score-txt"><h4>${th('game.result.score', { correct: r.correct, total: r.total, percent: r.percent })}</h4>
-        <p>${s.game === 'memory' ? th('game.memory.moves', { n: r.moves }) : th('game.personal', { n: r.plays })}</p></div></div>
+        <p>${th('game.levelBest', { level: s.level, n: r.levelBest })} · ${s.game === 'memory' ? th('game.memory.moves', { n: r.moves }) : th('game.personal', { n: r.plays })}</p></div></div>
       ${gameHighlights(s)}
       <div class="actions"><button class="btn primary" data-act="game-retry">${th('game.retry')}</button>${review}
         <button class="btn" data-act="game-result-back">${th('game.result.back')}</button></div>
@@ -2111,30 +2225,17 @@
      meaning, level and topic. It writes nothing to state, so it can never
      disturb group progress, the mistake book or the fixed pipeline.       */
 
-  /** Fold the Finnish vowel letters so a search for "syoda" finds "syödä" and
-      "a" finds "ä". Searches are otherwise plain case-insensitive substring. */
-  function foldSearch(s) {
-    return String(s ?? '')
-      .toLocaleLowerCase('fi')
-      .replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/å/g, 'a')
-      .replace(/é/g, 'e').replace(/ü/g, 'u')
-      .trim()
-  }
-
-  /** Every word matching the current search / level / topic filter, in a
-      stable order: the pack order, which is already level-then-source. */
   function codexWords() {
     const c = ui.codex
-    const needle = foldSearch(c.q)
-    return pack.words.filter((w) => {
-      if (c.level !== 'all' && w.cefr !== c.level) return false
-      if (c.topic !== 'all' && w.topicId !== c.topic) return false
-      if (!needle) return true
-      const m = FI.itemMeaning(w, 'word')
-      return foldSearch(w.lemma).includes(needle) ||
-        foldSearch(m.zh).includes(needle) ||
-        foldSearch(m.en).includes(needle)
-    })
+    const matches = c.q.trim() ? SHELL.searchWords(c.q) : pack.words
+    return matches.filter(w => (c.level === 'all' || w.cefr === c.level) &&
+      (c.topic === 'all' || w.topicId === c.topic))
+  }
+
+  function sectionSize() {
+    const c = ui.codex
+    if (c.q || c.topic !== 'all' || c.level !== 'all') return CODEX_PAGE
+    return c.group === 'topic' ? 4 : 12
   }
 
   /** Topic ids present in the pack, ordered by how many words they hold so the
@@ -2201,6 +2302,7 @@
       ${picture(w.senses[0].image, w.id, 'ccard-pic', w.lemma, true)}
       <span class="ccard-body">
         <b class="ccard-lemma fi">${esc(w.lemma)}</b>
+        ${SHELL.formHTML(w, ui.codex.q)}
         <span class="ccard-meaning">${meaningLines(m.zh, m.en)}</span>
         <span class="ccard-meta"><span class="badge blue">${esc(w.cefr)}</span>${topic ? `<span class="badge">${esc(topic)}</span>` : ''}</span>
       </span>
@@ -2231,7 +2333,7 @@
         ${remaining > 0 ? `<div class="codex-more"><button class="btn" data-act="codex-more">${th('codex.more', { n: remaining })}</button></div>` : ''}`
     }
     const body = sections.map((sec) => {
-      const cap = c.shownBy[sec.key] ?? CODEX_PAGE
+      const cap = c.shownBy[sec.key] ?? sectionSize()
       const items = sec.items.slice(0, cap)
       const rest = sec.items.length - items.length
       return `<h4 class="codex-sec">${esc(sec.label)}<span>${sec.items.length}</span></h4>
@@ -2256,15 +2358,17 @@
       <div class="page-head"><h2>${th('codex.title')}</h2><span class="tip">${th('codex.desc', { n: pack.words.length })}</span></div>
       <div class="hero">
         <div class="codex-search">
-          <input type="search" id="codex-q" value="${esc(c.q)}" placeholder="${th('codex.search')}" autocomplete="off" spellcheck="false">
+          <input type="search" id="codex-q" aria-label="${th('codex.search')}" value="${esc(c.q)}" placeholder="${th('codex.search')}" autocomplete="off" spellcheck="false">
           <button class="btn sm ghost" data-act="codex-clear" id="codex-clear" ${c.q ? '' : 'hidden'}>${th('codex.search.clear')}</button>
         </div>
         <div class="leveltabs">${levelTabs}</div>
+        <details class="codex-options" ${c.filters || c.topic !== 'all' || c.group !== 'level' ? 'open' : ''}>
+        <summary>${th('codex.filters')}</summary>
         <div class="codex-filters">
           <label class="codex-pick"><span>${th('codex.topic')}</span>
             <select id="codex-topic" data-act="codex-topic">${topicOptions}</select></label>
           <div class="codex-groups"><span>${th('codex.group.label')}</span>${groupTabs}</div>
-        </div>
+        </div></details>
       </div>
       <div id="codex-results">${codexResultsHTML()}</div>
     </div>`
@@ -2298,6 +2402,7 @@
     app.innerHTML = `<div class="wrap">
       <div class="page-head">
         <h2>${esc(item.lemma)}</h2>
+        ${SHELL.formHTML(item, ui.codex.query)}
         <span class="pill">${th('codex.detail.pos', { pos: pos + 1, total: list.length })}</span>
         ${topic ? `<span class="pill teal">${esc(topic)}</span>` : ''}
         <span class="spacer"></span>
@@ -2329,18 +2434,80 @@
     speakSequence([{ text: item.lemma, path: FI.itemAudio(item), sec: FI.itemAudioSec(item) }])
   }
 
-  function openCodexDetail(id, pool) {
+  // One list entry and one detail entry per visit. Replace the latter when
+  // stepping through words so Back always returns to the original anchor.
+  const visit = Date.now()
+  function rememberPage(view, push, extra = {}) {
+    try {
+      const page = { ...history.state, fiPage: { visit, view, ...extra } }
+      if (push) history.pushState(page, '')
+      else history.replaceState(page, '')
+      if (view === 'codex') history.scrollRestoration = 'manual'
+      return true
+    } catch { return false } // A local file viewer may forbid session history.
+  }
+
+  function openCodexDetail(id, pool, query, fromHistory = false) {
     if (!maps.words.has(id)) return
-    // Remember where the entry was opened from so "back" returns there: the
-    // codex grid, or whatever tab the top-bar search was used on.
-    if (ui.view !== 'codexDetail') ui.codex.returnView = ui.view === 'codex' ? 'codex' : ui.view
-    ui.codex.detailId = id
-    ui.codex.pool = Array.isArray(pool) && pool.length ? pool.slice() : null
-    ui.codex._spoken = null
+    const c = ui.codex
+    if (ui.view !== 'codexDetail') {
+      c.returnView = ui.view
+      c.query = query ?? (ui.view === 'codex' ? c.q : '')
+      c.pool = pool?.length ? pool.map(w => w.id ?? w) : null
+      c.history = false
+      if (ui.view === 'codex') {
+        c.filters = app.querySelector('.codex-options')?.open
+        if (!fromHistory) {
+          const card = findCodexCard(id)
+          c.anchor = { id, top: card?.getBoundingClientRect().top, scroll: window.scrollY }
+        }
+        c.history = fromHistory || rememberPage('codexDetail', true, { id })
+      }
+    } else if (c.history && !fromHistory) rememberPage('codexDetail', false, { id })
+    c.detailId = id
+    c._spoken = null
     ui.view = 'codexDetail'
     stopTimers()
     render()
+    window.scrollTo(0, 0)
   }
+
+  function findCodexCard(id) {
+    return [...app.querySelectorAll('.ccard')].find(card => card.dataset.id === id)
+  }
+
+  function returnFromWord(fromHistory = false) {
+    const c = ui.codex
+    if (!fromHistory && c.history && history.state?.fiPage?.view === 'codexDetail') {
+      history.back()
+      return
+    }
+    c.detailId = null
+    c.pool = null
+    c._spoken = null
+    c.history = false
+    ui.view = c.returnView ?? 'codex'
+    stopTimers()
+    render()
+    if (ui.view !== 'codex' || !c.anchor) return
+    const { id, top, scroll } = c.anchor
+    const card = findCodexCard(id)
+    if (!card || top == null) { window.scrollTo(0, scroll); return }
+    card.focus({ preventScroll: true })
+    const align = () => {
+      if (card.isConnected) window.scrollBy(0, card.getBoundingClientRect().top - top)
+    }
+    align()
+    requestAnimationFrame(align)
+  }
+
+  window.addEventListener('popstate', e => {
+    const page = e.state?.fiPage
+    if (page?.visit !== visit || FOCUS_VIEWS.includes(ui.view)) return
+    if (page.view === 'codex' && ui.view === 'codexDetail') returnFromWord(true)
+    else if (page.view === 'codexDetail' && ui.view === 'codex') openCodexDetail(page.id, null, null, true)
+    else if (ui.view === 'codex' || page.view === 'codex') navigate(page.view, true)
+  })
 
   function visibleReviews(all = mistakeEntries()) {
     return all.filter((x) =>
@@ -2413,7 +2580,8 @@
     const first = FI.Study.start(state)
     if (!first) return null
     const next = FI.Study.next(state)
-    return { first, group: next ?? first, allDone: !next }
+    const paused = groupById.get(state.session?.groupId)
+    return { first, group: paused ?? next ?? first, allDone: !next && !paused }
   }
   function groupCard(g) {
     const p = state.groups[g.id] ?? {}
@@ -2430,7 +2598,8 @@
       return `<span class="chip fi">${esc(FI.itemLabel(item, g.kind))}</span>`
     }).join('')
     const foot = th('home.card.size', { n: g.size })
-      + (p.bestScore ? th('home.card.best', { n: p.bestScore }) : '')
+      + (p.attempts || p.bestScore ? th('home.card.best', { n: p.bestScore ?? 0 }) : '')
+      + (Number.isFinite(p.lastAccuracy) ? th('home.card.last', { n: p.lastAccuracy }) : '')
       + (p.attempts ? th('home.card.attempts', { n: p.attempts }) : '')
     return `<div class="gcard ${status === 'completed' ? 'done' : ''}">
       <div class="gcard-head"><span class="gid">${esc(g.id)}</span><span class="status ${status === 'completed' ? 'done' : status === 'in-progress' ? 'active' : ''}">${label}</span></div>
@@ -2493,6 +2662,42 @@
         `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>
     </span>`
   }
+  function positionText(saved) {
+    const round = saved.round
+    if (!round) return ''
+    if (saved.phase === 'result') return th('result.title', { mode: modeLabel(round.mode) })
+    const total = saved.quick ? saved.itemIds.length : round.scopeIds.length
+    const index = saved.quick?.index ?? (saved.phase === 'match' ? round.matched.length : round.index)
+    return th('today.paused', { mode: modeShort(saved.phase), pos: Math.min(total, index + 1), total })
+  }
+
+  function renderScene() {
+    const scene = FI.nextScene(state)
+    if (!scene) return ''
+    const item = maps.sentences.get(scene.sentence)
+    const key = 'scene.' + scene.id + '.'
+    const active = ui.scene?.id === scene.id
+    const selected = active ? ui.scene.selected : null
+    const done = selected === scene.correct
+    const choices = t(key + 'choices').split('\uff0f')
+    return `<section class="card scene-task" tabindex="-1" aria-labelledby="scene-title">
+      <div class="scene-row">
+        <div><small>${th('scene.label')}</small><h3 id="scene-title">${th(key + 'title')}</h3></div>
+        ${active ? '' : `<button class="btn primary" data-act="scene-open">${th('scene.open')}</button>`}
+        <button class="btn ${done ? 'primary' : 'ghost'}" data-act="${done ? 'scene-done' : 'scene-skip'}">${th(done ? 'scene.done' : 'scene.skip')}</button>
+      </div>
+      ${active ? `<div class="scene-question">
+        <strong lang="fi">${esc(item.fiText)}</strong>
+        ${speedButtons({ audioText: item.fiText, audioFile: FI.itemAudio(item) })}
+        <p class="tip">${th(key + 'gloss')}</p>
+        <b>${th(key + 'prompt')}</b>
+        <div class="scene-choices">${choices.map((label, i) =>
+          `<button class="btn ${done && i === selected ? 'primary' : ''}" data-act="scene-choose" data-idx="${i}" ${done || selected === i ? 'disabled' : ''}>${esc(label)}</button>`).join('')}</div>
+        <div role="status">${done ? FI.icon('check') + th(key + 'note') : selected != null ? th('scene.replay') : ''}</div>
+      </div>` : ''}
+    </section>`
+  }
+
   function renderToday() {
     const target = todayTarget()
     const doneToday = FI.Store.todayGroups(state)
@@ -2519,21 +2724,21 @@
         const s = item.senses[0]
         return `<div class="tword">${picture(s.image, item.id, 'tword-pic', imageAlt(s.image))}<b class="fi">${esc(item.lemma)}</b></div>`
       }).join('')
-      const parked = currentGroup(state.session)
       const paused = Boolean(savedGroup(g.id))
       const recent = groupById.get(doneToday.at(-1))
-      const reviewFirst = resumeReview || (batch && !parked && (reached || target.allDone))
+      const reviewFirst = state.session?.review || (!paused && (resumeReview || batch && (reached || target.allDone)))
       const reviewAction = resumeReview ? 'resume' : batch ? 'review-now' : 'recap'
       const reviewLabel = resumeReview ? th('today.resumeReview')
         : batch ? th('today.reviewDue', { n: batch.ids.length }) : th('today.recap')
       const cta = paused ? t('today.task.continue')
         : target.allDone ? t('today.task.relearn')
-          : doneToday.length ? t('today.task.next') : t('today.task.start')
+          : t(doneToday.length ? 'today.nextCount' : g.kind === 'word' ? 'today.newWords' : 'today.newLines', { n: g.itemIds.length })
       const act = paused ? 'resume' : 'start-group'
       task = `<section class="today-card">
         <div class="today-head">
           <div>
-            <h2>${th('today.task.title')}</h2>
+            <h2>${th(reached ? 'today.met' : state.session ? 'today.pickup' : 'today.task.title')}</h2>
+            ${state.session ? `<p class="today-position">${state.session.review ? th('today.resumeReview') + ' · ' : ''}${positionText(state.session)}</p>` : ''}
             <p class="today-meta">${th('today.task.meta', { id: g.id, title: groupCaption(g) })}</p>
           </div>
           <div class="today-chips">
@@ -2549,6 +2754,7 @@
               ${goalMeter(doneToday.length)}${FI.icon('right')}
               <span class="sr-only">${th('goal.edit')}</span>
             </button>
+            ${mistakes ? `<button class="queue-count" data-act="mistakes">${th('today.reviewTotal', { n: mistakes })}${FI.icon('right')}</button>` : ''}
             ${batch ? `<small class="review-reason">${th(`review.focus.${batch.reason}`)} · ${esc(kindName(batch.kind))}</small>` : ''}
           </div>
           <div class="today-actions">
@@ -2557,7 +2763,6 @@
             <button class="btn lg${reviewFirst ? '' : ' primary'}" data-act="${act}" data-id="${esc(g.id)}">${FI.icon('play')}<span>${esc(cta)}</span></button>
           </div>
         </div>
-        ${parked && parked.id !== g.id && !state.session.review ? `<button class="btn sm parked-link" data-act="resume" data-id="${esc(parked.id)}">${th('today.resumeOther', { group: parked.id })}</button>` : ''}
       </section>`
     }
 
@@ -2600,8 +2805,9 @@
         <h1 class="today-greet">${th(`today.greet.${slot}`)}<span class="pill teal">${th(`today.greet.fi.${slot}`)}</span></h1>
       </header>
       ${task}
+      ${renderScene()}
 
-      <div class="stats">
+      <div class="stats" ${!completed && !mistakes && !streakInfo.total ? 'hidden' : ''}>
         <div class="stat"><span>${th('today.stat.groups')}</span><b>${completed}<small> / ${groupIndex.groups.length}</small></b></div>
         <div class="stat"><span>${th('today.stat.words')}</span><b>${words}<small> / ${pack.words.length}</small></b></div>
         <button class="stat stat-btn" data-act="streak" title="${th('streak.stat.title', streakInfo)}"><span>${th('today.stat.days')}</span><b>${streakInfo.total}<small>${th(streakInfo.total === 1 ? 'streak.stat.one' : 'streak.stat.unit')}</small></b></button>
@@ -2680,7 +2886,7 @@
   const LIB = window.FI_LIBRARY ?? null
   const reader = FI.createReader({
     book: LIB, app, words: maps.words, state: () => state, render, persist, setPref,
-    t, th, esc, foldSearch, showModal, closeModal, play, toast, announce, readingMilestone,
+    t, th, esc, foldSearch: SHELL.fold, showModal, closeModal, play, toast, announce, readingMilestone,
     openCard: id => openCodexDetail(id, pack.words),
     openQueue: () => openReviews('library', true),
     stopSound,
@@ -2698,6 +2904,7 @@
 
   function weekPanel() {
     const report = FI.Study.weekReport(state)
+    const drill = !savedGroup(FI.Store.REVIEW_ID) && FI.Study.weekDrill(state, mistakeEntries())
     const { week, days, change } = report
     const selected = week.find(row => row.day === ui.weekDay)
     const stats = selected ?? report
@@ -2711,7 +2918,7 @@
     return `<section class="card week-panel" id="week-panel" aria-labelledby="week-title">
       <div class="card-title">${FI.icon('calendar')}<h3 id="week-title" tabindex="-1">${esc(range)}</h3></div>
       <div class="week-top"><b>${th('week.activity', { n: days })}</b>
-        <span>${th(!days ? 'week.begin' : change > 0 ? 'week.more' : change < 0 ? 'week.less' : 'week.same', { n: Math.abs(change) })}</span>
+        <span>${days && days === change ? '' : th(!days ? 'week.begin' : change > 0 ? 'week.more' : change < 0 ? 'week.less' : 'week.same', { n: Math.abs(change) })}</span>
       </div>
       <div class="week-chart" role="group" aria-label="${th('week.chart')}">
         ${week.map(row => `<button data-act="week-day" data-id="${row.day}" aria-pressed="${row === selected}"
@@ -2728,7 +2935,8 @@
           `<div><span>${th('week.' + key)}</span><b>${stats[key]}</b></div>`).join('')}</div>
       </div>
       <div class="week-action">
-        ${size ? `<button class="btn primary" data-act="weak-start" data-level="${level}">${FI.icon('target')}${th('week.drill', { level, n: size })}</button>`
+        ${drill ? `<button class="btn primary" data-act="week-focus">${FI.icon('target')}${th('week.focus', { mode: modeShort(drill.mode), n: drill.ids.length })}</button>`
+          : size ? `<button class="btn primary" data-act="weak-start" data-level="${level}">${FI.icon('target')}${th('week.drill', { level, n: size })}</button>`
           : `<button class="btn" data-act="go-today">${th('common.backToday')}${FI.icon('right')}</button>`}
       </div>
     </section>`
@@ -2960,6 +3168,12 @@
 
   /** Stage index, stage count and overall percentage for the focus bar. */
   function learnProgress() {
+    if (session.quick) {
+      const total = session.itemIds.length
+      const pos = Math.min(total, session.quick.index + 1)
+      const completed = session.quick.index + Number(Boolean(session.round?.feedback?.correct))
+      return { pos, total, pct: completed * 100 / total }
+    }
     const flow = session.pipeline.filter((m) => m !== 'complete')
     const steps = Math.max(flow.length, 1)
     const idx = Math.min(Math.max(session.pipelineIndex, 0), steps - 1)
@@ -2986,9 +3200,9 @@
   /** The old header card shrinks to one muted line above the stage, so the
       group is still identifiable without spending a card on it. */
   function learnContext(g) {
-    const retry = session.round?.isRetry && session.phase !== 'result'
+    const retry = !session.quick && session.round?.isRetry && session.phase !== 'result'
       ? `<span class="pill amber">${th('head.retryBadge', { n: (session.corrections[session.phase]?.attempts ?? 0) + 1 })}</span>` : ''
-    const title = session.review ? groupTitle(g) : `${g.id} · ${groupCaption(g)}`
+    const title = session.quick ? t(session.quick.retry ? 'quick.try' : 'quick.title') : session.review ? groupTitle(g) : `${g.id} · ${groupCaption(g)}`
     return `<p class="focus-ctx"><span>${esc(g.level)} · ${esc(kindName(g.kind))}</span><b>${esc(title)}</b>${retry}</p>`
   }
 
@@ -3081,6 +3295,7 @@
     return `<button class="info-btn" data-act="info" data-mode="${mode}" aria-label="${label}" title="${label}">${FI.icon('info')}</button>`
   }
   function stageHead(title, mode, pills = '') {
+    if (session?.quick) { pills = ''; mode = null }
     return `<div class="stage-head"><h3 id="stage-heading" tabindex="-1">${title}</h3>${mode ? infoButton(mode) : ''}<span class="spacer"></span>${pills}</div>`
   }
   function showInfo(mode) {
@@ -3141,7 +3356,7 @@
     return `<div class="stage">
       ${stageHead(esc(modeLabel('choice')), 'choice', `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}
       <div class="quiz-prompt">
-        ${picture(q.image, q.itemId, 'quiz-pic')}
+        ${session.quick ? '' : picture(q.image, q.itemId, 'quiz-pic')}
         ${meaningLines(q.promptZh, q.promptEn)}
       </div>
       <div class="opts">${opts}</div>
@@ -3239,6 +3454,12 @@
      illustration alongside the meaning; dictation hides the meaning. On a
      wrong answer the correct letters are shown in place, inside the same
      red slots — no separate status label is printed below. */
+  function sentenceGoal(q, answered) {
+    if (!q.target) return ''
+    return `<div class="sentence-goal"><span class="pill teal">${th('target.' + q.target.skill)}</span>
+      ${answered ? `<span role="status">${esc(q.target[uiLang()])}</span>` : ''}</div>`
+  }
+
   function renderLetters(g, mode) {
     const r = session.round
     const q = r.questions[r.index]
@@ -3267,13 +3488,14 @@
       </div>`
     const prompt = isDictation
       ? `<div class="dictation-prompt">
-          ${picture(q.image, q.itemId, 'quiz-pic')}
+          ${session.quick ? '' : picture(q.image, q.itemId, 'quiz-pic')}
           ${audio}
         </div>`
       : clozePrompt
     const peeking = !fb && peek && peek.itemId === q.itemId
     return `<div class="stage">
       ${stageHead(esc(modeLabel(mode)), mode, `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}
+      ${sentenceGoal(q, fb)}
       ${prompt}
       ${peeking ? `<div class="peek" role="status">${esc(peek.answer)}</div>` : ''}
       <div class="slots" id="slots">${slots}</div>
@@ -3284,7 +3506,7 @@
         </div>
       </div>`}
       <div class="answer-row">
-        ${fb?.near ? '' : `<button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th('letters.hint')}</button>`}
+        ${fb?.near ? '' : `<button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th(session.quick ? 'quick.help' : 'letters.hint')}</button>`}
         <span class="spacer"></span>
         ${pending ? `<button class="btn slot-submit" data-act="submit" style="--wait:${DELAY.touchCorrection}ms">${th('letters.submit')}</button>` : ''}
         ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>`
@@ -3512,12 +3734,63 @@
     </div>`
   }
 
+  function renderQuick(g) {
+    const { first, retry, index } = session.quick
+    const total = session.itemIds.length
+    if (session.phase === 'complete') {
+      const correct = first.filter(x => x.correct).length
+      const fixed = first.filter(x => x.corrected).length
+      const left = total - correct - fixed
+      const log = session.achievements ?? {}
+      const fresh = FI.Progress.badges(state).filter(b => log.badges?.includes(b.id))
+      return `<section class="stage outcome quick-finish">
+        ${stageHead(th('quick.done'), null)}
+        <div class="quick-score"><strong>${correct} / ${total}</strong><span>${th('quick.first')}</span></div>
+        <p>${th('quick.summary', { fixed, left })}</p>
+        ${progress.unlock(fresh, true)}${journey.arrival(FI.Progress.stops[log.stop], true)}
+        <ul class="quick-items">${first.map(x => `<li><b lang="fi">${esc(FI.itemLabel(source(g.kind).get(x.id), g.kind))}</b>
+          <span class="pill ${x.correct || x.corrected ? 'teal' : 'amber'}">${th(x.correct ? 'quick.hit' : x.corrected ? 'quick.fixed' : 'quick.pending')}</span></li>`).join('')}</ul>
+        <div class="outcome-actions">
+          ${nextReview() ? `<button class="btn primary" data-act="review-more">${th('quick.more')}</button>` : ''}
+          <button class="btn" data-act="complete-pause">${th('common.backToday')}</button>
+        </div></section>`
+    }
+    const mode = session.phase
+    const q = session.round.questions[0]
+    const fb = session.round.feedback
+    if (fb) {
+      const item = source(g.kind).get(q.itemId)
+      const label = FI.itemLabel(item, g.kind)
+      const m = FI.itemMeaning(item, g.kind)
+      if (fb.correct) return `<div class="stage"><div class="feedback ok">${FI.icon('check')}${th(retry ? 'quick.fixed' : 'answer.correct')}</div>
+        <h3 lang="fi">${esc(label)}</h3>${meaningLines(m.zh, m.en)}${sentenceGoal(q, true)}</div>`
+      return `<div class="stage outcome quick-feedback">
+        ${stageHead(th(fb.hintUsed ? 'quick.reveal' : retry ? 'quick.later' : 'quick.learn'), null)}
+        <div class="quick-card"><strong lang="fi">${esc(label)}</strong>${meaningLines(m.zh, m.en)}
+          ${sentenceGoal(q, true)}
+          ${fb.typed ? spellingComparison(fb.typed, q.answer) : ''}
+          ${speedButtons({ audioText: label, audioFile: FI.itemAudio(item) })}</div>
+        ${g.kind === 'word' ? exampleBlock(item.example) : ''}
+        <div class="outcome-actions">
+          ${retry ? '' : `<button class="btn primary" data-act="quick-retry">${th('quick.try')}</button>`}
+          <button class="btn" data-act="quick-next">${th(retry ? 'letters.next' : 'quick.skip')}</button>
+        </div></div>`
+    }
+    const question = mode === 'choice' ? renderChoice(g) : mode === 'listen' ? renderSelectWithImages(g, mode) : renderLetters(g, mode)
+    return `<div class="quick-question">${question}
+      <div class="quick-options">
+        ${LETTER_MODES.includes(mode) ? '' : `<button class="btn" data-act="hint">${th('quick.help')}</button>`}
+        ${!index && !retry ? `<button class="btn ghost" data-act="quick-full">${th('quick.full')}</button>` : ''}
+      </div></div>`
+  }
+
   function renderLearn() {
     const g = currentGroup()
     if (!g) { goHome(t('toast.groupInvalid')); return }
     const p = session.phase
     let stage
-    if (p === 'memorize') stage = renderMemorize(g)
+    if (session.quick) stage = renderQuick(g)
+    else if (p === 'memorize') stage = renderMemorize(g)
     else if (p === 'result') stage = renderResult()
     else if (p === 'complete') stage = renderComplete(g)
     else if (p === 'choice') stage = renderChoice(g)
@@ -3617,8 +3890,14 @@
 
   /** Leave the current view for a tab. A practice round is paused, never
       dropped: the session stays in the store and Today offers Continue. */
-  function navigate(tab) {
+  function navigate(tab, fromHistory = false) {
     if (!SHELL?.TABS.includes(tab) && !['settings','report','courses'].includes(tab)) return
+    if (!fromHistory && tab === 'codex' && ui.view !== 'codex') {
+      if (ui.view === 'codexDetail' && ui.codex.history) return returnFromWord()
+      rememberPage(SHELL.TABS.includes(ui.view) || ['report', 'settings', 'courses'].includes(ui.view)
+        ? ui.view : TAB_OF_VIEW[ui.view] ?? 'today', false)
+      rememberPage('codex', true)
+    }
     if (ui.view === 'settings' && tab !== 'settings') FI.Bgm?.endPreview?.()
     if (ui.view === 'learn') pauseSession()
     gameSession = null
@@ -3627,6 +3906,7 @@
     ui.codex.pool = null
     ui.codex._spoken = null
     ui.view = tab
+    if (tab === 'codex') window.scrollTo(0, 0)
     stopTimers()
     persist()
     render()
@@ -3763,7 +4043,7 @@
       case 'codex-more': {
         const key = el.dataset.key
         // Grouped: grow only the group that was tapped. Flat: grow the list.
-        if (key) ui.codex.shownBy[key] = (ui.codex.shownBy[key] ?? CODEX_PAGE) + CODEX_PAGE
+        if (key) ui.codex.shownBy[key] = (ui.codex.shownBy[key] ?? sectionSize()) + CODEX_PAGE
         else ui.codex.shown += CODEX_PAGE
         refreshCodexResults()
         break
@@ -3776,27 +4056,42 @@
         break
       }
       case 'codex-open': openCodexDetail(el.dataset.id); break
-      case 'codex-detail-back': {
-        ui.codex.detailId = null; ui.codex.pool = null; ui.codex._spoken = null
-        ui.view = ui.codex.returnView ?? 'codex'
-        stopTimers(); render()
-        break
-      }
+      case 'codex-detail-back': returnFromWord(); break
       case 'codex-prev': case 'codex-next':
         if (el.dataset.id) openCodexDetail(el.dataset.id)
+        break
+      case 'scene-open': case 'scene-choose': case 'scene-skip': case 'scene-done': {
+        const scene = FI.nextScene(state)
+        if (!scene) break
+        if (act === 'scene-open') ui.scene = { id: scene.id }
+        else if (act === 'scene-choose') ui.scene.selected = Number(el.dataset.idx)
+        else {
+          state.scenes[scene.id] = act === 'scene-done' ? 'done' : 'skip'
+          ui.scene = null
+          persist()
+        }
+        render()
+        app.querySelector('.scene-task')?.focus({ preventScroll: true })
+        if (ui.scene) app.querySelector('.scene-task')?.scrollIntoView({ block: 'nearest' })
+        break
+      }
+      case 'quick-retry': advanceQuick(true); break
+      case 'quick-next': advanceQuick(); break
+      case 'quick-full':
+        if (session?.quick && !session.quick.first.length) startReview(session.itemIds, { switchFrom: session })
         break
       case 'review-now': {
         // A card may have become due since Today was rendered. Start the
         // current recommendation without constructing the whole queue UI.
         const batch = FI.Study.reviewBatch(mistakeEntries())
-        if (batch) startReview(batch.ids)
+        if (batch) startReview(batch.ids, { quick: true })
         else render()
         break
       }
       case 'mistakes': openReviews(); break
       case 'recap': {
         const g = groupById.get(el.dataset.id)
-        if (g) startReview(g.itemIds, true)
+        if (g) startReview(g.itemIds, { recap: true })
         break
       }
       case 'mistakes-back': ui.confirmMistakeClear = false; navigate(ui.reviewReturn ?? 'today'); break
@@ -3882,6 +4177,11 @@
         else if (ids.length) { gameSession = null; startReview(ids) }
         break
       }
+      case 'week-focus': {
+        const drill = FI.Study.weekDrill(state, mistakeEntries())
+        if (drill) startReview(drill.ids, { quick: true })
+        break
+      }
       case 'weak-start': startGame('weak', null, el.dataset.level); break
       case 'game-next': if (gameSession?.feedback) gameNext(); break
       case 'game-suggestion':
@@ -3934,7 +4234,7 @@
       case 'review-pending': startReview(FI.Study.summary(session).pending); break
       case 'review-more': {
         const batch = nextReview()
-        if (batch) startReview(batch.ids)
+        if (batch) startReview(batch.ids, { quick: !!session.quick })
         break
       }
       case 'complete-next': startGroup(el.dataset.id); break
@@ -4124,10 +4424,11 @@
       return
     }
     if (act === 'curve-point') {
-      for (const point of modalRoot.querySelectorAll('[data-modal="curve-point"]')) {
+      const panel = el.closest('.memory-panel')
+      for (const point of panel.querySelectorAll('[data-modal="curve-point"]')) {
         point.setAttribute('aria-pressed', String(point === el))
       }
-      modalRoot.querySelector('.curve-detail').textContent = el.getAttribute('aria-label')
+      panel.querySelector('.curve-detail').textContent = el.getAttribute('aria-label')
       return
     }
     if (act === 'memory-start') {
@@ -4198,9 +4499,7 @@
     // entry was opened from.
     if (ui.view === 'codexDetail') {
       if (e.key === 'Escape') {
-        ui.codex.detailId = null; ui.codex.pool = null; ui.codex._spoken = null
-        ui.view = ui.codex.returnView ?? 'codex'
-        stopTimers(); render(); return
+        returnFromWord(); return
       }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const order = codexOrder()
@@ -4305,19 +4604,18 @@
       rerender: () => render(),
       toast: (msg) => toast(msg),
       /** Open a word entry from the top-bar search; prev/next walk the hits. */
-      openWord: (id, pool) => openCodexDetail(id, pool),
+      openWord: openCodexDetail,
       /** "See all results": hand the query to the codex grid. */
       searchAll: (q) => {
         ui.codex.q = String(q ?? '')
-        ui.codex.detailId = null
-        ui.codex.pool = null
+        ui.codex.level = 'all'
+        ui.codex.topic = 'all'
         resetCodexPaging()
-        if (ui.view === 'learn') pauseSession()
-        ui.view = 'codex'
-        stopTimers(); render()
+        navigate('codex')
       },
       startPicker,
       setLevel: chooseStart,
+      start: () => startGroup(FI.Study.start(state).id),
       onboarded: () => { state.onboarded = true; persist() },
       tourArt,
     })

@@ -49,7 +49,14 @@
     const { current, longest, total } = FI.Streak.streakStats(state)
     const read = Object.values(state.library.read).filter(Boolean).length
     const saved = Object.keys(state.library.saved ?? {}).length
-    const samples = days => Object.entries(state.recall?.[days] ?? {}).filter(([id]) => courseIds.has(id))
+    // A badge counts each card once per interval, using its newer observation.
+    const samples = days => {
+      const latest = new Map(Object.entries(state.recall?.[days] ?? {}))
+      for (const [id, sample] of Object.entries(state.unaided?.[days] ?? {})) {
+        if (!latest.has(id) || sample[0] >= latest.get(id)[0]) latest.set(id, sample)
+      }
+      return [...latest].filter(([id]) => courseIds.has(id))
+    }
     const correct = days => samples(days).filter(([, value]) => value[1] === true).length
     const reviewed = FI.Store.reviewIntervals.some(days => samples(days).length)
     const badge = (category, id, icon, value, goal) => {
@@ -96,12 +103,14 @@
   }
 
   function memory(state, now = Date.now()) {
-    const points = FI.Store.reviewIntervals.map(days => {
-      const samples = Object.entries(state.recall?.[days] ?? {}).filter(([id]) => courseIds.has(id))
+    const series = name => FI.Store.reviewIntervals.map(days => {
+      const samples = Object.entries(state[name]?.[days] ?? {}).filter(([id]) => courseIds.has(id))
       const correct = samples.filter(([, sample]) => sample[1] === true).length
       const total = samples.length
       return { days, correct, total, rate: total ? Math.round(correct * 100 / total) : null, cards: 0 }
     })
+    const points = series('recall')
+    const unaided = series('unaided')
     const dueIds = []
     let next = null, relearning = 0, longer = 0
     for (const [id, review] of Object.entries(state.reviews)) {
@@ -114,7 +123,7 @@
       point.cards++
       if (point.days >= 7) longer++
     }
-    return { points, longer, relearning, dueIds, next }
+    return { points, unaided, longer, relearning, dueIds, next }
   }
 
   FI.Progress = { counts, badges, memory, categories, award, journey, stops }

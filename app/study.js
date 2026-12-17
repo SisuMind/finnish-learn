@@ -88,6 +88,35 @@
     const ids = sorted.filter(item => item.kind === first.kind).slice(0, FI.GROUP_SIZE).map(item => item.id)
     return { ids, kind: first.kind, reason: reviewReason(first) }
   }
+  function recallMode(state, id, kind) {
+    const latest = state.mistakes[id]?.mode ?? state.eventLog.findLast(e =>
+      e.type.endsWith('_round') && FI.PRACTICE_MODES.includes(e.type.slice(0, -6)) &&
+      Array.isArray(e.payload?.wrongIds) && e.payload.wrongIds.includes(id))?.type.slice(0, -6)
+    if (latest === 'listen') return 'listen'
+    if (latest === 'cloze' || latest === 'dictation') return kind === 'sentence' ? 'cloze' : 'dictation'
+    return 'choice'
+  }
+
+  // Only unresolved mistakes made during the week qualify. Keep the actual
+  // skill and item kind together so the report can launch the drill directly.
+  function weekDrill(state, cards, day = FI.Streak.localDay()) {
+    let start = day
+    for (let i = 0; i < 6; i++) start = FI.Streak.dayBefore(start)
+    const buckets = new Map()
+    for (const card of cards) {
+      const at = Date.parse(card.rec?.lastWrongAt)
+      if (!card.rec?.count || !Number.isFinite(at) || card.kind === 'library') continue
+      const date = FI.Streak.localDay(new Date(at))
+      if (date < start || date > day) continue
+      const mode = recallMode(state, card.id, card.kind)
+      const key = mode + card.kind
+      if (!buckets.has(key)) buckets.set(key, { mode, ids: [] })
+      const { ids } = buckets.get(key)
+      if (ids.length < FI.GROUP_SIZE) ids.push(card.id)
+    }
+    return [...buckets.values()].sort((a, b) => b.ids.length - a.ids.length)[0]
+  }
+
   function levelProgress(state) {
     return FI.CEFR.map(level => {
       const list = groups.filter(g => g.level === level)
@@ -119,7 +148,8 @@
       const row = rowFor(event.createdAt)
       if (!row) continue
       const data = event.payload
-      if (event.type === 'game_round') { row.games++; row.rounds++ }
+      if (event.type === 'quick_round') row.rounds++
+      else if (event.type === 'game_round') { row.games++; row.rounds++ }
       else if (event.type === 'group_completed' && order.has(data?.groupId)) row.groups.add(data.groupId)
       else if (event.type === 'review_scheduled' && Array.isArray(data?.ids)) {
         for (const id of data.ids) if (typeof id === 'string') row.reviews.add(id)
@@ -243,5 +273,5 @@
     }
     return merged
   }
-  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, totalStars, groupStars, mergeStars }
 })()

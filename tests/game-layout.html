@@ -22,7 +22,26 @@
 window.FI_FAST_TEST = true
 window.FI_TEST_FIXED_ITEMS = true
 localStorage.removeItem('finnish-learn:v1')
-if (new URLSearchParams(location.search).get('mode') !== 'mistakes') {
+const fixture = new URLSearchParams(location.search).get('mode')
+if (fixture === 'quick') {
+  localStorage.setItem('finnish-learn:v1', JSON.stringify({
+    schema: 1, anonId: 'quick-review-probe', clientSeq: 0,
+    groups: { 'A1-W-02': { status: 'completed' }, 'A1-W-03': { status: 'completed' } },
+    reviews: { kauppa: { repetitions: 0, intervalDays: 1, dueAt: new Date(Date.now() - 10000).toISOString() } },
+  }))
+} else if (fixture === 'mixedReview') {
+  const dueAt = new Date(Date.now() - 30000).toISOString()
+  const ids = ['talo', 'kauppa', 'a1-s01']
+  localStorage.setItem('finnish-learn:v1', JSON.stringify({
+    schema: 1, anonId: 'mixed-probe', clientSeq: 0,
+    reviews: Object.fromEntries(ids.map((id, i) => [id, { repetitions: 0, intervalDays: 1,
+      dueAt: new Date(Date.parse(dueAt) + i * 1000).toISOString(), lastReviewedAt: dueAt }])),
+    eventLog: ids.map((id, i) => ({ type: ['listen_round', 'dictation_round', 'cloze_round'][i],
+      createdAt: dueAt, payload: { wrongIds: [id] } })),
+  }))
+} else if (fixture === 'welcome' || fixture === 'placement') {
+  // No existing learner record.
+} else if (fixture !== 'mistakes') {
   localStorage.setItem('finnish-learn:v1', JSON.stringify({
     schema: 1, anonId: 'webkit-probe', clientSeq: 0,
     recall: { 1: { kauppa: [1, true] }, 3: { kauppa: [2, false] }, 14: { kauppa: [3, true] } },
@@ -51,6 +70,7 @@ window.Audio = class {
 }
 </script>
 <script src="app/grouping.js"></script>
+<script src="app/curriculum.js"></script>
 <script src="app/i18n.js"></script>
 <script src="app/icons.js"></script>
 <script src="app/games.js"></script>
@@ -66,7 +86,7 @@ window.Audio = class {
 <script src="app/library-reader.js"></script>
 <script src="app/main.js"></script>
 <script>
-(function () {
+(async function () {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
   const P = new URLSearchParams(location.search)
   const MODE = P.get('mode') || 'memory'
@@ -82,13 +102,125 @@ window.Audio = class {
   document.documentElement.dataset.theme = DARK ? 'dark' : 'light'
   const click = (s) => { const el = $(s); if (!el) { ok(`missing ${s}`, false); return false } el.click(); return true }
 
+  const wait = () => new Promise(resolve => setTimeout(resolve, 120))
+  if (MODE === 'mixedReview') {
+    const typeWord = text => {
+      for (const letter of text) click(`[data-act="slot-letter"][data-letter="${letter}"]`)
+    }
+    click('[data-act="review-now"]')
+    const first = FI.Store.load().session
+    ok('mixed: first review selects listening from previous mistake', first?.phase === 'listen' &&
+      first.itemIds.length === 2 && !!$('.listen-hero'))
+    const q = first.round.questions[0]
+    click(`[data-act="pick"][data-idx="${q.options.findIndex(o => o.id === q.itemId)}"]`)
+    await wait()
+    ok('mixed: a hit advances directly to dictation without giving away the picture',
+      !!$('.dictation-prompt') && !$('.quiz-pic') && FI.Store.load().session?.quick?.index === 1)
+    typeWord('kauppa')
+    await wait()
+    ok('mixed: two hits finish the word batch without revealing cards', $('.quick-score strong')?.textContent === '2 / 2' &&
+      FI.Store.load().reviews.kauppa.intervalDays === 3)
+    click('[data-act="review-more"]')
+    ok('mixed: sentence cloze gives no letters on the first attempt',
+      !!$('.sentence-goal') && !$('.slot.fixed') && $$('.slot').length === 7)
+    click('[data-act="hint"]')
+    ok('mixed: correction explains the objective', !!$('.quick-feedback .sentence-goal [role="status"]'))
+    click('[data-act="quick-next"]')
+    ok('mixed: skipped correction stays due and is not awarded stars',
+      !!$('.quick-finish') && FI.Store.load().reviews['a1-s01'].relearning && !FI.Study.totalStars(FI.Store.load()))
+    finish([])
+    return
+  }
+  if (MODE === 'welcome' || MODE === 'placement') {
+    window.FI_TEST_FIXED_ITEMS = window.FI_FAST_TEST = false
+    FI.Shell.maybeIntro('reload')
+    ok('welcome: first visit offers immediate study or a starting point',
+      !!$('.welcome') && !!$('[data-intro="trial"]') && !!$('[data-intro="pick"]') && $('#app').inert)
+    click('[data-intro="pick"]')
+    ok('welcome: skip straight to the group picker', !!$('#intro-start-group'))
+    if (MODE === 'placement') {
+      click('[data-intro="level"][data-level="A2"]')
+      const picker = $('#intro-start-group')
+      picker.value = 'A2-W-03'
+      picker.dispatchEvent(new Event('change', { bubbles: true }))
+      click('[data-intro="start"]')
+      ok('welcome: placement opens the chosen group directly',
+        !!$('.memorize-stage') && FI.Store.load().session?.groupId === 'A2-W-03')
+      finish([])
+      return
+    }
+    click('[data-intro="back"]')
+    click('[data-intro="trial"]')
+    ok('welcome: trial opens the first lesson without an extra tap',
+      !!$('.memorize-stage') && FI.Store.load().session?.groupId === 'A1-W-01' && !$('#app').inert)
+    finish([])
+    return
+  }
+  if (MODE === 'codex') {
+    click('.shell-tabs [data-tab="codex"]')
+    ok('codex: one visible search and a short initial list',
+      css($('.shell-search'), 'display') === 'none' && $$('.ccard').length <= 60 &&
+      document.documentElement.scrollWidth <= innerWidth + 1)
+    click('[data-act="codex-more"][data-key="A1"]')
+    const card = $$('.ccard')[40]
+    card.scrollIntoView({ block: 'center' })
+    const top = box(card).t
+    card.click()
+    click('[data-act="codex-detail-back"]')
+    await wait()
+    ok('codex: return restores the 41st card and its focus', document.activeElement?.dataset.id === card.dataset.id &&
+      Math.abs(box($$('.ccard')[40]).t - top) < 2)
+    finish([])
+    return
+  }
+  if (MODE === 'quick') {
+    click('[data-act="scene-open"]')
+    ok('scene: context, gloss and slow playback fit',
+      !!$('.scene-question .tip') && !!$('.scene-question [data-speed="slow"]') && $$('.scene-choices button').length === 3 &&
+      document.documentElement.scrollWidth <= innerWidth + 1)
+    click('[data-act="scene-choose"][data-idx="0"]')
+    click('[data-act="scene-choose"][data-idx="1"]')
+    click('[data-act="scene-done"]')
+    ok('scene: completing once has no impact on scheduled reviews or stars',
+      FI.Store.load().scenes.cafe === 'done' && !$('.scene-task') && FI.Study.totalStars(FI.Store.load()) === 0)
+    click('[data-act="review-now"]')
+    ok('quick: starts with a question, no picture or word card',
+      $$('.quick-question .opt').length >= 2 && !$('.quiz-pic') && !$('.memorize-stage'))
+    click('[data-act="hint"]')
+    ok('quick: help reveals card and slow playback', !!$('.quick-feedback [data-speed="slow"]') &&
+      FI.Store.load().unaided[1]?.kauppa?.[1] === false)
+    click('[data-act="focus-close"]')
+    click('.today-actions .primary[data-act="resume"]')
+    ok('quick: returning to feedback does not duplicate the miss', !!$('.quick-feedback') &&
+      FI.Store.load().mistakes.kauppa?.count === 1)
+    click('[data-act="quick-retry"]')
+    const q = FI.Store.load().session?.round?.questions[0]
+    const answer = q?.options?.findIndex(o => o.id === q.itemId)
+    click(`[data-act="pick"][data-idx="${answer}"]`)
+    await wait()
+    const state = FI.Store.load()
+    ok('quick: correction earns no extra credit and schedules a one-day review', !!$('.quick-finish') &&
+      $('.quick-score strong')?.textContent === '0 / 1' && !state.session && !state.mistakes.kauppa &&
+      state.reviews.kauppa.intervalDays === 1 && FI.Study.totalStars(state) === 0 &&
+      !state.recall[1] && state.unaided[1]?.kauppa?.[1] === false)
+    ok('quick: exactly one start and finish, with active duration',
+      state.eventLog.filter(e=>e.type === 'review_started').length === 1 &&
+      state.eventLog.filter(e=>e.type === 'review_finished' && e.payload.activeMs >= 0).length === 1)
+    ok('quick: result fits on phone', document.documentElement.scrollWidth <= innerWidth + 1)
+    finish([])
+    return
+  }
+
   if (MODE === 'mistakes') {
     click('.today-actions [data-act="start-group"]')
     click('[data-act="mem-next"]')
     click('[data-act="focus-close"]')
     const parked = FI.Store.load().session
     click('[data-act="review-now"]')
-    ok('mistakes: a single tap bypasses the long queue',
+    ok('mistakes: review starts with a question and hides the answer',
+      !!$('.quick-question') && !$('[data-act="mem-next"]') && !!$('[data-act="hint"]'))
+    click('[data-act="quick-full"]')
+    ok('mistakes: switching to full review bypasses the long queue',
       !!$('[data-act="mem-next"]') && !$('.mistake-list') && FI.Store.load().session?.itemIds.length === 5)
     click('[data-act="mem-next"]')
     const review = FI.Store.load().session
@@ -159,21 +291,7 @@ window.Audio = class {
     click('[data-act="mistake-review"]')
     ok('mistakes: starting from the end uses only the selected cards',
       FI.Store.load().session.itemIds.join() === [middle.dataset.id, last.dataset.id].join() && window.scrollY === 0)
-    const srcs = thumbs.map((i) => i.getAttribute('src') ?? '')
-    window.__WEBKIT_PROBE = function () {
-      return JSON.stringify({
-        mode: MODE, dark: DARK, long: false,
-        innerWidth: window.innerWidth, phone: window.innerWidth <= 640,
-        theme: document.documentElement.dataset.theme,
-        scrollWidth: document.documentElement.scrollWidth,
-        geometry: { imgSrcs: srcs }, checks,
-        pass: checks.filter((c) => c.pass).length,
-        fail: checks.filter((c) => !c.pass).length,
-      })
-    }
-    document.getElementById('out').textContent = checks
-      .map((c) => `${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`).join('\n') +
-      `\n\nTOTAL ${checks.filter((c) => c.pass).length} passed, ${checks.filter((c) => !c.pass).length} failed\nWAITING_FOR_PROBE`
+    finish(thumbs.map(i => i.getAttribute('src') ?? ''))
     return
   }
 
@@ -322,22 +440,26 @@ window.Audio = class {
       inView($('[data-act="flash-rate"][data-known="1"]')))
   }
 
-  const imgSrcs = $$('.game-stage img').map((i) => i.getAttribute('src') ?? '')
-  window.__WEBKIT_PROBE = function () {
-    return JSON.stringify({
-      mode: MODE, dark: DARK, long: false,
-      innerWidth: window.innerWidth, phone: window.innerWidth <= 640,
-      theme: document.documentElement.dataset.theme,
-      scrollWidth: document.documentElement.scrollWidth,
-      geometry: { imgSrcs }, checks,
-      pass: checks.filter((c) => c.pass).length,
-      fail: checks.filter((c) => !c.pass).length,
-    })
+  finish($$('.game-stage img').map(i => i.getAttribute('src') ?? ''))
+  function finish(imgSrcs) {
+    window.__WEBKIT_PROBE = function () {
+      return JSON.stringify({
+        mode: MODE, dark: DARK, long: false,
+        innerWidth: window.innerWidth, phone: window.innerWidth <= 640,
+        theme: document.documentElement.dataset.theme,
+        scrollWidth: document.documentElement.scrollWidth,
+        geometry: { imgSrcs }, checks,
+        pass: checks.filter((c) => c.pass).length,
+        fail: checks.filter((c) => !c.pass).length,
+      })
+    }
+    document.getElementById('out').textContent = checks
+      .map((c) => `${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`).join('\n') +
+      `\n\nTOTAL ${checks.filter((c) => c.pass).length} passed, ${checks.filter((c) => !c.pass).length} failed\nWAITING_FOR_PROBE`
   }
-  document.getElementById('out').textContent = checks
-    .map((c) => `${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`).join('\n') +
-    `\n\nTOTAL ${checks.filter((c) => c.pass).length} passed, ${checks.filter((c) => !c.pass).length} failed\nWAITING_FOR_PROBE`
-})()
+})().catch(error => {
+  document.getElementById('out').textContent = 'FAIL ' + error + ' ' + error.stack
+})
 </script>
 </body>
 </html>

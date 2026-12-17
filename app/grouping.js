@@ -627,11 +627,14 @@
       const item = source.get(id)
       const meaning = FI.itemMeaning(item, group.kind)
       let answer = FI.itemLabel(item, group.kind)
-      let fiLine = null
-      if (group.kind === 'sentence') {
-        const target = (item.gloss ?? []).find((g) => g.senseId !== null) ?? { token: item.fiText.split(' ')[0] }
-        answer = target.token.replace(/[.,!?]/g, '')
-        fiLine = item.fiText.replace(target.token, '______')
+      const target = group.kind === 'sentence' ? FI.sentenceTarget?.(item) : null
+      let fiLine = target?.fiLine ?? null
+      if (target) answer = target.answer
+      else if (group.kind === 'sentence') {
+        // External packs may not yet supply practice objectives.
+        const token = (item.gloss ?? []).find(g => g.senseId)?.token ?? item.fiText.split(' ')[0]
+        answer = token.replace(/[.,!?]/g, '')
+        fiLine = item.fiText.replace(answer, '______')
       }
       const letters = FI.lettersOf(answer)
       const isDictation = mode === 'dictation'
@@ -649,7 +652,7 @@
         keyboard: FI.buildLetterPool(letters, reveal, seed),
         promptZh: meaning.zh,
         promptEn: meaning.en,
-        fiLine,
+        fiLine, target,
         image: FI.itemImage(item, group.kind),
         audioText: group.kind === 'word' ? item.lemma : item.fiText,
         audioFile: FI.itemAudio(item),

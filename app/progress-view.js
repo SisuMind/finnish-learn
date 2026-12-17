@@ -85,9 +85,9 @@
 
     // Category spacing represents the five schedule steps. Only neighbours
     // with observations can be connected. An observed zero is still a point.
-    function curve(points) {
+    function curve(points, emptyKey = 'memory.wait') {
       const observed = points.filter(p => p.total)
-      if (!observed.length) return `<p class="curve-empty">${FI.icon('chart')}${th('memory.wait')}</p>`
+      if (!observed.length) return `<p class="curve-empty">${FI.icon('chart')}${th(emptyKey)}</p>`
       const lines = points.map((p, i) => {
         const prev = points[i - 1]
         if (!prev?.total || !p.total) return ''
@@ -106,7 +106,7 @@
     const detail = p => th(p.total ? 'memory.detail' : 'memory.blank', p)
 
     function memory(state) {
-      const { points, longer, relearning, dueIds, next } = FI.Progress.memory(state)
+      const { points, unaided, longer, relearning, dueIds, next } = FI.Progress.memory(state)
       const max = Math.max(...points.map(p => p.cards))
       const date = next && new Date(next).toLocaleString(uiLang() === 'zh' ? 'zh-CN' : 'en-GB', {
         month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -118,6 +118,11 @@
       const plan = action === 'start' && date ? FI.icon('clock') + th('memory.next', { date })
         : `<button class="btn primary" data-modal="memory-${action}">${th(key, { n: dueIds.length })}${FI.icon('arrowRight')}</button>`
       return `${header('memory.titleFull')}
+        <section class="memory-panel">
+          <h4>${th('quick.rate')}</h4>
+          ${curve(unaided, 'quick.wait')}
+          <p class="curve-note">${th('quick.note')}</p>
+        </section>
         <section class="memory-panel">
           <h4>${th('memory.rate')}</h4>
           ${curve(points)}

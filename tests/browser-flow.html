@@ -43,6 +43,7 @@
 <script src="../app/data.js"></script>
 <script src="../app/library.js"></script>
 <script src="../app/grouping.js"></script>
+<script src="../app/curriculum.js"></script>
 <script src="../app/i18n.js"></script>
 <script src="../app/icons.js"></script>
 <script src="../app/games.js"></script>
@@ -331,9 +332,9 @@
     ok('today: the five words of the group are previewed', $$('.today-words .tword').length === 5)
     ok('today: the primary action starts that group',
       $('.today-foot [data-act="start-group"]')?.dataset.id === 'A1-W-01' &&
-      $('.today-foot [data-act="start-group"]')?.textContent.includes('开始学习'))
+      $('.today-foot [data-act="start-group"]')?.textContent.includes('学习 5 个词'))
     ok('today: level and streak chips are shown', $$('.today-chips .chip-pill').length === 2)
-    ok('today: four statistics', $$('.stats .stat').length === 4)
+    ok('today: hide the four empty statistics', $('.stats').hidden && $$('.stats .stat').length === 4)
     ok('today: the header shows the date, weekday and greeting',
       /月\d+日 · 星期/.test($('.today-date')?.textContent ?? '') &&
       ['早上好', '下午好', '晚上好'].includes($('.today-greet')?.firstChild?.textContent ?? '') &&
@@ -1352,9 +1353,11 @@
       $('.review-reason')?.textContent.includes('错题'))
     click('.today-actions [data-act="review-now"]')
     const quickReview = FI.Store.load().session
-    ok('goals: Today opens the first review card directly',
-      quickReview?.review && quickReview.phase === 'memorize' && !!$('[data-act="mem-next"]') &&
+    ok('goals: Today asks before revealing the first card',
+      quickReview?.review && quickReview.quick && !!$('[data-act="hint"]') && !$('[data-act="mem-next"]') &&
       !$('.mistake-list') && quickReview.itemIds.length > 1 && quickReview.itemIds.length <= FI.GROUP_SIZE)
+    click('[data-act="quick-full"]')
+    ok('goals: the full review still starts with cards', FI.Store.load().session?.phase === 'memorize')
     click('[data-act="mem-next"]')
     click('[data-act="focus-close"]')
     ok('goals: a paused review has a direct resume button',
@@ -1381,7 +1384,7 @@
     ok('store: events per mode recorded', ['choice_round', 'listen_round', 'findImage_round', 'match_round', 'cloze_round', 'dictation_round', 'group_completed']
       .every((t) => st.eventLog.some((e) => e.type === t)))
     ok('store: no spelling event exists', !st.eventLog.some((e) => e.type.includes('spelling')))
-    ok('store: completion event carries per-mode scores', Object.keys(st.eventLog.at(-1).payload.modes ?? {}).length === 6)
+    ok('store: completion event carries per-mode scores', Object.keys(st.eventLog.findLast(e => e.type === 'group_completed')?.payload.modes ?? {}).length === 6)
     ok('store: display preferences persisted', st.preferences.meaningLang === 'both' && st.preferences.theme === 'light' &&
       st.preferences.bgm === false && st.preferences.bgmTrack === 'lake')
 
@@ -1511,8 +1514,11 @@
       $('.lemma').textContent === wordById(firstCard.scopeIds[2]).lemma &&
       JSON.stringify(FI.Store.load().session.round) === JSON.stringify(firstCard))
     click('[data-act="focus-close"]')
-    click('.today-actions [data-act="resume"][data-id="A1-W-02"]')
-    ok('checkpoints: Today targets the correct group even with another group parked',
+    ok('checkpoints: Today prioritises the last parked group',
+      !!$('.today-actions .primary[data-act="resume"][data-id="A1-W-01"]') && !!$('.today-position'))
+    openCatalogue()
+    click('.gcard [data-act="resume"][data-id="A1-W-02"]')
+    ok('checkpoints: other parked groups remain available in the catalogue',
       JSON.stringify(FI.Store.load().session.round) === JSON.stringify(otherCard))
     click('[data-act="focus-close"]')
     clearSession()
@@ -1891,6 +1897,7 @@
       const order = $$('.shell-tabs .tab').map((b) => b.dataset.tab)
       return order.indexOf('codex') >= 0 && order.indexOf('codex') < order.indexOf('games')
     })())
+    const previousTab = $('.shell-tabs .tab.active')?.dataset.tab
     tab('codex')
     ok('codex: grid opens with a search box', Boolean($('#codex-q')))
     ok('codex: every level gets a heading', $$('.codex-sec').length === 6, 'n=' + $$('.codex-sec').length)
@@ -1914,6 +1921,13 @@
       box.value = v
       box.dispatchEvent(new Event('input', { bubbles: true }))
     }
+    ok('codex: a single search and compact initial list',
+      getComputedStyle($('.shell-search')).display === 'none' && !$('.codex-options').open && codexCards.length <= 72)
+    typeCodex('kaupasta')
+    ok('codex: noun inflection names the base word and case',
+      $('.ccard-lemma')?.textContent === 'kauppa' && $('.form-source')?.textContent.includes('kaupasta'))
+    typeCodex('olen')
+    ok('codex: verb form finds the infinitive', $$('.ccard-lemma').some(el => el.textContent === 'olla'))
     typeCodex('syoda')
     ok('codex: search matches a lemma without its diacritics',
       $$('.ccard').length === 1 && $('.ccard-lemma')?.textContent === 'syödä',
@@ -1935,6 +1949,7 @@
       $$('.ccard').length === 5 && $$('.ccard .badge.blue').every((b) => b.textContent === 'B2'),
       'n=' + $$('.ccard').length)
     click('[data-act="codex-level"][data-level="all"]')
+    click('.codex-options summary')
     const topicSel = $('#codex-topic')
     topicSel.value = 'study'
     topicSel.dispatchEvent(new Event('change', { bubbles: true }))
@@ -1954,7 +1969,7 @@
     click('.codex-more [data-act="codex-more"][data-key="A1"]')
     ok('codex: a group page grows on its own',
       $$('.codex-grid')[0].querySelectorAll('.ccard').length === a1Before + 60 &&
-      $$('.codex-grid')[1].querySelectorAll('.ccard').length === 60,
+      $$('.codex-grid')[1].querySelectorAll('.ccard').length === a1Before,
       `a1=${$$('.codex-grid')[0].querySelectorAll('.ccard').length} a2=${$$('.codex-grid')[1].querySelectorAll('.ccard').length}`)
 
     // Detail view: only the lemma is read; the example stays one tap away,
@@ -1992,8 +2007,27 @@
     click('[data-act="codex-prev"]')
     ok('codex/detail: previous walks back', $('.lemma')?.textContent === codexOrder[0])
     click('[data-act="codex-detail-back"]')
+    await wait(TICK * 4)
     ok('codex/detail: back keeps the filters', $$('.codex-sec').length === 6 && !$('.stage'))
 
+    const anchor = $$('.ccard')[40]
+    anchor.scrollIntoView({ block: 'center' })
+    const anchorTop = anchor.getBoundingClientRect().top
+    anchor.click()
+    history.back()
+    await wait(TICK * 5)
+    ok('codex: browser Back restores focus, page size and the exact card position',
+      document.activeElement?.dataset.id === anchor.dataset.id && $('.codex-options')?.open &&
+      Math.abs($$('.ccard')[40].getBoundingClientRect().top - anchorTop) <= 2)
+    history.forward()
+    await wait(TICK * 4)
+    ok('codex: browser Forward reopens the same entry', $('.lemma')?.textContent === wordById(anchor.dataset.id).lemma)
+    history.back()
+    await wait(TICK * 4)
+    history.back()
+    await wait(TICK * 4)
+    ok('codex: second browser Back returns to the previous tab',
+      !$('#codex-q') && $('.shell-tabs .tab.active')?.dataset.tab === previousTab)
     const codexStateAfter = JSON.parse(localStorage.getItem('finnish-learn:v1'))
     ok('codex: group progress is never touched',
       JSON.stringify(codexStateAfter.groups) === JSON.stringify(codexStateBefore.groups))

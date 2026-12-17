@@ -174,10 +174,54 @@
   }
 
   /* ── global search ────────────────────────────────────────── */
+  // Index exact surface forms from the reviewed examples, linked glosses
+  // and core dictionary entries. Never guess a lemma by stripping a suffix.
+  let forms
+  function buildForms() {
+    const { words, sentences } = window.FI_DATA.pack
+    const senses = new Map()
+    const index = new Map()
+    function add(w, token, nounCase, verb) {
+      const key = fold(token)
+      if (!key || key === fold(w.lemma)) return
+      if (!index.has(key)) index.set(key, new Map())
+      const hits = index.get(key)
+      if (!hits.has(w.id) || nounCase || verb) hits.set(w.id, { token, nounCase, verb })
+    }
+    for (const w of words) {
+      for (const sense of w.senses) senses.set(sense.id, w)
+      const example = w.example?.reviewStatus === 'human-reviewed' ? w.example.token : ''
+      add(w, example)
+      const core = w.provenance?.lemmaSource === 'kotus'
+      for (const f of w.nominal?.caseForms ?? []) {
+        if (core || fold(example) === fold(f.form)) add(w, f.form, f.case)
+      }
+      for (const key of ['present1sg', 'past3sg', 'nutParticiple']) {
+        const token = w.verb?.[key]
+        if (core || fold(example) === fold(token)) add(w, token, null, key)
+      }
+    }
+    for (const item of sentences) {
+      for (const g of item.gloss ?? []) {
+        const w = senses.get(g.senseId)
+        if (w) add(w, g.token, g.caseForm)
+      }
+    }
+    return index
+  }
+  function formHTML(w, q) {
+    if (!q) return ''
+    const hit = (forms ??= buildForms()).get(fold(q))?.get(w.id)
+    if (!hit) return ''
+    const label = hit.nounCase ? FI.caseName(hit.nounCase, lang()) : t('codex.' + (hit.verb || 'form'))
+    return `<small class="form-source">${esc(hit.token)} &rarr; ${esc(w.lemma)} · ${esc(label)}</small>`
+  }
+
   function searchWords(q) {
     const needle = fold(q)
     if (!needle) return []
     const words = window.FI_DATA?.pack?.words ?? []
+    const matches = (forms ??= buildForms()).get(needle)
     const out = []
     for (const w of words) {
       const lemma = fold(w.lemma)
@@ -186,9 +230,10 @@
         fold(sense.zh).includes(needle) || fold(sense.en).includes(needle))
       let rank = -1
       if (lemma === needle) rank = 0
-      else if (lemma.startsWith(needle)) rank = 1
-      else if (lemma.includes(needle)) rank = 2
-      else if (meaningMatch) rank = 3
+      else if (matches?.has(w.id)) rank = 1
+      else if (lemma.startsWith(needle)) rank = 2
+      else if (lemma.includes(needle)) rank = 3
+      else if (meaningMatch) rank = 4
       if (rank >= 0) out.push({ w, rank })
     }
     out.sort((a, b) => a.rank - b.rank || a.w.lemma.localeCompare(b.w.lemma, 'fi'))
@@ -204,7 +249,7 @@
         fold(sense.zh).includes(needle) || fold(sense.en).includes(needle)) ?? w.senses?.[0] ?? {}
       const meaning = pref().meaningLang === 'en' ? s.en : pref().meaningLang === 'zh' ? s.zh : `${s.zh ?? ''} · ${s.en ?? ''}`
       return `<div class="pop-item${i === ui.sel ? ' sel' : ''}" id="shell-result-${i}" role="option" aria-selected="${i === ui.sel}" data-shell="pick" data-id="${esc(w.id)}">
-        <b class="fi">${esc(w.lemma)}</b><span>${esc(meaning)}</span><em>${esc(w.cefr)}</em></div>`
+        <b class="fi">${esc(w.lemma)}</b><span>${formHTML(w, ui.q)}${esc(meaning)}</span><em>${esc(w.cefr)}</em></div>`
     }).join('')
     return rows
   }
@@ -245,7 +290,7 @@
     const pool = ui.matches.map((w) => w.id)
     closePop()
     els.q.blur()
-    hooks.openWord(id, pool.length ? pool : [id])
+    hooks.openWord(id, pool.length ? pool : [id], ui.q)
   }
 
   function onSearchKey(e) {
@@ -385,7 +430,7 @@
     return `<div class="intro tour" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="tour-top">
         <span class="brand-mark">${FI.icon('sparkles')}</span>
-        <div class="dots">${dots}</div>
+        <div class="dots">${intro.pick ? "" : dots}</div>
         <button class="btn sm ghost" data-intro="skip">${th('intro.skip')}</button>
       </div>
       <div class="tour-body">
@@ -401,9 +446,26 @@
     </div>`
   }
 
+  function startWelcome() {
+    intro = { kind: 'welcome', direct: true, level: pref().targetLevel, groupId: pref().targetGroupId }
+    paintIntro()
+  }
+
+  function welcomeHTML() {
+    return `<div class="intro tour welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="tour-top"><span class="brand-mark">${FI.icon('sparkles')}</span>
+        <span class="spacer"></span><button class="btn ghost" data-intro="skip">${th('intro.skip')}</button></div>
+      <div class="tour-copy"><h2 id="welcome-title">${th('intro.welcome')}</h2><p>${th('intro.trialNote')}</p></div>
+      <button class="btn primary lg" data-intro="trial">${th('intro.trial')}${FI.icon('arrowRight')}</button>
+      <button class="btn lg" data-intro="pick">${th('intro.pick')}</button>
+      <button class="btn ghost" data-intro="guide">${th('intro.guide')}</button>
+    </div>`
+  }
+
   function paintIntro() {
     if (!intro) return
-    introOpen(intro.kind === 'splash' ? splashHTML() : tourHTML())
+    introOpen(intro.kind === 'splash' ? splashHTML() : intro.kind === 'welcome' ? welcomeHTML() : tourHTML())
+    els.introRoot.querySelector('[data-intro="trial"]')?.focus({ preventScroll: true })
   }
 
   function startSplash(next, returning = false) {
@@ -425,13 +487,15 @@
     paintIntro()
   }
 
-  function finishIntro() {
+  function finishIntro(start = false) {
+    const launch = start && intro.direct
     const level = intro?.level ?? pref().targetLevel
     const groupId = intro?.groupId
     introClose()
     hooks.setLevel(level, groupId)
     hooks.onboarded()
-    hooks.navigate('today')
+    if (launch) hooks.start()
+    else hooks.navigate('today')
   }
 
   function onIntroClick(e) {
@@ -439,6 +503,21 @@
     if (!el || !intro) return
     const act = el.dataset.intro
     if (act === 'splash') { finishSplash(); return }
+    if (act === 'trial') {
+      intro.level = 'A1'
+      intro.groupId = 'A1-W-01'
+      finishIntro(true)
+      return
+    }
+    if (act === 'pick' || act === 'guide') {
+      intro.pick = act === 'pick'
+      intro.kind = 'tour'
+      intro.step = intro.pick ? TOUR_STEPS : 0
+      paintIntro()
+      els.introRoot.querySelector('.lvcard.on, [data-intro="next"]')?.focus()
+      return
+    }
+    if (act === 'back' && intro.pick) { startWelcome(); return }
     if (act === 'skip') { finishIntro(); return }
     if (act === 'next') { intro.step = Math.min(intro.step + 1, TOUR_STEPS); paintIntro(); return }
     if (act === 'back') { intro.step = Math.max(intro.step - 1, 0); paintIntro(); return }
@@ -449,7 +528,7 @@
       els.introRoot.querySelector('.lvcard.on')?.focus()
       return
     }
-    if (act === 'start') { finishIntro(); return }
+    if (act === 'start') { finishIntro(true); return }
   }
 
   function onIntroKey(e) {
@@ -460,11 +539,17 @@
       return
     }
     if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return
+    if (intro.kind === 'welcome') {
+      if (e.key === 'Escape') { e.preventDefault(); finishIntro() }
+      return
+    }
     if (e.key === 'ArrowRight' || e.key === 'Enter') {
       e.preventDefault()
-      if (intro.step >= TOUR_STEPS) finishIntro(); else { intro.step++; paintIntro() }
+      if (intro.step >= TOUR_STEPS) finishIntro(true); else { intro.step++; paintIntro() }
     } else if (e.key === 'ArrowLeft') {
-      e.preventDefault(); intro.step = Math.max(intro.step - 1, 0); paintIntro()
+      e.preventDefault()
+      if (intro.pick) startWelcome()
+      else { intro.step = Math.max(intro.step - 1, 0); paintIntro() }
     } else if (e.key === 'Escape') { e.preventDefault(); finishIntro() }
   }
 
@@ -568,11 +653,11 @@
       const opening = FI.Study.opening(s, day, navigation)
       if (opening === 'resume') { hooks.resume(); return false }
       if (opening === 'today') return false
-      if (opening === 'tour') { startTour(); return true }
+      if (opening === 'tour') { startWelcome(); return true }
       s.splashDay = day
       hooks.persist()
       const returning = opening === 'return'
-      startSplash(returning ? introClose : startTour, returning)
+      startSplash(returning ? introClose : startWelcome, returning)
       return true
     },
     /** Replay from "Me": the splash first, then the whole tour. */
@@ -580,7 +665,7 @@
     showAbout,
     closeAbout,
     isAboutOpen() { return Boolean(els?.modalRoot.firstChild) },
-    searchWords,
+    searchWords, formHTML, fold,
     toggleBgm,
     bgmTitle,
     isBgmOn: () => pref().bgm === true,

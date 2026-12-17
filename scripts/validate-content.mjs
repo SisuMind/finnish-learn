@@ -5,6 +5,7 @@
  *
  *   node scripts/validate-content.mjs --self-test
  */
+import '../app/curriculum.js'
 import { readFileSync, writeFileSync, mkdirSync, unlinkSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -171,6 +172,11 @@ function validatePack(p) {
   for (const sentence of p.sentences ?? []) {
     if (sentenceIds.has(sentence.id)) errors.push(`${sentence.id}: duplicate sentence id`)
     sentenceIds.add(sentence.id)
+    const target = globalThis.FI.sentenceTarget(sentence)
+    if (!target || !['case', 'verb', 'word'].includes(target.skill) || !target.zh || !target.en ||
+        target.fiLine.replace('______', target.answer) !== sentence.fiText) {
+      errors.push(`${sentence.id}: missing, ambiguous or invalid sentence practice target`)
+    }
     if (!LEVELS.includes(sentence.cefr)) errors.push(`${sentence.id}: invalid cefr`)
     let requiredRank = 0
     for (const point of sentence.grammarPoints ?? []) {
@@ -238,6 +244,7 @@ function runSelfTest(p, gi) {
     path, source: 'tts', license: 'own', durationSec: 1.2, reviewStatus: 'human-verified',
   })
   const cases = [
+    ['Unique sentence target', q => { findSentence(q, 'a1-s01').fiText += ' talossa' }, 'sentence practice target'],
     ['句子等级门槛', (q) => { findSentence(q, 'a2-s01').cefr = 'A1' }, 'too low'],
     ['词条等级派生', (q) => { findWord(q, 'talo').cefr = 'A2' }, 'min(senses)'],
     ['插画 alt 必填', (q) => { delete findWord(q, 'talo').senses[0].image.altZh }, 'image.altZh'],

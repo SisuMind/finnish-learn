@@ -133,6 +133,8 @@
       mistakes: {},
       reviews: {},
       recall: {},
+      unaided: {},
+      scenes: {},
       badgeDates: {},
       streak: { days: [], longest: 0, lastDay: null },
       eventLog: [],
@@ -202,9 +204,21 @@
     state.mistakes = state.mistakes ?? {}
     state.reviews = state.reviews ?? {}
     state.recall ??= {}
+    state.unaided ??= {}
+    state.scenes ??= {}
+    // Older releases already logged the group's first-attempt accuracy.
+    state.eventLog = Array.isArray(state.eventLog) ? state.eventLog : []
+    for (const e of state.eventLog) {
+      const id = e?.payload?.groupId
+      const group = e?.type === 'group_completed' && Object.hasOwn(state.groups, id) && state.groups[id]
+      if (group && e.createdAt > (group.lastScoreAt ?? '') && Number.isFinite(e.payload.firstAccuracy) &&
+          e.payload.firstAccuracy >= 0 && e.payload.firstAccuracy <= 100) {
+        group.lastAccuracy = e.payload.firstAccuracy
+        group.lastScoreAt = e.createdAt
+      }
+    }
     if (!validBadgeDates(state.badgeDates)) state.badgeDates = {}
     state.streak = normalizeStreak(state.streak)
-    state.eventLog = Array.isArray(state.eventLog) ? state.eventLog : []
     if (!state.anonId) state.anonId = base.anonId
     state.onboarded = state.onboarded === true
     state.splashDay = /^\d{4}-\d{2}-\d{2}$/.test(String(state.splashDay ?? '')) ? state.splashDay : null
@@ -251,6 +265,16 @@
       m !== 'memorize' && m !== 'complete' && !(FI.PRACTICE_MODES ?? []).includes(m))) return null
     if (['cloze', 'dictation'].includes(s.phase) && s.round?.questions?.length &&
         !Array.isArray(s.round.questions[0].letters)) return null
+    if (s.quick) {
+      const { index, modes, first, retry } = s.quick
+      const answered = !!(retry || s.round?.feedback)
+      return s.review && Number.isInteger(index) && Array.isArray(s.itemIds) && s.itemIds[index] &&
+        Array.isArray(first) && first.length === index + Number(answered) &&
+        first.every((row, i) => row?.id === s.itemIds[i] && typeof row.correct === 'boolean') &&
+        Array.isArray(modes) && modes.length === s.itemIds.length &&
+        modes.every(mode => ['choice', 'listen', 'cloze', 'dictation'].includes(mode)) &&
+        s.round?.mode === s.phase && s.round?.questions?.[0]?.itemId === s.itemIds[index] ? s : null
+    }
     // Practice modes used to be shuffled per group. Re-order a paused session
     // from that era into the fixed easy-to-hard sequence without losing the
     // learner's current round. Rebuild from the session's OWN stages (not the
@@ -422,16 +446,42 @@
     if (!Number.isFinite(started)) return
     const missed = new Set([...result.wrongIds, ...(result.hintIds ?? []), ...(result.nearIds ?? [])])
     for (const answer of session.round.answers) {
-      const id = answer.itemId
-      const review = state.reviews[id]
-      const days = Number(review?.intervalDays)
-      const due = Date.parse(review?.dueAt)
-      if (!REVIEW_INTERVALS.includes(days) || review.relearning || id.startsWith('lib:') ||
-          !Number.isFinite(due) || due > started) continue
-      const bucket = state.recall[days] ??= {}
-      if (bucket[id]?.[0] >= due) continue
-      bucket[id] = [due, answer.correct === true && !missed.has(id)]
+      observe(state, 'recall', answer.itemId, started, answer.correct === true && !missed.has(answer.itemId))
     }
+  }
+
+  function observe(state, series, id, started, correct) {
+    const review = state.reviews[id]
+    const days = Number(review?.intervalDays)
+    const due = Date.parse(review?.dueAt)
+    if (!REVIEW_INTERVALS.includes(days) || review.relearning || id.startsWith('lib:') ||
+        !Number.isFinite(due) || due > started) return
+    const bucket = state[series][days] ??= {}
+    if (bucket[id]?.[0] >= due) return false
+    bucket[id] = [due, correct]
+    return true
+  }
+
+  // Commit one item at a time. An interrupted correction must not repeat a
+  // miss or advance an interval twice when the feedback screen is restored.
+  function recordQuickAnswer(state, session, answer) {
+    const q = session.quick
+    const id = session.itemIds[q.index]
+    if (!id || q.first[q.index] && (!q.retry || q.first[q.index].retried)) return
+    const success = answer.correct === true && !answer.hintUsed && !answer.near
+    if (q.retry) {
+      Object.assign(q.first[q.index], { retried: true, corrected: success })
+    } else {
+      const sampled = observe(state, 'unaided', id, Date.parse(session.startedAt), success)
+      const after = sampled ? state.reviews[id]?.lastMethod : undefined
+      q.first.push({ id, mode: session.phase, correct: success, helped: !!answer.hintUsed, after })
+      if (!success) {
+        const prior = state.mistakes[id] ?? { count: 0, groupId: session.groupId }
+        state.mistakes[id] = { ...prior, count: prior.count + 1, mode: session.phase, lastWrongAt: new Date().toISOString() }
+        resetReviewAfterMiss(state, id)
+      }
+    }
+    if (success) resolveMistakes(state, [id], 'quick')
   }
 
   /** Shared bookkeeping for every practice round. Wrong answers feed the
@@ -440,7 +490,7 @@
     recordRecall(state, session, r)
     for (const id of r.wrongIds) {
       const m = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: session.groupId }
-      state.mistakes[id] = { ...m, count: m.count + 1, lastWrongAt: new Date().toISOString(), groupId: session.groupId }
+      state.mistakes[id] = { ...m, count: m.count + 1, lastWrongAt: new Date().toISOString(), groupId: session.groupId, mode: r.mode }
       resetReviewAfterMiss(state, id)
     }
     // Mistake-review sessions use a virtual group id. They feed the shared
@@ -494,6 +544,12 @@
       plays: Number(prev.plays ?? 0) + 1,
       reviewed: Number(prev.reviewed ?? 0) + Number(result.reviewed ?? 0),
       lastAt: new Date().toISOString(),
+      levels: { ...prev.levels },
+    }
+    if (FI.CEFR.includes(result.level)) {
+      const records = state.games[key].levels
+      const old = records[result.level]
+      records[result.level] = { best: Math.max(old?.best ?? 0, result.percent), plays: (old?.plays ?? 0) + 1 }
     }
     for (const id of new Set(result.wrongIds ?? [])) {
       const m = state.mistakes[id] ?? { count: 0, lastWrongAt: null, groupId: key }
@@ -507,7 +563,7 @@
       if (corrected.length) resolveMistakes(state, corrected, 'weak')
     }
     event(state, 'game_round', {
-      game, variant: variant ?? null,
+      game, level: result.level, variant: variant ?? null,
       total: result.total, correct: result.correct,
       percent: result.percent, wrongIds: result.wrongIds ?? [],
     })
@@ -532,6 +588,7 @@
       const at = now.toISOString()
       state.reviews[id] = {
         ...(prior?.lineId ? { lineId: prior.lineId } : {}),
+        ...(source === 'review' || source === 'quick' ? { lastMethod: source === 'review' ? 'full' : source } : {}),
         repetitions, intervalDays,
         dueAt: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
         lastReviewedAt: at, relearning: false,
@@ -599,6 +656,7 @@
       touchGroup(state, session.groupId, {
         status: 'completed',
         completedAt: new Date().toISOString(),
+        lastAccuracy: summary.accuracy, lastScoreAt: new Date().toISOString(),
         bestScore: Math.max(choiceBest, session.clozePercent ?? 0, ...percents),
         wrongIds: session.corrections ? summary.pending : session.lastWrongIds ?? [],
       })
@@ -631,6 +689,8 @@
       mistakes: state.mistakes,
       reviews: state.reviews ?? {},
       recall: state.recall ?? {},
+      unaided: state.unaided ?? {},
+      scenes: state.scenes ?? {},
       badgeDates: state.badgeDates ?? {},
       streak: normalizeStreak(state.streak),
       eventLog: state.eventLog,
@@ -689,11 +749,17 @@
       return fail('import.err.invalid', '间隔复习记录格式无效')
     }
     if (data.badgeDates != null && !validBadgeDates(data.badgeDates)) return fail('import.err.invalid', '勋章记录格式无效')
-    if (data.recall != null && (!isRecord(data.recall) || Object.entries(data.recall).some(([days, bucket]) =>
-      !REVIEW_INTERVALS.map(String).includes(days) || !isRecord(bucket) || unsafeKey(bucket) ||
-      Object.keys(bucket).length > 10000 || Object.values(bucket).some(sample =>
-        !Array.isArray(sample) || sample.length !== 2 || !Number.isSafeInteger(sample[0]) || typeof sample[1] !== 'boolean')))) {
-      return fail('import.err.invalid', '记忆曲线记录格式无效')
+    if (data.scenes != null && (!isRecord(data.scenes) || unsafeKey(data.scenes) ||
+        Object.entries(data.scenes).some(([key, value]) => !FI.scenes.some(scene => scene.id === key) ||
+          !['done','skip'].includes(value)))) return fail('import.err.invalid', '情境任务记录格式无效')
+    for (const series of [data.recall, data.unaided]) {
+      if (series == null) continue
+      if (!isRecord(series) || Object.entries(series).some(([days, bucket]) =>
+        !REVIEW_INTERVALS.map(String).includes(days) || !isRecord(bucket) || unsafeKey(bucket) ||
+        Object.keys(bucket).length > 10000 || Object.values(bucket).some(sample =>
+          !Array.isArray(sample) || sample.length !== 2 || !Number.isSafeInteger(sample[0]) || typeof sample[1] !== 'boolean'))) {
+        return fail('import.err.invalid', '记忆曲线记录格式无效')
+      }
     }
     if (Object.keys(data.groups).length > 10000 || Object.keys(data.mistakes).length > 10000 || data.eventLog.length > 2000) {
       return fail('import.err.invalid', '进度文件记录数量超出上限')
@@ -708,6 +774,8 @@
         return fail('import.err.invalid', '星星记录格式无效')
       }
       if (!isRecord(group) || !['not-started', 'in-progress', 'completed'].includes(group.status) ||
+          (group.lastScoreAt != null && !Number.isFinite(Date.parse(group.lastScoreAt))) ||
+          (group.lastAccuracy != null && (!Number.isFinite(group.lastAccuracy) || group.lastAccuracy < 0 || group.lastAccuracy > 100)) ||
           !Number.isFinite(Number(group.bestScore ?? 0)) || Number(group.bestScore ?? 0) < 0 || Number(group.bestScore ?? 0) > 100 ||
           !Number.isFinite(Number(group.attempts ?? 0)) || Number(group.attempts ?? 0) < 0 ||
           (group.wrongIds != null && !Array.isArray(group.wrongIds))) {
@@ -722,6 +790,7 @@
     for (const review of Object.values(data.reviews ?? {})) {
       if (!isRecord(review) || !Number.isInteger(Number(review.repetitions)) || Number(review.repetitions) < 0 ||
           (review.lineId != null && typeof review.lineId !== 'string') ||
+          (review.lastMethod != null && !['full', 'quick'].includes(review.lastMethod)) ||
           !Number.isInteger(Number(review.intervalDays)) || ![0, ...REVIEW_INTERVALS].includes(Number(review.intervalDays)) ||
           !Number.isFinite(Date.parse(review.dueAt)) || !Number.isFinite(Date.parse(review.lastReviewedAt)) ||
           (review.relearning != null && typeof review.relearning !== 'boolean')) {
@@ -729,6 +798,13 @@
       }
     }
     if (data.games != null && (!isRecord(data.games) || unsafeKey(data.games))) return fail('import.err.invalid', '游戏进度格式无效')
+    for (const game of Object.values(data.games ?? {})) {
+      if (!isRecord(game) || game.levels != null && (!isRecord(game.levels) ||
+        Object.entries(game.levels).some(([level, rec]) => !FI.CEFR.includes(level) || !isRecord(rec) ||
+          !Number.isFinite(rec.best) || rec.best < 0 || rec.best > 100 || !Number.isSafeInteger(rec.plays) || rec.plays < 0))) {
+        return fail('import.err.invalid', '游戏分级记录格式无效')
+      }
+    }
     if (data.library != null && (!isRecord(data.library) || (data.library.read != null && (!isRecord(data.library.read) || unsafeKey(data.library.read))))) {
       return fail('import.err.invalid', '阅读进度格式无效')
     }
@@ -786,20 +862,25 @@
       const local = state.groups[id]
       if (!local) { state.groups[id] = { ...g }; continue }
       const winner = RANK[g.status] >= RANK[local.status] ? g : local
-      const other = winner === g ? local : g
+      const latest = (g.lastScoreAt ?? '') > (local.lastScoreAt ?? '') ? g : local
       state.groups[id] = {
         ...winner,
+        lastScoreAt: latest.lastScoreAt, lastAccuracy: latest.lastAccuracy,
         stars: FI.Study.mergeStars(local.stars, g.stars),
         bestScore: Math.max(Number(local.bestScore ?? 0), Number(g.bestScore ?? 0)),
         attempts: Math.max(Number(local.attempts ?? 0), Number(g.attempts ?? 0)),
         completedAt: [local.completedAt, g.completedAt].filter(Boolean).sort()[0] ?? null,
-        wrongIds: [...new Set([...(local.wrongIds ?? []), ...(g.wrongIds ?? []), ...(other.wrongIds ?? [])])],
+        wrongIds: [...new Set([...(local.wrongIds ?? []), ...(g.wrongIds ?? [])])],
       }
     }
     for (const [key, rec] of Object.entries(data.games ?? {})) {
       const local = state.games[key]
+      const levels = { ...local?.levels }
+      for (const [level, entry] of Object.entries(rec.levels ?? {})) {
+        levels[level] = { best: Math.max(levels[level]?.best ?? 0, entry.best), plays: Math.max(levels[level]?.plays ?? 0, entry.plays) }
+      }
       state.games[key] = local
-        ? { best: Math.max(Number(local.best ?? 0), Number(rec.best ?? 0)),
+        ? { levels, best: Math.max(Number(local.best ?? 0), Number(rec.best ?? 0)),
             plays: Math.max(Number(local.plays ?? 0), Number(rec.plays ?? 0)),
             reviewed: Math.max(Number(local.reviewed ?? 0), Number(rec.reviewed ?? 0)),
             lastAt: [local.lastAt, rec.lastAt].filter(Boolean).sort().pop() ?? null }
@@ -808,7 +889,7 @@
     for (const [id, m] of Object.entries(data.mistakes ?? {})) {
       const local = state.mistakes[id]
       state.mistakes[id] = local
-        ? { ...local, count: Math.max(Number(local.count ?? 0), Number(m.count ?? 0)), lastWrongAt: [local.lastWrongAt, m.lastWrongAt].filter(Boolean).sort().pop() ?? null }
+        ? { ...local, mode: m.lastWrongAt > local.lastWrongAt ? m.mode : local.mode, count: Math.max(Number(local.count ?? 0), Number(m.count ?? 0)), lastWrongAt: [local.lastWrongAt, m.lastWrongAt].filter(Boolean).sort().pop() ?? null }
         : { ...m }
     }
     state.reviews = state.reviews ?? {}
@@ -818,11 +899,16 @@
         state.reviews[id] = { ...rec }
       }
     }
-    for (const [days, bucket] of Object.entries(data.recall ?? {})) {
-      const local = state.recall[days] ??= {}
-      for (const [id, sample] of Object.entries(bucket)) {
-        if (!local[id] || sample[0] > local[id][0]) local[id] = sample.slice()
+    for (const key of ['recall', 'unaided']) {
+      for (const [days, bucket] of Object.entries(data[key] ?? {})) {
+        const local = state[key][days] ??= {}
+        for (const [id, sample] of Object.entries(bucket)) {
+          if (!local[id] || sample[0] > local[id][0]) local[id] = sample.slice()
+        }
       }
+    }
+    for (const [id, value] of Object.entries(data.scenes ?? {})) {
+      if (state.scenes[id] !== 'done') state.scenes[id] = value
     }
     for (const [id, mistake] of Object.entries(state.mistakes)) {
       const reviewedAt = Date.parse(state.reviews[id]?.lastReviewedAt)
@@ -866,6 +952,8 @@
     state.mistakes = JSON.parse(JSON.stringify(data.mistakes ?? {}))
     state.reviews = JSON.parse(JSON.stringify(data.reviews ?? {}))
     state.recall = JSON.parse(JSON.stringify(data.recall ?? {}))
+    state.unaided = JSON.parse(JSON.stringify(data.unaided ?? {}))
+    state.scenes = { ...data.scenes }
     state.badgeDates = { ...data.badgeDates }
     state.streak = normalizeStreak(data.streak)
     state.eventLog = JSON.parse(JSON.stringify(Array.isArray(data.eventLog) ? data.eventLog : []))
@@ -882,5 +970,5 @@
     return state
   }
 
-  FI.Store = { KEY, REVIEW_ID, checkpoint, activate, release, stale, reviewIntervals: Object.freeze(REVIEW_INTERVALS), load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
+  FI.Store = { KEY, REVIEW_ID, checkpoint, activate, release, stale, reviewIntervals: Object.freeze(REVIEW_INTERVALS), load, save, reset, event, touchGroup, recordChoice, recordRound, recordQuickAnswer, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
 })()
