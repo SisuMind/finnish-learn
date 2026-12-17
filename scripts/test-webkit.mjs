@@ -164,7 +164,14 @@ if (desktop?.data?.before?.cards?.length === 4) {
    modes had no WebKit coverage at all. tests/mobile-all-modes.html seeds a
    paused session directly in one mode and exposes __WEBKIT_PROBE(). */
 const MODES = ['choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
-const modeCases = []
+const modeCases = [
+  { width: 320, height: 650, mode: 'memorize', large: 'word', long: true },
+  { width: 320, height: 650, mode: 'memorize', large: 'sentence' },
+  { width: 320, height: 650, mode: 'accent' },
+  { width: 320, height: 650, mode: 'memorize', long: true },
+  { width: 360, height: 740, mode: 'memorize' },
+  { width: 390, height: 844, mode: 'memorize', dark: true },
+]
 for (const mode of MODES) {
   for (const width of [390, 360, 320]) {
     modeCases.push({ width, height: width === 390 ? 844 : width === 360 ? 740 : 700,
@@ -182,8 +189,8 @@ for (const width of [320, 390]) {
 console.log('\n── all practice modes in WKWebView ──')
 const modeResults = []
 for (const c of modeCases) {
-  const label = `${c.mode} @ ${c.width}px${c.dark ? ' (dark)' : c.long ? ' (long words)' : ''}`
-  const query = `mode=${c.mode}${c.long ? '&long=1' : ''}${c.dark ? '&dark=1' : ''}`
+  const label = `${c.mode} @ ${c.width}px${c.large ? ' (large ' + c.large + ')' : c.dark ? ' (dark)' : c.long ? ' (long words)' : ''}`
+  const query = `mode=${c.mode}${c.long ? '&long=1' : ''}${c.dark ? '&dark=1' : ''}${c.large ? '&large=' + c.large : ''}`
   const args = [String(c.width), String(c.height),
     '--page=tests/mobile-all-modes.html', `--query=${query}`]
   let raw

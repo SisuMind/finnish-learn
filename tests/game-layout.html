@@ -90,9 +90,19 @@ window.Audio = class {
     click('[data-act="review-now"]')
     ok('mistakes: a single tap bypasses the long queue',
       !!$('[data-act="mem-next"]') && !$('.mistake-list') && FI.Store.load().session?.itemIds.length === 5)
-    const savedLesson = FI.Store.load().session?.returnSession
+    click('[data-act="mem-next"]')
+    const review = FI.Store.load().session
+    click('[data-act="focus-close"]')
+    click(`.today-actions [data-act="resume"][data-id="${parked.groupId}"]`)
+    const savedLesson = FI.Store.load().session
     ok('mistakes: quick review retains the paused lesson and card',
-      savedLesson?.groupId === parked.groupId && savedLesson.round.index === 1)
+      savedLesson?.groupId === parked.groupId && savedLesson.round.index === 1 &&
+      savedLesson.round.scopeIds.join() === parked.round.scopeIds.join())
+    click('[data-act="focus-close"]')
+    click(`.today-actions [data-act="resume"][data-id="${review.groupId}"]`)
+    const resumed = FI.Store.load().session
+    ok('mistakes: returning to the lesson also preserves the paused review',
+      resumed.review && resumed.round.index === 1 && resumed.round.scopeIds.join() === review.round.scopeIds.join())
     click('[data-act="focus-close"]')
     click('.review-entry')
     const rows = $$('.mistake-row')

@@ -10,6 +10,11 @@
   const REVIEW_INTERVALS = [1, 3, 7, 14, 30]
 
   let memoryFallback = null
+  // Track the exact snapshot read by each live state, including a missing
+  // key. Loading another tab's data must never authorise an older writer.
+  const snapshots = new WeakMap()
+  const REVIEW_ID = 'MISTAKE-REVIEW'
+  const checkpointIds = new Set([REVIEW_ID, ...window.FI_DATA.groups.groups.map(g => g.id)])
   let contentMigrationNotice = null
   /* Study days use LOCAL dates. toISOString() would shift GMT+8 learners to
      the previous day during 00:00-08:00 and silently break a streak. */
@@ -134,6 +139,7 @@
       clientSeq: 0,
       lastExportedAt: null,
       session: null,
+      checkpoints: {},
       paused: false,
     }
   }
@@ -179,12 +185,13 @@
   function load() {
     let raw = null
     try { raw = localStorage.getItem(KEY) } catch { /* private mode */ }
-    if (!raw && memoryFallback) return memoryFallback
+    if (memoryFallback && snapshots.get(memoryFallback) === raw) return memoryFallback
     let state
     try { state = raw ? JSON.parse(raw) : defaults() } catch { state = defaults() }
     if (state && state.starUnit !== 'whole') {
       state.groups = wholeStarGroups(state)
       upgradeSessionStars(state.session)
+      for (const saved of Object.values(state.checkpoints ?? {})) upgradeSessionStars(saved)
       state.starUnit = 'whole'
     }
     const base = defaults()
@@ -209,47 +216,21 @@
     state.preferences = FI.sanitizePrefs
       ? FI.sanitizePrefs(state.preferences)
       : base.preferences
-    // Paused sessions written by the old three-step flow cannot be resumed
-    // under the configurable pipeline; drop them, keep all other progress.
-    if (state.session && !Array.isArray(state.session.pipeline)) {
-      state.session = null
-      state.paused = false
+    // Older reviews nested one course session. Flatten it once, then use
+    // the same migrations for the active session and every parked group.
+    const parked = state.checkpoints ?? {}
+    state.checkpoints = {}
+    const previous = state.session?.returnSession
+    if (previous) {
+      parked[previous.groupId] = previous
+      delete state.session.returnSession
     }
-    // A paused session referencing a mode that no longer exists (e.g. the
-    // removed 拼写 mode) has stale round data. Drop the session, keep all
-    // other progress (groups, mistakes, events).
-    if (state.session && state.session.pipeline.some((m) =>
-      m !== 'memorize' && m !== 'complete' && !(FI.PRACTICE_MODES ?? []).includes(m))) {
-      state.session = null
-      state.paused = false
+    state.session = restoreSession(state.session)
+    for (const [id, saved] of Object.entries(parked)) {
+      if (!checkpointIds.has(id) || id !== saved?.groupId || id === state.session?.groupId) continue
+      if (restoreSession(saved)) state.checkpoints[id] = saved
     }
-    // Practice modes used to be shuffled per group. Re-order a paused session
-    // from that era into the fixed easy-to-hard sequence without losing the
-    // learner's current round. Rebuild from the session's OWN stages (not the
-    // current preferences, which may have changed since it was started), and
-    // remap pipelineIndex via round.mode — that also works on a result screen,
-    // where phase is "result" rather than the stage that produced it.
-    if (state.session && FI.buildPipeline) {
-      const s = state.session
-      const kind = s.kind === 'sentence' ? 'sentence' : 'word'
-      const canonical = FI.buildPipeline(kind, s.pipeline.slice(1, -1))
-      if (canonical.join(',') !== s.pipeline.join(',')) {
-        const currentMode = s.round?.mode ?? s.phase
-        const idx = canonical.indexOf(currentMode)
-        s.pipeline = canonical
-        s.pipelineIndex = Math.max(0, Math.min(
-          idx >= 0 ? idx : (s.pipelineIndex ?? 0), canonical.length - 1,
-        ))
-      }
-    }
-    // A session paused in the old whole-word cloze has no letters/reveal
-    // arrays. Drop it instead of crashing the underline-slot renderer.
-    const letterPhase = ['cloze', 'dictation'].includes(state.session?.phase)
-    if (letterPhase && state.session?.round?.questions?.length &&
-        !Array.isArray(state.session.round.questions[0].letters)) {
-      state.session = null
-      state.paused = false
-    }
+    if (!state.session) state.paused = false
     // A content-pack upgrade used to leave a permanent banner: the version
     // was stamped once at first run and never written back. Adopt the current
     // version on load, keep the old one for audit, and expose a one-shot
@@ -261,18 +242,87 @@
       state.contentVersion = packVersion
     }
     state.contentMismatch = Boolean(packVersion && state.contentVersion !== packVersion)
+    snapshots.set(state, raw)
     return state
   }
 
-  function save(state) {
-    memoryFallback = state
-    try { localStorage.setItem(KEY, JSON.stringify(state)); return true } catch { return false }
+  function restoreSession(s) {
+    if (!Array.isArray(s?.pipeline) || s.phase === 'complete' || s.pipeline.some(m =>
+      m !== 'memorize' && m !== 'complete' && !(FI.PRACTICE_MODES ?? []).includes(m))) return null
+    if (['cloze', 'dictation'].includes(s.phase) && s.round?.questions?.length &&
+        !Array.isArray(s.round.questions[0].letters)) return null
+    // Practice modes used to be shuffled per group. Re-order a paused session
+    // from that era into the fixed easy-to-hard sequence without losing the
+    // learner's current round. Rebuild from the session's OWN stages (not the
+    // current preferences, which may have changed since it was started), and
+    // remap pipelineIndex via round.mode — that also works on a result screen,
+    // where phase is "result" rather than the stage that produced it.
+    if (FI.buildPipeline) {
+      const kind = s.kind === 'sentence' ? 'sentence' : 'word'
+      const canonical = FI.buildPipeline(kind, s.pipeline.slice(1, -1))
+      if (canonical.join(',') !== s.pipeline.join(',')) {
+        const currentMode = s.round?.mode ?? s.phase
+        const idx = canonical.indexOf(currentMode)
+        s.pipeline = canonical
+        s.pipelineIndex = Math.max(0, Math.min(
+          idx >= 0 ? idx : (s.pipelineIndex ?? 0), canonical.length - 1,
+        ))
+      }
+    }
+    return s
   }
 
-  function reset() {
+  function checkpoint(state, id) {
+    if (!checkpointIds.has(id)) return null
+    return state.session?.groupId === id ? state.session : state.checkpoints?.[id] ?? null
+  }
+
+  function activate(state, next) {
+    const previous = state.session
+    if (previous && previous.groupId !== next.groupId && previous.phase !== 'complete') {
+      state.checkpoints[previous.groupId] = previous
+    }
+    delete state.checkpoints[next.groupId]
+    state.session = next
+    state.paused = false
+  }
+
+  function release(state, id) {
+    delete state.checkpoints[id]
+    if (state.session?.groupId !== id) return
+    const last = Object.keys(state.checkpoints).at(-1)
+    state.session = last ? state.checkpoints[last] : null
+    if (last) delete state.checkpoints[last]
+    state.paused = Boolean(state.session)
+  }
+
+  function stale(state) {
+    try { return snapshots.has(state) && localStorage.getItem(KEY) !== snapshots.get(state) }
+    catch { return false }
+  }
+
+  function save(state) {
+    try {
+      const before = localStorage.getItem(KEY)
+      if (snapshots.has(state) && before !== snapshots.get(state)) return false
+      const raw = JSON.stringify(state)
+      if (before !== raw) localStorage.setItem(KEY, raw)
+      snapshots.set(state, raw)
+      memoryFallback = null
+      return true
+    } catch {
+      memoryFallback = state
+      return false
+    }
+  }
+
+  function reset(state) {
+    if (state && stale(state)) return null
     memoryFallback = null
-    try { localStorage.removeItem(KEY) } catch { /* ignore */ }
-    return defaults()
+    try { localStorage.removeItem(KEY) } catch { return null }
+    const fresh = defaults()
+    snapshots.set(fresh, null)
+    return fresh
   }
 
   function event(state, type, payload) {
@@ -370,7 +420,7 @@
     if (!session.review || session.recap || session.pipelineIndex !== 1 || session.round?.isRetry) return
     const started = Date.parse(session.startedAt)
     if (!Number.isFinite(started)) return
-    const missed = new Set([...result.wrongIds, ...(result.hintIds ?? [])])
+    const missed = new Set([...result.wrongIds, ...(result.hintIds ?? []), ...(result.nearIds ?? [])])
     for (const answer of session.round.answers) {
       const id = answer.itemId
       const review = state.reviews[id]
@@ -564,8 +614,7 @@
         modes: Object.fromEntries(Object.entries(perMode).map(([k, v]) => [k, v.percent])),
       })
     }
-    state.session = null
-    state.paused = false
+    release(state, session.groupId)
     return state
   }
 
@@ -828,9 +877,10 @@
       : state.preferences
     if (data.onboarded === true) state.onboarded = true
     state.session = null
+    state.checkpoints = {}
     state.paused = false
     return state
   }
 
-  FI.Store = { KEY, reviewIntervals: Object.freeze(REVIEW_INTERVALS), load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
+  FI.Store = { KEY, REVIEW_ID, checkpoint, activate, release, stale, reviewIntervals: Object.freeze(REVIEW_INTERVALS), load, save, reset, event, touchGroup, recordChoice, recordRound, recordGame, resolveMistakes, clearMistakes, removeReviewItem, dueReviewIds, reviewQueueIds, addReadingCard, forgetExpression, rateReadingCard, recordComplete, todayGroups, logToday, buildExport, parseImport, verifyChecksum, diff, merge, overwrite, takeContentMigration: () => { const n = contentMigrationNotice; contentMigrationNotice = null; return n } }
 })()

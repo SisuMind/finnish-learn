@@ -1494,6 +1494,29 @@
     // From here on the app behaves exactly as deployed: the five items are
     // shuffled, but the easy-to-hard mode sequence must never change.
     delete window.FI_TEST_FIXED_ITEMS
+    startFromCatalogue('A1-W-01')
+    click('[data-act="mem-next"]')
+    click('[data-act="mem-next"]')
+    const firstCard = FI.Store.load().session.round
+    click('[data-act="focus-close"]')
+    startFromCatalogue('A1-W-02')
+    click('[data-act="mem-next"]')
+    const otherCard = FI.Store.load().session.round
+    click('[data-act="focus-close"]')
+    openCatalogue()
+    ok('checkpoints: both groups have independent continue actions',
+      ['A1-W-01','A1-W-02'].every(id => $(`.gcard [data-act="resume"][data-id="${id}"]`)))
+    click('[data-act="resume"][data-id="A1-W-01"]')
+    ok('checkpoints: returning to card three preserves the shuffled order',
+      $('.lemma').textContent === wordById(firstCard.scopeIds[2]).lemma &&
+      JSON.stringify(FI.Store.load().session.round) === JSON.stringify(firstCard))
+    click('[data-act="focus-close"]')
+    click('.today-actions [data-act="resume"][data-id="A1-W-02"]')
+    ok('checkpoints: Today targets the correct group even with another group parked',
+      JSON.stringify(FI.Store.load().session.round) === JSON.stringify(otherCard))
+    click('[data-act="focus-close"]')
+    clearSession()
+
     const canonicalIds = window.FI_DATA.groups.groups.find((g) => g.id === 'A1-W-01').itemIds
     const FIXED_PIPELINE = ['memorize', ...window.FI.DEFAULT_MODES, 'complete'].join(',')
     const expectedItems = [...canonicalIds].sort().join(',')
@@ -2180,6 +2203,23 @@
     click('[data-modal="cal-next"]')
     ok('calendar: leap February has 29 days', $$('.month-days>span').length === 29)
     click('[data-modal="cancel"]')
+
+    const realSave = FI.Store.save
+    FI.Store.save = () => false
+    tab('today')
+    ok('storage: a failed save leaves retry and export controls on screen',
+      !$('.save-alert').hidden && $('[data-save="export"]') && $('[data-save="retry"]'))
+    FI.Store.save = realSave
+    click('[data-save="retry"]')
+    ok('storage: successful retry clears the alert', $('.save-alert').hidden)
+    const newer = FI.Store.load()
+    newer.preferences.dailyGoal = newer.preferences.dailyGoal === 1 ? 2 : 1
+    FI.Store.save(newer)
+    window.dispatchEvent(new StorageEvent('storage', { key: FI.Store.KEY }))
+    const latest = localStorage.getItem(FI.Store.KEY)
+    tab('me')
+    ok('storage: stale navigation cannot overwrite the other tab or hide the reload action',
+      latest === localStorage.getItem(FI.Store.KEY) && !$('.save-alert').hidden && $('[data-save="reload"]') && $('[data-save="export"]'))
   } catch (err) {
     out.push('FAIL exception :: ' + (err && err.stack ? err.stack : String(err)))
   }

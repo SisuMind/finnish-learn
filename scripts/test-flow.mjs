@@ -89,6 +89,58 @@ ok('retry narrows questions but keeps a four-option pool', retryQs.length === 2 
 const sq = FI.buildChoiceQuestions(g('A1-S-01'), pack, {})
 ok('sentence groups use fiText as options', sq.every((q) => q.options.every((o) => o.label.includes(' '))))
 
+console.log('Unambiguous translations')
+{
+  const maps = FI.itemMaps(pack)
+  const collisions = ['xw-oppilas', 'xw-opiskelija', 'xw-peruutus', 'xw-peruuttaa', 'xw-monta']
+  const mixed = { id: 'MISTAKE-REVIEW', level: 'mixed', kind: 'word', itemIds: collisions }
+  const unique = texts => new Set(texts.map(s => s.trim().replace(/\s+/g, ' ').toLowerCase())).size === texts.length
+  for (const lang of ['zh', 'en', 'both']) {
+    const gloss = x => FI.formatMeaning(x.zh, x.en, lang, ' · ')
+    const fair = (group, questions) => {
+      const source = group.kind === 'word' ? maps.words : maps.sentences
+      return questions.every(q => {
+        const items = q.options.map(o => source.get(o.id))
+        return items.length === 4 && items.some(x => x.id === q.itemId) &&
+          unique(items.map(x => FI.itemLabel(x, group.kind))) &&
+          unique(items.map(x => gloss(FI.itemMeaning(x, group.kind))))
+      })
+    }
+    const cases = [...groups.groups, mixed]
+    ok(`${lang}: unique pair labels for every group and mixed review`, cases.every(group => {
+      const board = FI.buildMatchPairs(group, pack, group.itemIds, 42, lang)
+      return board.right.length === group.itemIds.length && unique(board.right.map(x => x.label))
+    }))
+    for (const mode of ['choice', 'listen', 'findImage']) {
+      const build = mode === 'choice' ? FI.buildChoiceQuestions : FI.buildSelectQuestions
+      const opts = { seed: 42, meaningLang: lang, hideLabel: mode === 'listen', textOnly: mode === 'findImage' }
+      ok(`${lang}: ${mode} offers unique words and meanings in every group and mixed review`, cases.every(group => {
+        const questions = build(group, pack, opts)
+        return questions.length === group.itemIds.length && fair(group, questions)
+      }))
+      const retry = build(mixed, pack, { ...opts, scopeIds: collisions.slice(0, 2) })
+      ok(`${lang}: ${mode} retry borrows only distractors`,
+        retry.length === 2 && retry.every((q, i) => q.itemId === collisions[i]) && fair(mixed, retry))
+    }
+    const opts = { pack: { words: g('A2-W-04').itemIds.map(id => maps.words.get(id)) },
+      level: 'A2', seed: 42, meaningLang: lang, variant: 'meaning' }
+    const memory = FI.buildMemoryGame(opts)
+    const sound = FI.buildSoundPicGame(opts)
+    ok(`${lang}: meaning games avoid the two identical student cards`, memory.items.length === 4 &&
+      unique(memory.items.map(gloss)) && sound.questions.length === 4 &&
+      sound.questions.every(q => q.options.length === 4 && unique(q.options.map(gloss))))
+  }
+  const synonyms = { ...mixed, itemIds: collisions.slice(0, 2) }
+  const tiny = { words: synonyms.itemIds.map(id => maps.words.get(id)), sentences: [] }
+  ok('an inseparable pair alone cannot produce a graded one-option question',
+    !FI.buildChoiceQuestions(synonyms, tiny, {}).length && !FI.buildSelectQuestions(synonyms, tiny, {}).length)
+  const board = FI.buildMatchPairs(g('B1-W-31'), pack, null, 123, 'en')
+  ok('changing translation after a pause recomputes only the conflicting pair cues',
+    unique([...FI.matchLabels(board, 'zh').values()]) &&
+    ['取消 (动词)', '取消 (名词)'].every(text => [...FI.matchLabels(board, 'zh').values()].includes(text)) &&
+    [...FI.matchLabels(board, 'en').values()].every(x => !x.includes('…')))
+}
+
 console.log('Answer normalisation')
 const n = FI.normalizeAnswer
 ok('case + punctuation', n('  TALO. ') === 'talo')
@@ -96,6 +148,15 @@ ok('ä tolerance', n('leipä') === 'leipa')
 ok('ö tolerance', n('SYÖDÄ') === 'syoda')
 ok('hyphen tolerance', n('talo-') === 'talo')
 ok('wrong answer rejected', n('kauppa') !== 'talo')
+for (const [typed, answer] of [['säa', 'sää'], ['yo', 'yö'], ['Aland', 'Åland'], ['pää', 'paa']]) {
+  const cloze = FI.gradeSpelling(typed, answer, 'cloze')
+  const dictation = FI.gradeSpelling(typed, answer, 'dictation')
+  ok(`${typed}: cloze credit with a warning, strict dictation`,
+    cloze.correct && cloze.near && !dictation.correct && !dictation.near)
+}
+ok('case and composed accents are exact, unrelated letters are incorrect',
+  !FI.gradeSpelling('SA\u0308Ä', 'sää', 'cloze').near && FI.gradeSpelling('SÄÄ', 'sää', 'cloze').correct &&
+  !FI.gradeSpelling('sär', 'sää', 'cloze').correct)
 
 console.log('Cloze round (letter-by-letter)')
 const cw = FI.buildClozeQuestions(wg, pack)
@@ -345,7 +406,7 @@ const paused = { groupId: run.groupId, pipeline: ['memorize', 'choice', 'complet
 storage.set(FI.Store.KEY, JSON.stringify({ ...oldStars.data, session: { review: true,
   pipeline: paused.pipeline, returnSession: paused } }))
 const upgradedStars = FI.Store.load()
-const parked = upgradedStars.session.returnSession
+const parked = FI.Store.checkpoint(upgradedStars, run.groupId)
 ok('legacy paused and parked results are whole stars',
   parked.lastResult.stars === 2 && parked.results.choice.starGain === 2 && parked.rewards.choice.gained === 2)
 parked.round = { isRetry: true, answers: [{ itemId: 'talo', correct: true }] }
@@ -490,6 +551,56 @@ ok('re-loading an already migrated session is stable',
   reloaded.session?.pipeline.join(',') === FIXED_WORD &&
   reloaded.session?.pipelineIndex === FIXED_WORD.split(',').indexOf('dictation'))
 FI.Store.reset()
+
+console.log('Independent checkpoints and stale tabs')
+{
+  const store = FI.Store
+  const current = store.load()
+  const otherTab = store.load()
+  const create = id => ({
+    groupId: id, itemIds: ids, kind: 'word', phase: 'dictation', pipeline: ['memorize','dictation','complete'],
+    pipelineIndex: 1, seed: 77, rewards: { choice: { gained: 2 } },
+    round: { mode: 'dictation', index: 2, slots: ['ä', ''], questions: [{ letters: ['ä','ä'] }] },
+  })
+  const a = create('A1-W-01'), b = create('A1-W-02')
+  store.activate(current, a)
+  store.activate(current, b)
+  store.activate(current, { ...create(store.REVIEW_ID), review: true })
+  store.recordComplete(current, { groupId: 'A1-W-03', itemIds: [] })
+  ok('initial tab saves a review and two checkpoints', store.save(current))
+  const refreshed = store.load()
+  ok('reload preserves cursor, slots, seed and previous rewards',
+    refreshed.session.review && JSON.stringify(store.checkpoint(refreshed, a.groupId)) === JSON.stringify(a) &&
+    JSON.stringify(store.checkpoint(refreshed, b.groupId)) === JSON.stringify(b))
+  store.activate(refreshed, store.checkpoint(refreshed, a.groupId))
+  ok('switching back leaves a paused review reachable and avoids duplicate sessions',
+    store.checkpoint(refreshed, store.REVIEW_ID)?.review && !refreshed.checkpoints[a.groupId])
+  FI.Study.setStart(refreshed, 'A2', 'A2-W-01')
+  ok('moving the start cannot mark unfinished sessions as assumed',
+    !FI.Study.assumed(refreshed, g(a.groupId)) && !FI.Study.assumed(refreshed, g(b.groupId)))
+  const backup = (await store.buildExport(refreshed)).file
+  ok('portable backup excludes both active and parked positions',
+    !('checkpoints' in backup.data) && !('session' in backup.data))
+  store.merge(refreshed, backup)
+  ok('merging keeps both positions', store.checkpoint(refreshed, b.groupId) && refreshed.session.groupId === a.groupId)
+  store.recordComplete(refreshed, a)
+  ok('finishing removes only that checkpoint and brings back the review',
+    !store.checkpoint(refreshed, a.groupId) && refreshed.paused && refreshed.session.review && store.checkpoint(refreshed, b.groupId))
+  store.overwrite(refreshed, backup)
+  ok('overwriting drops all previous checkpoints', !refreshed.session && !Object.keys(refreshed.checkpoints).length)
+  otherTab.preferences.theme = 'dark'
+  ok('stale preference update cannot erase a completed group', store.stale(otherTab) && !store.save(otherTab) &&
+    store.load().groups['A1-W-03'].status === 'completed')
+  ok('a stale tab cannot reset newer progress', !store.reset(otherTab) && store.load().session.review)
+  const write = sandbox.localStorage.setItem
+  sandbox.localStorage.setItem = () => { throw Error('QuotaExceededError') }
+  current.preferences.theme = 'warm'
+  ok('failed write is reported and retains in-memory progress', !store.save(current) && store.load().preferences.theme === 'warm')
+  sandbox.localStorage.setItem = write
+  ok('retry after a quota error persists changes', store.save(current) && store.load().preferences.theme === 'warm')
+  store.reset(current)
+  ok('stale tab cannot resurrect progress after clearing', !store.save(current) && !storage.has(store.KEY))
+}
 
 console.log('Listen / find-picture rounds')
 const listenQs = FI.buildSelectQuestions(wg, pack, { seed: 11, optionCount: 4, hideLabel: true })

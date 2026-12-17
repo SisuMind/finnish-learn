@@ -284,6 +284,12 @@
   FI.strictAnswer = function (input) {
     return String(input ?? '').normalize('NFKC').trim().toLowerCase()
   }
+  // A missing accent receives cloze credit but still needs spelling feedback.
+  FI.gradeSpelling = function (typed, answer, mode) {
+    const exact = FI.strictAnswer(typed) === FI.strictAnswer(answer)
+    const near = !exact && mode === 'cloze' && FI.normalizeAnswer(typed) === FI.normalizeAnswer(answer)
+    return { correct: exact || near, near }
+  }
   FI.countSyllables = function (fi) {
     const groups = String(fi).toLowerCase().match(/[aeiouyäöå]+/g)
     return groups ? groups.length : 1
@@ -428,21 +434,55 @@
       never fires them, and a real clip can stall). */
   FI.itemAudioSec = function (item) { return Number(item?.audio?.durationSec) || 0 }
 
-  /* ── choice questions: meaning + image → pick from FOUR words ───
-     The correct item is always present; the other three are sampled from
-     the same group, deterministically for a given seed.                 */
+  // Match what the learner actually sees, including the selected translation.
+  const visibleKey = text => FI.strictAnswer(text).replace(/\s+/g, ' ')
+  const meaningKey = (item, kind, lang) => {
+    const { zh, en } = FI.itemMeaning(item, kind)
+    return visibleKey(FI.formatMeaning(zh, en, lang, ' · '))
+  }
+
+  // Keep the first candidate (the target) and only distinct distractors.
+  FI.distinctOptions = function (items, kind, lang = 'both', limit = Infinity) {
+    const labels = new Set(), meanings = new Set(), kept = []
+    for (const item of items) {
+      const label = visibleKey(FI.itemLabel(item, kind))
+      const meaning = meaningKey(item, kind, lang)
+      if (!label || !meaning || labels.has(label) || meanings.has(meaning)) continue
+      kept.push(item)
+      labels.add(label)
+      meanings.add(meaning)
+      if (kept.length === limit) break
+    }
+    return kept
+  }
+
+  // Borrow only distractors, never extra questions or review dates. In a
+  // mixed review the target determines the fallback level.
+  function optionItems(group, source, item, options, seed) {
+    const count = options.optionCount ?? 4
+    const local = group.itemIds.filter(id => id !== item.id).map(id => source.get(id))
+    const candidates = [item, ...FI.shuffle(local, seed)]
+    const choose = items => FI.distinctOptions(items, group.kind, options.meaningLang, count)
+    const initial = choose(candidates)
+    if (initial.length === count) return initial
+    const more = [...source.values()].filter(other => other.cefr === item.cefr && !group.itemIds.includes(other.id))
+    return choose([...initial, ...FI.shuffle(more, seed)])
+  }
+
+  // A one-button quiz or a missing target cannot measure recall.
+  const playable = q => q.options.length >= 2 && q.options.some(o => o.id === q.itemId)
+
+  /* ── choice questions: meaning + image → pick from FOUR words ─── */
   FI.buildChoiceQuestions = function (group, pack, options) {
     const maps = FI.itemMaps(pack)
     const scope = options.scopeIds ?? group.itemIds
     const source = group.kind === 'word' ? maps.words : maps.sentences
+    const toOption = item => ({ id: item.id, label: FI.itemLabel(item, group.kind) })
     const seed = options.seed ?? FI.hash(group.id)
-    const wanted = Math.min(options.optionCount ?? 4, group.itemIds.length)
-    const pool = group.itemIds.map((id) => ({ id, label: FI.itemLabel(source.get(id), group.kind) }))
     return scope.map((itemId, i) => {
       const item = source.get(itemId)
       const meaning = FI.itemMeaning(item, group.kind)
-      const target = pool.find((o) => o.id === itemId)
-      const distractors = FI.shuffle(pool.filter((o) => o.id !== itemId), seed + i * 7919).slice(0, wanted - 1)
+      const choices = optionItems(group, source, item, options, seed + i * 7919)
       return {
         itemId,
         promptZh: meaning.zh,
@@ -451,9 +491,9 @@
         audioFile: FI.itemAudio(item),
         audioSec: FI.itemAudioSec(item),
         label: FI.itemLabel(item, group.kind),
-        options: FI.shuffle([target, ...distractors], seed + i * 104729 + 17),
+        options: FI.shuffle(choices, seed + i * 104729 + 17).map(toOption),
       }
-    })
+    }).filter(playable)
   }
 
   /* ── cloze: letter-by-letter fill-in, not whole-word typing ──────
@@ -478,12 +518,10 @@
     const source = group.kind === 'word' ? maps.words : maps.sentences
     const scope = options.scopeIds ?? group.itemIds
     const seed = options.seed ?? FI.hash(group.id)
-    const wanted = Math.min(options.optionCount ?? 4, group.itemIds.length)
-    const pool = group.itemIds.map((id) => {
-      const item = source.get(id)
+    const toOption = item => {
       const meaning = FI.itemMeaning(item, group.kind)
       return {
-        id,
+        id: item.id,
         // Listen hides the word entirely; find-image needs plain text words.
         ...(options.hideLabel ? {} : { label: FI.itemLabel(item, group.kind) }),
         // A picture on every option gives the answer away. Find-image keeps
@@ -492,12 +530,11 @@
         zh: meaning.zh,
         en: meaning.en,
       }
-    })
+    }
     return scope.map((itemId, i) => {
       const item = source.get(itemId)
       const meaning = FI.itemMeaning(item, group.kind)
-      const target = pool.find((o) => o.id === itemId)
-      const distractors = FI.shuffle(pool.filter((o) => o.id !== itemId), seed + i * 7919).slice(0, wanted - 1)
+      const choices = optionItems(group, source, item, options, seed + i * 7919)
       return {
         itemId,
         label: FI.itemLabel(item, group.kind), // only used for feedback in find-image
@@ -510,12 +547,35 @@
         audioFile: FI.itemAudio(item),
         audioSec: FI.itemAudioSec(item),
         image: FI.itemImage(item, group.kind),
-        options: FI.shuffle([target, ...distractors], seed + i * 104729 + 17),
+        options: FI.shuffle(choices, seed + i * 104729 + 17).map(toOption),
       }
-    })
+    }).filter(playable)
   }
 
   /* ── 单词匹配: two independently shuffled rows ------------------ */
+  // Prefer a part of speech, then the shortest distinguishing spelling cue.
+  // Compute against the entire board so cues never change as tiles disappear.
+  FI.matchLabels = function ({ left, right }, lang) {
+    const words = new Map(left.map(x => [x.id, x]))
+    const part = x => lang === 'zh' ? x.posZh : x.pos
+    const labels = new Map(right.map(x => [x.id, x.zh == null ? x.label : FI.formatMeaning(x.zh, x.en, lang, ' · ')]))
+    const keys = new Map([...labels].map(([id, text]) => [id, visibleKey(text)]))
+    for (const [id, key] of keys) {
+      const peers = left.filter(x => x.id !== id && keys.get(x.id) === key)
+      if (!peers.length) continue
+      const word = words.get(id).label
+      const pos = part(words.get(id))
+      if (pos && peers.every(x => part(x) && part(x) !== pos)) {
+        labels.set(id, `${labels.get(id)} (${pos})`)
+        continue
+      }
+      let n = 1
+      while (n < word.length && peers.some(x => visibleKey(x.label).startsWith(visibleKey(word.slice(0, n))))) n++
+      labels.set(id, `${labels.get(id)} (${word.slice(0, n)}${n < word.length ? '…' : ''})`)
+    }
+    return labels
+  }
+
   FI.buildMatchPairs = function (group, pack, scopeIds, seed, meaningLang = 'both') {
     const maps = FI.itemMaps(pack)
     const source = group.kind === 'word' ? maps.words : maps.sentences
@@ -528,18 +588,21 @@
         label: FI.itemLabel(item, group.kind),
         zh: meaning.zh,
         en: meaning.en,
-        text: FI.formatMeaning(meaning.zh, meaning.en, meaningLang, ' · '),
+        pos: item.pos, posZh: item.posZh,
         // The Finnish row is read aloud when tapped, so it carries its clip.
         audioFile: FI.itemAudio(item),
         audioSec: FI.itemAudioSec(item),
       }
     })
-    const left = FI.shuffle(items.map((x) => ({ id: x.id, label: x.label, audioFile: x.audioFile, audioSec: x.audioSec })), s)
-    let right = FI.shuffle(items.map((x) => ({ id: x.id, label: x.text, zh: x.zh, en: x.en })), s + 577)
+    const left = FI.shuffle(items.map(({ id, label, pos, posZh, audioFile, audioSec }) =>
+      ({ id, label, pos, posZh, audioFile, audioSec })), s)
+    let right = FI.shuffle(items.map(({ id, zh, en }) => ({ id, zh, en })), s + 577)
     // Never hand the learner an already aligned board.
     if (left.length > 1 && left.every((x, i) => x.id === right[i].id)) {
       right = [...right.slice(1), right[0]]
     }
+    const labels = FI.matchLabels({ left, right }, meaningLang)
+    for (const tile of right) tile.label = labels.get(tile.id)
     return { left, right }
   }
 

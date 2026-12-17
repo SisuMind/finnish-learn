@@ -26,7 +26,7 @@
   function assumed(state, g) {
     const first = start(state)
     return first?.id === state.preferences.targetGroupId && order.get(g.id) < order.get(first.id) &&
-      (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && state.session?.groupId !== g.id
+      (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && !FI.Store.checkpoint(state, g.id)
   }
   function next(state, after) {
     const first = start(state)

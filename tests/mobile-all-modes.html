@@ -64,6 +64,14 @@ window.Audio = class {
   const MODE = P.get('mode') || 'choice'
   const DARK = P.has('dark')
   const LONG = P.has('long')
+  const large = P.get('large')
+  if (large) {
+    // Simulate enlarged type without changing the viewport or hit areas.
+    const style = document.createElement('style')
+    style.textContent = `.intro.tour :is(h2,p,button,b,select,label,span),.memorize-stage :is(.btn,.chip,.fi,.zh,.en,td,th,dd,summary){font-size:20px!important}
+      .memorize-stage .lemma{font-size:38px!important}`
+    document.head.appendChild(style)
+  }
   const STAGE_KEY = 'fi-all-modes-stage'
   const FI_LETTERS = 'abcdefghijklmnopqrstuvwxyzåäö'
   const out = document.getElementById('out')
@@ -72,17 +80,20 @@ window.Audio = class {
     sessionStorage.setItem(STAGE_KEY, '1')
     localStorage.removeItem('finnish-learn:v1')
     document.documentElement.dataset.theme = DARK ? 'dark' : 'light'
-    const g = window.FI_DATA.groups.groups.find((x) => x.id === 'A1-W-01')
+    const groupId = large === 'sentence' ? 'B1-S-05' : large === 'word' ? 'B1-W-30' : MODE === 'accent' ? 'A2-W-27' : 'A1-W-01'
+    const g = window.FI_DATA.groups.groups.find(x => x.id === groupId)
     const pack = window.FI_DATA.pack
-    const scope = g.itemIds.slice()
-    const pipeline = FI.buildPipeline('word', FI.DEFAULT_MODES)
+    const scope = MODE === 'accent' ? g.itemIds.filter(id => pack.words.find(w => w.id === id).lemma === 'sää') : g.itemIds.slice()
+    const pipeline = FI.buildPipeline(g.kind, FI.DEFAULT_MODES)
     const r = {
       mode: MODE, scopeIds: scope, attempt: 1, index: 0, questions: [],
       answers: [], feedback: null, hintsUsed: 0, hintRevealed: [], slots: [],
       lastInput: '', speed: 'normal', selected: null, flash: null,
       matched: [], mismatches: [], pairs: null,
     }
-    if (MODE === 'choice') {
+    if (MODE === 'memorize') {
+      if (LONG || large) r.index = scope.length - 1
+    } else if (MODE === 'choice') {
       r.questions = FI.buildChoiceQuestions(g, pack, { scopeIds: scope, seed: 0, optionCount: 4 })
     } else if (MODE === 'listen' || MODE === 'findImage') {
       r.questions = FI.buildSelectQuestions(g, pack, {
@@ -99,15 +110,16 @@ window.Audio = class {
       r.mode = 'dictation'
       r.questions = FI.buildLetterQuestions(g, pack, scope, r.mode)
       r.answers = r.questions.map(q => ({ itemId: q.itemId, correct: false, typed: 'x'.repeat(q.letters.length) }))
-    } else if (MODE === 'cloze' || MODE === 'dictation') {
-      r.questions = FI.buildLetterQuestions(g, pack, scope, MODE, 'both')
+    } else if (MODE === 'cloze' || MODE === 'dictation' || MODE === 'accent') {
+      if (MODE === 'accent') r.mode = 'cloze'
+      r.questions = FI.buildLetterQuestions(g, pack, scope, r.mode, 'both')
       r.slots = r.questions[0].letters.map((ch, i) => (r.questions[0].reveal[i] ? ch : ''))
     } else {
       out.textContent = 'FAIL unknown mode ' + MODE
       return
     }
     const session = {
-      groupId: g.id, level: g.level, kind: 'word', itemIds: scope, seed: 0,
+      groupId: g.id, level: g.level, kind: g.kind, itemIds: scope, seed: 0,
       pipeline, pipelineIndex: pipeline.indexOf(MODE), phase: MODE,
       scopeIds: scope, attempt: 1, retryCount: 0, results: {}, lastResult: null,
       lastWrongIds: [], startedAt: new Date().toISOString(), _spoken: null, _flipSpoken: null,
@@ -123,6 +135,12 @@ window.Audio = class {
       if (LONG) state.preferences.uiLang = 'en'
       if (DARK) session.corrections[r.mode].attempts = 3
     }
+    if (MODE === 'accent') {
+      session.phase = 'cloze'
+      session.pipelineIndex = pipeline.indexOf('cloze')
+    }
+    if (MODE === 'memorize' && LONG) state.preferences.uiLang = 'en'
+    if (large) FI.Study.setStart(state, g.level, g.id)
     state.preferences.theme = DARK ? 'dark' : 'light'
     state.session = session; state.paused = true
     FI.Store.save(state)
@@ -192,6 +210,36 @@ window.Audio = class {
       placeholder: input?.placeholder || '',
     }
     checkReader()
+  }
+
+  if (MODE === 'memorize') {
+    const box = selector => $(selector).getBoundingClientRect()
+    FI.Shell.startTour()
+    for (let i = 0; i < 5; i++) $('[data-intro="next"]').click()
+    for (const animation of $('.tour').getAnimations()) animation.finish()
+    const body = $('.tour-body')
+    const footer = box('.tour-foot')
+    ok('intro: six level cards follow the heading and fit the scroll area',
+      $$('.tour-body .lvcard').length === 6 && box('.tour-copy').bottom <= box('.lvgrid').top &&
+      body.scrollWidth <= body.clientWidth + 1 && box('.tour-body').bottom <= footer.top + 1,
+      JSON.stringify([body.scrollWidth,body.clientWidth,box('.tour-copy').bottom,box('.lvgrid').top,box('.tour-body').bottom,footer.top,
+        $$('.tour-body *').filter(el => el.clientWidth && el.scrollWidth > el.clientWidth+1).map(el => [el.tagName,el.className,el.clientWidth,el.scrollWidth])]))
+    $('#intro-start-group').scrollIntoView({ block: 'center' })
+    const select = box('#intro-start-group')
+    const layout = JSON.stringify([...['.tour', '.tour-body', '.tour-copy', '#intro-start-group', '.start-preview',
+      '#intro-start-group-note', '.tour-foot', '[data-intro="start"]'].map(selector => {
+      const { x, y, width, height } = box(selector)
+      return [selector, x, y, width, height, $(selector).scrollWidth, $(selector).clientWidth]
+    }), innerWidth, innerHeight])
+    ok('intro: the starting group selector is reachable above the fixed actions',
+      select.top >= box('.tour-body').top - 1 && select.bottom <= footer.top && select.height >= 44, layout)
+    body.scrollTop = body.scrollHeight
+    ok('intro: preview and note scroll clear of both actions',
+      box('.start-preview').bottom <= footer.top && box('#intro-start-group-note').bottom <= footer.top &&
+      footer.bottom <= innerHeight && box('[data-intro="start"]').height >= 44, layout)
+    ok('intro: no clipped footer or horizontal scroll',
+      box('.tour').left >= 0 && box('.tour').right <= innerWidth && $('.tour').scrollWidth <= $('.tour').clientWidth + 1, layout)
+    FI.Shell.closeIntro()
   }
 
   const resume = $('[data-act="resume"]')
@@ -274,6 +322,68 @@ window.Audio = class {
     }
     out.textContent = checks.map((c) => `${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`).join('\n') +
       `\n\nTOTAL ${checks.filter((c) => c.pass).length} passed, ${checks.filter((c) => !c.pass).length} failed\nWAITING_FOR_PROBE`
+  }
+
+  if (MODE === 'accent') {
+    const tap = letter => $(`[data-letter="${letter}"]`).click()
+    const id = FI.Store.load().session.itemIds[0]
+    tap('s')
+    tap('a')
+    ok('accent: only the substituted letter is amber and the correct spelling is shown',
+      $$('.slot.near').length === 1 && $('.slot.near').value === 'a' &&
+      $('.accent-note b:last-of-type').textContent === 'sää' && $('.accent-note small').textContent.includes('ä'))
+    ok('accent: Next remains available without scrolling', $('[data-act="next"]').getBoundingClientRect().bottom <= innerHeight)
+    $('[data-act="focus-close"]').click()
+    $('[data-act="resume"][data-id="A2-W-27"]').click()
+    ok('accent: pause keeps the comparison and does not double-count the answer',
+      !!$('.slot.near') && FI.Store.load().session.round.answers.length === 1)
+    $('[data-act="next"]').click()
+    const marked = FI.Store.load()
+    ok('accent: cloze credit with a targeted retry and no mistake entry',
+      marked.session.lastResult.correct === 1 && marked.session.lastResult.retryIds.join() === id &&
+      !marked.mistakes[id] && FI.Study.totalStars(marked) === 3 && !!$('.correction.accent-note'))
+    $('.celebrate-close')?.click()
+    $('[data-act="result-retry"]').click()
+    tap('s')
+    tap('ä')
+    ok('accent: the exact spelling clears the warning', !$('.slot.near') && $$('.slot.ok').length === 2)
+    $('[data-act="next"]').click()
+    const fixed = FI.Store.load()
+    ok('accent: retry clears the reminder without additional stars',
+      fixed.session.lastResult.perfect && fixed.session.lastResult.starGain === 0 && FI.Study.totalStars(fixed) === 3)
+    finishProbe()
+    return
+  }
+
+  if (MODE === 'memorize') {
+    const actionsVisible = () => $$('.mem-actions button').length === 2 && $$('.mem-actions button').every(el => {
+      const b = el.getBoundingClientRect()
+      return inViewport(el) && b.top >= $('.focus-bar').getBoundingClientRect().bottom && b.bottom <= innerHeight + 1 &&
+        b.height >= 44 && b.width >= 44
+    })
+    ok('memorize: both controls are reachable before scrolling', actionsVisible())
+    if (large) {
+      ok('memorize: longest item is displayed', large === 'word'
+        ? $('.lemma')?.textContent === 'henkilöllisyystodistus'
+        : $('.cloze-q .fi')?.textContent.includes('asiakaspalvelusta'))
+    } else {
+      ok('memorize: meaning is visible and forms are folded',
+        $('.mem .gloss-box').getBoundingClientRect().bottom <= $('.mem-actions').getBoundingClientRect().top &&
+        !!$('.more:not([open]) .kv'))
+    }
+    if (large !== 'sentence') {
+      $('.mem summary').click()
+      ok('memorize: expanding the case table keeps both controls on screen', actionsVisible() &&
+        document.documentElement.scrollWidth <= innerWidth + 1)
+    }
+    window.scrollTo(0, document.body.scrollHeight)
+    await wait(60)
+    ok('memorize: the last row scrolls clear of the actions',
+      $(large === 'sentence' ? '.memorize-stage .chips' : '.mem .more').getBoundingClientRect().bottom <= $('.mem-actions').getBoundingClientRect().top + 1)
+    $(LONG || large ? '[data-act="mem-prev"]' : '[data-act="mem-next"]').click()
+    ok('memorize: turning the page brings the next word into view', window.scrollY === 0 && actionsVisible())
+    finishProbe()
+    return
   }
 
   if (MODE === 'result') {

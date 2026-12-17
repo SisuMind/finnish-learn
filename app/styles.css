@@ -406,6 +406,10 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 .slot.fixed{display:grid;place-items:center;border-bottom-color:var(--muted);color:var(--blue)}
 .slot.ok{border-bottom-color:var(--ok-line);color:var(--ok-text)}
 .slot.no{border-bottom-color:var(--no-line);color:var(--no-text)}
+.slot.near,.accent-note .spelling-check b:first-of-type mark{border-color:var(--amber);background:var(--amber-soft);color:var(--amber);text-decoration:underline}
+.stage>.accent-note{max-width:360px;margin:12px auto;border:1px solid var(--amber-line);border-radius:12px;background:var(--surface);padding:10px 14px;font-size:14px}
+.accent-note>strong,.accent-note .correction-copy small{color:var(--amber)}
+.accent-note>strong{display:block;margin-bottom:6px}
 .slot:focus{background:var(--blue-soft);border-bottom-width:3px}
 .slot:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
 /* Visual stand-in for focus after a letter-key tap. The <input> is NOT
@@ -458,6 +462,15 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 /* misc */
 .stage-foot{display:flex;gap:9px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .stage-foot .spacer{flex:1}
+.mem-actions{position:sticky;bottom:0;z-index:5;background:var(--focus-canvas);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 12px -8px var(--focus-canvas)}
+.mem-actions .btn{min-height:44px;touch-action:manipulation}
+.memorize-stage,.mem{overflow-wrap:anywhere}
+.memorize-stage .stage-head{flex-wrap:wrap}
+.memorize-stage .chip{min-width:0;max-width:100%}
+.mem>div{min-width:0}
+.mem .more summary{scroll-margin-bottom:90px}
+.mem .cases{table-layout:fixed}
+.mem .kv{grid-template-columns:76px minmax(0,1fr)}
 .tip{font-size:11px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--toast-bg);color:#fff;border-radius:10px;padding:10px 18px;font-size:13px;box-shadow:var(--shadow);transition:.25s;z-index:50;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -900,6 +913,9 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 :root{--shell-h:58px;--tabbar-h:62px;--focus-h:52px;--focus-width:1040px;--focus-canvas:color-mix(in srgb,var(--surface) 92%,var(--bg))}
 .ico{width:18px;height:18px;flex:0 0 auto;display:block}
 body{--shell-pad:0}
+.save-alert:not([hidden]){position:sticky;top:0;z-index:41;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--surface);color:var(--text);border-bottom:2px solid var(--amber);font-size:14px}
+.save-alert span{max-width:52ch}
+body:has(.save-alert:not([hidden])) :is(.shell-top,.focus-bar){position:static}
 
 /* ── top bar ───────────────────────────────────────────────── */
 .shell-top{position:sticky;top:0;z-index:40;width:100%;max-width:var(--focus-width);margin:0 auto;
@@ -1360,6 +1376,12 @@ button.prize-news:hover{border-color:var(--teal)}
 body.intro-open{overflow:hidden}
 .intro{width:min(560px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:16px;animation:fi-intro-in .32s ease both}
 @keyframes fi-intro-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.intro-root{grid-template-columns:minmax(0,1fr);padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
+.intro.tour{min-width:0;max-height:calc(100dvh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden}
+.tour-top,.tour-foot{flex:none}
+.tour-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px;margin-block:-5px;overflow-wrap:anywhere}
+.tour-copy{margin-bottom:14px}
+.tour-level-note{display:none}
 .tour-top{display:flex;align-items:center;gap:12px}
 .dots{display:flex;gap:6px;margin:0 auto}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .2s}
@@ -1371,6 +1393,17 @@ body.intro-open{overflow:hidden}
 .tour-foot{display:flex;align-items:center;gap:10px}
 .tour-foot .btn{display:inline-flex;align-items:center;gap:6px}
 .tour-foot .btn.primary{margin-left:auto}
+@media(max-width:480px),(max-height:740px){
+  .intro.tour{padding:14px;gap:12px}
+  .tour .lvgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tour .lvcard{align-items:center;padding:7px 3px}
+  .tour .lvcard small{display:none}
+  .tour-level-note{display:block;margin:10px 0 0;font-size:13px;color:var(--muted)}
+  .tour-foot .btn{min-height:44px;white-space:normal;padding:8px;line-height:1.35}
+  .tour-top .btn{min-height:44px}
+  .tour-art{padding:10px}
+  .tour-copy h2{font-size:18px}
+}
 
 /* splash: full-bleed, it IS the first screen */
 .intro.splash{position:fixed;inset:0;width:100%;height:100%;max-height:none;border-radius:0;border:0;padding:24px;
@@ -1520,7 +1553,10 @@ body.intro-open{overflow:hidden}
 /* Starting group, daily practice and star rewards */
 .start-picker{margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px;font-size:14px}
 .start-picker label{font-weight:600}
-.start-picker select{font:inherit;min-width:0;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px;cursor:pointer;text-overflow:ellipsis}
+.start-picker select{overflow:hidden;white-space:nowrap;appearance:none;-webkit-appearance:none;min-height:44px;font:inherit;min-width:0;width:100%;border-radius:10px;border:1px solid var(--line);
+  background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 16px center/5px 5px no-repeat,
+    linear-gradient(135deg,var(--muted) 50%,transparent 50%) right 11px center/5px 5px no-repeat var(--surface);
+  color:var(--text);padding:10px 30px 10px 10px;cursor:pointer;text-overflow:ellipsis}
 .start-picker select:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
 .start-preview,.start-picker .tip{grid-column:1/-1;margin:0;overflow-wrap:anywhere}
 .start-preview{color:var(--teal);font-weight:550}

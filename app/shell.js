@@ -378,6 +378,7 @@
       `<i class="${i === step ? 'on' : ''}"></i>`).join('')
     const isLevel = step >= TOUR_STEPS
     const art = isLevel ? `<div class="lvgrid">${levelCardsHTML()}</div>
+      <p class="tour-level-note" aria-live="polite">${th('level.' + intro.level + '.desc')}</p>
       ${hooks.startPicker(intro.level, intro.groupId, 'intro-start-group')}` : (hooks.tourArt?.(step) ?? '')
     const title = isLevel ? t('intro.level.title') : t(`intro.step${step + 1}.title`)
     const desc = isLevel ? t('intro.level.desc') : t(`intro.step${step + 1}.desc`)
@@ -387,8 +388,10 @@
         <div class="dots">${dots}</div>
         <button class="btn sm ghost" data-intro="skip">${th('intro.skip')}</button>
       </div>
-      <div class="tour-art${isLevel ? ' wide' : ''}">${art}</div>
-      <div class="tour-copy"><h2>${esc(title)}</h2><p>${esc(desc)}</p></div>
+      <div class="tour-body">
+        <div class="tour-copy"><h2>${esc(title)}</h2><p>${esc(desc)}</p></div>
+        <div class="tour-art${isLevel ? ' wide' : ''}">${art}</div>
+      </div>
       <div class="tour-foot">
         <button class="btn ghost" data-intro="back" ${step === 0 ? 'disabled' : ''}>${FI.icon('arrowLeft')}<span>${th('intro.back')}</span></button>
         ${isLevel
@@ -443,6 +446,7 @@
       if (intro.level !== el.dataset.level) intro.groupId = null
       intro.level = el.dataset.level
       paintIntro()
+      els.introRoot.querySelector('.lvcard.on')?.focus()
       return
     }
     if (act === 'start') { finishIntro(); return }
@@ -519,7 +523,7 @@
       if (intro && e.target.id === 'intro-start-group') {
         intro.groupId = e.target.value
         paintIntro()
-        document.getElementById('intro-start-group')?.focus({ preventScroll: true })
+        document.getElementById('intro-start-group')?.focus()
       }
     })
     document.addEventListener('keydown', (e) => {

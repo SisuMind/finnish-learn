@@ -64,6 +64,12 @@
   }
 
   let state = FI.Store.load()
+  const savedGroup = id => FI.Store.checkpoint(state, id)
+  const saveAlert = document.createElement('aside')
+  saveAlert.className = 'save-alert'
+  saveAlert.setAttribute('role', 'alert')
+  saveAlert.hidden = true
+  app.before(saveAlert)
   let session = null
   // Review games live in their own layer: they never replace the paused
   // practice session and never reorder the fixed seven-stage pipeline.
@@ -142,7 +148,7 @@
   const journey = FI.journeyView({ th, uiLang, header: progress.header })
   let lastStop = FI.Progress.journey(state).current
   // Rebuild from existing evidence silently. Only new activity should celebrate.
-  if (FI.Progress.award(state).length) FI.Store.save(state)
+  if (FI.Progress.award(state).length) persist()
   function newAchievements() {
     const current = FI.Progress.journey(state).current
     const arrival = current.index > lastStop.index ? current : null
@@ -194,6 +200,7 @@
   function celebrationTier(result) {
     if (!result) return 'retry'
     if (result.percent === 100 && result.perfect) return 'perfect'
+    if (result.nearIds?.length) return result.percent >= 60 ? 'near' : 'retry'
     if (result.percent >= 80 && (result.hintIds?.length || result.extraCount)) return 'hinted'
     if (result.percent >= 60) return 'near'
     return 'retry'
@@ -370,10 +377,12 @@
     const label = group ? (session.review ? groupTitle(g) : g.id)
       : t('celebrate.step', { mode: modeShort(result.mode), i: session.pipelineIndex + 1, n: steps })
     const title = group ? t(session.review ? 'mistake.review.title' : 'celebrate.group.title')
-      : t(session.round?.isRetry && result.perfect ? 'celebrate.corrected' : `celebrate.round.${tier}`)
+      : result.nearIds?.length && result.percent === 100 ? t('celebrate.accent')
+        : t(session.round?.isRetry && result.perfect ? 'celebrate.corrected' : `celebrate.round.${tier}`)
     const score = group ? '' : th('result.score', { correct: result.correct, total: result.total })
     const detail = group ? (session.review ? '' : esc(groupCaption(g)))
       : scored && best < 3 && result.retryIds.length ? th('stars.gap', { n: 3 - best })
+        : result.nearIds?.length ? th('result.near', { n: result.nearIds.length })
         : !result.perfect ? th(`celebrate.mode.${result.mode}`)
           : scored && !gain ? th('stars.best', { n: best }) : ''
     const art = scored ? `<div class="celebrate-stars">${starMeter(result.stars)}
@@ -485,22 +494,32 @@
     return `<span class="optcard-meaning">${out.join('')}</span>`
   }
 
-  function persist() {
-    // The start level is a preference and is only ever changed from the Me tab
-    // or the intro; browsing another level in the list must not touch it.
-    // While learning, keep the paused session untouched so Today's Continue
-    // button survives level switches, imports and exports.
-    if (ui.view === 'learn') {
-      state.session = session?.phase === 'complete' ? session.returnSession ?? null : session
-      if (session?.phase === 'complete' && state.session) state.paused = true
-    }
-    const saved = FI.Store.save(state)
-    if (!saved && !storageWarningShown) {
-      storageWarningShown = true
-      toast(t('toast.storageFailed'))
-    } else if (saved) storageWarningShown = false
+  function showSaveIssue() {
+    const conflict = FI.Store.stale(state)
+    const html = `<span>${th(conflict ? 'save.conflict' : 'toast.storageFailed')}</span>
+      <button class="btn sm" data-save="export">${th('me.data.export')}</button>
+      <button class="btn sm primary" data-save="${conflict ? 'reload' : 'retry'}">${th(conflict ? 'save.reload' : 'save.retry')}</button>`
+    if (saveAlert.innerHTML !== html) saveAlert.innerHTML = html
+    saveAlert.hidden = false
   }
-  let storageWarningShown = false
+  saveAlert.addEventListener('click', event => {
+    const action = event.target.closest('[data-save]')?.dataset.save
+    if (action === 'reload') window.location.reload()
+    if (action === 'export') doExport()
+    if (action === 'retry') persist()
+  })
+  window.addEventListener('storage', event => {
+    if ((event.key === FI.Store.KEY || event.key === null) && FI.Store.stale(state)) showSaveIssue()
+  })
+
+  function persist() {
+    // Active sessions are held by reference. Completing a group releases it
+    // before the summary is shown, so that screen cannot resurrect it.
+    const saved = FI.Store.save(state)
+    if (saved) saveAlert.hidden = true
+    else showSaveIssue()
+    return saved
+  }
   function toast(msg) {
     toastEl.textContent = msg
     toastEl.classList.add('show')
@@ -822,16 +841,16 @@
     return JSON.stringify([r.scopeIds, options, pairs])
   }
 
+  function selectionQuestions(group, mode, scopeIds, seed) {
+    const build = mode === 'choice' ? FI.buildChoiceQuestions : FI.buildSelectQuestions
+    return build(group, pack, {
+      scopeIds, seed, optionCount: 4, meaningLang: pref().meaningLang,
+      textOnly: mode === 'findImage', hideLabel: mode === 'listen',
+    })
+  }
+
   function buildRound(mode, scope, seed, previousOrder) {
-    let g = currentGroup()
-    // Borrow distractors for short groups and reviews. Only the original
-    // items produce questions and receive review dates.
-    if (SELECT_MODES.includes(mode) && g.itemIds.length < 4) {
-      const candidates = [...source(g.kind).values()].filter(item =>
-        item.cefr === g.level && !g.itemIds.includes(item.id))
-      const extra = FI.shuffle(candidates, seed).slice(0, 4 - g.itemIds.length)
-      g = { ...g, itemIds: [...g.itemIds, ...extra.map(x => x.id)] }
-    }
+    const g = currentGroup()
     // Every round gets its own item order. `previousOrder` stops two rounds
     // in a row from presenting the same five words in the same sequence; for
     // the first round it is the canonical order from the content pack.
@@ -857,18 +876,9 @@
       mismatches: [],
       pairs: null,
     }
-    // All select-style rounds use exactly four options.
-    if (mode === 'choice') {
-      r.questions = FI.buildChoiceQuestions(g, pack, { scopeIds: order, seed, optionCount: 4 })
-    } else if (mode === 'listen' || mode === 'findImage') {
-      r.questions = FI.buildSelectQuestions(g, pack, {
-        scopeIds: order,
-        seed,
-        optionCount: 4,
-        textOnly: mode === 'findImage',
-        hideLabel: mode === 'listen',
-        meaningLang: pref().meaningLang,
-      })
+    if (SELECT_MODES.includes(mode)) {
+      r.questions = selectionQuestions(g, mode, order, seed)
+      r.scopeIds = r.questions.map(q => q.itemId)
     } else if (mode === 'match') {
       r.pairs = FI.buildMatchPairs(g, pack, order, seed, pref().meaningLang)
     } else if (LETTER_MODES.includes(mode)) {
@@ -899,6 +909,7 @@
   function beginSession(g, opts = {}, review = false) {
     stopTimers()
     ui.transition = false
+    toastEl.classList.remove('show')
     // A fresh seed per group shuffles only the five items; the stage order
     // stays fixed. The seed is persisted so pause/resume keeps the same item
     // sequence, and is never used to reorder the practice modes.
@@ -919,7 +930,6 @@
       retryCount: opts.retryCount ?? 0,
       review,
       recap: Boolean(opts.recap),
-      returnSession: review ? (state.session?.review ? state.session.returnSession : state.session) : null,
       reviewCorrect: review ? [] : undefined,
       round: null, // replaced below, once `session` is fully assigned
       results: {},
@@ -931,7 +941,7 @@
       _flipSpoken: null,
     }
     session.round = makeRound('memorize', session.scopeIds, false)
-    state.paused = false
+    FI.Store.activate(state, session)
     ui.view = 'learn'
     persist()
     render()
@@ -940,6 +950,7 @@
   function startGroup(groupId, opts = {}) {
     const g = groupById.get(groupId)
     if (!g) { toast(t('toast.groupMissing')); return }
+    if (savedGroup(groupId)) return resumeSession(groupId)
     beginSession(g, opts, false)
   }
 
@@ -954,7 +965,7 @@
     if (itemIds.some((id) => !source(kind).has(id))) { toast(t('mistake.sameKind')); return }
     const levels = [...new Set(itemIds.map((id) => source(kind).get(id)?.cefr).filter(Boolean))]
     const g = {
-      id: 'MISTAKE-REVIEW',
+      id: FI.Store.REVIEW_ID,
       title: t('mistake.review.group'),
       titleEn: 'Mistake review',
       kind,
@@ -971,6 +982,7 @@
     session.phase = mode
     session.lastResult = null
     session.round = makeRound(mode, scope, isRetry)
+    if (SELECT_MODES.includes(mode) && !session.round.questions.length) { advance(); return }
     announce('practice.progress', { mode: modeLabel(mode), pos: 1, total: session.round.questions?.length ?? scope.length })
     ui.transition = false
     stopTimers()
@@ -1049,13 +1061,13 @@
       percent = total ? Math.round((correct / total) * 100) : 0
       if (r.mode === 'dictation') { extraKey = 'result.hinted'; extraCount = hintIds.length }
     }
-    const retryIds = r.mode === 'dictation'
-      ? [...new Set([...wrongIds, ...hintIds])]
-      : wrongIds
+    const nearIds = r.answers.filter(a => a.near).map(a => a.itemId)
+    if (nearIds.length) { extraKey = 'result.near'; extraCount = nearIds.length }
+    const retryIds = [...new Set([...wrongIds, ...(r.mode === 'dictation' ? hintIds : nearIds)])]
     const result = {
       mode: r.mode,
       label: modeLabel(r.mode),
-      total, correct, wrongIds, hintIds, retryIds, percent,
+      total, correct, wrongIds, hintIds, nearIds, retryIds, percent,
       extraKey, extraCount,
       perfect: retryIds.length === 0,
       fullRound: !r.isRetry && r.scopeIds.length === session.itemIds.length,
@@ -1067,7 +1079,9 @@
       session.reviewMisses ??= {}
       session.reviewMisses[r.mode] = retryIds
       const pending = new Set(Object.values(session.reviewMisses).flat())
-      session.reviewCorrect = session.itemIds.filter(id => !pending.has(id))
+      const answered = new Set([...(session.reviewAnswered ?? session.reviewCorrect ?? []), ...r.answers.map(a => a.itemId)])
+      session.reviewAnswered = [...answered]
+      session.reviewCorrect = session.itemIds.filter(id => answered.has(id) && !pending.has(id))
     }
     FI.Store.recordRound(state, session, result)
     const { milestone } = FI.Streak.markStudyDay(state)
@@ -1108,41 +1122,52 @@
   function pauseSession() {
     stopTimers()
     ui.transition = false
-    if (session && session.phase !== 'complete') {
-      state.session = session
-      state.paused = true
-    }
-    // Persist while `session` is still live. persist() re-derives state.session
-    // from it for as long as the view is "learn", so clearing it first would
-    // wipe the very session the Continue button needs.
+    if (session && session.phase !== 'complete') state.paused = true
     persist()
     session = null
   }
-  function resumeSession() {
-    const saved = state.session
+  function resumeSession(id = state.session?.groupId) {
+    const saved = savedGroup(id)
     if (!saved) return
     const group = currentGroup(saved)
     if (!group || !saved.round || !Array.isArray(saved.pipeline) || !saved.itemIds?.length ||
         !saved.itemIds.every(id => source(saved.kind).has(id))) {
-      state.session = null
-      state.paused = false
+      FI.Store.release(state, id)
       persist(); render(); toast(t('toast.oldSession'))
       return
     }
     stopTimers()
+    toastEl.classList.remove('show')
     session = saved
     FI.Study.restoreResults(session)
     session._spoken = null
-    state.paused = false
+    FI.Store.activate(state, session)
     ui.view = 'learn'
     ui.transition = false
     const r = session.round
+    // A language change or an older save can make previously distinct options
+    // identical. Replace only unanswered, ambiguous questions, in place.
+    if (SELECT_MODES.includes(session.phase)) {
+      const items = source(session.kind)
+      for (let i = r.questions.length - 1; i >= r.index + Number(Boolean(r.feedback)); i--) {
+        const q = r.questions[i]
+        const options = q.options.map(o => items.get(o.id)).filter(Boolean)
+        if (options.length < 2 || !options.some(item => item.id === q.itemId) ||
+            FI.distinctOptions(options, session.kind, pref().meaningLang).length !== q.options.length) {
+          const replacement = selectionQuestions(group, r.mode, [q.itemId], (session.seed ?? 0) + i)
+          r.questions.splice(i, 1, ...replacement)
+        }
+      }
+      r.scopeIds = r.questions.map(q => q.itemId)
+      if (!r.questions.length) { advance(); return }
+      if (r.index >= r.questions.length) { finishRound(); return }
+    }
     // Feedback timers disappear on reload or pause. Complete the pending
     // transition once, without submitting the learner's answer again.
     if (session.phase === 'match') {
       r.flash = null
       if (r.matched.length === r.scopeIds.length) { finishRound(); return }
-    } else if (session.phase !== 'result' && r.feedback) {
+    } else if (session.phase !== 'result' && r.feedback && !r.feedback.near) {
       nextQuestion()
       return
     } else if (session.phase === 'dictation' && maybeAutoSubmit(r.questions[r.index], r, true)) {
@@ -1159,7 +1184,7 @@
     ui.view = 'today'
     persist()
     render()
-    if (msg) toast(msg)
+    if (msg && saveAlert.hidden) toast(msg)
   }
 
   /* ── answer handling ──────────────────────────────────────── */
@@ -1242,14 +1267,12 @@
     const outstanding = q.letters.some((_, i) => !q.reveal[i] && !r.hintRevealed.includes(i) && !r.slots[i])
     if (outstanding) { toast(t('toast.slotsIncomplete')); return }
     const val = assemble(q, r)
-    const correct = r.mode === 'dictation'
-      ? FI.strictAnswer(val) === FI.strictAnswer(q.answer)
-      : FI.normalizeAnswer(val) === FI.normalizeAnswer(q.answer)
+    const { correct, near } = FI.gradeSpelling(val, q.answer, r.mode)
     r.lastInput = val
-    r.answers.push({ itemId: q.itemId, correct, hintUsed: r.hintsUsed > 0, typed: val })
-    r.feedback = { correct, answer: q.answer, val }
-    announce(correct ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })
-    sfx(correct ? 'correct' : 'wrong')
+    r.answers.push({ itemId: q.itemId, correct, near, hintUsed: r.hintsUsed > 0, typed: val })
+    r.feedback = { correct, near, answer: q.answer, val }
+    announce(near ? 'answer.near' : correct ? 'answer.correct' : 'answer.incorrect', { typed: val, answer: q.answer })
+    sfx(near ? 'tap' : correct ? 'correct' : 'wrong')
     persist()
     render()
     let hold = DELAY.feedback
@@ -1260,7 +1283,8 @@
       speak(q.audioText, 'normal', q.audioFile)
       hold = Math.max(hold, holdFor(q.audioSec))
     }
-    later(nextQuestion, hold)
+    // Let the learner compare the marked letters before moving on.
+    if (!near) later(nextQuestion, hold)
   }
 
   /** One tap shows the whole word for three seconds. The slots are never
@@ -1425,7 +1449,7 @@
     const words = FI.gamePool(level, learned, 'word')
     const sentences = FI.gamePool(level, learned, 'sentence')
     const build = (game, variant, seed = 0) => FI.buildGame(game, {
-      level, seed, variant, pack: { words, sentences },
+      level, seed, variant, meaningLang: pref().meaningLang, pack: { words, sentences },
       mistakeIds: game === 'weak' ? mistakeIds : [...mistakeIds, ...sentences.filter(s => state.mistakes[s.id]).map(s => s.id)],
     })
     return { level, levels, words, sentences, weak, build }
@@ -2361,7 +2385,7 @@
     const selected = choices.find(g => g.id === chosenId) ?? choices[0]
     if (!selected) return ''
     const previous = groupIndex.groups.slice(0, groupIndex.groups.indexOf(selected))
-      .filter(g => (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && state.session?.groupId !== g.id)
+      .filter(g => (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && !savedGroup(g.id))
     return `<div class="start-picker">
       <label for="${id}">${th('start.label')}</label>
       <select id="${id}" aria-describedby="${id}-note">
@@ -2393,15 +2417,11 @@
   }
   function groupCard(g) {
     const p = state.groups[g.id] ?? {}
-    const status = p.status ?? 'not-started'
+    const parked = Boolean(savedGroup(g.id))
+    const status = parked && p.status !== 'completed' ? 'in-progress' : p.status ?? 'not-started'
     const assumed = FI.Study.assumed(state, g)
     const label = assumed ? t('start.assumed') : status === 'completed' ? t('home.card.completed')
       : status === 'in-progress' ? t('home.card.inProgress') : t('home.card.notStarted')
-    // The parked session is reachable from the Today task card when it is the
-    // recommended group; from the grid, Continue resumes it in place instead
-    // of starting the group over.
-    const parked = Boolean(state.session && Array.isArray(state.session.pipeline)
-      && currentGroup(state.session)?.id === g.id)
     const button = parked ? t('home.card.continue')
       : status === 'completed' || assumed ? t('home.card.relearn')
         : status === 'in-progress' ? t('home.card.continue') : t('home.card.start')
@@ -2480,7 +2500,7 @@
     const { completed, words } = FI.Progress.counts(state)
     const reviews = mistakeEntries()
     const mistakes = reviews.length
-    const resumeReview = state.session?.review
+    const resumeReview = savedGroup(FI.Store.REVIEW_ID)
     const batch = resumeReview ? null : FI.Study.reviewBatch(reviews)
     const reached = doneToday.length >= pref().dailyGoal
     const slot = FI.Study.greeting()
@@ -2500,7 +2520,7 @@
         return `<div class="tword">${picture(s.image, item.id, 'tword-pic', imageAlt(s.image))}<b class="fi">${esc(item.lemma)}</b></div>`
       }).join('')
       const parked = currentGroup(state.session)
-      const paused = parked?.id === g.id
+      const paused = Boolean(savedGroup(g.id))
       const recent = groupById.get(doneToday.at(-1))
       const reviewFirst = resumeReview || (batch && !parked && (reached || target.allDone))
       const reviewAction = resumeReview ? 'resume' : batch ? 'review-now' : 'recap'
@@ -2533,11 +2553,11 @@
           </div>
           <div class="today-actions">
             ${resumeReview || batch || recent
-              ? `<button class="btn lg${reviewFirst ? ' primary' : ''}" data-act="${reviewAction}" ${reviewAction === 'recap' ? `data-id="${esc(recent.id)}"` : ''}>${FI.icon('refresh')}<span>${reviewLabel}</span></button>` : ''}
-            <button class="btn lg${reviewFirst ? '' : ' primary'}" data-act="${act}" ${paused ? '' : `data-id="${esc(g.id)}"`}>${FI.icon('play')}<span>${esc(cta)}</span></button>
+              ? `<button class="btn lg${reviewFirst ? ' primary' : ''}" data-act="${reviewAction}" data-id="${esc(resumeReview?.groupId ?? recent?.id)}">${FI.icon('refresh')}<span>${reviewLabel}</span></button>` : ''}
+            <button class="btn lg${reviewFirst ? '' : ' primary'}" data-act="${act}" data-id="${esc(g.id)}">${FI.icon('play')}<span>${esc(cta)}</span></button>
           </div>
         </div>
-        ${parked && !paused && !resumeReview ? `<button class="btn sm parked-link" data-act="resume">${th('today.resumeOther', { group: parked.id })}</button>` : ''}
+        ${parked && parked.id !== g.id && !state.session.review ? `<button class="btn sm parked-link" data-act="resume" data-id="${esc(parked.id)}">${th('today.resumeOther', { group: parked.id })}</button>` : ''}
       </section>`
     }
 
@@ -2611,11 +2631,11 @@
   function renderGroups() {
     const sentenceTotal = groupIndex.groups.filter((g) => g.level === ui.level && g.kind === 'sentence').length
     const isVisible = (g) => g.level === ui.level &&
-      (!ui.groupsUnfinishedOnly || (state.groups[g.id]?.status !== 'completed' && !FI.Study.assumed(state, g)))
+      (!ui.groupsUnfinishedOnly || savedGroup(g.id) || (state.groups[g.id]?.status !== 'completed' && !FI.Study.assumed(state, g)))
     const wordGroups = groupIndex.groups.filter((g) => g.kind === 'word' && isVisible(g))
     const sentenceGroups = groupIndex.groups.filter((g) => g.kind === 'sentence' && isVisible(g))
     const rank = (g) => {
-      if (state.session && currentGroup(state.session)?.id === g.id) return 0
+      if (savedGroup(g.id)) return 0
       const status = state.groups[g.id]?.status
       return status === 'in-progress' ? 1 : status === 'completed' ? 3 : FI.Study.assumed(state, g) ? 4 : 2
     }
@@ -3000,8 +3020,10 @@
       ? `<dt>${th('mem.number')}</dt><dd>${th('mem.number.verb')}</dd>`
       : `<dt>${th('mem.singular')}</dt><dd class="fi">${esc(item.number.singular)}</dd><dt>${th('mem.plural')}</dt><dd class="fi">${esc(item.number.plural)}</dd>`
     const verbBadge = isVerb ? `<span class="badge amber">${th('mem.verbType', { n: item.verb.verbType, irr: item.verb.irregular ? t('mem.irregular') : '' })}</span>` : ''
+    const morphology = `<dl class="kv">${numberBlock}<dt>${th('mem.morphClass')}</dt><dd>${isVerb ? th('mem.kotus', { n: item.verb.kotusType ?? '—' }) : esc(FI.declText(item.nominal.declensionClass, uiLang()))}</dd></dl>`
     const more = isVerb
       ? `<details class="more"><summary>${FI.icon('right')}${th('mem.verbDetails', { n: item.verb.verbType })}</summary>
+          ${morphology}
           <div class="vrow">
             <div><span>${th('mem.infEnding')}</span><b>${esc(item.verb.infinitiveEnding)}</b></div>
             <div><span>${th('mem.presentStem')}</span><b>${esc(item.verb.presentStem)}</b></div>
@@ -3015,6 +3037,7 @@
           })}</p>
         </details>`
       : `<details class="more"><summary>${FI.icon('right')}${th('mem.nominalDetails')}</summary>
+          ${morphology}
           <div class="vrow">
             <div><span>${th('mem.stemStrong')}</span><b>${esc(item.nominal.stems.strong)}</b></div>
             <div><span>${th('mem.stemWeak')}</span><b>${esc(item.nominal.stems.weak)}</b></div>
@@ -3031,7 +3054,6 @@
         <p class="lemma">${esc(item.lemma)}</p>
         <p class="ipa">${esc(item.ipa)}${speechButton(item.lemma, item.audio?.path, 'audio.word')}</p>
         <div class="badges"><span class="badge blue">${esc(item.cefr)}</span><span class="badge">${esc(FI.posText(item, uiLang()))}</span>${verbBadge}</div>
-        <dl class="kv">${numberBlock}<dt>${th('mem.morphClass')}</dt><dd>${isVerb ? th('mem.kotus', { n: item.verb.kotusType ?? '—' }) : esc(FI.declText(item.nominal.declensionClass, uiLang()))}</dd></dl>
         <div class="gloss-box">${meaningLines(s.zh, s.en)}</div>
         ${exampleBlock(item.example)}
         ${more}
@@ -3087,10 +3109,10 @@
     const body = ui.transition
       ? `<div style="text-align:center;padding:36px 0"><div class="pill teal">${th('mem.transition.title')}</div><h3 style="margin:14px 0 4px">${th('mem.transition.heading', { mode: nextModeLabel() })}</h3><p class="tip">${th(session.kind === 'word' ? 'round.words' : 'round.lines', { n: scope.length })}</p></div>`
       : session.kind === 'word' ? memorizeWord(item) : memorizeSentence(item)
-    return `<div class="stage">
+    return `<div class="stage memorize-stage">
       ${stageHead(th('mem.title'), 'memorize', `<span class="pill">${index + 1} / ${scope.length}</span>`)}
       ${body}
-      <div class="stage-foot">
+      <div class="stage-foot mem-actions">
         <button class="btn sm" data-act="mem-prev" ${index === 0 || ui.transition ? 'disabled' : ''}>${FI.icon('arrowLeft')}${th('mem.prev')}</button>
         <span class="spacer"></span>
         <button class="btn primary" data-act="mem-next" ${ui.transition ? 'disabled' : ''}>${index < scope.length - 1 ? th('mem.next') : th('mem.finish', { mode: modeShort(session.pipeline[1] ?? 'complete') })}${FI.icon('arrowRight')}</button>
@@ -3193,15 +3215,14 @@
   function renderMatch(g) {
     const r = session.round
     const p = r.pairs
+    const labels = FI.matchLabels(p, pref().meaningLang)
     const alive = (side) => p[side].filter((x) => !r.matched.includes(x.id))
     const tile = (side, x) => {
       const selected = r.selected?.side === side && r.selected?.id === x.id
       const flashed = (r.flash?.side === side && r.flash?.id === x.id) ||
         (r.flash?.firstSide === side && r.flash?.firstId === x.id)
       const cls = `mtile ${selected ? 'selected' : ''} ${flashed ? 'wrong' : ''} ${side === 'left' ? 'fi' : ''}`
-      const label = side === 'right' && x.zh !== undefined
-        ? FI.formatMeaning(x.zh, x.en, pref().meaningLang, ' · ')
-        : x.label
+      const label = side === 'right' ? labels.get(x.id) : x.label
       return `<button class="${cls}" data-act="match-${side}" data-id="${esc(x.id)}" aria-pressed="${selected}">${esc(label)}</button>`
     }
     const done = r.matched.length === r.scopeIds.length
@@ -3231,7 +3252,8 @@
       const shown = fb && !fb.correct ? q.letters[i] : (r.slots[i] ?? '')
       // The active blank is marked with a CSS cursor so a tapped letter can
       // advance it without focusing an <input> (which pops the mobile IME).
-      const cls = [fb ? (fb.correct ? 'ok' : 'no') : '', !fb && i === cursor ? 'cursor' : ''].filter(Boolean).join(' ')
+      const accent = fb?.near && FI.strictAnswer(shown) !== FI.strictAnswer(ch)
+      const cls = fb ? (accent ? 'near' : fb.correct ? 'ok' : 'no') : i === cursor ? 'cursor' : ''
       // Read-only + inputmode=none: phones never open the soft keyboard, so
       // the 12-letter board stays visible and dictation audio is not cancelled.
       // Physical keyboards are handled globally (see the keydown listener).
@@ -3255,13 +3277,14 @@
       ${prompt}
       ${peeking ? `<div class="peek" role="status">${esc(peek.answer)}</div>` : ''}
       <div class="slots" id="slots">${slots}</div>
-      <div class="letter-keyboard-wrap">
+      ${fb?.near ? `<div class="accent-note"><strong>${th('letters.near')}</strong>
+        ${spellingComparison(fb.val, q.answer)}</div>` : `<div class="letter-keyboard-wrap">
         <div class="letter-keyboard" role="group" aria-label="${th('letters.keyboard.aria')}">
           ${letterPool(q, mode, r).map((c) => `<button class="btn letter-key" data-act="slot-letter" data-letter="${esc(c)}" aria-label="${th('letters.aria.pick', { ch: c })}">${esc(c)}</button>`).join('')}
         </div>
-      </div>
+      </div>`}
       <div class="answer-row">
-        <button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th('letters.hint')}</button>
+        ${fb?.near ? '' : `<button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th('letters.hint')}</button>`}
         <span class="spacer"></span>
         ${pending ? `<button class="btn slot-submit" data-act="submit" style="--wait:${DELAY.touchCorrection}ms">${th('letters.submit')}</button>` : ''}
         ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>`
@@ -3273,7 +3296,7 @@
   function resultExtraText(r) {
     let text = ''
     if (r.extraKey === 'result.mismatch') text = t('result.mismatch', { n: r.extraCount })
-    else if (r.extraKey === 'result.hinted') text = t('result.hinted', { n: r.extraCount })
+    else if (r.extraKey === 'result.hinted' || r.extraKey === 'result.near') text = t(r.extraKey, { n: r.extraCount })
     else if (r.extra) text = r.extra // legacy paused session
     return text ? th('result.scoreExtra', { text }) : ''
   }
@@ -3288,10 +3311,10 @@
       left[i] === right[i] ? esc(ch) : `<mark>${esc(ch)}</mark>`).join('')
     const i = b.findIndex((ch, i) => a[i] !== ch)
     let tip = ''
-    if (i >= 0 && (b[i] === b[i-1] || b[i] === b[i+1])) {
-      tip = th('round.double', { pair: b[i].repeat(2) })
-    } else if (i >= 0 && ['aä','äa','oö','öo','aå','åa'].includes(a[i] + b[i])) {
+    if (i >= 0 && FI.normalizeAnswer(a[i]) === FI.normalizeAnswer(b[i])) {
       tip = th('round.accent', { from: a[i], to: b[i] })
+    } else if (i >= 0 && (b[i] === b[i-1] || b[i] === b[i+1])) {
+      tip = th('round.double', { pair: b[i].repeat(2) })
     }
     return `<div class="spelling-check">
       <span>${th('round.typed')}</span><b class="fi">${diff(typed, a, b)}</b>
@@ -3314,7 +3337,7 @@
     const slow = ['listen','dictation'].includes(r.mode)
       ? `<button class="btn sm" data-act="speak" data-speed="slow" data-text="${esc(label)}" data-audio="${esc(path ?? '')}">${FI.icon('speaker')}${th('audio.slow', { rate: FI.SPEECH_RATE.slow })}</button>` : ''
     let comparison = ''
-    if (wrong && LETTER_MODES.includes(r.mode)) comparison = spellingComparison(answer?.typed, q?.answer)
+    if ((wrong || answer?.near) && LETTER_MODES.includes(r.mode)) comparison = spellingComparison(answer?.typed, q?.answer)
     if (wrong && (answer?.chosenId || r.mode === 'match')) {
       const i = (r.mismatches ?? []).findIndex((x, i) => i % 2 === 0 && x === id)
       const other = source(kind).get(i >= 0 ? r.mismatches[i + 1] : answer?.chosenId)
@@ -3324,8 +3347,8 @@
           <b class="fi">${esc(FI.itemLabel(other, kind))}</b> · ${meaningInline(otherMeaning.zh, otherMeaning.en)}</div>`
       }
     }
-    return `<li class="correction">${art}<div class="correction-copy">
-      <small>${th(wrong ? 'result.wrongTag' : 'result.hintTag')}</small>
+    return `<li class="correction${answer?.near ? ' accent-note' : ''}">${art}<div class="correction-copy">
+      <small>${th(answer?.near ? 'letters.near' : wrong ? 'result.wrongTag' : 'result.hintTag')}</small>
       <strong class="fi">${esc(label)}</strong><span>${meaningInline(m.zh, m.en)}</span>
       </div><div class="correction-play">${speechButton(label, path, 'audio.' + kind)}${slow}</div>${comparison}</li>`
   }
@@ -3353,7 +3376,7 @@
     const proceed = `<button class="btn${primaryRetry ? ' ghost' : ' primary'}" data-act="result-continue">
       ${th(nextKey, { mode: nextModeLabel() })}${FI.icon('arrowRight')}</button>`
     const status = count ? th('result.needWork', { n: count }) : !retry ? th('result.perfect')
-      : th(first.wrongIds?.length ? 'round.correctedAll' : 'round.unassisted')
+      : th(first.wrongIds?.length || first.nearIds?.length ? 'round.correctedAll' : 'round.unassisted')
     const score = firstScore(first)
     return `<div class="stage outcome">
       ${stageHead(th('result.title', { mode: modeLabel(r.mode) }), null, `<span class="pill ${count ? 'amber' : 'teal'}">${status}</span>`)}
@@ -3581,7 +3604,9 @@
     const focus = FOCUS_VIEWS.includes(view)
     SHELL?.setMode(focus ? 'focus' : 'browse')
     const phase = view === 'learn' ? session.phase : null
-    if (focus && (!wasFocus || phase !== ui.renderedPhase)) window.scrollTo(0, 0)
+    const card = phase === 'memorize' ? session.round.index : null
+    if (focus && (!wasFocus || phase !== ui.renderedPhase || card !== ui.renderedCard)) window.scrollTo(0, 0)
+    ui.renderedCard = card
     ui.renderedPhase = phase
     if (viewChanged) focusPageHeading(view)
     else restoreFocus(focusSpec, view)
@@ -3611,7 +3636,7 @@
   async function doExport() {
     const { text } = await FI.Store.buildExport(state)
     state.lastExportedAt = new Date().toISOString()
-    FI.Store.save(state)
+    persist()
     const blob = new Blob([text], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -3841,7 +3866,7 @@
         break
       }
       case 'game-learn':
-        if (state.session?.groupId === el.dataset.id) resumeSession()
+        if (savedGroup(el.dataset.id)) resumeSession(el.dataset.id)
         else if (state.session) {
           navigate('today')
           toast(t('games.paused'))
@@ -3873,11 +3898,9 @@
       case 'puzzle-check': puzzleCheck(); break
       case 'streak': showStreak(); break
       case 'star-details': showStarDetails(); break
-      case 'resume': resumeSession(); break
-      // No visible control uses this any more: Today's task card resumes a
-      // parked session, and starting another group replaces it. Kept as a
-      // programmatic reset for harnesses that need a clean slate.
-      case 'discard': state.session = null; state.paused = false; persist(); render(); toast(t('toast.discarded')); break
+      case 'resume': resumeSession(el.dataset.id); break
+      // Programmatic reset used by the isolated walkthrough.
+      case 'discard': state.session = null; state.checkpoints = {}; state.paused = false; persist(); render(); toast(t('toast.discarded')); break
       case 'pause': goHome(t('toast.paused')); break
       case 'focus-close':
         // The ✕ in the focus bar never discards anything: a practice session
@@ -4110,7 +4133,7 @@
     if (act === 'memory-start') {
       closeModal(); navigate('today'); window.scrollTo(0, 0); return
     }
-    if (act === 'memory-resume') { closeModal(); resumeSession(); return }
+    if (act === 'memory-resume') { closeModal(); resumeSession(FI.Store.REVIEW_ID); return }
     if (act === 'memory-review') {
       const due = new Set(FI.Progress.memory(state).dueIds)
       const batch = FI.Study.reviewBatch(mistakeEntries().filter(item => due.has(item.id)))
@@ -4123,14 +4146,17 @@
     if (act === 'clear-yes') {
       // A full reset also drops the intro flags, so the next visit starts
       // from the splash and the tour again, exactly like a first run.
-      reader.reset(); state = FI.Store.reset(); session = null; ui.view = 'today'
+      const fresh = FI.Store.reset(state)
+      if (!fresh) { closeModal(); showSaveIssue(); return }
+      reader.reset(); state = fresh; session = null; ui.view = 'today'
       lastStop = FI.Progress.stops[0]
-      FI.Store.save(state); applyPrefs(); closeModal(); render(); toast(t('toast.cleared')); return
+      persist(); applyPrefs(); closeModal(); render(); toast(t('toast.cleared')); return
     }
     if (act === 'export-progress') { doExport(); return }
     if (act === 'import-progress') { document.getElementById('import-file')?.click(); return }
     if (act === 'clear-data') { confirmClear(); return }
     if (!pendingImport) { closeModal(); return }
+    if (FI.Store.stale(state)) { closeModal(); showSaveIssue(); return }
     reader.reset()
     if (act === 'merge') state = FI.Store.merge(state, pendingImport)
     else state = FI.Store.overwrite(state, pendingImport)
@@ -4300,7 +4326,7 @@
   applyPrefs()
   const contentMigration = FI.Store.takeContentMigration()
   if (contentMigration) {
-    FI.Store.save(state)
+    persist()
     toast(t('toast.contentMigrated', contentMigration))
   }
   render()

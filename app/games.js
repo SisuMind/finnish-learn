@@ -116,7 +116,10 @@
   /* Memory needs at least two pairs. */
   FI.buildMemoryGame = function (opts) {
     const { level, seed, variant = 'pic', pack } = opts
-    const usable = pool(level, pack, 'word').filter(w => variant === 'meaning' || w.senses[0]?.image?.path)
+    const words = pool(level, pack, 'word')
+    const usable = variant === 'meaning'
+      ? FI.distinctOptions(FI.shuffle(words, seed), 'word', opts.meaningLang)
+      : words.filter(w => w.senses[0]?.image?.path)
     if (usable.length < 2) return { game: 'memory', variant, items: [], cards: [] }
     const items = pickIds(usable, seed, 5).map((id) => wordInfo(usable.find((w) => w.id === id)))
     const cards = []
@@ -134,7 +137,8 @@
   /* ── sound → picture: audio prompt, four picture + meaning cards ── */
   FI.buildSoundPicGame = function (opts) {
     const { level, seed, pack } = opts
-    const usable = pool(level, pack, 'word').filter((w) => w.senses[0]?.image?.path)
+    const pictures = pool(level, pack, 'word').filter(w => w.senses[0]?.image?.path)
+    const usable = FI.distinctOptions(FI.shuffle(pictures, seed), 'word', opts.meaningLang)
     if (usable.length < 4) return { game: 'soundPic', questions: [] }
     const ids = pickIds(usable, seed, 5)
     const questions = ids.map((itemId, i) => {
