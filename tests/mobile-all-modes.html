@@ -95,6 +95,10 @@ window.Audio = class {
       }
     } else if (MODE === 'match') {
       r.pairs = FI.buildMatchPairs(g, pack, scope, 0, 'both')
+    } else if (MODE === 'result') {
+      r.mode = 'dictation'
+      r.questions = FI.buildLetterQuestions(g, pack, scope, r.mode)
+      r.answers = r.questions.map(q => ({ itemId: q.itemId, correct: false, typed: 'x'.repeat(q.letters.length) }))
     } else if (MODE === 'cloze' || MODE === 'dictation') {
       r.questions = FI.buildLetterQuestions(g, pack, scope, MODE, 'both')
       r.slots = r.questions[0].letters.map((ch, i) => (r.questions[0].reveal[i] ? ch : ''))
@@ -110,6 +114,15 @@ window.Audio = class {
       round: r,
     }
     const state = FI.Store.load()
+    if (MODE === 'result') {
+      const result = { mode: r.mode, total: scope.length, correct: 0, wrongIds: scope, hintIds: [], retryIds: scope,
+        percent: 0, perfect: false, fullRound: true }
+      session.pipelineIndex = pipeline.indexOf(r.mode)
+      FI.Store.recordRound(state, session, result)
+      FI.Study.trackResult(session, result)
+      if (LONG) state.preferences.uiLang = 'en'
+      if (DARK) session.corrections[r.mode].attempts = 3
+    }
     state.preferences.theme = DARK ? 'dark' : 'light'
     state.session = session; state.paused = true
     FI.Store.save(state)
@@ -247,6 +260,46 @@ window.Audio = class {
      cross-case check that WebP paths were actually exercised. */
   let interactive = []
   let geometry = {}
+  function finishProbe() {
+    window.__WEBKIT_PROBE = function () {
+      return JSON.stringify({
+        mode: MODE, dark: DARK, long: LONG,
+        innerWidth: window.innerWidth, phone: window.innerWidth <= 640,
+        theme: document.documentElement.dataset.theme,
+        scrollWidth: document.documentElement.scrollWidth,
+        geometry, checks,
+        pass: checks.filter((c) => c.pass).length,
+        fail: checks.filter((c) => !c.pass).length,
+      })
+    }
+    out.textContent = checks.map((c) => `${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`).join('\n') +
+      `\n\nTOTAL ${checks.filter((c) => c.pass).length} passed, ${checks.filter((c) => !c.pass).length} failed\nWAITING_FOR_PROBE`
+  }
+
+  if (MODE === 'result') {
+    const reachable = el => {
+      const box = el.getBoundingClientRect()
+      return inViewport(el) && box.top >= $('.focus-bar').getBoundingClientRect().bottom - 1 &&
+        box.bottom <= window.innerHeight + 1 && box.height >= 44
+    }
+    ok('results: long correction list keeps both actions on screen',
+      $$('.correction').length === 5 && $$('.outcome-actions button').length === 2 &&
+      $$('.outcome-actions button').every(reachable))
+    ok('results: after three retries the primary action changes to continue',
+      $('.outcome-actions .primary').dataset.act === (DARK ? 'result-continue' : 'result-retry'))
+    ok('results: each typed answer has a comparison and two playback speeds',
+      $$('.spelling-check').length === 5 && $$('.correction-play button').length === 10)
+    $('[data-act="result-continue"]').click()
+    await wait(60)
+    ok('summary: share and review actions are accessible before scrolling',
+      reachable($('[data-act="share-card"]')) && reachable($('[data-act="review-pending"]')) &&
+      document.documentElement.scrollWidth <= window.innerWidth + 1)
+    $('.recap-scores summary').click()
+    ok('summary: expanding scores keeps the primary action visible',
+      $('.recap-scores').open && reachable($('.outcome-actions .primary')))
+    finishProbe()
+    return
+  }
 
   if (MODE === 'choice') {
     const opts = $$('.opts .opt')
@@ -492,19 +545,7 @@ window.Audio = class {
       && !imgSrcs.some((s) => /\.dark\./i.test(s)),
     JSON.stringify(imgSrcs))
 
-  window.__WEBKIT_PROBE = function () {
-    return JSON.stringify({
-      mode: MODE, dark: DARK, long: LONG,
-      innerWidth: window.innerWidth, phone: window.innerWidth <= 640,
-      theme: document.documentElement.dataset.theme,
-      scrollWidth: document.documentElement.scrollWidth,
-      geometry, checks,
-      pass: checks.filter((c) => c.pass).length,
-      fail: checks.filter((c) => !c.pass).length,
-    })
-  }
-  out.textContent = checks.map((c) => `${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`).join('\n') +
-    `\n\nTOTAL ${checks.filter((c) => c.pass).length} passed, ${checks.filter((c) => !c.pass).length} failed\nWAITING_FOR_PROBE`
+  finishProbe()
 })()
 </script>
 </body>

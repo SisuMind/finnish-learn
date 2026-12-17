@@ -295,6 +295,27 @@ ok('a replay cannot lower or duplicate the stage record', grade('choice', 0, 5, 
   FI.Study.totalStars(starState) === 3)
 ok('another mode earns separate credit using the unrounded accuracy',
   grade('listen', 2, 3, ['katu']).starGain === 2 && FI.Study.totalStars(starState) === 5)
+const recapRun = { round: {} }
+FI.Study.trackResult(recapRun, { mode: 'choice', correct: 4, total: 5, percent: 80, retryIds: ['talo'] })
+recapRun.round.isRetry = true
+FI.Study.trackResult(recapRun, { mode: 'choice', correct: 2, total: 2, percent: 100, retryIds: [] })
+ok('a perfect retry keeps first accuracy and marks the corrected item',
+  FI.Study.summary(recapRun).accuracy === 80 && recapRun.lastResult.percent === 100 &&
+  FI.Study.summary(recapRun).corrected.join() === 'talo')
+recapRun.round.isRetry = false
+FI.Study.trackResult(recapRun, { mode: 'match', correct: 5, total: 7, percent: 71, retryIds: ['talo', 'katu'] })
+const recapSummary = FI.Study.summary(recapRun)
+ok('first accuracy is weighted by attempts, counting each mismatch once',
+  recapSummary.accuracy === 75 && !recapSummary.corrected.length && recapSummary.pending.length === 2)
+const lostFirst = { results: { choice: { fullRound: false, percent: 100, retryIds: [] } } }
+FI.Study.restoreResults(lostFirst)
+ok('a legacy retry with no first score cannot claim first-time perfection', FI.Study.summary(lostFirst).accuracy === null)
+const keptFirst = { results: { choice: { fullRound: false } }, rewards: { choice: { total: 5, correct: 4, score: 3, gained: 1 } } }
+FI.Study.restoreResults(keptFirst)
+ok('old paused groups recover the original accuracy from stage rewards', FI.Study.summary(keptFirst).accuracy === 80)
+const scaledFirst = { results: { choice: { fullRound: false } }, rewards: { choice: { total: 300, correct: 240, score: 3, gained: 1 } } }
+FI.Study.restoreResults(scaledFirst)
+ok('converted star points are never shown as a count of answers', FI.Study.summary(scaledFirst).accuracy === null)
 const starBackup = await FI.Store.buildExport(starState)
 FI.Store.merge(starState, starBackup.file)
 ok('merging the same stars twice keeps the maximum per stage', FI.Study.totalStars(starState) === 5)
@@ -614,8 +635,8 @@ ok('two interface languages', (FI.UI_LANGS ?? []).join(',') === 'zh,en')
 const zhKeys = Object.keys(FI.I18N.zh), enKeys = Object.keys(FI.I18N.en)
 ok('zh/en dictionaries have identical keys', zhKeys.length === enKeys.length &&
   zhKeys.every((k) => k in FI.I18N.en), `zh=${zhKeys.length} en=${enKeys.length}`)
-ok('tr resolves both languages', FI.tr('zh', 'toast.retry', { n: 2, mode: '选词模式' }) === '只练 2 个词 · 选词模式' &&
-  FI.tr('en', 'toast.retry', { n: 2, mode: 'Word choice' }) === 'Review 2 items · Word choice')
+ok('tr resolves both languages', FI.tr('zh', 'toast.retry', { n: 2, mode: '选词模式' }) === '重练 2 项 · 选词模式' &&
+  FI.tr('en', 'toast.retry', { n: 2, mode: 'Word choice' }) === 'Retry · 2 · Word choice')
 ok('trHtml escapes interpolated values', FI.trHtml('en', 'import.source', { file: '<x>&', date: 'd' }) ===
   'Source: &lt;x&gt;&amp; · exported d')
 ok('tr falls back to zh for an unknown key', FI.tr('en', 'no.such.key') === 'no.such.key')

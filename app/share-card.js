@@ -1,8 +1,5 @@
-/* 1080x1440 share card for a completed group.
- *
- * Drawn from embedded data-URL thumbnails so the canvas stays readable when
- * index.html is opened directly from file://. No network, no external fonts.
- */
+/* Offline PNG cards. Height grows for long Finnish sentences and glosses.
+   Artwork is embedded, so the canvas remains exportable even on file://. */
 (function () {
   const FI = (window.FI = window.FI || {})
   const W = 1080
@@ -15,7 +12,6 @@
     blue: '#2563EB',
     blueSoft: '#E8F0FE',
     amber: '#D97706',
-    line: '#DCE5F0',
   }
   const FONT = "system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif"
 
@@ -30,22 +26,32 @@
     ctx.closePath()
   }
 
-  function fitSize(ctx, text, maxWidth, size, min, weight) {
-    let s = size
-    while (s > min) {
-      ctx.font = `${weight} ${s}px ${FONT}`
-      if (ctx.measureText(text).width <= maxWidth) break
-      s -= 2
-    }
-    return s
+  function text(ctx, value, x, y, size, color, weight = 500, align = 'left', width = W - 148) {
+    ctx.font = `${weight} ${size}px ${FONT}`
+    ctx.textAlign = align
+    ctx.fillStyle = color
+    ctx.fillText(value, x, y, width)
   }
 
-  function centered(ctx, text, x, y, maxWidth, size, min, weight, color) {
-    fitSize(ctx, text, maxWidth, size, min, weight)
-    ctx.fillStyle = color
-    ctx.textAlign = 'center'
-    ctx.fillText(text, x, y)
-    ctx.textAlign = 'left'
+  // Prefer spaces for Finnish and English. A single long compound, or Chinese
+  // without spaces, still wraps on a character boundary.
+  function wrap(ctx, value, size, weight, width) {
+    ctx.font = `${weight} ${size}px ${FONT}`
+    const lines = []
+    let line = ''
+    for (const token of String(value ?? '').split(/(\s+)/)) {
+      if (ctx.measureText(line + token).width > width && line.trim()) {
+        lines.push(line.trim())
+        line = ''
+      }
+      if (!line && !token.trim()) continue
+      for (const ch of token) {
+        if (ctx.measureText(line + ch).width > width) { lines.push(line); line = '' }
+        line += ch
+      }
+    }
+    if (line.trim()) lines.push(line.trim())
+    return lines
   }
 
   function loadImage(src) {
@@ -58,172 +64,173 @@
     })
   }
 
-  function sparkle(ctx, x, y, size, color) {
-    ctx.save()
-    ctx.translate(x, y)
+  function box(ctx, x, y, w, h, r, color) {
+    roundRect(ctx, x, y, w, h, r)
     ctx.fillStyle = color
-    ctx.strokeStyle = color
-    ctx.lineWidth = Math.max(2, size / 12)
-    ctx.lineJoin = 'round'
-    ctx.lineCap = 'round'
+    ctx.fill()
+  }
+
+  function star(ctx, x, y, radius) {
+    const gold = ctx.createLinearGradient(x, y - radius, x, y + radius)
+    gold.addColorStop(0, '#fff39d')
+    gold.addColorStop(.52, '#ffca43')
+    gold.addColorStop(1, '#ffa322')
     ctx.beginPath()
-    ctx.moveTo(0, -size * 0.42)
-    ctx.lineTo(size * 0.12, -size * 0.12)
-    ctx.lineTo(size * 0.42, 0)
-    ctx.lineTo(size * 0.12, size * 0.12)
-    ctx.lineTo(0, size * 0.42)
-    ctx.lineTo(-size * 0.12, size * 0.12)
-    ctx.lineTo(-size * 0.42, 0)
-    ctx.lineTo(-size * 0.12, -size * 0.12)
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 - Math.PI / 2
+      const r = i % 2 ? radius * .53 : radius
+      ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a))
+    }
     ctx.closePath()
-    ctx.fill()
-    ctx.beginPath()
-    ctx.arc(size * 0.36, size * 0.36, size * 0.05, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  function speechBubble(ctx, x, y, size, color) {
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.strokeStyle = color
-    ctx.lineWidth = Math.max(3, size / 18)
     ctx.lineJoin = 'round'
-    roundRect(ctx, -size * 0.34, -size * 0.3, size * 0.68, size * 0.5, size * 0.12)
+    ctx.strokeStyle = '#ec9917'
+    ctx.lineWidth = radius * .065
     ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(-size * 0.12, size * 0.2)
-    ctx.lineTo(-size * 0.22, size * 0.34)
-    ctx.lineTo(size * 0.02, size * 0.2)
-    ctx.stroke()
-    ctx.restore()
+    ctx.fillStyle = gold
+    ctx.fill()
   }
 
-  function statCard(ctx, x, y, w, h, label, value, accent) {
-    roundRect(ctx, x, y, w, h, 20)
-    ctx.fillStyle = C.bg
-    ctx.fill()
-    ctx.fillStyle = C.muted
-    ctx.font = `400 20px ${FONT}`
-    ctx.textAlign = 'center'
-    ctx.fillText(label, x + w / 2, y + 38)
-    fitSize(ctx, value, w - 28, 44, 26, '500')
-    ctx.fillStyle = accent
-    ctx.fillText(value, x + w / 2, y + 96)
-    ctx.textAlign = 'left'
+  function stats(data, tr) {
+    const fields = []
+    if (data.show.stars && data.max) fields.push([tr('share.stars'), `${data.stars} / ${data.max}`, true])
+    if (data.show.streak) fields.push([tr('share.streak'), tr('share.days', { n: data.streak })])
+    if (data.show.accuracy && data.accuracy != null) fields.push([tr('round.first'), `${data.accuracy}%`])
+    return fields
+  }
+
+  function footer(ctx, data, fields, atlas, tr) {
+    const bottom = ctx.canvas.height
+    if (fields.length) {
+      const width = (W - 136) / fields.length
+      fields.forEach(([label, value, gold], i) => {
+        const x = 68 + i * width
+        box(ctx, x + 6, bottom - 265, width - 12, 130, 25, gold ? '#fff5da' : C.blueSoft)
+        text(ctx, label, x + width / 2, bottom - 222, 26, gold ? '#874805' : '#285a84', 500, 'center', width - 40)
+        text(ctx, value, x + width / 2 + (gold ? 24 : 0), bottom - 163, 44, C.ink, 700, 'center', width - 96)
+        if (gold) star(ctx, x + width / 2 - Math.min(ctx.measureText(value).width, width - 96)/2 - 10, bottom - 180, 23)
+      })
+    }
+    box(ctx, 74, bottom - 94, 58, 58, 16, '#155ba1')
+    text(ctx, 'FI', 103, bottom - 54, 30, 'white', 800, 'center')
+    text(ctx, 'Finnish Learn', 150, bottom - 55, 31, C.ink, 700)
+    text(ctx, atlas ? tr('share.attribution') : tr('brand.subtitle'), W - 74, bottom - 56, 23, C.muted, 500, 'right', 620)
+  }
+
+  async function skyline(ctx, data) {
+    const image = await data.scene()
+    ctx.drawImage(image, 0, 0, W, 432)
+    const night = data.stop.index === FI.Progress.stops.length - 1
+    const ink = night ? '#effbff' : '#133854'
+    const wash = ctx.createLinearGradient(0, 0, 670, 0)
+    wash.addColorStop(0, night ? '#10284e' : '#e2f4ff')
+    wash.addColorStop(.53, night ? '#10284ee6' : '#e2f4ffe6')
+    wash.addColorStop(1, night ? '#10284e00' : '#e2f4ff00')
+    ctx.fillStyle = wash
+    ctx.fillRect(0, 0, W, 432)
+    text(ctx, data.date, 76, 96, 33, ink, 550)
+    text(ctx, data.template === 'award' ? 'Onnea!' : 'Hienoa!', 70, 221, 106, ink, 800)
+    text(ctx, `FI  ${String(data.stop.index + 1).padStart(2, '0')}   /   ${data.stop.name}`, 78, 304, 38, ink, 650)
+  }
+
+  function medal(ctx, data, tr, height) {
+    const y = 394 + height / 2
+    ctx.save()
+    ctx.translate(W / 2, y - 98)
+    for (let i = 0; i < 32; i++) {
+      box(ctx, -3, -168, 6, i % 4 ? 14 : 30, 3, '#e7b65b')
+      ctx.rotate(Math.PI / 16)
+    }
+    box(ctx, -119, -119, 238, 238, 119, '#efb343')
+    box(ctx, -108, -108, 216, 216, 108, '#fff0b9')
+    box(ctx, -94, -94, 188, 188, 94, '#164670')
+    star(ctx, 0, -3, 75)
+    ctx.restore()
+    text(ctx, tr('share.celebrate'), W / 2, y + 142, 35, C.amber, 600, 'center')
+    const { field, title } = data.achievement
+    const headline = field && !data.show[field] ? tr('share.hidden.' + field) : title
+    text(ctx, headline, W / 2, y + 240, 64, C.ink, 750, 'center', 885)
+    text(ctx, `${data.level}   ·   ${data.title}`, W / 2, y + 314, 32, C.muted, 500, 'center', 860)
+  }
+
+  function layout(ctx, data, study, art) {
+    const width = art ? 703 : study ? 908 : 818
+    return data.items.map(item => {
+      const lines = []
+      function add(value, size, weight, color) {
+        for (const line of wrap(ctx, value, size, weight, width)) {
+          lines.push({ line, size, weight, color, height: Math.ceil(size * 1.28) })
+        }
+      }
+      add(item.label, study ? 41 : 47, 700, C.ink)
+      if (study) {
+        add(item.zh, 31, 500, '#146c68')
+        add(item.en, 30, 450, C.muted)
+      }
+      const content = lines.reduce((sum, part) => sum + part.height, 0)
+      return { lines, content, height: Math.max(art ? 175 : 98, content + 30) }
+    })
   }
 
   async function build(data, tr) {
     const canvas = document.createElement('canvas')
-    canvas.width = W
-    canvas.height = H
-    const ctx = canvas.getContext && canvas.getContext('2d')
+    const ctx = canvas.getContext('2d')
     if (!ctx) return null
-    const say = (key, vars) => (typeof tr === 'function' ? tr(key, vars) : key)
-
+    const study = data.template === 'knowledge'
+    const award = data.template === 'award'
+    const art = study && data.kind === 'word' && data.items.some(item => item.imageSrc)
+    const fields = stats(data, tr)
+    const top = study ? 226 : award ? 394 : 544
+    const rows = award ? [] : layout(ctx, data, study, art)
+    const rowsHeight = rows.reduce((sum, row) => sum + row.height, 0)
+    const foot = fields.length ? 300 : 158
+    canvas.width = W
+    canvas.height = Math.max(H, top + rowsHeight + foot)
+    const room = canvas.height - foot - top
     ctx.fillStyle = C.bg
-    ctx.fillRect(0, 0, W, H)
-    roundRect(ctx, 36, 36, W - 72, H - 72, 34)
-    ctx.fillStyle = C.card
-    ctx.fill()
-    ctx.strokeStyle = C.line
-    ctx.lineWidth = 2
-    ctx.stroke()
-
-    // Group heading.
-    ctx.fillStyle = C.muted
-    ctx.font = `400 22px ${FONT}`
-    ctx.fillText(`${data.level} · ${data.kindLabel} · ${data.groupId}`, 82, 118)
-    fitSize(ctx, data.title, W - 164, 46, 28, '500')
-    ctx.fillStyle = C.ink
-    ctx.fillText(data.title, 82, 186)
-    ctx.fillStyle = C.muted
-    ctx.font = `400 22px ${FONT}`
-    ctx.fillText(data.date, 82, 232)
-    ctx.beginPath()
-    ctx.moveTo(82, 264)
-    ctx.lineTo(W - 82, 264)
-    ctx.strokeStyle = C.line
-    ctx.stroke()
-
-    // Two centered rows: 3 + 2 larger illustrations.
-    const size = 180
-    const gap = 42
-    const rows = [data.items.slice(0, 3), data.items.slice(3, 5)]
-    const tops = [306, 596]
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r]
-      if (!row.length) continue
-      const total = row.length * size + (row.length - 1) * gap
-      const start = (W - total) / 2
-      const y = tops[r]
-      for (let i = 0; i < row.length; i++) {
-        const item = row[i]
-        const x = start + i * (size + gap)
-        roundRect(ctx, x, y, size, size, 22)
-        ctx.fillStyle = C.blueSoft
-        ctx.fill()
-        const img = await loadImage(item.imageSrc)
-        if (img) {
-          ctx.save()
-          roundRect(ctx, x, y, size, size, 22)
-          ctx.clip()
-          const scale = Math.max(size / img.width, size / img.height)
-          const dw = img.width * scale
-          const dh = img.height * scale
-          ctx.drawImage(img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh)
-          ctx.restore()
-        } else if (data.kind === 'sentence') {
-          ctx.save()
-          ctx.fillStyle = C.blue
-          speechBubble(ctx, x + size / 2, y + size / 2, size * 0.72, C.blue)
-          ctx.restore()
-        } else {
-          ctx.fillStyle = C.blue
-          sparkle(ctx, x + size / 2, y + size / 2, size * 0.55, C.blue)
-        }
-        centered(ctx, item.label, x + size / 2, y + size + 36, size + 32, 27, 17, '500', C.ink)
-        centered(ctx, item.meaning, x + size / 2, y + size + 70, size + 32, 19, 14, '400', C.muted)
+    ctx.fillRect(0, 0, W, canvas.height)
+    const title = tr(data.kind === 'word' ? 'share.words' : 'share.sentences', { n: data.items.length })
+    if (study) {
+      text(ctx, `${data.groupId}    /    ${data.date}`, 76, 84, 30, C.blue, 650)
+      text(ctx, title, 73, 163, 53, C.ink, 750)
+    } else {
+      await skyline(ctx, data)
+      if (!award) {
+        text(ctx, title, 73, 515, 47, C.ink, 750, 'left', 660)
+        text(ctx, data.groupId, W - 76, 512, 27, C.muted, 600, 'right', 254)
       }
     }
-
-    // Summary numbers: one overall accuracy, no per-word scores.
-    const y = 910
-    const w = 290
-    statCard(ctx, 75, y, w, 140, say('share.accuracy'),
-      data.accuracy == null ? say('share.notScored') : `${Math.round(data.accuracy)}%`, C.amber)
-    statCard(ctx, 395, y, w, 140, say('share.streak'), say('share.days', { n: data.streak }), C.blue)
-    statCard(ctx, 715, y, w, 140, say('share.total'), say('share.days', { n: data.totalDays }), C.blue)
-
-    // Footer: logo, slogan and the illustration attribution.
-    ctx.beginPath()
-    ctx.moveTo(82, 1252)
-    ctx.lineTo(W - 82, 1252)
-    ctx.strokeStyle = C.line
-    ctx.stroke()
-    roundRect(ctx, 82, 1290, 56, 56, 16)
-    ctx.fillStyle = C.blueSoft
-    ctx.fill()
-    sparkle(ctx, 110, 1318, 34, C.blue)
-    ctx.fillStyle = C.ink
-    ctx.font = `500 26px ${FONT}`
-    ctx.fillText('Finnish Learn', 156, 1314)
-    ctx.fillStyle = C.muted
-    ctx.font = `400 19px ${FONT}`
-    ctx.fillText(say('brand.subtitle'), 156, 1346)
-    ctx.textAlign = 'right'
-    ctx.fillStyle = C.muted
-    ctx.font = `400 17px ${FONT}`
-    ctx.fillText(say('share.attribution'), W - 82, 1315)
-    ctx.textAlign = 'left'
-
+    if (award) medal(ctx, data, tr, room)
+    let y = top
+    const images = art ? await Promise.all(data.items.map(i => loadImage(i.imageSrc))) : []
+    for (const [index, row] of rows.entries()) {
+      const h = row.height + (room - rowsHeight) / rows.length
+      box(ctx, 52, y + 4, W - 104, h - 8, 24, C.card)
+      const center = y + h / 2
+      if (images[index]) {
+        ctx.save()
+        roundRect(ctx, 76, center - 72, 144, 144, 20)
+        ctx.clip()
+        ctx.drawImage(images[index], 76, center - 72, 144, 144)
+        ctx.restore()
+      } else if (!study || art) {
+        text(ctx, String(index + 1).padStart(2, '0'), art ? 146 : 116, center + 13, 34, '#34729b', 600, 'center')
+      }
+      let lineY = center - row.content / 2
+      for (const line of row.lines) {
+        text(ctx, line.line, art ? 252 : study ? 86 : 183, lineY + line.size, line.size, line.color, line.weight)
+        lineY += line.height
+      }
+      y += h
+    }
+    footer(ctx, data, fields, images.some(Boolean), tr)
     return { canvas, dataUrl: canvas.toDataURL('image/png') }
   }
 
   function fileName(data) {
     const id = String(data.groupId || 'group').replace(/[^a-zA-Z0-9_-]+/g, '-')
     const day = String(data.date || '').replace(/[^0-9-]+/g, '')
-    return `finnish-learn-${id}-${day}.png`
+    const suffix = ['knowledge', 'award'].includes(data.template) ? '-' + data.template : ''
+    return `finnish-learn-${id}-${day}${suffix}.png`
   }
 
   FI.ShareCard = {

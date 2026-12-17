@@ -143,6 +143,59 @@
     }
   }
 
+  // The live result drives the celebration. Only first attempts count towards
+  // accuracy, and corrections are scoped to the stage that needed practice.
+  function trackResult(session, result) {
+    const mode = result.mode
+    session.results ??= {}
+    session.corrections ??= {}
+    if (!session.round?.isRetry) session.results[mode] = result
+    const previous = session.round?.isRetry ? session.corrections[mode] : null
+    const pending = result.retryIds.slice()
+    const seen = new Set([...(previous?.seen ?? []), ...pending])
+    session.corrections[mode] = {
+      attempts: (previous?.attempts ?? 0) + Number(Boolean(session.round?.isRetry)),
+      seen: [...seen], pending,
+      corrected: [...seen].filter(id => !pending.includes(id)),
+    }
+    session.lastResult = result
+    session.lastWrongIds = pending
+  }
+
+  // Older saves replaced the first result on retry. A stage reward still
+  // contains its original numerator and denominator. Never guess either.
+  function restoreResults(session) {
+    if (session.corrections) return
+    session.corrections = {}
+    for (const [mode, latest] of Object.entries(session.results ?? {})) {
+      const pending = latest.retryIds ?? latest.wrongIds ?? []
+      const retried = latest.fullRound === false
+      session.corrections[mode] = { attempts: Number(retried), seen: pending, pending, corrected: [] }
+      if (!retried) continue
+      const { correct, total } = session.rewards?.[mode] ?? {}
+      // The first star format used 300 points, not an answer count.
+      session.results[mode] = total > 0 && total !== 300 && Number.isFinite(correct)
+        ? { mode, correct, total, percent: Math.round(100 * correct / total) }
+        : { mode, percent: null }
+    }
+  }
+
+  function summary(session) {
+    const stages = Object.values(session.results ?? {})
+    const corrections = Object.values(session.corrections ?? {})
+    const pending = [...new Set(corrections.flatMap(c => c.pending))]
+    const corrected = [...new Set(corrections.flatMap(c => c.corrected))].filter(id => !pending.includes(id))
+    // A mismatch is one attempt even though two items need another look.
+    const known = stages.every(r => r.total > 0 && Number.isFinite(r.correct))
+    const total = stages.reduce((n, r) => n + (r.total ?? 0), 0)
+    const correct = stages.reduce((n, r) => n + (r.correct ?? 0), 0)
+    const accuracy = known && total ? Math.round(100 * correct / total) : null
+    const rewards = Object.values(session.rewards ?? {})
+    const stars = rewards.reduce((n, r) => n + r.score, 0)
+    const gained = rewards.reduce((n, r) => n + r.gained, 0)
+    return { accuracy, pending, corrected, stars, gained, max: rewards.length * 3 }
+  }
+
   // Reserve the third star for a clean round, including a corrected one.
   function starsFor(correct, total) {
     if (!total || !correct) return 0
@@ -190,5 +243,5 @@
     }
     return merged
   }
-  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, starsFor, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, totalStars, groupStars, mergeStars }
 })()

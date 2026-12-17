@@ -89,6 +89,14 @@
     $('#app').appendChild(b)
     b.click()
   }
+  async function cardImage() {
+    for (let i = 0; i < 150; i++) {
+      const img = $('.share-preview img')
+      if (img?.complete && img.naturalWidth > 0) return img
+      await wait(TICK)
+    }
+    return null
+  }
   const TICK = 32 // FI_FAST_TEST collapses all transition timers to ~6ms
   const pack = window.FI_DATA.pack
   const wordById = (id) => pack.words.find((w) => w.id === id)
@@ -1010,7 +1018,7 @@
     ok('choice: every pick reads the answer word, right or wrong', choiceAudioOk, choiceAudioDetail)
     ok('choice: saw green and red feedback', cr.green && cr.red)
     ok('choice: feedback stays colour-only for all five questions', cr.textFeedback === false)
-    ok('choice result: 4/5 with one wrong', $('.score-txt h4')?.textContent.includes('4 / 5'))
+    ok('choice result: 4/5 with one wrong', $('.first-score strong')?.textContent.includes('4 / 5'))
     ok('choice result: two whole stars for 4/5', $$('.stage-reward .star-lit').length === 2 &&
       window.FI.Store.load().groups['A1-W-01'].stars.choice === 2)
     ok('encouragement: the earned badge and focus counter show the credited stars',
@@ -1019,16 +1027,16 @@
       getComputedStyle($('.celebrate-stars .star-unlit')).paddingTop === '0px')
     ok('encouragement: one miss uses the near tier', $('.celebrate')?.classList.contains('tier-near'))
     ok('choice result: both continue and retry available', $('[data-act="result-continue"]') && $('[data-act="result-retry"]'))
-    ok('result: retry counts the real scope and the way back says 返回今日',
-      /重练 2 个词/.test($('[data-act="result-retry"]')?.textContent ?? '') &&
-      ($('[data-act="pause"]')?.textContent ?? '').includes('返回今日') &&
-      $('.score-txt p')?.textContent.includes('错词本'))
-
+    ok('choice result: retry distinguishes one miss from its practice companion',
+      /重练 1 个词/.test($('.primary[data-act="result-retry"]')?.textContent ?? '') &&
+      $('.outcome-actions small')?.textContent.includes('陪练') &&
+      $('.correction small')?.textContent.includes('错词本') && !!$('.mixup .fi'))
+    ok('result: the close control stays available', !!$('[data-act="focus-close"]'))
     click('[data-act="result-retry"]')
     const retryScope = window.FI.Store.load().session.round.scopeIds
     const retryWrong = window.FI.Store.load().session.lastWrongIds
     ok('retry stays inside the same mode (choice)', headIs('选词模式') && $('.stage-head .pill')?.textContent.includes('1 / 2'))
-    ok('retry marked as targeted round', $('.focus-ctx')?.textContent.includes('只练错词'))
+    ok('retry marked as targeted round', $('.focus-ctx')?.textContent.includes('针对性重练'))
     // A single error is padded with one more item from the same group, so the
     // learner never "corrects" a lone word and calls it a round.
     ok('retry: one wrong answer is padded to two items',
@@ -1038,7 +1046,7 @@
       retryScope.every((id) => groupItemIds.includes(id)), JSON.stringify(retryScope))
     const retryOrderFirst = retryScope.slice()
     cr = await driveSelect(2, () => zhToLemma($('.quiz-prompt .zh')?.textContent), '.opt', (o) => o.textContent, false)
-    ok('choice retry: perfect hides retry button', $('.score-txt h4')?.textContent.includes('2 / 2') && !$('[data-act="result-retry"]'))
+    ok('choice retry: perfect hides retry button', $('.retry-summary')?.textContent.includes('2 / 2') && $('.first-score strong')?.textContent.includes('4 / 5') && FI.Store.load().session.results.choice.percent === 80 && !$('[data-act="result-retry"]'))
     ok('choice retry: only one new star, capped at three', $('.celebrate-gain')?.textContent.includes('+1') &&
       window.FI.Study.totalStars(window.FI.Store.load()) === 3)
     ok('encouragement: a perfect round shows three stars', $('.celebrate')?.classList.contains('tier-perfect') &&
@@ -1077,7 +1085,8 @@
     cr = await driveSelect(5, () => lemmaToZh(audioWord()), '.optcard', (o) => o.querySelector('.optcard-meaning')?.textContent ?? '', true)
     ok('listen: green/red feedback on picture cards', cr.green && cr.red)
     ok('listen: feedback is colour-only, no answer word printed', cr.textFeedback === false && !$('.stage')?.textContent.includes('✗'))
-    ok('listen result shown', headIs('本轮结果'))
+    ok('listen result shown with normal and slow playback', headIs('本轮结果') &&
+      !!$('.correction .only-ico') && !!$('.correction [data-speed="slow"]'))
     click('[data-act="result-continue"]')
 
     /* ── ④ find-picture (找图) ─────────────────────────────── */
@@ -1161,7 +1170,8 @@
     })())
     await wait(TICK)
     await driveSelect(3, findTarget, '.optcard', (o) => o.querySelector('.optcard-label')?.textContent ?? '', false)
-    ok('find-image result: 4/5 after one wrong', $('.score-txt h4')?.textContent.includes('4 / 5'))
+    ok('find-image result: illustration and selected word shown', !!$('.correction-pic') && !!$('.mixup .fi'))
+    ok('find-image result: 4/5 after one wrong', $('.first-score strong')?.textContent.includes('4 / 5'))
     click('[data-act="result-continue"]')
 
     /* ── ⑤ match ───────────────────────────────────────────── */
@@ -1187,7 +1197,8 @@
     matchAll()
     ok('match: all tiles disappeared', $$('.mtile').length === 0 && $('.stage')?.textContent.includes('都消失了'))
     await wait(TICK)
-    ok('match result: score below 100 after a mismatch', Number($('.score-ring i')?.textContent.replace('%', '')) < 100)
+    ok('match result: both correct pairs and the mismatch are shown',
+      $('.first-score strong')?.textContent.includes('5 / 6') && $$('.correction').length === 2 && !!$('.mixup'))
     ok('match result: retry offered for mismatched words', $('[data-act="result-retry"]') !== null)
     click('[data-act="result-retry"]')
     ok('match retry: only mismatched words remain', headIs('单词匹配模式') && $$('.mtile').length < 10)
@@ -1279,22 +1290,22 @@
     }
     ok('dictation: meaning not shown before hints', $('.cloze-q .zh') === null)
     await driveLetters(5, () => audioWord(), { wrongFirst: true, hintOn: 1 })
-    ok('dictation result: 4/5 with one wrong and one hint', $('.score-txt h4')?.textContent.includes('4 / 5'))
-    ok('dictation result: wrong + hinted words both listed', $('.wrong-list')?.textContent.includes('答错') && $('.wrong-list')?.textContent.includes('用过提示'))
+    ok('dictation result: 4/5 with one wrong and one hint', $('.first-score strong')?.textContent.includes('4 / 5'))
+    ok('dictation result: wrong + hinted words both listed', $('.corrections')?.textContent.includes('答错') && $('.corrections')?.textContent.includes('用过提示'))
+    ok('dictation: highlight input and correction and offer slow audio', $$('.spelling-check mark').length >= 2 &&
+      !!$('.correction [data-speed="slow"]'))
     ok('dictation result: retry covers 2 words', $('[data-act="result-retry"]')?.textContent.includes('2 个词'))
     click('[data-act="result-retry"]')
     ok('dictation retry: 2 questions, no hints used', headIs('听写模式') && $('.stage-head .pill')?.textContent.includes('1 / 2'))
     const firstRetrySig = JSON.stringify(window.FI.Store.load().session.round.questions.map((q) => q.itemId))
-    // Fail one on purpose so a second retry of the same scope is offered.
+    // Fail one on purpose to narrow the final retry to one word.
     await driveLetters(2, () => audioWord(), { wrongFirst: true })
     ok('dictation: a second retry is offered', $('[data-act="result-retry"]') !== null)
     click('[data-act="result-retry"]')
     const secondRetry = window.FI.Store.load().session.round
-    ok('dictation retry: the second retry reshuffles the same words',
-      JSON.stringify(secondRetry.questions.map((q) => q.itemId)) !== firstRetrySig ||
-      JSON.stringify(secondRetry.questions.map((q) => q.keyboard)) !== firstRetrySig,
-      `first=${firstRetrySig} second=${JSON.stringify(secondRetry.questions.map((q) => q.itemId))}`)
-    await driveLetters(2, () => audioWord())
+    ok('dictation retry: a single remaining mistake gets just one question',
+      secondRetry.questions.length === 1 && JSON.parse(firstRetrySig).includes(secondRetry.questions[0].itemId))
+    await driveLetters(1, () => audioWord())
     ok('dictation retry: perfect hides retry', !$('[data-act="result-retry"]'))
     click('[data-act="result-continue"]')
 
@@ -1303,10 +1314,29 @@
     ok('group completion: summarize stage totals without a second award',
       Boolean($('.celebrate.group .group-reward')) && !$('.celebrate-gain') && !$('.star-flight'))
     ok('complete: goal progress is visible after the final stage', !!$('.stage .goal-meter.reached'))
-    ok('complete: all six mode scores shown', $$('.complete-grid div').length >= 7)
-    ok('complete: next group offered', $('[data-act="complete-next"]')?.textContent.includes('A1-W-02'))
+    ok('complete: all six mode scores shown', $$('.complete-grid div').length === 6)
+    ok('complete: next group offered', $('[data-act="complete-next"]')?.dataset.id === 'A1-W-02')
+    ok('complete: city, five playable items, pending review and first scores stay distinct',
+      !!$('.group-outcome .trip-art') && $$('.recap-items [data-act="speak"]').length === 5 &&
+      !!$('.primary[data-act="review-pending"]') && !!$('.recap-items .amber') &&
+      $('.complete-grid div b')?.textContent.includes('80%') && !$('.recap-scores').open)
     ok('complete: pause offered', $('[data-act="complete-pause"]') !== null)
-    click('[data-act="complete-pause"]')
+    click('[data-act="share-card"]')
+    click('[data-template="award"]')
+    const award = await cardImage()
+    ok('share: first completion unlocks a real milestone without thumbnails',
+      award?.naturalWidth === 1080 && !!$('[data-template="award"][aria-pressed="true"]') && !window.FI_CARD_THUMBS)
+    click('[data-template="trip"]')
+    click('[data-modal="cancel"]')
+    await wait(TICK * 2)
+    ok('share: closing during a repaint never reopens the modal', !$('.share-dialog'))
+    const unresolved = FI.Store.load().groups['A1-W-01'].wrongIds
+    click('[data-act="review-pending"]')
+    const targeted = FI.Store.load().session
+    ok('complete: targeted review contains only unresolved words and does not repeat a reward',
+      targeted?.review && targeted.itemIds.join() === unresolved.join() && !$('.focus-stars'))
+    click('[data-act="focus-close"]')
+    clearSession()
     ok('home: group marked completed', (() => {
       openCatalogue()
       const good = $('.gcard.done') !== null && $('.gcard.done .gid')?.textContent === 'A1-W-01'
@@ -1536,30 +1566,82 @@
       walked.length === 6 && walked.join(',') === fixedModes.join(','),
       `walked ${walked.join(',')} / expected ${fixedModes.join(',')}`)
     ok('flow: the group still completes with six scores',
-      headIs('本组完成') && $$('.complete-grid div').length >= 7)
+      headIs('本组完成') && $$('.complete-grid div').length === 6)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    ok('share: thumbnails stay unloaded until the first preview', !window.FI_CARD_THUMBS)
+    ok('complete: goal met promotes finishing, with extra study available',
+      !!$('[data-act="complete-pause"].primary') && !!$('[data-act="complete-next"]'))
+    ok('share: thumbnails stay unloaded until an illustrated card', !window.FI_CARD_THUMBS)
     ok('share: the complete page offers a share-card button',
       Boolean($('[data-act="share-card"]')) && $('.complete-grid') !== null)
+    let shared = null, shareError = null
+    Object.defineProperties(navigator, {
+      canShare: { configurable: true, value: ({ files }) => files[0].type === 'image/png' },
+      share: { configurable: true, value: async payload => {
+        if (shareError) throw new DOMException('test', shareError)
+        shared = payload
+      } },
+    })
     click('[data-act="share-card"]')
-    for (let i = 0; i < 100; i++) {
-      const img = $('.share-preview img')
-      if (img?.complete && img.naturalWidth > 0) break
-      await wait(TICK)
-    }
-    const preview = $('.share-preview img')
-    ok('share: 980 illustration thumbnails are loaded for offline cards',
-      Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
+    const preview = await cardImage()
+    ok('share: a journey preview needs no thumbnails and hides accuracy by default',
+      !window.FI_CARD_THUMBS && !!$('[data-template="trip"][aria-pressed="true"]') &&
+      !$('[data-field="accuracy"]')?.checked)
     ok('share: preview renders a 1080x1440 PNG data URL',
       preview?.src.startsWith('data:image/png;base64,') &&
       preview.naturalWidth === 1080 && preview.naturalHeight === 1440,
       preview ? `${preview.naturalWidth}x${preview.naturalHeight}` : 'no preview')
     ok('share: the preview has a download button', Boolean($('[data-modal="share-download"]')))
+    click('[data-modal="share-native"]')
+    await wait(TICK)
+    ok('share: native share gets the displayed PNG as a File', shared?.files?.[0]?.size > 1000 &&
+      shared?.files?.[0]?.type === 'image/png' && shared.files[0].name.endsWith('.png'))
+    shareError = 'AbortError'
+    click('[data-modal="share-native"]')
+    await wait(TICK)
+    ok('share: cancelling stays in preview without an error', $('.share-dialog [role=status]')?.textContent === '')
+    shareError = 'NotAllowedError'
+    click('[data-modal="share-native"]')
+    await wait(TICK)
+    ok('share: rejected system sharing retains the PNG fallback',
+      $('.share-dialog [role=status]')?.textContent.includes('下载') && !$('[data-modal="share-download"]')?.disabled)
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false })
+    click('[data-field="accuracy"]')
+    click('[data-field="stars"]')
+    click('[data-field="streak"]')
+    const privateCard = await cardImage()
+    ok('share: rapid field changes repaint only the most recent preview', privateCard && privateCard.src !== preview?.src &&
+      !$('[data-field="stars"]').checked && !$('[data-field="streak"]').checked && $('[data-field="accuracy"]').checked)
+    ok('share: browsers without file sharing offer download as the primary action',
+      $('[data-modal="share-native"]')?.hidden && !!$('.primary[data-modal="share-download"]'))
+    let requested = null
+    const captureDownload = e => {
+      if (!e.target.matches('a[download]')) return
+      e.preventDefault()
+      requested = { src: e.target.href, name: e.target.download }
+    }
+    document.addEventListener('click', captureDownload)
+    click('[data-modal="share-download"]')
+    document.removeEventListener('click', captureDownload)
+    ok('share: download uses the current PNG and leaves the preview open',
+      requested?.src === privateCard?.src && requested?.name.endsWith('.png') && !!$('.share-preview img'))
+    delete navigator.share
+    delete navigator.canShare
+    click('[data-template="knowledge"]')
+    const bilingual = await cardImage()
+    ok('share: only the illustrated study card loads the 980 offline thumbnails',
+      bilingual?.naturalWidth === 1080 && bilingual.naturalHeight >= 1440 && Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
     ok('share: filename follows group and date',
       /^finnish-learn-A1-W-01-\d{4}-\d{2}-\d{2}\.png$/.test(window.FI.ShareCard.fileName({ groupId: 'A1-W-01', date: '2026-12-10' })))
     click('[data-modal="cancel"]')
     if ($('[data-act="complete-pause"]')) click('[data-act="complete-pause"]')
     else { click('[data-act="focus-close"]'); clearSession() }
+
+    const sentenceCard = await FI.ShareCard.build({
+      kind: 'sentence', template: 'knowledge', groupId: 'A1-S-01', date: '2026-12-17', show: {},
+      items: Array.from({length: 5}, () => ({ label: 'Minä opiskelen suomea. '.repeat(5),
+        zh: '我在学芬兰语。'.repeat(6), en: 'I am learning Finnish. '.repeat(6) })),
+    }, (key, vars) => FI.tr('en', key, vars))
+    ok('share: long bilingual sentences grow vertically', sentenceCard?.canvas.height > 1440)
 
     /* ── workbook rows are renderable by memorizeWord() ───────── */
     const importedWords = window.FI_DATA.pack.words.filter((w) => w.id.startsWith('xw-'))

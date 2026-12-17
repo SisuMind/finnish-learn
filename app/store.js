@@ -544,12 +544,13 @@
     if (!session.review) {
       const choiceBest = state.groups[session.groupId]?.bestScore ?? 0
       const perMode = session.results ?? {}
+      const summary = FI.Study.summary(session)
       const percents = Object.values(perMode).map((r) => Number(r.percent ?? 0))
       touchGroup(state, session.groupId, {
         status: 'completed',
         completedAt: new Date().toISOString(),
         bestScore: Math.max(choiceBest, session.clozePercent ?? 0, ...percents),
-        wrongIds: session.lastWrongIds ?? [],
+        wrongIds: session.corrections ? summary.pending : session.lastWrongIds ?? [],
       })
       logToday(state, session.groupId)
       seedReviews(state, session.itemIds)
@@ -558,6 +559,8 @@
         choicePercent: perMode.choice?.percent ?? session.choicePercent ?? 0,
         clozePercent: perMode.cloze?.percent ?? session.clozePercent ?? 0,
         retries: session.retryCount ?? 0,
+        firstAccuracy: summary.accuracy,
+        corrected: summary.corrected.length,
         modes: Object.fromEntries(Object.entries(perMode).map(([k, v]) => [k, v.percent])),
       })
     }

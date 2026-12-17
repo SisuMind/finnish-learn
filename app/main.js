@@ -4,8 +4,7 @@
    match, cloze, dictation), then complete. Mode order must never be shuffled.
    Only the five items inside a round may be shuffled. Each session carries a
    seed so a paused group resumes with exactly the same item order. Every
-   practice round ends with a result screen offering "continue" or "retry
-   only the wrong items".
+   practice round ends with first-attempt results and targeted retries.
 
    All interface strings come from app/i18n.js and follow preferences.uiLang
    (zh / en). Word and sentence meanings follow the separate meaningLang
@@ -217,19 +216,18 @@
   function stageReward(r) {
     if (r.stars == null) return ''
     const best = state.groups[session.groupId].stars[r.mode]
-    return `<div class="stage-reward">
-      ${starMeter(r.stars)}<b>${th('stars.stage', { n: r.stars })}</b>
-      <span>${r.starGain ? th('stars.gain', { n: r.starGain }) : th('stars.best', { n: best })}</span>
-      ${best < 3 && r.retryIds.length ? `<small>${th('stars.gap', { n: 3 - best })}</small>` : ''}
-    </div>`
+    const caption = r.starGain
+      ? th(session.round.isRetry ? 'round.restored' : 'stars.gain', { n: r.starGain })
+      : th('stars.best', { n: best })
+    return `<div class="stage-reward">${starMeter(r.stars)}
+      <span class="sr-only">${th('stars.stage', { n: r.stars })}</span><b>${caption}</b>
+      ${best < 3 && r.retryIds.length ? `<small>${th('stars.gap', { n: 3 - best })}</small>` : ''}</div>`
   }
   function groupReward(showGain = true) {
-    const stages = Object.values(session.rewards ?? {})
-    if (!stages.length) return ''
-    const score = stages.reduce((n, x) => n + x.score, 0)
-    const gained = stages.reduce((n, x) => n + x.gained, 0)
+    const { stars, gained, max } = FI.Study.summary(session)
+    if (!max) return ''
     return `<div class="stage-reward group-reward">${starSvg()}
-      <b>${th('stars.group', { n: score, max: stages.length * 3 })}</b>
+      <b>${th('stars.group', { n: stars, max })}</b>
       ${showGain && gained ? `<span>${th('stars.gain', { n: gained })}</span>` : ''}</div>`
   }
 
@@ -410,7 +408,6 @@
   }
   const uiName = () => (FI.UI_LANG_NAME ?? {})[uiLang()] ?? uiLang()
   const kindName = (kind) => t(`head.kind.${kind}`)
-  const groupKindName = (kind) => t(`head.group.${kind}`)
 
   /* ── display preferences ───────────────────────────────────── */
   function applyTheme() {
@@ -926,6 +923,7 @@
       reviewCorrect: review ? [] : undefined,
       round: null, // replaced below, once `session` is fully assigned
       results: {},
+      corrections: {},
       lastResult: null,
       lastWrongIds: [],
       startedAt: new Date().toISOString(),
@@ -993,11 +991,26 @@
     else enterMode(next, session.itemIds)
   }
 
+  // A badge can unlock in any stage, long before the group summary.
+  function collectAchievements(milestone) {
+    const earned = newAchievements()
+    const log = session.achievements ??= { badges: [] }
+    log.badges.push(...earned.fresh.map(b => b.id))
+    if (earned.arrival) log.stop = earned.arrival.index
+    if (milestone) log.streak = milestone
+    return earned
+  }
+
   function finishGroup() {
     stopTimers()
     session.choicePercent = session.results.choice?.percent ?? 0
     session.clozePercent = session.results.cloze?.percent ?? 0
+    const wasComplete = state.groups[session.groupId]?.status === 'completed'
     FI.Store.recordComplete(state, session)
+    if (!session.review && !wasComplete) {
+      const level = FI.Study.levelProgress(state).find(row => row.level === session.level)
+      if (level?.total && level.done === level.total) session.levelCompleted = level.level
+    }
     const { milestone } = FI.Streak.markStudyDay(state)
     sfx('complete')
     if (session.review && !session.recap) {
@@ -1007,7 +1020,7 @@
     session.phase = 'complete'
     session.round = null
     session.lastResult = null
-    const earned = newAchievements()
+    const earned = collectAchievements(milestone)
     persist()
     render()
     showCelebration(null, milestone, earned)
@@ -1052,18 +1065,16 @@
     // correcting the same stage can remove that miss.
     if (session.review) {
       session.reviewMisses ??= {}
-      session.reviewMisses[r.mode] = wrongIds
+      session.reviewMisses[r.mode] = retryIds
       const pending = new Set(Object.values(session.reviewMisses).flat())
       session.reviewCorrect = session.itemIds.filter(id => !pending.has(id))
     }
     FI.Store.recordRound(state, session, result)
     const { milestone } = FI.Streak.markStudyDay(state)
-    session.results[r.mode] = result
-    session.lastResult = result
-    session.lastWrongIds = retryIds
+    FI.Study.trackResult(session, result)
     session.phase = 'result'
     r.feedback = null
-    const earned = newAchievements()
+    const earned = collectAchievements(milestone)
     persist()
     render()
     showCelebration(result, milestone, earned)
@@ -1084,8 +1095,8 @@
   function retryRound() {
     const wrong = session.lastResult?.retryIds ?? []
     if (!wrong.length) return
-    const ids = padRetryScope(wrong)
     const mode = session.pipeline[session.pipelineIndex]
+    const ids = SELECT_MODES.includes(mode) ? padRetryScope(wrong) : wrong
     session.attempt++
     session.retryCount++
     enterMode(mode, ids, true)
@@ -1120,6 +1131,7 @@
     }
     stopTimers()
     session = saved
+    FI.Study.restoreResults(session)
     session._spoken = null
     state.paused = false
     ui.view = 'learn'
@@ -1234,7 +1246,7 @@
       ? FI.strictAnswer(val) === FI.strictAnswer(q.answer)
       : FI.normalizeAnswer(val) === FI.normalizeAnswer(q.answer)
     r.lastInput = val
-    r.answers.push({ itemId: q.itemId, correct, hintUsed: r.hintsUsed > 0 })
+    r.answers.push({ itemId: q.itemId, correct, hintUsed: r.hintsUsed > 0, typed: val })
     r.feedback = { correct, answer: q.answer, val }
     announce(correct ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })
     sfx(correct ? 'correct' : 'wrong')
@@ -1392,7 +1404,7 @@
     } else {
       ui.transition = true
       render()
-      toast(t('toast.memDone', { mode: nextModeLabel() }))
+      announce('toast.memDone', { mode: nextModeLabel() })
       later(advance, DELAY.transition)
     }
   }
@@ -2954,8 +2966,8 @@
   /** The old header card shrinks to one muted line above the stage, so the
       group is still identifiable without spending a card on it. */
   function learnContext(g) {
-    const retry = session.attempt > 1
-      ? `<span class="pill amber">${th('head.retryBadge', { n: session.attempt })}</span>` : ''
+    const retry = session.round?.isRetry && session.phase !== 'result'
+      ? `<span class="pill amber">${th('head.retryBadge', { n: (session.corrections[session.phase]?.attempts ?? 0) + 1 })}</span>` : ''
     const title = session.review ? groupTitle(g) : `${g.id} · ${groupCaption(g)}`
     return `<p class="focus-ctx"><span>${esc(g.level)} · ${esc(kindName(g.kind))}</span><b>${esc(title)}</b>${retry}</p>`
   }
@@ -3073,7 +3085,7 @@
     const scope = r?.scopeIds ?? session.scopeIds
     const item = source(session.kind).get(scope[index])
     const body = ui.transition
-      ? `<div style="text-align:center;padding:36px 0"><div class="pill teal">${th('mem.transition.title')}</div><h3 style="margin:14px 0 4px">${th('mem.transition.heading', { mode: nextModeLabel() })}</h3><p class="tip">${th('mem.transition.tip', { n: scope.length })}</p></div>`
+      ? `<div style="text-align:center;padding:36px 0"><div class="pill teal">${th('mem.transition.title')}</div><h3 style="margin:14px 0 4px">${th('mem.transition.heading', { mode: nextModeLabel() })}</h3><p class="tip">${th(session.kind === 'word' ? 'round.words' : 'round.lines', { n: scope.length })}</p></div>`
       : session.kind === 'word' ? memorizeWord(item) : memorizeSentence(item)
     return `<div class="stage">
       ${stageHead(th('mem.title'), 'memorize', `<span class="pill">${index + 1} / ${scope.length}</span>`)}
@@ -3266,42 +3278,117 @@
     return text ? th('result.scoreExtra', { text }) : ''
   }
 
-  function renderResult(g) {
+  // Slots preserve positions, including letters revealed by the prompt.
+  // A sentence cloze asks for one inflected token, not the whole sentence.
+  function spellingComparison(typed, answer) {
+    if (!typed || !answer) return ''
+    const fold = text => Array.from(text.normalize('NFC').toLocaleLowerCase('fi'))
+    const a = fold(typed), b = fold(answer)
+    const diff = (text, left, right) => Array.from(text.normalize('NFC'), (ch, i) =>
+      left[i] === right[i] ? esc(ch) : `<mark>${esc(ch)}</mark>`).join('')
+    const i = b.findIndex((ch, i) => a[i] !== ch)
+    let tip = ''
+    if (i >= 0 && (b[i] === b[i-1] || b[i] === b[i+1])) {
+      tip = th('round.double', { pair: b[i].repeat(2) })
+    } else if (i >= 0 && ['aä','äa','oö','öo','aå','åa'].includes(a[i] + b[i])) {
+      tip = th('round.accent', { from: a[i], to: b[i] })
+    }
+    return `<div class="spelling-check">
+      <span>${th('round.typed')}</span><b class="fi">${diff(typed, a, b)}</b>
+      <span>${th('round.correct')}</span><b class="fi">${diff(answer, b, a)}</b>
+      ${tip ? `<small>${tip}</small>` : ''}</div>`
+  }
+
+  function correctionCard(id, result) {
+    const kind = session.kind
+    const item = source(kind).get(id)
+    if (!item) return ''
+    const r = session.round
+    const answer = r.answers.find(a => a.itemId === id)
+    const q = r.questions?.find(q => q.itemId === id)
+    const wrong = result.wrongIds.includes(id)
+    const m = FI.itemMeaning(item, kind)
+    const label = FI.itemLabel(item, kind)
+    const path = FI.itemAudio(item)
+    const art = r.mode === 'findImage' ? picture(FI.itemImage(item, kind), id, 'correction-pic', '') : ''
+    const slow = ['listen','dictation'].includes(r.mode)
+      ? `<button class="btn sm" data-act="speak" data-speed="slow" data-text="${esc(label)}" data-audio="${esc(path ?? '')}">${FI.icon('speaker')}${th('audio.slow', { rate: FI.SPEECH_RATE.slow })}</button>` : ''
+    let comparison = ''
+    if (wrong && LETTER_MODES.includes(r.mode)) comparison = spellingComparison(answer?.typed, q?.answer)
+    if (wrong && (answer?.chosenId || r.mode === 'match')) {
+      const i = (r.mismatches ?? []).findIndex((x, i) => i % 2 === 0 && x === id)
+      const other = source(kind).get(i >= 0 ? r.mismatches[i + 1] : answer?.chosenId)
+      if (other) {
+        const otherMeaning = FI.itemMeaning(other, kind)
+        comparison = `<div class="mixup">${th(r.mode === 'match' ? 'round.pair' : 'round.chosen')}
+          <b class="fi">${esc(FI.itemLabel(other, kind))}</b> · ${meaningInline(otherMeaning.zh, otherMeaning.en)}</div>`
+      }
+    }
+    return `<li class="correction">${art}<div class="correction-copy">
+      <small>${th(wrong ? 'result.wrongTag' : 'result.hintTag')}</small>
+      <strong class="fi">${esc(label)}</strong><span>${meaningInline(m.zh, m.en)}</span>
+      </div><div class="correction-play">${speechButton(label, path, 'audio.' + kind)}${slow}</div>${comparison}</li>`
+  }
+
+  function firstScore(first) {
+    if (first.percent == null) return '—'
+    const ratio = first.total && first.correct != null ? `${first.correct} / ${first.total} · ` : ''
+    return esc(`${ratio}${first.percent}%`)
+  }
+
+  function renderResult() {
     const r = session.lastResult
     if (!r) return '<div class="stage"></div>'
-    const listOf = (ids) => ids.map((id) => {
-      const item = source(session.kind).get(id)
-      const m = FI.itemMeaning(item, session.kind)
-      return `<div class="wrong-item"><b>${esc(FI.itemLabel(item, session.kind))}</b><span>${meaningInline(m.zh, m.en)}</span><small>${th(r.wrongIds.includes(id) ? 'result.wrongTag' : 'result.hintTag')}</small></div>`
-    }).join('')
-    const reviewIds = r.retryIds
-    // A retry always runs at least two questions — padRetryScope pulls one more
-    // item from the group — so the button has to count the real scope.
-    const retryLabel = th('result.retry.other', { n: padRetryScope(reviewIds).length })
-    return `<div class="stage">
-      ${stageHead(th('result.title', { mode: modeLabel(r.mode) }), null, `<span class="pill ${r.perfect ? 'teal' : 'amber'}">${r.perfect ? th('result.perfect') : th('result.needWork', { n: reviewIds.length })}</span>`)}
-      <div class="score">
-        <div class="score-ring" style="--pct:${r.percent}%"><i>${r.percent}%</i></div>
-        <div class="score-txt"><h4>${th('result.score', { correct: r.correct, total: r.total })}${resultExtraText(r)}</h4>${r.wrongIds.length ? `<p>${th('result.mistakeNote')}</p>` : ''}</div>
+    const first = session.results[r.mode] ?? {}
+    const c = session.corrections[r.mode] ?? { attempts: 0, corrected: [] }
+    const retry = session.round.isRetry
+    const count = r.retryIds.length
+    const primaryRetry = count > 0 && c.attempts < 3
+    const companion = count === 1 && SELECT_MODES.includes(r.mode) && session.itemIds.length > 1
+    const last = session.pipeline[session.pipelineIndex + 1] === 'complete'
+    const nextKey = last ? (count ? 'round.later' : session.review ? 'round.endReview' : 'round.finish')
+      : count ? 'round.defer' : 'round.next'
+    const retryButton = count ? `<button class="btn${primaryRetry ? ' primary' : ''}" data-act="result-retry">
+      ${FI.icon('refresh')}${th(session.kind === 'word' ? 'round.practice' : 'round.sentences', { n: count })}</button>` : ''
+    const proceed = `<button class="btn${primaryRetry ? ' ghost' : ' primary'}" data-act="result-continue">
+      ${th(nextKey, { mode: nextModeLabel() })}${FI.icon('arrowRight')}</button>`
+    const status = count ? th('result.needWork', { n: count }) : !retry ? th('result.perfect')
+      : th(first.wrongIds?.length ? 'round.correctedAll' : 'round.unassisted')
+    const score = firstScore(first)
+    return `<div class="stage outcome">
+      ${stageHead(th('result.title', { mode: modeLabel(r.mode) }), null, `<span class="pill ${count ? 'amber' : 'teal'}">${status}</span>`)}
+      <div class="round-summary">
+        <div class="first-score"><small>${th('round.first')}</small><strong>${score}</strong>
+          ${first?.extraCount ? `<small>${th(first.extraKey, { n: first.extraCount })}</small>` : ''}</div>
+        ${stageReward(r)}
       </div>
-      ${stageReward(r)}
-      ${reviewIds.length ? `<p class="tip">${th('result.reviewTitle')}</p><div class="wrong-list">${listOf(reviewIds)}</div>` : ''}
-      <div class="actions">
-        <button class="btn primary" data-act="result-continue">${th('result.continue', { mode: nextModeLabel() })}${FI.icon('arrowRight')}</button>
-        ${r.perfect ? '' : `<button class="btn" data-act="result-retry">${retryLabel}</button>`}
-        <button class="btn ghost" data-act="pause">${th('common.backToday')}</button>
+      ${retry ? `<p class="retry-summary">${FI.icon('check')}${th('round.latest')} ${r.correct} / ${r.total}${resultExtraText(r)}
+        · ${th('round.fixed', { n: c.corrected.length })}</p>` : ''}
+      ${count ? `<ul class="corrections">${r.retryIds.map(id => correctionCard(id, r)).join('')}</ul>` : ''}
+      ${count && !primaryRetry ? `<p class="tip">${th('round.ease')}</p>` : ''}
+      <div class="outcome-actions">
+        ${companion ? `<small>${th('round.partner')}</small>` : ''}
+        ${primaryRetry ? retryButton + proceed : proceed + retryButton}
       </div>
-      ${session.retryCount >= 3 ? `<p class="tip" style="margin-top:12px">${th('result.afterThree')}</p>` : ''}
     </div>`
   }
 
   /* ── completed-group share card ─────────────────────────────── */
-  function shareAccuracy() {
-    const scores = Object.values(session.results ?? {})
-      .map((r) => Number(r?.percent))
-      .filter((n) => Number.isFinite(n))
-    if (!scores.length) return null
-    return scores.reduce((sum, n) => sum + n, 0) / scores.length
+  function shareAchievement(stop) {
+    const log = session.achievements ?? {}
+    if (session.levelCompleted) return { title: t('recap.level', { level: session.levelCompleted }) }
+    if (log.streak) return { field: 'streak', title: t('streak.milestone', { n: log.streak }) }
+    const stars = FI.Study.totalStars(state)
+    const thousands = Math.floor(stars / 1000) * 1000
+    if (thousands && stars - FI.Study.summary(session).gained < thousands) {
+      return { field: 'stars', title: t('recap.stars', { n: thousands }) }
+    }
+    if (log.stop === stop.index) return { title: t('recap.visit', { city: stop.name }) }
+    const badges = FI.Progress.badges(state).filter(b => b.earned && log.badges?.includes(b.id))
+    const vocab = badges.filter(b => b.category === 'vocab').at(-1)
+    if (vocab) return { title: t('recap.wordsReached', { n: vocab.goal }) }
+    if (badges.length) return { title: t('share.badge') + ' · ' + t('badge.' + badges.at(-1).id) }
+    return null
   }
 
   function openSharePreview() {
@@ -3314,62 +3401,91 @@
       return {
         id,
         label: FI.itemLabel(item, session.kind),
-        meaning: `${meaning.zh} · ${meaning.en}`,
-        imageSrc: null,
+        zh: meaning.zh, en: meaning.en,
       }
     }).filter(Boolean)
-    const data = {
-      groupId: session.groupId,
-      level: session.level,
-      kind: session.kind,
-      kindLabel: groupKindName(session.kind),
-      title: g ? groupTitle(g) : t('share.groupFallback'),
-      date: today(),
-      items,
-      accuracy: shareAccuracy(),
-      streak: streak.current,
-      totalDays: streak.total,
-    }
-    FI.SharePreview.open(data, {
-      t, th, esc, toast, showModal,
-      setModal: (html) => {
-        modalRoot.innerHTML = html
-        const dialog = modalRoot.querySelector('.modal')
-        dialog?.setAttribute('role', 'dialog')
-        dialog?.setAttribute('aria-modal', 'true')
-        dialog?.setAttribute('tabindex', '-1')
-        const heading = dialog?.querySelector('h1, h2, h3')
-        if (heading) { heading.id ||= 'app-dialog-title'; dialog.setAttribute('aria-labelledby', heading.id) }
-        const first = dialog?.querySelector('button, a[href], input:not([disabled])')
-        if (first) first.focus()
-        else dialog?.focus()
-      },
-    })
+    const { current } = FI.Progress.journey(state)
+    const { accuracy, stars, max } = FI.Study.summary(session)
+    FI.SharePreview.open({
+      groupId: session.groupId, level: session.level, kind: session.kind,
+      title: groupCaption(g), date: today(), items, accuracy, stars, max,
+      streak: streak.current, stop: current, scene: () => journey.sceneImage(current),
+      achievement: shareAchievement(current),
+    }, { t, th, toast, showModal })
   }
 
-  function downloadShareCard() {
-    FI.SharePreview.download(() => toast(t('share.saved')))
+  function recapItems(info) {
+    const rows = session.itemIds.map(id => {
+      const item = source(session.kind).get(id)
+      const label = FI.itemLabel(item, session.kind)
+      const meaning = FI.itemMeaning(item, session.kind)
+      const pending = info.pending.includes(id)
+      const fixed = info.corrected.includes(id)
+      return `<li><div><b class="fi">${esc(label)}</b><span>${meaningInline(meaning.zh, meaning.en)}</span></div>
+        ${pending || fixed ? `<small class="pill ${pending ? 'amber' : 'teal'}">${th(pending ? 'recap.need' : 'recap.fixed')}</small>` : ''}
+        ${speechButton(label, FI.itemAudio(item), 'audio.' + session.kind)}</li>`
+    }).join('')
+    const title = session.review ? 'recap.reviewItems' : session.kind === 'word' ? 'recap.words' : 'recap.sentences'
+    return `<section class="recap-items"><h4>${th(title)} · ${session.itemIds.length}</h4><ul>${rows}</ul></section>`
+  }
+
+  function recapScores(info) {
+    if (!Object.keys(session.results).length) return ''
+    const grid = Object.entries(session.results).map(([mode, first]) => {
+      const attempts = session.corrections[mode]?.attempts
+      return `<div><span>${attempts ? th('recap.mode', { mode: modeShort(mode), n: attempts }) : esc(modeShort(mode))}</span>
+        <b>${firstScore(first)}</b>
+        ${session.rewards?.[mode] ? `<small class="stage-reward">${starMeter(session.rewards[mode].score)}
+          <span class="sr-only">${th('stars.stage', { n: session.rewards[mode].score })}</span></small>` : ''}</div>`
+    }).join('')
+    return `<details class="recap-scores"><summary>${th('recap.detail')}${info.accuracy == null ? '' : ` · ${info.accuracy}%`}</summary>
+      <div class="complete-grid">${grid}</div></details>`
+  }
+
+  function nextReview() {
+    // The queue also contains optional samples from skipped groups.
+    return FI.Study.reviewBatch(mistakeEntries().filter(item => !item.earlier && !session.itemIds.includes(item.id)))
+  }
+
+  function recapActions(g, info, reached) {
+    const next = session.review ? null : FI.Study.next(state, g.id)
+    const pending = info.pending.length
+    const finish = !pending && (session.review || !next || reached)
+    const home = `<button class="btn ${finish ? 'primary' : 'ghost'}" data-act="complete-pause">${th(reached && !session.review ? 'recap.finished' : 'common.backToday')}</button>`
+    const advance = next ? `<button class="btn${!pending && !finish ? ' primary' : ''}" data-act="complete-next" data-id="${esc(next.id)}" title="${esc(next.id)}">
+      ${th(reached ? 'recap.more' : 'recap.next')}${FI.icon('arrowRight')}</button>` : ''
+    const more = session.review && !pending && nextReview()
+      ? `<button class="btn" data-act="review-more">${th('recap.moreReview')}</button>` : ''
+    const practise = pending ? `<button class="btn primary" data-act="review-pending">${FI.icon('refresh')}${th('recap.review', { n: pending })}</button>` : ''
+    return `<div class="outcome-actions">${practise}${finish ? home + advance : advance + home}${more}</div>`
   }
 
   function renderComplete(g) {
-    const next = session.review ? null : FI.Study.next(state, g.id)?.id
-    const results = session.results ?? {}
-    const grid = Object.entries(results).map(([mode, r]) =>
-      `<div><span>${esc(modeShort(mode))}</span><b>${r.percent}%</b></div>`
-    ).join('')
-    return `<div class="stage">
-      ${stageHead(session.recap ? th('start.recapTitle') : session.review ? th('mistake.review.title') : th('complete.title'), null, `<span class="pill teal">${th(session.review && !session.recap ? 'mistake.review.pill' : 'complete.pill')}</span>`)}
-      <div class="complete-grid">${grid || `<div><span>${th('complete.grid.group')}</span><b>${th('complete.grid.done')}</b></div>`}<div><span>${th('complete.grid.retries')}</span><b>${session.retryCount}</b></div></div>
-      ${groupReward()}
-      ${session.review ? '' : goalMeter(FI.Store.todayGroups(state).length)}
-      <p class="tip">${session.recap ? th('start.reviewDone') : session.review
-        ? th('mistake.resultTip', { n: session.resolvedCount ?? 0 })
-        : th('complete.tip', { id: g.id, title: groupTitle(g) })}</p>
-      <div class="actions">
-        ${!session.review && next ? `<button class="btn primary" data-act="complete-next" data-id="${esc(next)}">${th('complete.next', { id: next })}${FI.icon('arrowRight')}</button>` : ''}
-        ${session.review ? '' : `<button class="btn ghost" data-act="share-card">${FI.icon('download')}${th('complete.share')}</button>`}
-        <button class="btn ${next ? 'ghost' : 'primary'}" data-act="complete-pause">${th('common.backToday')}</button>
-      </div>
+    const info = FI.Study.summary(session)
+    const { current, next } = FI.Progress.journey(state)
+    const days = FI.Store.todayGroups(state).length
+    const log = session.achievements ?? {}
+    const fresh = FI.Progress.badges(state).filter(b => b.earned && log.badges?.includes(b.id))
+    const learned = session.levelCompleted ? th('recap.level', { level: session.levelCompleted }) : ''
+    const prizes = `${learned ? `<p class="retry-summary">${FI.icon('trophy')}${learned}</p>` : ''}
+      ${journey.arrival(FI.Progress.stops[log.stop], true)}${progress.unlock(fresh, true)}
+      ${log.streak ? milestoneBadge(log.streak) : ''}`.trim()
+    const title = session.recap ? 'start.recapTitle' : session.review ? 'mistake.review.title' : 'complete.title'
+    const hero = session.review
+      ? `<p class="review-note">${session.recap ? th('start.reviewDone') : th('mistake.resultTip', { n: session.resolvedCount ?? 0 })}</p>`
+      : `<div class="trip-poster${next ? '' : ' night'}">${journey.landscape(current, 'recap')}
+          <span class="trip-place"><small>${journey.label(current)} · ${current.name}</small><b lang="fi">Hienoa!</b>
+          <span>${uiLang() === 'zh' ? current.zh : th('journey.title')}</span></span></div>
+        <div class="recap-total">${groupReward()}${goalMeter(days)}</div>`
+    const action = session.review
+      ? `<span class="pill teal">${th(session.recap ? 'complete.pill' : 'mistake.review.pill')}</span>`
+      : `<button class="btn share-open" data-act="share-card">${FI.icon('share')}${th('complete.share')}</button>`
+    return `<div class="stage outcome group-outcome">
+      ${stageHead(th(title), null, action)}
+      ${hero}
+      ${prizes ? `<section class="recap-prizes" aria-label="${th('recap.earned')}">${prizes}</section>` : ''}
+      ${recapItems(info)}${recapScores(info)}
+      ${recapActions(g, info, days >= pref().dailyGoal)}
     </div>`
   }
 
@@ -3379,7 +3495,7 @@
     const p = session.phase
     let stage
     if (p === 'memorize') stage = renderMemorize(g)
-    else if (p === 'result') stage = renderResult(g)
+    else if (p === 'result') stage = renderResult()
     else if (p === 'complete') stage = renderComplete(g)
     else if (p === 'choice') stage = renderChoice(g)
     else if (p === 'listen' || p === 'findImage') stage = renderSelectWithImages(g, p)
@@ -3387,7 +3503,7 @@
     else if (LETTER_MODES.includes(p)) stage = renderLetters(g, p)
     else stage = renderComplete(g)
     const stars = session.review ? null : FI.Study.totalStars(state)
-    app.innerHTML = `${focusBar({ ...learnProgress(), stars, closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${learnContext(g)}${stage}</div></div>`
+    app.innerHTML = `${focusBar({ ...learnProgress(), stars, closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col${p === 'complete' || p === 'result' ? ' outcome-col' : ''}">${learnContext(g)}${stage}</div></div>`
     // No automatic focus in letter modes: on a phone that opens the IME and
     // covers the letter keyboard. The active blank is marked by CSS instead.
     autoSpeak()
@@ -3464,7 +3580,9 @@
     SHELL?.setActive(TAB_OF_VIEW[view] ?? 'today')
     const focus = FOCUS_VIEWS.includes(view)
     SHELL?.setMode(focus ? 'focus' : 'browse')
-    if (focus && !wasFocus) window.scrollTo(0, 0)
+    const phase = view === 'learn' ? session.phase : null
+    if (focus && (!wasFocus || phase !== ui.renderedPhase)) window.scrollTo(0, 0)
+    ui.renderedPhase = phase
     if (viewChanged) focusPageHeading(view)
     else restoreFocus(focusSpec, view)
     if (viewChanged && view === 'articles') reader.restore()
@@ -3517,6 +3635,7 @@
     const first = dialog?.querySelector('button, a[href], input:not([disabled])')
     if (first) first.focus()
     else dialog?.focus()
+    return dialog
   }
   function closeModal() {
     if (modalRoot.querySelector('.trip-card')) stopSound()
@@ -3789,6 +3908,12 @@
       case 'slot-delete': deleteLetter(); break
       case 'result-continue': advance(); break
       case 'result-retry': retryRound(); break
+      case 'review-pending': startReview(FI.Study.summary(session).pending); break
+      case 'review-more': {
+        const batch = nextReview()
+        if (batch) startReview(batch.ids)
+        break
+      }
       case 'complete-next': startGroup(el.dataset.id); break
       case 'complete-pause': goHome(t('toast.completePause')); break
       case 'share-card': openSharePreview(); break
@@ -3994,7 +4119,7 @@
       return
     }
     if (act.startsWith('lib-')) { reader.handle(act, el); return }
-    if (act === 'share-download') { downloadShareCard(); return }
+    if (act.startsWith('share-')) return // Handled inside the preview dialog.
     if (act === 'clear-yes') {
       // A full reset also drops the intro flags, so the next visit starts
       // from the splash and the tour again, exactly like a first run.
@@ -4114,7 +4239,10 @@
         return
       }
     }
-    if (session.phase === 'result' && e.key === 'Enter') { advance(); return }
+    if (session.phase === 'result' && e.key === 'Enter' && !e.target?.closest?.('button, a, summary')) {
+      e.preventDefault()
+      app.querySelector('.outcome-actions .primary')?.click()
+    }
   })
   document.addEventListener('paste', (e) => {
     if (ui.modal || !session || !LETTER_MODES.includes(session.phase)) return

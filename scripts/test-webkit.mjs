@@ -175,6 +175,10 @@ modeCases.push({ width: 390, height: 844, mode: 'choice', dark: true })
 modeCases.push({ width: 390, height: 844, mode: 'listen', dark: true })
 modeCases.push({ width: 390, height: 844, mode: 'findImage', dark: true })
 
+for (const width of [320, 390]) {
+  modeCases.push({ width, height: width === 320 ? 650 : 844, mode: 'result', long: width === 320, dark: width === 390 })
+}
+
 console.log('\n── all practice modes in WKWebView ──')
 const modeResults = []
 for (const c of modeCases) {
@@ -223,7 +227,7 @@ for (const mode of MODES) {
   if (green) totalPass++; else totalFail++
   console.log(`${green ? 'PASS' : 'FAIL'} coverage: ${mode} is green at 390 / 360 / 320px in WebKit`)
 }
-const darkCases = modeResults.filter((r) => r.dark)
+const darkCases = modeResults.filter((r) => r.dark && MODES.includes(r.mode))
 if (darkCases.length === 3 && darkCases.every((r) => r.data?.theme === 'dark' && r.data?.fail === 0)) {
   totalPass++
   console.log('PASS coverage: dark-theme WebP illustrations render in WebKit')

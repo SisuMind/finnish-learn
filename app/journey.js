@@ -58,11 +58,16 @@
     </svg>`
   }
 
-  async function postcard(stop, date, label) {
+  async function sceneImage(stop) {
     const picture = new Image()
     const loaded = new Promise((resolve,reject) => { picture.onload = resolve; picture.onerror = reject })
     picture.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(landscape(stop, 'post').replace('<svg ', '<svg width="1440" height="576" '))
     await loaded
+    return picture
+  }
+
+  async function postcard(stop, date, label) {
+    const picture = await sceneImage(stop)
     const canvas = document.createElement('canvas')
     canvas.width = 1440
     canvas.height = 930
@@ -170,6 +175,6 @@
           ${new Set([...months].map(m=>Math.floor((+m-1)/3))).size===4 ? `<strong>${FI.icon('sparkles')}${th('calendar.surprise')}</strong><small>${th('calendar.seasons')}</small>`:''}
         </div>`
     }
-    return { hero, passport, arrival, calendar, postcard, label }
+    return { hero, passport, arrival, calendar, postcard, label, landscape, sceneImage }
   }
 })()
