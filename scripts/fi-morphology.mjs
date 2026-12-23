@@ -181,7 +181,7 @@ const DISPLAY = {
  */
 export function nominalFamily(lemma, cls, pos) {
   if (/\s/.test(lemma)) return 'phrase'
-  if (INDECLINABLE_CLASSES.has(cls) || pos === 'adverb' || pos === 'particle') return 'indeclinable'
+  if (INDECLINABLE_CLASSES.has(cls) || ['adverb', 'particle', 'postposition', 'conjunction'].includes(pos)) return 'indeclinable'
   if (/nen$/i.test(lemma) || NEN_CLASSES.has(cls)) return 'nenStem'
   if (SI_CLASSES.has(cls)) return 'siStem'
   if (S_STEM_39.has(cls) || S_STEM_40.has(cls)) return 'sStem'

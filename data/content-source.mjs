@@ -19,7 +19,7 @@ export const WORD_SEED = [
   { id: 'talo', lemma: 'talo', pos: 'noun', cefr: 'A1', topic: 'home', zh: '房子；房屋', en: 'house', ipa: '/ˈtɑlo/', motif: 'house', image: 'assets/illustrations/talo.png',
     n: { strong: 'talo-', weak: 'talo-', gradation: null, harmony: 'back', kotusType: 1, declensionClass: 'valo 型', forms: ['talon', 'taloa', 'talossa', 'talosta', 'taloon'], plural: 'talot' } },
   { id: 'kauppa', lemma: 'kauppa', pos: 'noun', cefr: 'A1', topic: 'shops-and-services', zh: '商店；店铺', en: 'shop, store', ipa: '/ˈkɑupːɑ/', motif: 'shop', image: 'assets/illustrations/kauppa.png',
-    n: { strong: 'kauppa-', weak: 'kaupa-', gradation: 'pp~p', harmony: 'back', kotusType: 10, declensionClass: 'koira 型', forms: ['kaupan', 'kauppaa', 'kaupassa', 'kaupasta', 'kauppaan'], plural: 'kaupat' } },
+    n: { strong: 'kauppa-', weak: 'kaupa-', gradation: 'pp~p', harmony: 'back', kotusType: 9, declensionClass: 'Kotus 9 型', forms: ['kaupan', 'kauppaa', 'kaupassa', 'kaupasta', 'kauppaan'], plural: 'kaupat' } },
   { id: 'katu', lemma: 'katu', pos: 'noun', cefr: 'A1', topic: 'travelling', zh: '街道', en: 'street', ipa: '/ˈkɑtu/', motif: 'street',
     n: { strong: 'katu-', weak: 'kadu-', gradation: 't~d', harmony: 'back', kotusType: 1, declensionClass: 'valo 型（带强弱变换）', forms: ['kadun', 'katua', 'kadussa', 'kadusta', 'katuun'], plural: 'kadut' } },
   { id: 'kirja', lemma: 'kirja', pos: 'noun', cefr: 'A1', topic: 'objects', zh: '书；书本', en: 'book', ipa: '/ˈkirjɑ/', motif: 'book',
@@ -37,11 +37,11 @@ export const WORD_SEED = [
   { id: 'leipa', lemma: 'leipä', pos: 'noun', cefr: 'A1', topic: 'food', zh: '面包', en: 'bread', ipa: '/ˈleipæ/', motif: 'bread',
     n: { strong: 'leipä-', weak: 'leivä-', gradation: 'p~v', harmony: 'front', kotusType: 10, declensionClass: 'koira 型', forms: ['leivän', 'leipää', 'leivässä', 'leivästä', 'leipään'], plural: 'leivät' } },
   { id: 'ruoka', lemma: 'ruoka', pos: 'noun', cefr: 'A1', topic: 'food', zh: '食物；饭菜', en: 'food, meal', ipa: '/ˈruokɑ/', motif: 'food',
-    n: { strong: 'ruoka-', weak: 'ruoa-', gradation: 'k~∅', harmony: 'back', kotusType: 9, declensionClass: 'kala 型（带强弱变换）', forms: ['ruoan', 'ruokaa', 'ruoassa', 'ruoasta', 'ruokaan'], plural: 'ruoat' } },
+    n: { strong: 'ruoka-', weak: 'ruoa-', gradation: 'k~∅', harmony: 'back', kotusType: 10, declensionClass: 'Kotus 10 型', forms: ['ruoan', 'ruokaa', 'ruoassa', 'ruoasta', 'ruokaan'], plural: 'ruoat' } },
 
   // ── A1 · group 3: core verbs ────────────────────────────────────────────
   { id: 'olla', lemma: 'olla', pos: 'verb', cefr: 'A1', topic: 'actions', zh: '是；在；有', en: 'to be', ipa: '/ˈolːɑ/', motif: 'being',
-    v: { verbType: 3, kotusType: null, infinitiveEnding: '-lla', presentStem: 'ole-', present1sg: 'olen', past3sg: 'oli', nutParticiple: 'ollut', irregular: true, note: '不规则动词，on / olen / olla 需单独记忆，不走 6 类规则派生' } },
+    v: { verbType: 3, kotusType: 67, infinitiveEnding: '-lla', presentStem: 'ole-', present1sg: 'olen', past3sg: 'oli', nutParticiple: 'ollut', irregular: true, note: '不规则动词，on / olen / olla 需单独记忆，不走 6 类规则派生' } },
   { id: 'puhua', lemma: 'puhua', pos: 'verb', cefr: 'A1', topic: 'actions', zh: '说；讲话', en: 'to speak', ipa: '/ˈpuhuɑ/', motif: 'speech', image: 'assets/illustrations/puhua.png',
     v: { verbType: 1, kotusType: 52, infinitiveEnding: '元音 + -a/-ä', presentStem: 'puhu-', present1sg: 'puhun', past3sg: 'puhui', nutParticiple: 'puhunut' } },
   { id: 'syoda', lemma: 'syödä', pos: 'verb', cefr: 'A1', topic: 'food', zh: '吃', en: 'to eat', ipa: '/ˈsyø̯dæ/', motif: 'eat',
@@ -49,7 +49,7 @@ export const WORD_SEED = [
   { id: 'tulla', lemma: 'tulla', pos: 'verb', cefr: 'A1', topic: 'actions', zh: '来；到来', en: 'to come', ipa: '/ˈtulːɑ/', motif: 'come',
     v: { verbType: 3, kotusType: 67, infinitiveEnding: '辅音 + -la/-na/-ra/-sta', presentStem: 'tule-', present1sg: 'tulen', past3sg: 'tuli', nutParticiple: 'tullut' } },
   { id: 'haluta', lemma: 'haluta', pos: 'verb', cefr: 'A1', topic: 'actions', zh: '想要；希望', en: 'to want', ipa: '/ˈhɑlutɑ/', motif: 'want',
-    v: { verbType: 4, kotusType: 73, infinitiveEnding: '元音 + -ta/-tä', presentStem: 'halua-', present1sg: 'haluan', past3sg: 'halusi', nutParticiple: 'halunnut' } },
+    v: { verbType: 4, kotusType: 75, infinitiveEnding: '元音 + -ta/-tä', presentStem: 'halua-', present1sg: 'haluan', past3sg: 'halusi', nutParticiple: 'halunnut' } },
 
   // ── A2 · group 1: everyday verbs ────────────────────────────────────────
   { id: 'tarvita', lemma: 'tarvita', pos: 'verb', cefr: 'A2', topic: 'actions', zh: '需要', en: 'to need', ipa: '/ˈtɑrʋitɑ/', motif: 'need',
@@ -67,7 +67,7 @@ export const WORD_SEED = [
   { id: 'ystava', lemma: 'ystävä', pos: 'noun', cefr: 'A2', topic: 'people', zh: '朋友', en: 'friend', ipa: '/ˈystæʋæ/', motif: 'friend',
     n: { strong: 'ystävä-', weak: 'ystävä-', gradation: null, harmony: 'front', kotusType: 10, declensionClass: 'koira 型', forms: ['ystävän', 'ystävää', 'ystävässä', 'ystävästä', 'ystävään'], plural: 'ystävät' } },
   { id: 'perhe', lemma: 'perhe', pos: 'noun', cefr: 'A2', topic: 'people', zh: '家庭；家人', en: 'family', ipa: '/ˈperhe/', motif: 'family',
-    n: { strong: 'perhe-', weak: 'perhe-', gradation: null, harmony: 'front', kotusType: 8, declensionClass: 'nalle 型', forms: ['perheen', 'perhettä', 'perheessä', 'perheestä', 'perheeseen'], plural: 'perheet', suffix: { par: '-ttä', ill: '-seen' } } },
+    n: { strong: 'perhee-', weak: 'perhee-', gradation: null, harmony: 'front', kotusType: 48, declensionClass: 'Kotus 48 型', forms: ['perheen', 'perhettä', 'perheessä', 'perheestä', 'perheeseen'], plural: 'perheet', suffix: { par: '-ttä', ill: '-seen' } } },
   { id: 'aika', lemma: 'aika', pos: 'noun', cefr: 'A2', topic: 'time', zh: '时间', en: 'time', ipa: '/ˈɑikɑ/', motif: 'clock',
     n: { strong: 'aika-', weak: 'aja-', gradation: 'k~∅', harmony: 'back', kotusType: 9, declensionClass: 'kala 型（带强弱变换）', forms: ['ajan', 'aikaa', 'ajassa', 'ajasta', 'aikaan'], plural: 'ajat' } },
   { id: 'tyo', lemma: 'työ', pos: 'noun', cefr: 'A2', topic: 'work', zh: '工作；劳动', en: 'work, job', ipa: '/ˈtyø̯/', motif: 'work',
@@ -77,7 +77,7 @@ export const WORD_SEED = [
 
   // ── B1 ──────────────────────────────────────────────────────────────────
   { id: 'kieli', lemma: 'kieli', pos: 'noun', cefr: 'B1', topic: 'language', zh: '语言；舌头', en: 'language, tongue', ipa: '/ˈkieli/', motif: 'language',
-    n: { strong: 'kieli-', weak: 'kiele-', gradation: null, harmony: 'front', kotusType: 28, declensionClass: 'kieli 型', forms: ['kielen', 'kieltä', 'kielessä', 'kielestä', 'kieleen'], plural: 'kielet', suffix: { par: '-tä', ill: '-Vn' } } },
+    n: { strong: 'kiele-', weak: 'kiele-', gradation: null, harmony: 'front', kotusType: 26, declensionClass: 'Kotus 26 型', forms: ['kielen', 'kieltä', 'kielessä', 'kielestä', 'kieleen'], plural: 'kielet', suffix: { par: '-tä', ill: '-Vn' } } },
   { id: 'ihminen', lemma: 'ihminen', pos: 'noun', cefr: 'B1', topic: 'people', zh: '人；人类', en: 'human being', ipa: '/ˈihminen/', motif: 'person',
     n: { strong: 'ihminen-', weak: 'ihmise-', gradation: null, harmony: 'front', kotusType: 38, declensionClass: 'nainen 型', forms: ['ihmisen', 'ihmistä', 'ihmisessä', 'ihmisestä', 'ihmiseen'], plural: 'ihmiset', suffix: { par: '-tä', ill: '-seen' } } },
   { id: 'vuosi', lemma: 'vuosi', pos: 'noun', cefr: 'B1', topic: 'time', zh: '年；年份', en: 'year', ipa: '/ˈʋuosi/', motif: 'calendar',
@@ -91,7 +91,7 @@ export const WORD_SEED = [
   { id: 'juoda', lemma: 'juoda', pos: 'verb', cefr: 'B1', topic: 'food', zh: '喝', en: 'to drink', ipa: '/ˈjuodɑ/', motif: 'water',
     v: { verbType: 2, kotusType: 64, infinitiveEnding: '-da/-dä', presentStem: 'juo-', present1sg: 'juon', past3sg: 'joi', nutParticiple: 'juonut' } },
   { id: 'nousta', lemma: 'nousta', pos: 'verb', cefr: 'B1', topic: 'actions', zh: '起身；上升', en: 'to rise, to get up', ipa: '/ˈnounstɑ/', motif: 'come',
-    v: { verbType: 3, kotusType: 67, infinitiveEnding: '辅音 + -la/-na/-ra/-sta', presentStem: 'nouse-', present1sg: 'nousen', past3sg: 'nousi', nutParticiple: 'noussut' } },
+    v: { verbType: 3, kotusType: 66, infinitiveEnding: '辅音 + -la/-na/-ra/-sta', presentStem: 'nouse-', present1sg: 'nousen', past3sg: 'nousi', nutParticiple: 'noussut' } },
   { id: 'tavata', lemma: 'tavata', pos: 'verb', cefr: 'B1', topic: 'people', zh: '遇见；会面', en: 'to meet', ipa: '/ˈtɑʋɑtɑ/', motif: 'friend',
     v: { verbType: 4, kotusType: 73, infinitiveEnding: '元音 + -ta/-tä', presentStem: 'tapaa-', present1sg: 'tapaan', past3sg: 'tapasi', nutParticiple: 'tavannut' } },
   { id: 'valita', lemma: 'valita', pos: 'verb', cefr: 'B1', topic: 'cognition', zh: '选择', en: 'to choose', ipa: '/ˈʋɑlitɑ/', motif: 'tools',
@@ -113,15 +113,15 @@ export const WORD_SEED = [
 
   // ── C1 ──────────────────────────────────────────────────────────────────
   { id: 'kasite', lemma: 'käsite', pos: 'noun', cefr: 'C1', topic: 'abstract', zh: '概念', en: 'concept', ipa: '/ˈkæsite/', motif: 'idea',
-    n: { strong: 'käsite-', weak: 'käsitte-', gradation: 't~tt', harmony: 'front', kotusType: 8, declensionClass: 'nalle 型', forms: ['käsitteen', 'käsitettä', 'käsitteessä', 'käsitteestä', 'käsitteeseen'], plural: 'käsitteet', suffix: { par: '-ttä', ill: '-seen' } } },
+    n: { strong: 'käsittee-', weak: 'käsite-', gradation: 'tt~t', harmony: 'front', kotusType: 48, declensionClass: 'Kotus 48 型', forms: ['käsitteen', 'käsitettä', 'käsitteessä', 'käsitteestä', 'käsitteeseen'], plural: 'käsitteet', suffix: { par: '-ttä', ill: '-seen' } } },
   { id: 'ilmio', lemma: 'ilmiö', pos: 'noun', cefr: 'C1', topic: 'abstract', zh: '现象', en: 'phenomenon', ipa: '/ˈilmiø/', motif: 'globe',
-    n: { strong: 'ilmiö-', weak: 'ilmiö-', gradation: null, harmony: 'front', kotusType: 19, declensionClass: 'työ 型', forms: ['ilmiön', 'ilmiötä', 'ilmiössä', 'ilmiöstä', 'ilmiöön'], plural: 'ilmiöt', suffix: { par: '-tä', ill: '-Vn' } } },
+    n: { strong: 'ilmiö-', weak: 'ilmiö-', gradation: null, harmony: 'front', kotusType: 3, declensionClass: 'Kotus 3 型', forms: ['ilmiön', 'ilmiötä', 'ilmiössä', 'ilmiöstä', 'ilmiöön'], plural: 'ilmiöt', suffix: { par: '-tä', ill: '-Vn' } } },
   { id: 'nakokulma', lemma: 'näkökulma', pos: 'noun', cefr: 'C1', topic: 'abstract', zh: '视角；角度', en: 'point of view', ipa: '/ˈnækøkulmɑ/', motif: 'eye',
     n: { strong: 'näkökulma-', weak: 'näkökulma-', gradation: null, harmony: 'front', kotusType: 10, declensionClass: 'koira 型（复合词按首部和谐）', forms: ['näkökulman', 'näkökulmaa', 'näkökulmassa', 'näkökulmasta', 'näkökulmaan'], plural: 'näkökulmat', suffix: { par: '-a', ine: '-ssa', ela: '-sta' } } },
   { id: 'perustella', lemma: 'perustella', pos: 'verb', cefr: 'C1', topic: 'communication', zh: '论证；说明理由', en: 'to justify, to give reasons', ipa: '/ˈperustelːɑ/', motif: 'speech',
     v: { verbType: 3, kotusType: 67, infinitiveEnding: '辅音 + -la/-na/-ra/-sta', presentStem: 'perustele-', present1sg: 'perustelen', past3sg: 'perusteli', nutParticiple: 'perustellut' } },
   { id: 'pohtia', lemma: 'pohtia', pos: 'verb', cefr: 'C1', topic: 'cognition', zh: '深思；琢磨', en: 'to ponder, to reflect', ipa: '/ˈpohtiɑ/', motif: 'brain',
-    v: { verbType: 1, kotusType: 52, infinitiveEnding: '元音 + -a/-ä', presentStem: 'pohdi-', present1sg: 'pohdin', past3sg: 'pohti', nutParticiple: 'pohtinut' } },
+    v: { verbType: 1, kotusType: 61, infinitiveEnding: '元音 + -a/-ä', presentStem: 'pohdi-', present1sg: 'pohdin', past3sg: 'pohti', nutParticiple: 'pohtinut' } },
 
   // ── C2 ──────────────────────────────────────────────────────────────────
   { id: 'vivahteinen', lemma: 'vivahteinen', pos: 'adjective', cefr: 'C2', topic: 'abstract', zh: '有细微差别的', en: 'nuanced', ipa: '/ˈʋiʋɑhteinen/', motif: 'idea',
@@ -133,7 +133,7 @@ export const WORD_SEED = [
   { id: 'kriittinen', lemma: 'kriittinen', pos: 'adjective', cefr: 'C2', topic: 'abstract', zh: '批判性的', en: 'critical', ipa: '/ˈkriːtːinen/', motif: 'eye',
     n: { strong: 'kriittinen-', weak: 'kriittise-', gradation: null, harmony: 'front', kotusType: 38, declensionClass: 'nainen 型', forms: ['kriittisen', 'kriittistä', 'kriittisessä', 'kriittisestä', 'kriittiseen'], plural: 'kriittiset', suffix: { par: '-tä', ill: '-seen' } } },
   { id: 'soveltaa', lemma: 'soveltaa', pos: 'verb', cefr: 'C2', topic: 'cognition', zh: '应用；运用', en: 'to apply, to adapt', ipa: '/ˈsoʋeltɑː/', motif: 'tools',
-    v: { verbType: 1, kotusType: 53, infinitiveEnding: '元音 + -a/-ä（-aa）', presentStem: 'sovella-', present1sg: 'sovellan', past3sg: 'sovelsi', nutParticiple: 'soveltanut' } },
+    v: { verbType: 1, kotusType: 54, infinitiveEnding: '元音 + -a/-ä（-aa）', presentStem: 'sovella-', present1sg: 'sovellan', past3sg: 'sovelsi', nutParticiple: 'soveltanut' } },
 ]
 
 /**

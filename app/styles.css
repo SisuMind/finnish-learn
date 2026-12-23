@@ -2420,3 +2420,25 @@ body .wrap.lib-read{max-width:var(--reading-width);padding:0 14px calc(182px + e
 @media(any-pointer:coarse),(max-width:860px){
  .segbtn,.today-actions .btn,.game-buttons .btn,.answer-row .btn,.lib-options .segbtn{min-height:44px}
 }
+
+/* Word grammar is shared by the codex and the memorisation step. */
+.mem .more{padding:0 12px;font-size:var(--label)}
+.mem .more>summary{min-height:44px}
+.mem .more[open]{padding-bottom:12px}
+.mem .more .kv{align-items:baseline;grid-template-columns:minmax(5rem,auto) minmax(0,1fr);margin:10px 0}
+.mem .more .kv dt,.mem .vrow span,.mem .type-help p{font-size:var(--caption);color:var(--muted)}
+.mem .vrow{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+.mem .vrow b,.mem .cases,.mem .more .kv dd{font-size:var(--label)}
+.mem .type-help summary{min-height:36px;flex-wrap:wrap}
+.mem .type-help p{margin:0 0 6px}
+.mem .more[open] .type-help .ico{transform:none}
+.mem .cases:has(th:nth-child(3)) th:last-child{width:23%}
+.mem .cases td[lang=fi]{color:var(--blue);font-weight:600}
+.mem .word-link{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start;border-top:var(--stroke);padding-block:6px}
+.mem .word-link summary,.mem .word-link>.btn{min-height:44px}
+.mem .word-link summary span,.mem .linked-meaning{font-size:var(--caption);color:var(--muted)}
+.mem .word-link summary b{color:var(--text);font-size:var(--body-size)}
+.mem .word-link details:not([open]) summary .ico{transform:none}
+.mem .word-link summary .ico{margin-left:auto}
+.mem .word-link .example{margin-block:8px}
+.mem .linked-meaning{grid-column:1/-1}

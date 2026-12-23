@@ -194,7 +194,7 @@
         { text: w.lemma, label: { zh: '动词原形', en: 'Infinitive' } },
       ]
       const usable = pool(level, pack, 'word').filter(w =>
-        w.pos === 'verb' && VERB_FORMS.every((f) => w.verb?.[f.key]) &&
+        w.pos === 'verb' && VERB_FORMS.every((f) => w.verb?.[f.key] && w.verb[f.key] !== '—') &&
         uniqueByText(verbForms(w)).length >= 4)
       const questions = pickIds(usable, seed, 5).map((id, i) => {
         const w = usable.find((x) => x.id === id)

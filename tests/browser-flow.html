@@ -1057,6 +1057,13 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('memorize: example zh + en gloss', $('.example .zh')?.textContent.length > 0 && $('.example .en')?.textContent.length > 0)
     ok('memorize: pos badge', $('.badges')?.textContent.includes('名词'))
     ok('memorize: case table collapsed by default', $('.cases') !== null && $('details.more').open === false)
+    ok('memorize: a single Kotus pattern replaces the duplicate labels',
+      $$('.mem .type-help').length === 1 && $('.type-help').textContent.includes('valo') && !$('.mem').textContent.includes('形态类'))
+    click('.word-links > summary')
+    click('.word-link summary')
+    ok('memorize: related word with audio and example preserves current word',
+      $('.mem .lemma').textContent === 'talo' && !!$('.word-link details[open] .example') && !!$('.word-link > [data-act="speak"]'))
+    click('.word-links > summary')
     ok('learn head: the shell is gone and the focus bar is the only chrome',
       document.body.classList.contains('shell-focus') &&
       getComputedStyle(document.getElementById('shell-top')).display === 'none' &&
@@ -1785,19 +1792,17 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('import: every imported word has the fields memorizeWord() reads',
       importedWords.every((w) => w.ipa && w.senses?.[0]?.zh && w.senses?.[0]?.en && (
         w.pos === 'verb'
-          ? w.verb && Number.isInteger(w.verb.verbType) && w.verb.presentStem &&
+          ? w.verb && (w.lemma === 'ei' ? w.verb.verbType === null : Number.isInteger(w.verb.verbType)) && w.verb.presentStem &&
             w.verb.present1sg && w.verb.past3sg && w.verb.nutParticiple
           : w.number?.singular && w.number?.plural && w.nominal?.stems?.strong &&
             w.nominal?.stems?.weak && w.nominal?.caseForms?.length === 6
       )))
-    ok('import: unverified paradigms are labelled, not invented', (() => {
-      const gaps = importedWords.filter((w) => w.nominal?.declensionClass === 'paradigm pending' ||
-        w.nominal?.declensionClass === 'pluralia tantum (paradigm pending)')
-      // nominative is always the lemma; the five derived cases are the gaps.
-      return gaps.length > 0 && gaps.every((w) => w.nominal.caseForms.length === 6 &&
-        w.nominal.caseForms[0].form === w.lemma &&
-        w.nominal.caseForms.slice(1).every((f) => f.form === '—'))
-    })())
+    ok('import: fixed expressions are excluded from inflection tables',
+      importedWords.filter(w => ['adverb', 'postposition', 'conjunction'].includes(w.pos))
+        .every(w => w.nominal.caseForms.slice(1).every(f => f.form === '—')))
+    ok('import: previously incomplete paradigms now have real forms',
+      ['nivel', 'tuhat', 'sukat', 'joku'].every(lemma => importedWords.find(w => w.lemma === lemma)
+        ?.nominal.caseForms.every(f => f.form !== '—')))
     ok('import: group titles are bilingual for new groups', (() => {
       const x = window.FI_DATA.groups.groups.find((g) => g.id === 'A1-W-04')
       return x && x.titleEn && x.title.includes('家庭') && x.titleEn.includes('Family')
@@ -2114,26 +2119,31 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       window.__audioCalls.length === playsBeforeNext + 1, `plays=${window.__audioCalls.length - playsBeforeNext}`)
     click('[data-act="codex-prev"]')
     ok('codex/detail: previous walks back', $('.lemma')?.textContent === codexOrder[0])
-    click('[data-act="codex-detail-back"]')
-    await wait(TICK * 4)
+    // History traversal is asynchronous and can outlast a fixed animation delay.
+    const traverse = async action => {
+      const moved = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Timed out waiting for codex history')), 3000)
+        window.addEventListener('popstate', () => { clearTimeout(timer); resolve() }, { once: true })
+      })
+      action()
+      await moved
+      await new Promise(requestAnimationFrame)
+    }
+    await traverse(() => click('[data-act="codex-detail-back"]'))
     ok('codex/detail: back keeps the filters', $$('.codex-sec').length === 6 && !$('.stage'))
 
     const anchor = $$('.ccard')[40]
     anchor.scrollIntoView({ block: 'center' })
     const anchorTop = anchor.getBoundingClientRect().top
     anchor.click()
-    history.back()
-    await wait(TICK * 5)
+    await traverse(() => history.back())
     ok('codex: browser Back restores focus, page size and the exact card position',
       document.activeElement?.dataset.id === anchor.dataset.id && $('.codex-options')?.open &&
       Math.abs($$('.ccard')[40].getBoundingClientRect().top - anchorTop) <= 2)
-    history.forward()
-    await wait(TICK * 4)
+    await traverse(() => history.forward())
     ok('codex: browser Forward reopens the same entry', $('.lemma')?.textContent === wordById(anchor.dataset.id).lemma)
-    history.back()
-    await wait(TICK * 4)
-    history.back()
-    await wait(TICK * 4)
+    await traverse(() => history.back())
+    await traverse(() => history.back())
     ok('codex: second browser Back returns to the previous tab',
       !$('#codex-q') && $('.shell-tabs .tab.active')?.dataset.tab === previousTab)
     const codexStateAfter = JSON.parse(localStorage.getItem('finnish-learn:v1'))

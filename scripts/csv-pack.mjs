@@ -36,8 +36,8 @@ export const WORDS_CSV = join(root, 'data', 'words.csv')
 export const SENTENCES_CSV = join(root, 'data', 'sentences.csv')
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
-const POS = ['noun', 'verb', 'adjective', 'pronoun', 'numeral', 'adverb', 'particle']
-const POS_ZH = { noun: '名词', verb: '动词', adjective: '形容词', pronoun: '代词', numeral: '数词', adverb: '副词', particle: '小品词' }
+const POS = ['noun', 'verb', 'adjective', 'pronoun', 'numeral', 'adverb', 'particle', 'conjunction', 'postposition']
+const POS_ZH = { noun: '名词', verb: '动词', adjective: '形容词', pronoun: '代词', numeral: '数词', adverb: '副词', particle: '小品词', conjunction: '连词', postposition: '后置词' }
 const BASIC_CASES = ['nom', 'gen', 'par', 'ine', 'ela', 'ill']
 const CASE_CEFR = {
   nom: 'A1', gen: 'A1', par: 'A1', ine: 'A1', ela: 'A1', ill: 'A1',
@@ -188,12 +188,16 @@ export function sentenceToRow(s) {
 }
 
 /* ── flat CSV row -> JSON pack entry ──────────────────────────────────── */
-function caseFormFor(base, caseId, form, suffix) {
+function caseFormFor(base, caseId, form, suffix, stems) {
+  // The nominative, consonant stems and irregular forms need not use either
+  // of the two vowel stems. Never infer the grade from the case alone.
+  const matches = stem => stem && stem !== '—' && form.startsWith(stem.replace(/-$/, ''))
+  const grades = ['strong', 'weak'].filter(key => matches(stems[key]))
   return {
     case: caseId,
     form,
     suffix,
-    stemUsed: ['gen', 'ine', 'ela'].includes(caseId) ? 'weak' : 'strong',
+    stemUsed: grades.length === 2 ? 'shared' : grades[0] ?? 'other',
     cefr: CASE_CEFR[caseId],
     label: CASE_LABEL[caseId],
     ...(base?.label ? { label: base.label } : {}),
@@ -275,7 +279,7 @@ export function applyWordRow(base, row) {
     delete w.nominal
     w.number = null
     const v = { ...(w.verb ?? {}) }
-    v.verbType = Number(row.verbType)
+    v.verbType = num(row.verbType)
     const kt = num(row.kotusType)
     if (kt !== null && Number.isFinite(kt)) v.kotusType = kt
     else if ('kotusType' in v) v.kotusType = null // irregular verb: keep explicit null
@@ -296,9 +300,9 @@ export function applyWordRow(base, row) {
     n.harmony = row.harmony
     const kt = num(row.kotusType)
     n.kotusType = kt !== null && Number.isFinite(kt) ? kt : null
-    n.declensionClass = row.declensionClass || n.declensionClass || ''
+    n.declensionClass = row.declensionClass || ''
     const prev = Object.fromEntries((n.caseForms ?? []).map((f) => [f.case, f]))
-    n.caseForms = BASIC_CASES.map((c) => caseFormFor(prev[c], c, row[c], c === 'nom' ? '—' : (row[`suffix_${c}`] || prev[c]?.suffix || '—')))
+    n.caseForms = BASIC_CASES.map((c) => caseFormFor(prev[c], c, row[c], c === 'nom' ? '—' : (row[`suffix_${c}`] || prev[c]?.suffix || '—'), n.stems))
     w.nominal = n
   }
   return w
@@ -396,7 +400,7 @@ export function validateCsv(wordRows, sentenceRows, wordHeader, sentenceHeader) 
     errors.push(...validateAudioRow(r, tag, EXAMPLE_AUDIO_PREFIX))
 
     if (r.pos === 'verb') {
-      if (!(Number(r.verbType) >= 1 && Number(r.verbType) <= 6)) errors.push(`${tag}: verbType must be 1-6`)
+      if (r.lemma === 'ei' ? (r.verbType || r.irregular !== 'true') : !(Number(r.verbType) >= 1 && Number(r.verbType) <= 6)) errors.push(`${tag}: verbType must be 1-6`)
       for (const k of ['infinitiveEnding', 'presentStem', 'present1sg', 'past3sg', 'nutParticiple']) {
         if (!r[k]) errors.push(`${tag}: verb.${k} missing`)
       }

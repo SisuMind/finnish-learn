@@ -30,6 +30,8 @@ jobs:
         run: node scripts/fi-morphology.mjs --self-test
       - name: Check content pack and groups
         run: node scripts/validate-content.mjs --self-test
+      - name: Check vocabulary and published forms
+        run: node scripts/check-lexicon.mjs
       - name: Check CSV bridge
         run: node scripts/csv-pack.mjs --self-test
       - name: Check generated examples

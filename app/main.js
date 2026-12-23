@@ -3377,41 +3377,76 @@
     }
   }
 
+  // Kotus indexes model words, independently of the six learner verb groups.
+  const modelWords = ('– valo palvelu valtio laatikko risti paperi ovi nalle kala koira omena kulkija katiska solakka korkea vanhempi vapaa maa suo ' +
+    'filee rosé parfait tiili uni toimi pieni käsi kynsi lapsi veitsi kaksi sisar kytkin onneton lämmin sisin vasen nainen vastaus kalleus ' +
+    'vieras mies ohut kevät kahdeksas tuhat kuollut hame askel isoäiti nuoripari sanoa muistaa huutaa soutaa kaivaa saartaa laskea tuntea ' +
+    'lähteä sallia voida saada juoda käydä rohkaista tulla tupakoida valita juosta nähdä vanheta salata katketa selvitä taitaa kumajaa kaikaa').split(' ')
+
+  function wordGrammar(item) {
+    const { verb, nominal, lemma } = item
+    const field = (key, value) => value && value !== '—'
+      ? `<div><span>${th('mem.' + key)}</span><b>${esc(value)}</b></div>` : ''
+    const section = (key, body) => `<details class="more"><summary>${FI.icon('right')}${th('mem.' + key)}</summary>${body}</details>`
+    const type = (verb || nominal).kotusType
+    const pattern = modelWords[type] ? `<dt>${th(verb ? 'mem.conjugation' : 'mem.declClass')}</dt>
+      <dd><details class="type-help"><summary>${th('mem.pattern', { word: modelWords[type], n: type })} ${FI.icon('info')}</summary>
+      <p>${th('mem.typeHint')}</p></details></dd>` : ''
+    if (verb) {
+      if (lemma === 'ei') return section('negative', `<p lang="fi">en · et · ei · emme · ette · eivät</p><p>${th('mem.negativeHelp')}</p>`)
+      const weather = { sataa: 'sataa', tuulla: 'tuulee' }[lemma]
+      return section('verbDetails', `<div class="vrow">
+        ${field('present1sg', verb.present1sg)}${field('present3sg', weather)}
+        ${field('past3sg', verb.past3sg)}${field('nutParticiple', verb.nutParticiple)}
+        ${field('infEnding', verb.infinitiveEnding)}${field('presentStem', verb.presentStem)}
+      </div>${weather ? `<p>${th('mem.weather')}</p>` : ''}
+      ${pattern ? `<dl class="kv">${pattern}</dl>` : ''}`)
+    }
+    if (['kenen', 'monta', 'joka'].includes(lemma)) return section('fixed', `<p>${th('mem.' + lemma)}</p>`)
+    const forms = nominal.caseForms.filter(f => f.form !== '—')
+    if (forms.length < 2) return ''
+    const { singular, plural } = item.number
+    const { stems, harmony, gradation } = nominal
+    const stem = stems.strong === stems.weak ? field('oneStem', stems.strong)
+      : field('stemStrong', stems.strong) + field('stemWeak', stems.weak)
+    const suffix = forms.some(f => f.suffix !== '—')
+    return section('nominalDetails', `<dl class="kv">
+      ${singular !== '—' ? `<dt>${th('mem.singular')}</dt><dd lang="fi">${esc(singular)}</dd>` : ''}
+      ${plural !== '—' ? `<dt>${th('mem.plural')}</dt><dd lang="fi">${esc(plural)}</dd>` : ''}
+      ${pattern}</dl>
+      ${stem ? `<div class="vrow">${stem}${field('grade', gradation?.replace('~', ' ↔ '))}
+        ${field('harmony', t('mem.harmony.' + harmony))}</div>` : ''}
+      ${singular === '—' ? `<p>${th('mem.pluralCases')}</p>` : ''}
+      <table class="cases"><tr><th>${th('mem.table.case')}</th><th>${th('mem.table.form')}</th>${suffix ? `<th>${th('mem.table.suffix')}</th>` : ''}</tr>
+      ${forms.map(f => `<tr><td>${esc(FI.caseText(f, uiLang()))}</td><td class="f" lang="fi">${esc(f.form)}</td>${suffix ? `<td class="f">${esc(f.suffix)}</td>` : ''}</tr>`).join('')}
+      </table>`)
+  }
+
+  function relatedWords(item) {
+    const links = window.FI_DATA.wordLinks?.[item.id]
+    if (!links?.length) return ''
+    return `<details class="more word-links"><summary>${FI.icon('right')}${th('mem.links')} · ${links.length}</summary>
+      ${links.map(({ id, kind }) => {
+        const word = maps.words.get(id)
+        const { zh, en } = word.senses[0]
+        const comparison = kind === 'pattern'
+          ? [item, word].map(w => w.lemma + ' → ' + (w.verb?.present1sg ?? w.nominal.caseForms.find(f => f.case === 'gen').form))
+          : []
+        return `<div class="word-link">
+          <details><summary><span>${th(kind === 'pattern' ? 'mem.similar' : 'mem.' + kind)}</span>
+            <b lang="fi">${esc(word.lemma)}</b>${FI.icon('right')}</summary>
+            ${comparison.map(text => `<div class="fi" lang="fi">${esc(text)}</div>`).join('')}
+            ${exampleBlock(word.example)}</details>
+          ${speechButton(word.lemma, word.audio?.path, 'audio.word')}
+          <div class="linked-meaning">${meaningInline(zh, en)}</div>
+        </div>`
+      }).join('')}</details>`
+  }
+
   function memorizeWord(item) {
     const s = item.senses[0]
-    const isVerb = item.pos === 'verb'
-    const numberBlock = isVerb
-      ? `<dt>${th('mem.number')}</dt><dd>${th('mem.number.verb')}</dd>`
-      : `<dt>${th('mem.singular')}</dt><dd class="fi">${esc(item.number.singular)}</dd><dt>${th('mem.plural')}</dt><dd class="fi">${esc(item.number.plural)}</dd>`
-    const verbBadge = isVerb ? `<span class="badge amber">${th('mem.verbType', { n: item.verb.verbType, irr: item.verb.irregular ? t('mem.irregular') : '' })}</span>` : ''
-    const morphology = `<dl class="kv">${numberBlock}<dt>${th('mem.morphClass')}</dt><dd>${isVerb ? th('mem.kotus', { n: item.verb.kotusType ?? '—' }) : esc(FI.declText(item.nominal.declensionClass, uiLang()))}</dd></dl>`
-    const more = isVerb
-      ? `<details class="more"><summary>${FI.icon('right')}${th('mem.verbDetails', { n: item.verb.verbType })}</summary>
-          ${morphology}
-          <div class="vrow">
-            <div><span>${th('mem.infEnding')}</span><b>${esc(item.verb.infinitiveEnding)}</b></div>
-            <div><span>${th('mem.presentStem')}</span><b>${esc(item.verb.presentStem)}</b></div>
-            <div><span>${th('mem.present1sg')}</span><b>${esc(item.verb.present1sg)}</b></div>
-            <div><span>${th('mem.past3sg')}</span><b>${esc(item.verb.past3sg)}</b></div>
-            <div><span>${th('mem.nutParticiple')}</span><b>${esc(item.verb.nutParticiple)}</b></div>
-          </div>
-          <p style="color:var(--muted);margin:10px 0 0">${th('mem.verbFoot', {
-            kotus: item.verb.kotusType ?? '—',
-            note: FI.verbNote(item.verb.note, uiLang()),
-          })}</p>
-        </details>`
-      : `<details class="more"><summary>${FI.icon('right')}${th('mem.nominalDetails')}</summary>
-          ${morphology}
-          <div class="vrow">
-            <div><span>${th('mem.stemStrong')}</span><b>${esc(item.nominal.stems.strong)}</b></div>
-            <div><span>${th('mem.stemWeak')}</span><b>${esc(item.nominal.stems.weak)}</b></div>
-            <div><span>${th('mem.harmony')}</span><b>${esc(item.nominal.harmony)}</b></div>
-            <div><span>${th('mem.declClass')}</span><b>${esc(FI.declText(`Kotus ${item.nominal.kotusType ?? '—'}`, uiLang()))}</b></div>
-          </div>
-          <table class="cases"><tr><th>${th('mem.table.case')}</th><th>${th('mem.table.form')}</th><th>${th('mem.table.suffix')}</th><th>${th('mem.table.stem')}</th></tr>
-          ${item.nominal.caseForms.map((f) => `<tr><td>${esc(FI.caseText(f, uiLang()))}</td><td class="f">${esc(f.form)}</td><td class="f">${esc(f.suffix)}</td><td>${th(f.stemUsed === 'strong' ? 'mem.stem.strong' : 'mem.stem.weak')}</td></tr>`).join('')}
-          </table>
-        </details>`
+    const verbBadge = item.verb?.verbType
+      ? `<span class="badge amber">${th('mem.verbType', { n: item.verb.verbType, irr: item.verb.irregular ? t('mem.irregular') : '' })}</span>` : ''
     return `<div class="mem">
       ${picture(s.image, item.id, 'mem-pic')}
       <div>
@@ -3420,7 +3455,8 @@
         <div class="badges"><span class="badge blue">${esc(item.cefr)}</span><span class="badge">${esc(FI.posText(item, uiLang()))}</span>${verbBadge}</div>
         <div class="gloss-box">${meaningLines(s.zh, s.en)}</div>
         ${exampleBlock(item.example)}
-        ${more}
+        ${wordGrammar(item)}
+        ${relatedWords(item)}
       </div>
     </div>`
   }

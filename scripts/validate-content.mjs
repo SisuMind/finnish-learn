@@ -128,7 +128,9 @@ function validatePack(p) {
       const verb = word.verb
       if (!verb) errors.push(`${word.id}: verb paradigm missing`)
       else {
-        if (!Number.isInteger(verb.verbType) || verb.verbType < 1 || verb.verbType > 6) {
+        if (word.lemma === 'ei') {
+          if (verb.verbType !== null || !verb.irregular) errors.push('ei: negative auxiliary is outside verb types 1-6')
+        } else if (!Number.isInteger(verb.verbType) || verb.verbType < 1 || verb.verbType > 6) {
           errors.push(`${word.id}: verbType must be 1-6`)
         } else stats.verbTypes.add(verb.verbType)
         if (!verb.irregular && !(verb.kotusType >= 52 && verb.kotusType <= 78)) {
@@ -157,7 +159,7 @@ function validatePack(p) {
           else stats.basicCases++
         }
         for (const form of nominal.caseForms ?? []) {
-          if (!form.form || !form.suffix || !['strong', 'weak'].includes(form.stemUsed)) {
+          if (!form.form || !form.suffix || !['strong', 'weak', 'shared', 'other'].includes(form.stemUsed)) {
             errors.push(`${word.id}/${form.case}: incomplete case form`)
           }
           if (form.cefr !== CASE_CEFR[form.case]) {

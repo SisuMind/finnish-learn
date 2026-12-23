@@ -125,17 +125,17 @@ const POS_MAP = {
   'adv.': 'adverb',
   '口语副词': 'adverb',
   '代词': 'pronoun',
-  '连词': 'particle',
-  'conj.': 'particle',
-  '后置词': 'particle',
+  '连词': 'conjunction',
+  'conj.': 'conjunction',
+  '后置词': 'postposition',
 }
 
-/** Two workbook rows need a human decision; both are recorded in the report.
+/** Keep workbook spellings and POS corrections stable across repeated imports.
  *  "y yhdeksän" is a stray-character typo for "yhdeksän" (gloss 九 / nine);
  *  "maksaa takaisin" is a phrasal VERB, not a noun ("n./其他"). */
-const LEMMA_FIXES = { 'y yhdeksän': 'yhdeksän' }
-const POS_FIXES = { 'maksaa takaisin': 'verb' }
-const SOURCE_FIXES = { 'y yhdeksän': 'lemma typo corrected' }
+const LEMMA_FIXES = { 'y yhdeksän': 'yhdeksän', wc: 'WC' }
+const POS_FIXES = { 'maksaa takaisin': 'verb', riippua: 'verb' }
+const SOURCE_FIXES = { 'y yhdeksän': 'lemma typo corrected', wc: 'abbreviation', riippua: 'verb' }
 
 /** Machine translations occasionally capitalise ordinary nouns. Keep proper
  *  nouns / the pronoun "I" capitalised, lower-case everything else. */
@@ -197,6 +197,9 @@ function main() {
   if (!existing) throw new Error('data/words.csv / data/sentences.csv missing - run node scripts/csv-pack.mjs export first')
 
   // Baseline = reviewed rows. Anything starting with "x" is a previous import.
+  // CSV is the editorial layer. Re-importing the workbook must not undo
+  // corrected senses, paradigms, examples or media on existing entries.
+  const previous = new Map(existing.wordRows.map(row => [row.id, row]))
   const baseWords = existing.wordRows.filter((r) => !r.id.startsWith('x'))
   const baseSentences = existing.sentenceRows.filter((r) => !r.id.startsWith('x'))
   const usedWordIds = new Set(baseWords.map((r) => r.id))
@@ -291,10 +294,13 @@ function main() {
           kotusType: morph.kotusType, declensionClass: morph.declensionClass,
         }),
     }
-    newWords.push(row)
-    levelCount[cefr]++
-    posCount[pos] = (posCount[pos] ?? 0) + 1
-    quality[morph.quality] = (quality[morph.quality] ?? 0) + 1
+    const saved = previous.get(id)
+    const output = saved?.lemma === lemma ? saved : row
+    newWords.push(output)
+    levelCount[output.cefr]++
+    posCount[output.pos] = (posCount[output.pos] ?? 0) + 1
+    const source = output === saved ? 'preserved-csv' : morph.quality
+    quality[source] = (quality[source] ?? 0) + 1
   }
 
   /* ── sentences / expressions / dialogue lines / workbook examples ───── */
