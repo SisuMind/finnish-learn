@@ -1922,3 +1922,9 @@ body:has(#codex-q) .shell-search{display:none}
   .source-lines .lib-context .btn{max-width:100%}
   .progress-levels:has(.sample-tag){grid-template-columns:minmax(0,1fr)}
 }
+
+.lib-art{display:block;aspect-ratio:3/2;border-radius:12px;background:var(--surface) url("../assets/kuppi.jpg") no-repeat;background-size:305% auto}
+.lib-item .lib-art{flex:0 0 clamp(48px,14vw,84px);border-radius:7px}
+.lib-picture{margin:0 auto 14px;max-width:420px}
+.lib-picture figcaption{text-align:center;font-size:14px;color:var(--muted);margin-top:6px}
+@media(max-width:380px){.lib-item[data-act="lib-text"]{padding:9px 7px;gap:5px}.lib-item[data-act="lib-text"] b{overflow-wrap:anywhere}}

@@ -411,7 +411,9 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     click('.lib-book')
     ok('library: contents list every chapter with its texts',
       $$('.lib-chapter').length === 9 && $$('.lib-item[data-act="lib-text"]').length === 9)
+    ok('library: each chapter has its own illustration', new Set($$('.lib-item .lib-art').map(el => el.style.backgroundPosition)).size === 9)
     click('.lib-item[data-id="kuppi-ovi"]')
+    ok('library: chapter art has a description and a speaking prompt', !!$('.lib-picture [aria-label]') && !!$('.lib-picture figcaption'))
     ok('library: the current line has a visible replay action and repeat is labelled',
       $('[data-act="lib-current"] .speaker')?.getBoundingClientRect().width > 0 &&
       Boolean($('[data-act="lib-repeat"]')?.getAttribute('aria-label')))
@@ -439,7 +441,7 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     click('[data-act="lib-translation-all"]')
     ok('library: all translations can be revealed', $$('.lib-translation:not([hidden])').length === 20)
     click('[data-act="lib-listen"]')
-    ok('library: listening hides text and translations', !$('.lib-lines') && Boolean($('.lib-player')))
+    ok('library: listening hides text and translations', !$('.lib-lines') && !$('.lib-picture') && Boolean($('.lib-player')))
     click('[data-act="lib-listen"]')
     click('[data-act="lib-quiz"]')
     click('[data-act="lib-answer"]')

@@ -427,6 +427,28 @@
         </div>
       </div>`
     }
+    // The nine panels share one 3 × 3 sheet. Keep the association stable across reordering.
+    const kuppiArt = {
+      'kuppi-ovi': [0, 'Nora ja Sami tapaavat pihalla. Noralla on kaksi kassia.', 'Mitä Noran kasseissa on?'],
+      'kuppi-laatikko': [1, 'Nora ja Elli katsovat vanhaa valokuvaa.', 'Kuinka monta ihmistä kuvassa on?'],
+      'kuppi-aika': [2, 'Nora puhuu puhelimessa pysäkillä.', 'Kenelle Nora soittaa?'],
+      'kuppi-paju': [3, 'Nora juo teetä. Sami on pöydän alla.', 'Missä Sami on?'],
+      'kuppi-perhe': [4, 'Pöydällä on kolme sinistä kuppia ja yksi keltainen kuppi.', 'Minkä värinen pieni kuppi on?'],
+      'kuppi-reitti': [5, 'Nora kävelee sateessa kohti vihreää porttia.', 'Millainen sää on?'],
+      'kuppi-ikkuna': [6, 'Leena ja Nora tutkivat kuvaa. Keltaisessa kupissa on kyniä.', 'Mitä keltaisessa kupissa on?'],
+      'kuppi-kutsu': [7, 'Nora tekee omenapiirakkaa ja Sami keittää kahvia.', 'Mitä Nora leipoo?'],
+      'kuppi-juhlat': [8, 'Nora, Olli, Leena ja Eetu hymyilevät yhdessä.', 'Keitä kuvassa on?']
+    }
+    function illustration(text, thumbnail = false) {
+      const panel = kuppiArt[text.id]
+      if (!panel) return ''
+      const [i, description, question] = panel
+      const axis = [0.4, 50, 99.6]
+      const pos = axis[i % 3] + '% ' + axis[Math.floor(i / 3)] + '%'
+      const attrs = thumbnail ? 'aria-hidden="true"' : `role="img" aria-label="${esc(description)}"`
+      const picture = `<span class="lib-art" style="background-position:${pos}" ${attrs}></span>`
+      return thumbnail ? picture : `<figure class="lib-picture" lang="fi">${picture}<figcaption>${esc(question)}</figcaption></figure>`
+    }
     function contents() {
       return `<div class="wrap">
         <div class="page-head"><h2 lang="fi">${esc(book.title)}</h2>
@@ -438,6 +460,7 @@
           ${ch.texts.map(text => {
             const read = state().library.read[text.id]
             return `<button class="lib-item${read ? ' read' : ''}" data-act="lib-text" data-id="${esc(text.id)}">
+              ${illustration(text, true)}
               <span class="lib-title-group"><b lang="fi">${esc(text.title)}</b>
               ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}</span>
               ${tag(text.kind)}<span class="lib-tick">${read ? FI.icon('check') + `<span class="sr-only">${th('lib.done')}</span>` : ''}</span>
@@ -531,6 +554,7 @@
           </div>
           ${tag(text.kind)}<span class="spacer"></span>${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
         </div>
+        ${view.listen ? '' : illustration(text)}
         ${!view.listen && text.study ? `<p class="lib-goal">${esc(text.study.goal[prefs().uiLang])}</p>` : ''}
         ${player()}
         ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
