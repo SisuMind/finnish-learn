@@ -12,6 +12,8 @@
  *      interaction so a painted-but-dead card cannot pass.
  *
  *   node scripts/test-webkit.mjs
+ *   node scripts/test-webkit.mjs --flow   (learning flow only)
+ *   node scripts/test-webkit.mjs --all    (both, compiling the probe once)
  *   FI_REPO=/path/to/checkout node scripts/test-webkit.mjs
  *
  * macOS + the Command Line Tools (swiftc) are required. On any other
@@ -38,12 +40,33 @@ function cleanup(code) {
 }
 
 try {
-  execFileSync(SWIFTC, ['-module-cache-path', join(tmp, 'module-cache'), '-O', join(ROOT, 'tests/webkit-find-image.swift'), '-o', bin],
-    { stdio: 'pipe', timeout: 180000 })
+  execFileSync(SWIFTC, ['-module-cache-path', join(tmp, 'module-cache'), join(ROOT, 'tests/webkit-find-image.swift'), '-o', bin],
+    { stdio: 'pipe', timeout: 420000 })
 } catch (err) {
   console.error('FAIL WebKit regression: could not compile the WKWebView probe')
-  console.error(String(err.stderr ?? err.message).slice(0, 800))
+  console.error((String(err.stderr ?? '').trim() || err.message).slice(0, 800))
   cleanup(1)
+}
+
+// The full learning-flow page owns its isolated storage, audio stubs and
+// asynchronous assertions. Expose it as a repeatable command on macOS.
+const runAll = process.argv.includes('--all')
+if (runAll || process.argv.includes('--flow')) {
+  try {
+    const raw = execFileSync(bin, ['1280', '840', '--page=tests/browser-flow.html'], {
+      encoding: 'utf8', timeout: 300000, env: { ...process.env, FI_REPO: ROOT },
+    })
+    const report = JSON.parse(raw.split('\n').find(s => s.startsWith('RESULT ')).slice(7))
+    if (report.error || !report.passed || typeof report.failures !== 'string') {
+      throw new Error(report.error || 'No browser assertions')
+    }
+    if (report.failures) console.error(report.failures)
+    console.log(`Browser regression: ${report.passed} passed, ${report.failures ? report.failures.split('\n').length : 0} failed`)
+    if (report.failures || !runAll) cleanup(report.failures ? 1 : 0)
+  } catch (err) {
+    console.error('FAIL browser flow: ' + err.message)
+    cleanup(1)
+  }
 }
 
 const CASES = [
@@ -259,7 +282,7 @@ if (badThemePaths.length === 0) totalPass++; else totalFail++
 console.log(`${badThemePaths.length === 0 ? 'PASS' : 'FAIL'} coverage: every illustration path is a theme-neutral WebP :: ${JSON.stringify(badThemePaths.slice(0, 5))}`)
 
 /* ── review games and the mistake book at three phone widths ── */
-const GAME_MODES = ['memory', 'memoryMeaning', 'soundPic', 'sentencePuzzle', 'paradigmCase', 'paradigmVerb', 'flashcardWord', 'flashcardSentence', 'weak', 'mistakes', 'quick', 'mixedReview', 'welcome', 'placement', 'codex']
+const GAME_MODES = ['memory', 'memoryMeaning', 'soundPic', 'sentencePuzzle', 'paradigmCase', 'paradigmVerb', 'flashcardWord', 'flashcardSentence', 'weak', 'mistakes', 'quick', 'mixedReview', 'welcome', 'placement', 'codex', 'connections', 'safeguards']
 const gameResults = []
 console.log('\n── review games in WKWebView ──')
 for (const mode of GAME_MODES) {

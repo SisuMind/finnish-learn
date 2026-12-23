@@ -268,7 +268,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch0:opiskelija",
           "en": "student",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-opiskelija"
         },
         {
@@ -350,7 +350,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch0:lapsi",
           "en": "child",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-lapsi"
         },
         {
@@ -387,7 +387,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch0:perhe",
           "en": "family",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "perhe"
         },
         {
@@ -396,8 +396,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch0:kokki",
-          "en": "chef",
-          "enReviewStatus": "auto-derived",
+          "en": "cook, chef",
+          "enReviewStatus": "draft",
           "wordId": "xw-kokki"
         },
         {
@@ -1596,7 +1596,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:opiskelija",
           "en": "student",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-opiskelija"
         },
         {
@@ -1606,7 +1606,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:mennä",
           "en": "to go",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-menna"
         },
         {
@@ -1616,7 +1616,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:koti",
           "en": "home",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-koti"
         },
         {
@@ -1626,7 +1626,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:mutta",
           "en": "but",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-mutta"
         },
         {
@@ -1645,7 +1645,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:ostaa",
           "en": "to buy",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ostaa"
         },
         {
@@ -1664,7 +1664,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:maksaa",
           "en": "to pay, to cost",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-maksaa"
         },
         {
@@ -1682,8 +1682,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:ei",
-          "en": "no / not (negative verb)",
-          "enReviewStatus": "auto-derived",
+          "en": "no, not (negative verb)",
+          "enReviewStatus": "draft",
           "wordId": "xw-ei"
         },
         {
@@ -1693,7 +1693,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:koska",
           "en": "because",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-koska"
         },
         {
@@ -1702,8 +1702,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:säästää",
-          "en": "to save",
-          "enReviewStatus": "auto-derived",
+          "en": "to save money",
+          "enReviewStatus": "draft",
           "wordId": "xw-saastaa"
         },
         {
@@ -1713,7 +1713,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:raha",
           "en": "money",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-raha"
         },
         {
@@ -1750,7 +1750,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:puhua",
           "en": "to speak",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "puhua"
         },
         {
@@ -1760,7 +1760,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:nauraa",
           "en": "to laugh",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-nauraa"
         },
         {
@@ -1787,8 +1787,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:mistä",
-          "en": "from where",
-          "enReviewStatus": "auto-derived",
+          "en": "where from?",
+          "enReviewStatus": "draft",
           "wordId": "xw-mista"
         },
         {
@@ -1824,8 +1824,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:kieli",
-          "en": "language, tongue",
-          "enReviewStatus": "auto-derived",
+          "en": "language",
+          "enReviewStatus": "draft",
           "wordId": "kieli"
         },
         {
@@ -1843,8 +1843,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:englanti",
-          "en": "English",
-          "enReviewStatus": "auto-derived",
+          "en": "English (language)",
+          "enReviewStatus": "draft",
           "wordId": "xw-englanti"
         },
         {
@@ -1853,8 +1853,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:myös",
-          "en": "also",
-          "enReviewStatus": "auto-derived",
+          "en": "also, too",
+          "enReviewStatus": "draft",
           "wordId": "xw-myos"
         },
         {
@@ -1937,7 +1937,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:auto",
           "en": "car",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "auto"
         },
         {
@@ -1956,8 +1956,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:missä",
-          "en": "where",
-          "enReviewStatus": "auto-derived",
+          "en": "where?",
+          "enReviewStatus": "draft",
           "wordId": "xw-missa"
         },
         {
@@ -1966,8 +1966,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:asua",
-          "en": "to live (in)",
-          "enReviewStatus": "auto-derived",
+          "en": "to live in",
+          "enReviewStatus": "draft",
           "wordId": "asua"
         },
         {
@@ -1986,7 +1986,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:bussi",
           "en": "bus",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-bussi"
         },
         {
@@ -2013,8 +2013,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:metro",
-          "en": "subway",
-          "enReviewStatus": "auto-derived",
+          "en": "metro, subway",
+          "enReviewStatus": "draft",
           "wordId": "xw-metro"
         },
         {
@@ -2033,7 +2033,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:tulla",
           "en": "to come",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "tulla"
         },
         {
@@ -2109,7 +2109,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:ottaa",
           "en": "to take",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ottaa"
         },
         {
@@ -2174,7 +2174,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:mansikka",
           "en": "strawberry",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-mansikka"
         },
         {
@@ -2220,7 +2220,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:yhteensä",
           "en": "in total",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-yhteensa"
         },
         {
@@ -2243,12 +2243,12 @@
         },
         {
           "fi": "kortti",
-          "zh": "卡",
+          "zh": "卡，银行卡",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch2:kortti",
           "en": "card",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-kortti"
         },
         {
@@ -2267,7 +2267,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch2:kuitti",
           "en": "receipt",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-kuitti"
         },
         {
@@ -2893,12 +2893,12 @@
       "vocab": [
         {
           "fi": "soittaa",
-          "zh": "打电话/演奏",
+          "zh": "打电话",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:soittaa",
-          "en": "to call, to play (an instrument)",
-          "enReviewStatus": "auto-derived",
+          "en": "to call someone",
+          "enReviewStatus": "draft",
           "wordId": "xw-soittaa"
         },
         {
@@ -2908,7 +2908,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:pimeä",
           "en": "dark",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-pimea"
         },
         {
@@ -2918,7 +2918,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:ystävä",
           "en": "friend",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "ystava"
         },
         {
@@ -3023,12 +3023,12 @@
         },
         {
           "fi": "puoli",
-          "zh": "一半",
+          "zh": "报时指距下一整点还差半小时，puoli kahdeksan 是 7 点半",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:puoli",
-          "en": "half",
-          "enReviewStatus": "auto-derived",
+          "en": "halfway to the next hour (puoli kahdeksan = 7:30)",
+          "enReviewStatus": "draft",
           "wordId": "xw-puoli"
         },
         {
@@ -3065,7 +3065,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:sää",
           "en": "weather",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-saa"
         },
         {
@@ -3084,7 +3084,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:aika",
           "en": "time",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "aika"
         },
         {
@@ -3266,7 +3266,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:yö",
           "en": "night",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-yo"
         },
         {
@@ -3313,7 +3313,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:uusi",
           "en": "new",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-uusi"
         },
         {
@@ -3378,7 +3378,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:kesä",
           "en": "summer",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-kesa"
         },
         {
@@ -3397,7 +3397,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:nauttia",
           "en": "to enjoy",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-nauttia"
         },
         {
@@ -3407,7 +3407,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:kertoa",
           "en": "to tell",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "kertoa"
         },
         {
@@ -3445,7 +3445,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:haluta",
           "en": "to want",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "haluta"
         },
         {
@@ -3472,8 +3472,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:lomake",
-          "en": "form",
-          "enReviewStatus": "auto-derived",
+          "en": "form to fill in",
+          "enReviewStatus": "draft",
           "wordId": "xw-lomake"
         },
         {
@@ -3483,7 +3483,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:toimisto",
           "en": "office",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-toimisto"
         },
         {
@@ -3492,8 +3492,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:voida",
-          "en": "to be able to, can",
-          "enReviewStatus": "auto-derived",
+          "en": "can, to be able to",
+          "enReviewStatus": "draft",
           "wordId": "xw-voida"
         },
         {
@@ -3512,7 +3512,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:auttaa",
           "en": "to help",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-auttaa"
         },
         {
@@ -3522,7 +3522,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:taso",
           "en": "level",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-taso"
         },
         {
@@ -3532,7 +3532,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:tarkoittaa",
           "en": "to mean",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tarkoittaa"
         },
         {
@@ -3569,7 +3569,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:kaupunki",
           "en": "city, town",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "kaupunki"
         },
         {
@@ -3610,13 +3610,13 @@
         },
         {
           "fi": "toinen",
-          "zh": "另一个；第二",
+          "zh": "另一个，另外的",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:toinen",
-          "en": "another, second",
+          "en": "another, a different one",
           "enReviewStatus": "draft",
-          "wordId": "xw-toinen"
+          "audioWordId": "xw-toinen"
         },
         {
           "fi": "valmis",
@@ -3670,7 +3670,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:tarkistaa",
           "en": "to check",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tarkistaa"
         },
         {
@@ -3688,18 +3688,18 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:siellä",
-          "en": "over there",
-          "enReviewStatus": "auto-derived",
+          "en": "there",
+          "enReviewStatus": "draft",
           "wordId": "xw-siella"
         },
         {
           "fi": "lasku",
-          "zh": "账单",
+          "zh": "课程缴费单",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch3:lasku",
-          "en": "bill",
-          "enReviewStatus": "auto-derived",
+          "en": "invoice for the course fee",
+          "enReviewStatus": "draft",
           "wordId": "xw-lasku"
         },
         {
@@ -3745,7 +3745,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch3:saada",
           "en": "to get, to receive",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-saada"
         }
       ]
@@ -4559,7 +4559,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:lapsi",
           "en": "child",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-lapsi"
         },
         {
@@ -4610,12 +4610,12 @@
         },
         {
           "fi": "tyttö",
-          "zh": "女孩/女儿",
+          "zh": "女孩",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:tyttö",
-          "en": "girl / daughter",
-          "enReviewStatus": "auto-derived",
+          "en": "girl",
+          "enReviewStatus": "draft",
           "wordId": "xw-tytto"
         },
         {
@@ -4625,7 +4625,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:talo",
           "en": "house",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "talo"
         },
         {
@@ -4662,7 +4662,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:huone",
           "en": "room",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-huone"
         },
         {
@@ -4681,7 +4681,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:keittiö",
           "en": "kitchen",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-keittio"
         },
         {
@@ -4713,12 +4713,12 @@
         },
         {
           "fi": "iloinen",
-          "zh": "高兴的",
+          "zh": "开心的，愉快的",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:iloinen",
-          "en": "joyful",
-          "enReviewStatus": "auto-derived",
+          "en": "cheerful, happy",
+          "enReviewStatus": "draft",
           "wordId": "xw-iloinen"
         },
         {
@@ -4737,7 +4737,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:musta",
           "en": "black",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-musta"
         },
         {
@@ -4746,8 +4746,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:rauhallinen",
-          "en": "calm",
-          "enReviewStatus": "auto-derived",
+          "en": "quiet, peaceful",
+          "enReviewStatus": "draft",
           "wordId": "xw-rauhallinen"
         },
         {
@@ -4765,8 +4765,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:ehkä",
-          "en": "perhaps",
-          "enReviewStatus": "auto-derived",
+          "en": "maybe, perhaps",
+          "enReviewStatus": "draft",
           "wordId": "xw-ehka"
         },
         {
@@ -4775,8 +4775,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:tumma",
-          "en": "dark",
-          "enReviewStatus": "auto-derived",
+          "en": "dark in colour",
+          "enReviewStatus": "draft",
           "wordId": "xw-tumma"
         },
         {
@@ -4786,7 +4786,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:ujo",
           "en": "shy",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ujo"
         },
         {
@@ -4814,7 +4814,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:kauppa",
           "en": "shop, store",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "kauppa"
         },
         {
@@ -4842,7 +4842,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:perhe",
           "en": "family",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "perhe"
         },
         {
@@ -4910,12 +4910,12 @@
         },
         {
           "fi": "vaan",
-          "zh": "仅仅",
+          "zh": "只是，仅仅",
           "standard": "vain",
           "colloquial": true,
           "id": "lib:mastari1:ch4:vaan|vain",
-          "en": "only",
-          "enReviewStatus": "auto-derived",
+          "en": "just, only",
+          "enReviewStatus": "draft",
           "wordId": "xw-vain"
         },
         {
@@ -4952,18 +4952,18 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:haluta",
           "en": "to want",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "haluta"
         },
         {
           "fi": "sillä",
-          "zh": "用它，也可表示“因为”",
+          "zh": "用它，这里指用会员卡",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:sillä",
-          "en": "with it, because",
+          "en": "with it (here, with the membership card)",
           "enReviewStatus": "draft",
-          "wordId": "xw-silla"
+          "audioWordId": "xw-silla"
         },
         {
           "fi": "rauhassa",
@@ -4981,7 +4981,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:saada",
           "en": "to get, to receive",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-saada"
         },
         {
@@ -5018,7 +5018,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:alennus",
           "en": "discount",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-alennus"
         },
         {
@@ -5032,12 +5032,12 @@
         },
         {
           "fi": "koko",
-          "zh": "尺寸/大小",
+          "zh": "尺码，大小",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch4:koko",
-          "en": "size",
-          "enReviewStatus": "auto-derived",
+          "en": "size (of clothing)",
+          "enReviewStatus": "draft",
           "wordId": "xw-koko"
         },
         {
@@ -5047,7 +5047,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:tarvita",
           "en": "to need",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "tarvita"
         },
         {
@@ -5075,7 +5075,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch4:tarkistaa",
           "en": "to check",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tarkistaa"
         },
         {
@@ -5536,7 +5536,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:apteekki",
           "en": "pharmacy",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-apteekki"
         },
         {
@@ -5555,7 +5555,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:koulu",
           "en": "school",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-koulu"
         },
         {
@@ -5693,8 +5693,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch5:lehti",
-          "en": "newspaper/magazine",
-          "enReviewStatus": "auto-derived",
+          "en": "newspaper, magazine",
+          "enReviewStatus": "draft",
           "wordId": "xw-lehti"
         },
         {
@@ -5741,7 +5741,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:tunti",
           "en": "hour",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tunti"
         },
         {
@@ -5751,7 +5751,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:yleensä",
           "en": "usually",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-yleensa"
         },
         {
@@ -5789,7 +5789,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:leipä",
           "en": "bread",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "leipa"
         },
         {
@@ -5847,7 +5847,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:vain",
           "en": "only",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-vain"
         },
         {
@@ -5867,7 +5867,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:kahvi",
           "en": "coffee",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "kahvi"
         },
         {
@@ -5895,7 +5895,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:kirja",
           "en": "book",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "kirja"
         },
         {
@@ -5904,8 +5904,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch5:kokki",
-          "en": "chef",
-          "enReviewStatus": "auto-derived",
+          "en": "cook, chef",
+          "enReviewStatus": "draft",
           "wordId": "xw-kokki"
         },
         {
@@ -5987,7 +5987,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch5:pöytä",
           "en": "table",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-poyta"
         },
         {
@@ -6996,7 +6996,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:vuokra",
           "en": "rent",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-vuokra"
         },
         {
@@ -7023,8 +7023,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:silti",
-          "en": "nevertheless",
-          "enReviewStatus": "auto-derived",
+          "en": "still, even so",
+          "enReviewStatus": "draft",
           "wordId": "xw-silti"
         },
         {
@@ -7072,7 +7072,7 @@
           "id": "lib:mastari1:ch6:näyttö",
           "en": "apartment viewing, showing",
           "enReviewStatus": "draft",
-          "wordId": "xw-naytto"
+          "audioWordId": "xw-naytto"
         },
         {
           "fi": "vesimaksu",
@@ -7126,7 +7126,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:lounas",
           "en": "lunch",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-lounas"
         },
         {
@@ -7155,7 +7155,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:ikkuna",
           "en": "window",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ikkuna"
         },
         {
@@ -7200,8 +7200,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:rauhallinen",
-          "en": "calm",
-          "enReviewStatus": "auto-derived",
+          "en": "quiet, peaceful",
+          "enReviewStatus": "draft",
           "wordId": "xw-rauhallinen"
         },
         {
@@ -7247,7 +7247,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:katu",
           "en": "street",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "katu"
         },
         {
@@ -7261,12 +7261,12 @@
         },
         {
           "fi": "nainen",
-          "zh": "女人/妻子",
+          "zh": "女子",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:nainen",
-          "en": "woman / wife",
-          "enReviewStatus": "auto-derived",
+          "en": "woman",
+          "enReviewStatus": "draft",
           "wordId": "xw-nainen"
         },
         {
@@ -7339,8 +7339,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:naapuri",
-          "en": "neighbor",
-          "enReviewStatus": "auto-derived",
+          "en": "neighbour",
+          "enReviewStatus": "draft",
           "wordId": "xw-naapuri"
         },
         {
@@ -7452,7 +7452,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:pöytä",
           "en": "table",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-poyta"
         },
         {
@@ -7471,7 +7471,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:olohuone",
           "en": "living room",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-olohuone"
         },
         {
@@ -7508,8 +7508,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:tuo",
-          "en": "that",
-          "enReviewStatus": "auto-derived",
+          "en": "that one",
+          "enReviewStatus": "draft",
           "wordId": "xw-tuo"
         },
         {
@@ -7565,7 +7565,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:tuoli",
           "en": "chair",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tuoli"
         },
         {
@@ -7603,7 +7603,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:juna",
           "en": "train",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-juna"
         },
         {
@@ -7612,8 +7612,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:ylös",
-          "en": "upwards",
-          "enReviewStatus": "auto-derived",
+          "en": "up, upwards",
+          "enReviewStatus": "draft",
           "wordId": "xw-ylos"
         },
         {
@@ -7622,8 +7622,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:keskusta",
-          "en": "city center",
-          "enReviewStatus": "auto-derived",
+          "en": "city centre",
+          "enReviewStatus": "draft",
           "wordId": "xw-keskusta"
         },
         {
@@ -7633,7 +7633,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:ovi",
           "en": "door",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ovi"
         },
         {
@@ -7724,7 +7724,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch6:asukas",
           "en": "resident",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-asukas"
         },
         {
@@ -7770,8 +7770,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch6:lasku",
-          "en": "bill",
-          "enReviewStatus": "auto-derived",
+          "en": "bill, invoice",
+          "enReviewStatus": "draft",
           "wordId": "xw-lasku"
         },
         {
@@ -8599,8 +8599,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch7:ehkä",
-          "en": "perhaps",
-          "enReviewStatus": "auto-derived",
+          "en": "maybe, perhaps",
+          "enReviewStatus": "draft",
           "wordId": "xw-ehka"
         },
         {
@@ -8627,8 +8627,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch7:matka",
-          "en": "trip/journey",
-          "enReviewStatus": "auto-derived",
+          "en": "journey, trip",
+          "enReviewStatus": "draft",
           "wordId": "xw-matka"
         },
         {
@@ -8683,7 +8683,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:juna",
           "en": "train",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-juna"
         },
         {
@@ -8770,12 +8770,12 @@
         },
         {
           "fi": "puoli",
-          "zh": "一半",
+          "zh": "一半，puoli tuntia 是半小时",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch7:puoli",
-          "en": "half",
-          "enReviewStatus": "auto-derived",
+          "en": "half (puoli tuntia = half an hour)",
+          "enReviewStatus": "draft",
           "wordId": "xw-puoli"
         },
         {
@@ -8794,7 +8794,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:tunti",
           "en": "hour",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tunti"
         },
         {
@@ -8823,7 +8823,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:hotelli",
           "en": "hotel",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-hotelli"
         },
         {
@@ -8841,8 +8841,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch7:tarjous",
-          "en": "offer",
-          "enReviewStatus": "auto-derived",
+          "en": "special offer",
+          "enReviewStatus": "draft",
           "wordId": "xw-tarjous"
         },
         {
@@ -8887,8 +8887,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch7:kaikki",
-          "en": "all",
-          "enReviewStatus": "auto-derived",
+          "en": "all, everyone",
+          "enReviewStatus": "draft",
           "wordId": "xw-kaikki"
         },
         {
@@ -8898,7 +8898,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:saari",
           "en": "island",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-saari"
         },
         {
@@ -8935,7 +8935,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:vene",
           "en": "boat",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-vene"
         },
         {
@@ -8963,7 +8963,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:ensimmäinen",
           "en": "first",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ensimmainen"
         },
         {
@@ -8982,7 +8982,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:ainakin",
           "en": "at least",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ainakin"
         },
         {
@@ -8992,7 +8992,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:järvi",
           "en": "lake",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-jarvi"
         },
         {
@@ -9080,12 +9080,12 @@
         },
         {
           "fi": "vastaanotto",
-          "zh": "前台",
+          "zh": "接待处，前台",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch7:vastaanotto",
-          "en": "reception",
-          "enReviewStatus": "auto-derived",
+          "en": "reception desk",
+          "enReviewStatus": "draft",
           "wordId": "xw-vastaanotto"
         },
         {
@@ -9095,7 +9095,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:yhteensä",
           "en": "in total",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-yhteensa"
         },
         {
@@ -9189,7 +9189,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch7:aamiainen|aamupala",
           "en": "breakfast",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-aamiainen"
         },
         {
@@ -9945,7 +9945,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:ostoslista",
           "en": "shopping list",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ostoslista"
         },
         {
@@ -9973,7 +9973,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:salaatti",
           "en": "salad",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-salaatti"
         },
         {
@@ -10046,7 +10046,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:öljy",
           "en": "oil",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-oljy"
         },
         {
@@ -10064,8 +10064,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch8:siksi",
-          "en": "therefore",
-          "enReviewStatus": "auto-derived",
+          "en": "therefore, that is why",
+          "enReviewStatus": "draft",
           "wordId": "xw-siksi"
         },
         {
@@ -10138,8 +10138,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch8:liian",
-          "en": "too/excessively",
-          "enReviewStatus": "auto-derived",
+          "en": "too, excessively",
+          "enReviewStatus": "draft",
           "wordId": "xw-liian"
         },
         {
@@ -10275,7 +10275,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:pasta",
           "en": "pasta",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-pasta"
         },
         {
@@ -10293,8 +10293,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch8:kana",
-          "en": "chicken",
-          "enReviewStatus": "auto-derived",
+          "en": "chicken (meat)",
+          "enReviewStatus": "draft",
           "wordId": "xw-kana"
         },
         {
@@ -10341,7 +10341,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:voi",
           "en": "butter",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-voi"
         },
         {
@@ -10369,7 +10369,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:sokeri",
           "en": "sugar",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-sokeri"
         },
         {
@@ -10425,17 +10425,17 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:ongelma",
           "en": "problem",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ongelma"
         },
         {
           "fi": "eka",
-          "zh": "第一",
+          "zh": "第一（口语）",
           "standard": "ensimmäinen",
           "colloquial": true,
           "id": "lib:mastari1:ch8:eka|ensimmäinen",
-          "en": "first",
-          "enReviewStatus": "auto-derived",
+          "en": "first (informal)",
+          "enReviewStatus": "draft",
           "wordId": "xw-ensimmainen"
         },
         {
@@ -10445,7 +10445,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:risteys",
           "en": "intersection",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-risteys"
         },
         {
@@ -10501,8 +10501,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch8:noin",
-          "en": "approximately",
-          "enReviewStatus": "auto-derived",
+          "en": "about, approximately",
+          "enReviewStatus": "draft",
           "wordId": "xw-noin"
         },
         {
@@ -10530,7 +10530,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch8:lähellä",
           "en": "nearby",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-lahella"
         },
         {
@@ -11169,7 +11169,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:kokous",
           "en": "meeting",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-kokous"
         },
         {
@@ -11188,7 +11188,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:projekti",
           "en": "project",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-projekti"
         },
         {
@@ -11198,7 +11198,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:hermostunut",
           "en": "nervous",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-hermostunut"
         },
         {
@@ -11235,7 +11235,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:yritys",
           "en": "company",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-yritys"
         },
         {
@@ -11300,7 +11300,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:toimisto",
           "en": "office",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-toimisto"
         },
         {
@@ -11323,12 +11323,12 @@
         },
         {
           "fi": "jokin",
-          "zh": "某个东西",
+          "zh": "某个，某样东西",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch9:jokin",
-          "en": "something",
-          "enReviewStatus": "auto-derived",
+          "en": "something, a certain thing",
+          "enReviewStatus": "draft",
           "wordId": "xw-jokin"
         },
         {
@@ -11347,7 +11347,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:ongelma",
           "en": "problem",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-ongelma"
         },
         {
@@ -11393,8 +11393,8 @@
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch9:takki",
-          "en": "jacket",
-          "enReviewStatus": "auto-derived",
+          "en": "jacket, coat",
+          "enReviewStatus": "draft",
           "wordId": "xw-takki"
         },
         {
@@ -11404,7 +11404,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:salasana",
           "en": "password",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-salasana"
         },
         {
@@ -11432,7 +11432,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:avain",
           "en": "key",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-avain"
         },
         {
@@ -11579,7 +11579,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:työntekijä",
           "en": "employee",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-tyontekija"
         },
         {
@@ -11635,7 +11635,7 @@
           "colloquial": false,
           "id": "lib:mastari1:ch9:yhteensä",
           "en": "in total",
-          "enReviewStatus": "auto-derived",
+          "enReviewStatus": "draft",
           "wordId": "xw-yhteensa"
         },
         {
@@ -11659,12 +11659,12 @@
         },
         {
           "fi": "palaveri",
-          "zh": "会议",
+          "zh": "工作会议",
           "standard": "",
           "colloquial": false,
           "id": "lib:mastari1:ch9:palaveri",
-          "en": "meeting",
-          "enReviewStatus": "auto-derived",
+          "en": "work meeting",
+          "enReviewStatus": "draft",
           "wordId": "xw-palaveri"
         },
         {
@@ -11849,5 +11849,265 @@
         }
       ]
     }
-  ]
+  ],
+  "wordForms": {
+    "aamiainen": "xw-aamiainen",
+    "aamulla": "xw-aamu",
+    "ainakin": "xw-ainakin",
+    "asuu": "asua",
+    "asun": "asua",
+    "asumme": "asua",
+    "asuvat": "asua",
+    "asut": "asua",
+    "asukas": "xw-asukas",
+    "asunto": "xw-asunto",
+    "asunnossa": "xw-asunto",
+    "asunnosta": "xw-asunto",
+    "aurinko": "xw-aurinko",
+    "autosta": "auto",
+    "autolla": "auto",
+    "auttaa": "xw-auttaa",
+    "bussi": "xw-bussi",
+    "bussilla": "xw-bussi",
+    "ehkä": "xw-ehka",
+    "ei": "xw-ei",
+    "englanti": "xw-englanti",
+    "ensimmäinen": "xw-ensimmainen",
+    "että": "xw-etta",
+    "etunimi": "xw-etunimi",
+    "hakea": "xw-hakea",
+    "haluaa": "haluta",
+    "haluan": "haluta",
+    "haluaisin": "haluta",
+    "haluat": "haluta",
+    "harmaa": "xw-harmaa",
+    "he": "xw-he",
+    "hermostunut": "xw-hermostunut",
+    "hotelli": "xw-hotelli",
+    "huone": "xw-huone",
+    "huonetta": "xw-huone",
+    "hän": "xw-han",
+    "hänellä": "xw-han",
+    "hänen": "xw-han",
+    "häntä": "xw-han",
+    "ikkunasta": "xw-ikkuna",
+    "iloinen": "xw-iloinen",
+    "illalla": "xw-ilta",
+    "iltapäivä": "xw-iltapaiva",
+    "isä": "xw-isa",
+    "ja": "xw-ja",
+    "jokin": "xw-jokin",
+    "joo": "xw-joo",
+    "juna": "xw-juna",
+    "junalla": "xw-juna",
+    "kahdeksan": "xw-kahdeksan",
+    "kahvi": "kahvi",
+    "kahvia": "kahvi",
+    "kaikki": "xw-kaikki",
+    "kaksi": "xw-kaksi",
+    "kallis": "xw-kallis",
+    "kanaa": "xw-kana",
+    "kanssa": "xw-kanssa",
+    "katsoa": "xw-katsoa",
+    "katsoo": "xw-katsoa",
+    "kadulle": "katu",
+    "kadulta": "katu",
+    "kaupassa": "kauppa",
+    "kaupunki": "kaupunki",
+    "keittiö": "xw-keittio",
+    "keittiössä": "xw-keittio",
+    "keskiviikko": "xw-keskiviikko",
+    "kieltä": "kieli",
+    "kirjaa": "kirja",
+    "kirjoittaa": "xw-kirjoittaa",
+    "kokki": "xw-kokki",
+    "kokouksessa": "xw-kokous",
+    "kolme": "xw-kolme",
+    "kortilla": "xw-kortti",
+    "koska": "xw-koska",
+    "koti": "xw-koti",
+    "kotiin": "xw-koti",
+    "kotona": "xw-koti",
+    "koulu": "xw-koulu",
+    "koulussa": "xw-koulu",
+    "kouluun": "xw-koulu",
+    "kuinka": "xw-kuinka",
+    "kuka": "xw-kuka",
+    "kurssi": "xw-kurssi",
+    "kurssilla": "xw-kurssi",
+    "kurssille": "xw-kurssi",
+    "kyllä": "xw-kylla",
+    "kymmenen": "xw-kymmenen",
+    "kysyä": "kysya",
+    "lamppu": "xw-lamppu",
+    "lapsi": "xw-lapsi",
+    "lapset": "xw-lapsi",
+    "lasku": "xw-lasku",
+    "lauantai": "xw-lauantai",
+    "leipää": "leipa",
+    "liian": "xw-liian",
+    "lomake": "xw-lomake",
+    "lounasta": "xw-lounas",
+    "lounaalle": "xw-lounas",
+    "lyhyt": "xw-lyhyt",
+    "lähellä": "xw-lahella",
+    "lähteä": "xw-lahtea",
+    "lähden": "xw-lahtea",
+    "maanantai": "xw-maanantai",
+    "maksaa": "xw-maksaa",
+    "matka": "xw-matka",
+    "me": "xw-me",
+    "meidän": "xw-me",
+    "meillä": "xw-me",
+    "menevät": "xw-menna",
+    "menee": "xw-menna",
+    "menemme": "xw-menna",
+    "menen": "xw-menna",
+    "mennään": "xw-menna",
+    "mies": "xw-mies",
+    "mihin": "xw-mihin",
+    "mikä": "xw-mika",
+    "milloin": "xw-milloin",
+    "minä": "xw-mina",
+    "minulla": "xw-mina",
+    "minun": "xw-mina",
+    "minulle": "xw-mina",
+    "missä": "xw-missa",
+    "mistä": "xw-mista",
+    "miten": "xw-miten",
+    "monta": "xw-monta",
+    "musta": "xw-musta",
+    "mutta": "xw-mutta",
+    "myös": "xw-myos",
+    "naapuri": "xw-naapuri",
+    "nainen": "xw-nainen",
+    "nauravat": "xw-nauraa",
+    "neljä": "xw-nelja",
+    "nimi": "xw-nimi",
+    "noin": "xw-noin",
+    "nähdä": "xw-nahda",
+    "nähdään": "xw-nahda",
+    "odottaa": "xw-odottaa",
+    "oikealle": "xw-oikealle",
+    "olen": "olla",
+    "olet": "olla",
+    "on": "olla",
+    "ovat": "olla",
+    "oli": "olla",
+    "ole": "olla",
+    "onko": "olla",
+    "ongelma": "xw-ongelma",
+    "opettaja": "xw-opettaja",
+    "opiskelija": "xw-opiskelija",
+    "opiskelijat": "xw-opiskelija",
+    "ostavat": "xw-ostaa",
+    "osta": "xw-ostaa",
+    "ottaa": "xw-ottaa",
+    "otan": "xw-ottaa",
+    "otetaan": "xw-ottaa",
+    "ovi": "xw-ovi",
+    "paistaa": "xw-paistaa",
+    "paljon": "xw-paljon",
+    "perhe": "perhe",
+    "perjantai": "xw-perjantai",
+    "pieni": "xw-pieni",
+    "pitkä": "xw-pitka",
+    "puhun": "puhua",
+    "puhuvat": "puhua",
+    "puhut": "puhua",
+    "puoli": "xw-puoli",
+    "päivää": "xw-paiva",
+    "pöydän": "xw-poyta",
+    "rahaa": "xw-raha",
+    "rauhallinen": "xw-rauhallinen",
+    "ruoka": "ruoka",
+    "ruokaa": "ruoka",
+    "ruoan": "ruoka",
+    "saa": "xw-saada",
+    "saanko": "xw-saada",
+    "salaatti": "xw-salaatti",
+    "salaattia": "xw-salaatti",
+    "sataa": "xw-sataa",
+    "se": "xw-se",
+    "seitsemän": "xw-seitseman",
+    "siellä": "xw-siella",
+    "siksi": "xw-siksi",
+    "silti": "xw-silti",
+    "sinä": "xw-sina",
+    "sinun": "xw-sina",
+    "sinulle": "xw-sina",
+    "sinulla": "xw-sina",
+    "sisään": "xw-sisaan",
+    "soittaa": "xw-soittaa",
+    "sukunimi": "xw-sukunimi",
+    "suomi": "xw-suomi",
+    "suomea": "xw-suomi",
+    "suomen": "xw-suomi",
+    "suomessa": "xw-suomi",
+    "suoraan": "xw-suoraan",
+    "syödä": "syoda",
+    "syö": "syoda",
+    "syövät": "syoda",
+    "syömme": "syoda",
+    "syön": "syoda",
+    "syödään": "syoda",
+    "sää": "xw-saa",
+    "säästää": "xw-saastaa",
+    "tai": "xw-tai",
+    "talo": "talo",
+    "taloa": "talo",
+    "taloon": "talo",
+    "talon": "talo",
+    "talossa": "talo",
+    "tarkistan": "xw-tarkistaa",
+    "tarkoittaa": "xw-tarkoittaa",
+    "tarvitsee": "tarvita",
+    "tavallinen": "xw-tavallinen",
+    "tavata": "tavata",
+    "te": "xw-te",
+    "tehdä": "xw-tehda",
+    "tekee": "xw-tehda",
+    "teemme": "xw-tehda",
+    "tehdään": "xw-tehda",
+    "tietää": "xw-tietaa",
+    "tiedä": "xw-tietaa",
+    "torstai": "xw-torstai",
+    "tulee": "tulla",
+    "tulen": "tulla",
+    "tule": "tulla",
+    "tumma": "xw-tumma",
+    "tuntia": "xw-tunti",
+    "tuo": "xw-tuo",
+    "tuolit": "xw-tuoli",
+    "tuolla": "xw-tuolla",
+    "tyttö": "xw-tytto",
+    "töissä": "tyo",
+    "töihin": "tyo",
+    "työpaikka": "xw-tyopaikka",
+    "tämä": "xw-tama",
+    "täällä": "xw-taalla",
+    "ujo": "xw-ujo",
+    "ulos": "xw-ulos",
+    "uusi": "xw-uusi",
+    "vaalea": "xw-vaalea",
+    "vai": "xw-vai",
+    "vain": "xw-vain",
+    "valitsee": "valita",
+    "vanha": "xw-vanha",
+    "varata": "xw-varata",
+    "varaus": "xw-varaus",
+    "voi": "xw-voida",
+    "voin": "xw-voida",
+    "voit": "xw-voida",
+    "voitko": "xw-voida",
+    "vuokra": "xw-vuokra",
+    "vuotta": "vuosi",
+    "vähän": "xw-vahan",
+    "yhteensä": "xw-yhteensa",
+    "yksi": "xw-yksi",
+    "yleensä": "xw-yleensa",
+    "ylös": "xw-ylos",
+    "ystävä": "ystava",
+    "äiti": "xw-aiti"
+  }
 }

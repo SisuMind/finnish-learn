@@ -640,6 +640,10 @@
     click('[data-modal="cancel"]')
     click('[data-act="settings"]')
     ok('me: settings are a page, not a modal', $('.modal') === null && !!$('#me-level') && !$('.me-awards'))
+    ok('settings: local backup scope and unfinished exercise limits are explicit',
+      !!$('.backup-scope details') && $('.backup-scope').textContent.includes('暂停位置'))
+    ok('settings: three advanced courses are marked as samples',
+      $$('[data-act="me-level"]').filter(el=>el.textContent.includes('体验')).length === 3)
     ok('me: six start levels are offered', $$('[data-act="me-level"]').length === 6)
     ok('me: the current start level is marked',
       $('[data-act="me-level"][data-level="A1"]')?.getAttribute('aria-pressed') === 'true')
@@ -1945,6 +1949,7 @@
     ok('codex: clear restores the full grid', $$('.codex-sec').length === 6 && $('#codex-q').value === '')
 
     click('[data-act="codex-level"][data-level="B2"]')
+    ok('codex: sample size is visible on B2', $('.sample-note')?.textContent.includes('5 个词'))
     ok('codex: level filter narrows to that level',
       $$('.ccard').length === 5 && $$('.ccard .badge.blue').every((b) => b.textContent === 'B2'),
       'n=' + $$('.ccard').length)

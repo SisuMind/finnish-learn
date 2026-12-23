@@ -40,6 +40,8 @@ jobs:
           git diff --exit-code --stat -- data/library/mastari1.json app/library.js
       - name: Check learning flow and progress store
         run: node scripts/test-flow.mjs
+      - name: Check startup recovery and critical browser flows
+        run: node scripts/test-mobile.mjs --release
       - name: Assemble the static site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

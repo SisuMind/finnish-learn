@@ -35,6 +35,28 @@ function ok(name, cond, extra = '') {
 }
 const g = (id) => groups.groups.find((x) => x.id === id)
 
+console.log('Course and reading links')
+{
+  const { chapters, wordForms } = JSON.parse(readFileSync(join(root, 'data/library/mastari1.json'), 'utf8'))
+  const vocab = chapters.flatMap(c => c.vocab)
+  const entry = key => vocab.find(e => e.id === 'lib:mastari1:' + key)
+  const byId = new Map(pack.words.map(w => [w.id, w.lemma]))
+  ok('sample badges cover only the three introductory high-level packs',
+    FI.CEFR.filter(FI.isSampleLevel).join() === 'B2,C1,C2')
+  ok('every library entry has bilingual glosses without dictionary fallback',
+    vocab.length > 0 && vocab.every(e => e.en?.trim() && e.zh?.trim() && e.enReviewStatus !== 'auto-derived'))
+  ok('telling the time and measuring a duration use different explanations of puoli',
+    ['en', 'zh'].every(lang => entry('ch3:puoli')[lang] !== entry('ch7:puoli')[lang]))
+  ok('attested forms resolve to course words, including voi as a form of voida',
+    Object.values(wordForms).every(id => byId.has(id)) && byId.get(wordForms.voi) === 'voida' &&
+    byId.get(entry('ch8:voi').wordId) === 'voi')
+  ok('different dictionary senses may share a clip without sending readers to the wrong card',
+    ['ch3:toinen', 'ch4:sillä', 'ch6:näyttö'].every(key => {
+      const e = entry(key)
+      return !e.wordId && byId.get(e.audioWordId) === e.fi
+    }))
+}
+
 console.log('Grouping')
 // The A1-B1 workbook import scales the index from 17 to ~200 groups. Keep the
 // invariants scale-agnostic rather than pinning a demo-only count.

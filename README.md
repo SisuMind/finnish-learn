@@ -84,7 +84,12 @@ python3 -m http.server 8000
 - 主题映射：`data/topics.json`；导入统计与待办清单：`data/import/import-report.json`
 - 素材与许可清单：`data/sources.json`；内容类型定义：`src/types/content.ts`
 
+B2、C1、C2 各收录 5 个单词和 5 个句子，标为体验内容。完成提示仅指当前收录的内容。导出前可以在「我的」查看上次导出时间和备份范围，未完成的练习位置仅保存在当前浏览器。
+
 ### 文库阅读与维护
+
+- 图鉴中有关联课文的词卡可展开原句，听录音、查看译文并回到课文。书架根据实际完成的词组推荐未读文章，起点前默认掌握的组不参与推荐。
+- `data/library/mastari1-forms.json` 按词典原形列出在课文中出现的词形。添加前请核对**所有**出现位置的词义。章节特有的词义可以在释义文件中用 `ch3:puoli` 这样的键单独维护。
 
 - 文库和「我的」共用释义语言，可选中文、英文或中英对照。朗读时跟随高亮行，也可以隐藏正文只听、从当前行开始或单行循环。录音支持原位暂停、继续和切换半速。连播时切换上一行或下一行会接着播放，暂停时切行则保持安静。停止后可从头或从当前行重新听。如果录音不可用，浏览器合成语音会从当前句开头恢复。
 - 从原文点词加入复习会保存当时的例句。从章节词表加入时，优先匹配本篇，其次匹配同章其他篇章，找不到对应句时保留章节出处。文库词汇独立排期，首次加入即可复习。阅读位置、生词本和复习进度随 JSON 备份迁移。
@@ -174,15 +179,18 @@ node scripts/import-a1-b1.mjs --dry-run        # 只出报告、不写文件
 node scripts/test-flow.mjs                     # 领域流程与练习行为测试
 node scripts/import-atlas-images.mjs --check # 980 张 WebP 的唯一性 / 文件存在 / 字节漂移
 node scripts/build-examples.mjs --check       # 980 条例句的来源 / 目标词 / 确定性
+node scripts/test-mobile.mjs --release         # 首屏失败恢复和关键学习流程（需 Chrome）
+node scripts/test-webkit.mjs --all             # 共用一次编译运行学习流程和布局检查（macOS）
+node scripts/test-webkit.mjs --flow            # 独立存储的完整浏览器回归（macOS）
 node scripts/test-mobile.mjs                   # 找图模式手机适配（需 Node 22+ / 本地 Chrome）
 node scripts/test-webkit.mjs                   # 全 6 种练习模式 + 8 个游戏变体 + 薄弱词专项 + 错词本真实 WebKit 回归（需 macOS + swiftc）
 ```
 
-GitHub Actions 会在推送到 `main`、针对 `main` 的 Pull Request 或手动触发时，自动运行形态、词库、CSV、例句和学习流程检查（见 `.github/workflows/quality.yml`）。
+GitHub Actions 会在推送到 `main`、针对 `main` 的 Pull Request 或手动触发时，自动运行形态、词库、CSV、例句、文库、学习流程和 Chrome 发布前检查（见 `.github/workflows/quality.yml`）。
 
 可复现性自检：依次重跑 `export-sheets.mjs → build-en-glosses.mjs → import-a1-b1.mjs → import-atlas-images.mjs → build-examples.mjs → build-content.mjs → build-groups.mjs`，`git diff` 应为空（生成文件不含时间戳）。若出现差异，说明输入快照或推导规则被改过，需要复核。
 
-浏览器端到端回归：用 headless Chrome 打开 `tests/browser-flow.html`，页面内会输出逐项断言结果。
+在 Chrome 手动运行 `tests/browser-flow.html` 时，请使用单独的临时浏览器配置。测试会清空同一来源的学习进度。
 
 `test-mobile.mjs` 通过 DevTools 协议把视口真正模拟成 1280（桌面基准）/ 641（4 列断点）/ 390 / 360 / 320px 并派发**真实 touch 事件**（headless Chrome 的 `--window-size` 最小 500px，模拟不了手机），断言找图模式为 2 列栅格、长芬兰语单词不逐字竖排、点击后图片可见，并把每个手机视口下四张卡片与翻面后的 1:1 方形比例逐一和桌面基准比对。缺少 Node 22 的 `WebSocket` 或本地 Chrome 时会 `SKIP` 并返回 0，不影响其它环境。
 

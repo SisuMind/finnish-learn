@@ -84,7 +84,12 @@ python3 -m http.server 8000
 - Topic map: `data/topics.json`; import statistics and review backlog: `data/import/import-report.json`
 - Source and license inventory: `data/sources.json`; content types: `src/types/content.ts`
 
+B2, C1 and C2 each offer a sample of five words and five sentences. Completion covers only the available material. Me shows the last export time and backup scope. Unfinished lesson positions stay in the current browser.
+
 ### Reading and maintaining the Library
+
+- Expand a linked dictionary card to hear a recorded line, see its translation and open the original passage. The shelf suggests unread texts based on groups you actually finished. Groups before your chosen starting point do not count automatically.
+- `data/library/mastari1-forms.json` lists attested forms by lemma. Check the sense in **every** occurrence before adding a form. A chapter-specific gloss such as `ch3:puoli` takes priority over the default meaning.
 
 - The Library shares the meaning language setting with Me. Choose Chinese, English or both. Follow the highlighted line, hide the text for listening practice, start from the current line or repeat a line. Pause, resume or switch to half speed without losing your place in a recording. Skipping lines keeps continuous playback going, or stays silent if paused. Stop to start over or play from the current line. If a recording fails, synthesised speech resumes from the start of that line.
 - Saving a highlighted word keeps the line you tapped. Glossary entries use a matching line from the same text when possible, then another text in the same chapter, or just the chapter name. Library cards have their own schedule and are due immediately on first save. JSON backups include reading position, saved words and review progress.
@@ -174,15 +179,18 @@ node scripts/import-a1-b1.mjs --dry-run        # report only, writes nothing
 node scripts/test-flow.mjs                     # domain and practice-behavior tests
 node scripts/import-atlas-images.mjs --check # 980 WebP: uniqueness / files / byte drift
 node scripts/build-examples.mjs --check       # 980 examples: source / target token / determinism
+node scripts/test-mobile.mjs --release         # startup recovery and critical flows (Chrome required)
+node scripts/test-webkit.mjs --all             # run flow and layout checks with one build (macOS)
+node scripts/test-webkit.mjs --flow            # full browser flow with isolated storage (macOS)
 node scripts/test-mobile.mjs                   # find-image on phones (needs Node 22+ / local Chrome)
 node scripts/test-webkit.mjs                   # all 6 modes + 8 game variants + tricky words + the mistake book in real WebKit (needs macOS + swiftc)
 ```
 
-GitHub Actions runs the morphology, content, CSV, example and learning-flow checks on pushes to `main`, pull requests targeting `main`, and manual dispatches (see `.github/workflows/quality.yml`).
+GitHub Actions runs the morphology, content, CSV, example, library, learning-flow and Chrome release checks on pushes to `main`, pull requests targeting `main`, and manual dispatches (see `.github/workflows/quality.yml`).
 
 Reproducibility check: rerun `export-sheets.mjs -> build-en-glosses.mjs -> import-a1-b1.mjs -> import-atlas-images.mjs -> build-examples.mjs -> build-content.mjs -> build-groups.mjs`; `git diff` should be empty because no generated file contains a timestamp. Any diff means an input snapshot or derivation rule changed and needs review.
 
-For the browser end-to-end regression, open `tests/browser-flow.html` in headless Chrome; the page prints each assertion result.
+Use a temporary Chrome profile when running `tests/browser-flow.html` manually. The test clears learning progress on the same origin.
 
 `test-mobile.mjs` uses the DevTools Protocol to emulate genuine 1280 (desktop reference) / 641 (4-column breakpoint) / 390 / 360 / 320px viewports and dispatch **real touch events** (plain `--window-size` has a 500px floor in headless Chrome, so it cannot reproduce a phone). It asserts the 2-column grid, that long Finnish lemmas never stack one glyph per line, that the illustration is visible after a tap, and that every card's 1:1 square ratio — before AND after the flip — matches the desktop reference at each phone width. It prints `SKIP` and exits 0 when Node 22's `WebSocket` or a local Chrome is unavailable, so other environments stay green.
 

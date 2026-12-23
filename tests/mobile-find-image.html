@@ -248,7 +248,9 @@ window.Audio = class {
   // Printing the full log here adds a scrollbar in WKWebView and can
   // change the grid breakpoint between measurements. Print it in __finish.
   document.getElementById('out').textContent = 'WAITING_FOR_TAP'
-})()
+})().catch(err => {
+  document.getElementById('out').textContent = 'FAIL ' + err + '\n' + err.stack
+})
 </script>
 </body>
 </html>

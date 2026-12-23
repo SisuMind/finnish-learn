@@ -106,6 +106,8 @@ final class Probe: NSObject, WKNavigationDelegate {
     init(width: Int, height: Int, isLong: Bool) {
         self.width = width; self.height = height; self.isLong = isLong
         let cfg = WKWebViewConfiguration()
+        // Concurrent file:// probes must never read or clear one another's progress.
+        cfg.websiteDataStore = .nonPersistent()
         cfg.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: width, height: height), configuration: cfg)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
@@ -163,13 +165,21 @@ final class Probe: NSObject, WKNavigationDelegate {
     }
 
     func waitReady(attempt: Int) {
-        eval("(function(){try{return String(document.getElementById('out')?.textContent ?? '')}catch(e){return 'ERR'}})()") { r in
-            if r.contains("WAITING_FOR_PROBE") { self.generic() }
+        let isFlow = page.lastPathComponent == "browser-flow.html"
+        eval("String(document.getElementById('smoke')?.textContent ?? document.getElementById('out')?.textContent ?? '')") { r in
+            if isFlow && r.contains("TOTAL ") {
+                let lines = r.split(separator: "\n")
+                let failures = lines.filter { $0.hasPrefix("FAIL ") }
+                let passed = lines.filter { $0.hasPrefix("PASS ") }.count
+                let output = failures.joined(separator: "\n")
+                self.emit("\"passed\":\(passed),\"failures\":\(Self.quote(output))")
+            }
+            else if r.contains("WAITING_FOR_PROBE") { self.generic() }
             else if r.contains("WAITING_FOR_TAP") { self.before() }
             else if r.contains("FAIL ") { self.fail("harness: \(r)") }
-            else if attempt < 100 {
+            else if attempt < (isFlow ? 1800 : 100) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.waitReady(attempt: attempt + 1) }
-            } else { self.fail("harness timed out waiting for the tap stage") }
+            } else { self.fail("harness timed out waiting for the test page: \(r.prefix(300))") }
         }
     }
 

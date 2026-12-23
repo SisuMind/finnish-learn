@@ -15,6 +15,7 @@
 <div id="app"></div><div id="modal-root"></div><div id="celebrate-root"></div><div id="toast" class="toast"></div>
 <pre id="out">RUNNING</pre>
 <script src="app/data.js"></script>
+<script src="app/library.js"></script>
 <script>
 /* Driven by scripts/test-webkit.mjs through tests/webkit-find-image.swift.
    Navigates the real UI into one review game, measures the painted cards at
@@ -66,7 +67,7 @@ window.Audio = class {
   constructor() { this._src = '' }
   set src(v) { this._src = v } get src() { return this._src }
   set currentTime(v) {} get currentTime() { return 0 }
-  pause() {} play() { return Promise.resolve() }
+  pause() {} play() { window.lastClip = this.src; return Promise.resolve() }
 }
 </script>
 <script src="app/grouping.js"></script>
@@ -103,6 +104,76 @@ window.Audio = class {
   const click = (s) => { const el = $(s); if (!el) { ok(`missing ${s}`, false); return false } el.click(); return true }
 
   const wait = () => new Promise(resolve => setTimeout(resolve, 120))
+  if (MODE === 'connections') {
+    const fits = () => document.documentElement.scrollWidth <= innerWidth + 1
+    click('.shell-tabs [data-tab="articles"]')
+    const known = FI.learnedPack(FI.Store.load(), FI_DATA.pack).words.map(w => w.lemma)
+    ok('reading: book recommendation uses completed words only',
+      !!$('.lib-recommend') && $('.lib-recommend div').textContent.split(' · ').every(word => known.includes(word)) && fits())
+    click('[data-act="lib-open"]')
+    click('[data-act="lib-vocab"][data-id="ch1"]')
+    const row = $$('.lib-vocab li').find(li => li.querySelector('.context-play') && !li.querySelector('[data-act="lib-card"]'))
+    row?.querySelector('[data-act="lib-say"]').click()
+    ok('reading: original recording replaces missing Finnish voice', !!row &&
+      window.lastClip?.includes(row.querySelector('.context-play').dataset.id) && fits())
+    click('.shell-tabs [data-tab="codex"]')
+    click('.ccard[data-id="talo"]')
+    click('.word-examples summary')
+    const link = $('[data-act="context-open"]')
+    ok('reading: course card links to text with translation and highlighted surface form',
+      !!$('.source-lines strong') && !!$('.source-lines .lib-vocab-zh') && !!$('.source-lines .lib-vocab-en') && fits())
+    click('.source-lines [data-act="lib-example"]')
+    ok('reading: replay uses the matching recording', window.lastClip?.includes(link.dataset.id))
+    const saved = FI.Store.load().library.position?.lineId
+    link.click()
+    ok('reading: opens precisely at the quoted line', $('.lib-line[aria-current="true"] [data-act="lib-translation-line"]')?.dataset.id === link.dataset.id && fits())
+    click('[data-act="lib-back"]')
+    await wait()
+    ok('reading: return restores the card, disclosure, selection and independent reading position',
+      !!$('.word-examples[open]') && document.activeElement?.dataset.id === link.dataset.id &&
+      FI.Store.load().library.position?.lineId === saved)
+    click('[data-act="codex-detail-back"]')
+    await wait()
+    ok('reading: original dictionary anchor survives a round trip', document.activeElement?.dataset.id === 'talo')
+    finish([])
+    return
+  }
+  if (MODE === 'safeguards') {
+    const g = FI_DATA.groups.groups.find(g=>g.id === 'A2-W-04')
+    const board = FI.buildMatchPairs(g, FI_DATA.pack, g.itemIds, 42, 'both')
+    ok('quiz: oppilas and opiskelija have separate match labels',
+      ['xw-oppilas', 'xw-opiskelija'].every(id => g.itemIds.includes(id)) &&
+      new Set(board.right.map(o=>o.label)).size === g.itemIds.length)
+    click('.today-actions [data-act="start-group"]')
+    click('[data-act="mem-next"]')
+    const first = FI.Store.load().session
+    click('[data-act="focus-close"]')
+    click('.today-entry')
+    const next = $$('.gcard [data-act="start-group"]').find(el => el.dataset.id !== first.groupId)
+    next.click()
+    click('[data-act="focus-close"]')
+    click('.today-entry')
+    click(`.gcard [data-act="resume"][data-id="${first.groupId}"]`)
+    ok('pause: changing groups keeps both checkpoints and the correct card',
+      FI.Store.load().session.round.index === 1 && !!FI.Store.load().checkpoints[next.dataset.id])
+    click('[data-act="focus-close"]')
+    click('.shell-tabs [data-tab="me"]')
+    click('[data-act="settings"]')
+    ok('backup: notice counts paused sessions', $('.backup-paused')?.textContent.includes('2'))
+    click('[data-act="me-level"][data-level="C2"]')
+    ok('course: sample scope is explained in settings',
+      $('.sample-note')?.textContent.includes('5 个词') && document.documentElement.scrollWidth <= innerWidth + 1)
+    const newer = FI.Store.load()
+    newer.preferences.dailyGoal = 3
+    FI.Store.save(newer)
+    window.dispatchEvent(new StorageEvent('storage', { key: FI.Store.KEY }))
+    const value = localStorage.getItem(FI.Store.KEY)
+    click('.shell-tabs [data-tab="today"]')
+    ok('storage: this tab cannot overwrite a newer learner record', value === localStorage.getItem(FI.Store.KEY) &&
+      !$('.save-alert').hidden && !!$('[data-save="reload"]'))
+    finish([])
+    return
+  }
   if (MODE === 'mixedReview') {
     const typeWord = text => {
       for (const letter of text) click(`[data-act="slot-letter"][data-letter="${letter}"]`)

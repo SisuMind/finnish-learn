@@ -411,7 +411,7 @@
       const on = l === intro.level
       return `<button class="lvcard${on ? ' on' : ''}" data-intro="level" data-level="${l}" aria-pressed="${on}">
         <b>${l}</b>
-        <span>${th('intro.level.words', { n: info?.wordCount ?? 0 })}</span>
+        <span>${FI.isSampleLevel(l) ? th('course.preview') : th('intro.level.words', { n: info?.wordCount ?? 0 })}</span>
         <small>${th('level.' + l + '.desc')}</small>
       </button>`
     }).join('')

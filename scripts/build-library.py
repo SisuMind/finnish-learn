@@ -267,12 +267,13 @@ def main():
             # Never translate a phrase using just its first word. Keep the
             # chapter and standard variant in the identity of a review card.
             entry['id'] = f"lib:mastari1:{ch['id']}:{key}"
-            zh = gloss.get(key) or gloss.get(entry['fi']) or entry['zh']
+            chapter_key = f"{ch['id']}:{key}"
+            zh = gloss.get(chapter_key) or gloss.get(key) or gloss.get(entry['fi']) or entry['zh']
             if zh:
                 entry['zh'] = zh
             elif row:
                 entry['zh'] = row['sense_zh'].split('；')[0]
-            en = gloss_en.get(key) or gloss_en.get(entry['fi'])
+            en = gloss_en.get(chapter_key) or gloss_en.get(key) or gloss_en.get(entry['fi'])
             if en:
                 entry['en'] = en
                 entry['enReviewStatus'] = gloss_en_data.get('status', 'draft')
@@ -280,7 +281,12 @@ def main():
                 entry['en'] = row['sense_en'].split('；')[0]
                 entry['enReviewStatus'] = 'auto-derived'
             if row:
-                entry['wordId'] = row['id']
+                # Identical pronunciation, different dictionary sense here
+                # (another, using the card, apartment viewing).
+                if chapter_key in {'ch3:toinen', 'ch4:sillä', 'ch6:näyttö'}:
+                    entry['audioWordId'] = row['id']
+                else:
+                    entry['wordId'] = row['id']
             if not entry['zh']:
                 misses.append(entry['fi'])
 
@@ -336,6 +342,20 @@ def main():
     auto_english = sum(entry.get('enReviewStatus') == 'auto-derived' for c in chapters for entry in c['vocab'])
     if misses or missing_english:
         raise ValueError(f"Missing Chinese glosses: {misses}, missing English: {missing_english}")
+    # Only index whole surface forms attested in this book. Form-to-lemma
+    # matches here are book-specific (e.g. 'voi' means 'can' in chapter 9).
+    forms = json.loads((GLOSS.parent / 'mastari1-forms.json').read_text(encoding='utf-8'))
+    tokens = {token for c in chapters for text in c['texts'] for line in text['lines']
+              for token in re.findall(r'[\w-]+', line['text'].lower())}
+    word_forms = {}
+    for lemma, surfaces in forms.items():
+        if lemma not in pack or not surfaces:
+            raise ValueError(f'Invalid library lemma: {lemma}')
+        for token in surfaces:
+            if token not in tokens or token in word_forms:
+                raise ValueError(f'Missing or ambiguous library word form: {token}')
+            word_forms[token] = pack[lemma]['id']
+
     payload = {
         'format': 'finnish-learn-library',
         'schema': 2,
@@ -343,6 +363,7 @@ def main():
         'title': 'Suomen Mastari 1',
         'source': 'data/library/suomen_mastari_1.md',
         'chapters': chapters,
+        'wordForms': word_forms,
     }
     OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     OUT_JS.write_text(

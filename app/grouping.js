@@ -4,6 +4,7 @@
   const FI = (window.FI = window.FI || {})
 
   FI.CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+  FI.isSampleLevel = level => ['B2', 'C1', 'C2'].includes(level)
   FI.GROUP_SIZE = 5
   FI.DAILY_GOALS = [1, 2, 3]
 

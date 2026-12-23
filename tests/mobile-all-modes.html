@@ -582,6 +582,7 @@ window.Audio = class {
     ok('interaction: a tap selects a tile', acted && $$('.mtile.selected').length === 1,
       `selected=${$$('.mtile.selected').length}`)
   } else if (MODE === 'cloze' || MODE === 'dictation') {
+    const board = $('.letter-keyboard')
     const cursorBefore = $('#slots input.slot.cursor')?.dataset.slot
     const key = $('.letter-keyboard [data-act="slot-letter"]')
     if (key) { key.click(); acted = true }
@@ -602,6 +603,9 @@ window.Audio = class {
       $$('#slots input').every(el => el.value === '') && current().slots[cursorBefore] === '' &&
       $('.slot.cursor')?.dataset.slot === cursorBefore && $('[data-act="slot-delete"]')?.disabled &&
       $$('.slot.fixed').map(el => el.textContent).join('') === fixed && !current().answers.length)
+    ok('interaction: typing and erasing keep the same keyboard and accessible labels',
+      board === $('.letter-keyboard') && [...board.querySelectorAll('[data-letter]')].every(key =>
+        key.dataset.letter === key.textContent && key.getAttribute('aria-label')?.includes(key.dataset.letter)))
     ok('interaction: deletion keeps the native keyboard closed', document.activeElement?.dataset?.slot === undefined)
     if (MODE === 'dictation') {
       press('slot-letter')

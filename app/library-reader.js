@@ -6,7 +6,7 @@
 
   // Match whole words, preferring longer expressions. Only use unambiguous
   // inflections from linked entries, never guess a lemma by prefix.
-  function chapterTerms(chapter, words) {
+  function chapterTerms(chapter, words, wordForms) {
     const direct = new Map()
     const forms = new Map()
     for (const entry of chapter.vocab) {
@@ -29,6 +29,11 @@
       }
     }
     for (const [term, result] of forms) if (result && !direct.has(term)) direct.set(term, result)
+    const linked = new Map(chapter.vocab.filter(e => sameLemma(words.get(e.wordId), e)).map(e => [e.wordId, e]))
+    for (const [term, id] of Object.entries(wordForms ?? {})) {
+      const entry = linked.get(id)
+      if (entry && !direct.has(term)) direct.set(term, { term, entry })
+    }
     return [...direct.values()].sort((a, b) => b.term.length - a.term.length)
   }
 
@@ -53,7 +58,7 @@
   }
 
   FI.createReader = function ({ book, app, words, state, render, persist, setPref, t, th, esc,
-    foldSearch, showModal, closeModal, openCard, play, stopSound, toast, announce, openQueue, readingMilestone }) {
+    foldSearch, showModal, closeModal, openCard, play, stopSound, finnishVoice, learnedIds, toast, announce, openQueue, readingMilestone }) {
     const chapters = book?.chapters ?? []
     const texts = chapters.flatMap(ch => ch.texts)
     const chapterOf = id => chapters.find(ch => ch.texts.some(text => text.id === id))
@@ -69,7 +74,7 @@
     }
     function indexChapter(chapter) {
       if (indexed.has(chapter.id)) return
-      const terms = chapterTerms(chapter, words)
+      const terms = chapterTerms(chapter, words, book.wordForms)
       for (const text of chapter.texts) {
         for (const line of text.lines) {
           const hits = matches(line.text, terms)
@@ -82,6 +87,57 @@
       }
       indexed.add(chapter.id)
     }
+    // Build once on the first dictionary or library visit. Use the exact
+    // attested form, including Finnish vowels, even when search folds them.
+    let examplesByWord
+    const wordsByText = new Map()
+    function indexBook() {
+      if (examplesByWord) return
+      examplesByWord = new Map()
+      for (const ctx of lines.values()) {
+        const { line, text } = ctx
+        if (!wordsByText.has(text.id)) wordsByText.set(text.id, new Set())
+        const inText = wordsByText.get(text.id)
+        for (const token of line.text.matchAll(/[\p{L}\d_-]+/gu)) {
+          const id = book.wordForms?.[token[0].toLowerCase()]
+          if (!words.has(id) || inText.has(id)) continue
+          inText.add(id)
+          if (!examplesByWord.has(id)) examplesByWord.set(id, [])
+          const hit = { i: token.index, end: token.index + token[0].length }
+          examplesByWord.get(id).push({ ctx, hit })
+        }
+      }
+    }
+    function wordExamples(id) {
+      indexBook()
+      const examples = examplesByWord.get(id)
+      if (!examples?.length) return ''
+      return `<details class="word-examples">
+        <summary>${FI.icon('book')}<span>${th('lib.context.title', { n: examples.length })}</span>${FI.icon('down')}</summary>
+        <div class="source-lines">${examples.map(({ ctx, hit }) =>
+          original(ctx, hit, true)).join('')}</div>
+        <small class="tip">${th('lib.translation.draft')}</small>
+      </details>`
+    }
+
+    function suggestion(last) {
+      const learned = learnedIds()
+      if (!learned.size) return ''
+      indexBook()
+      const unread = texts.filter(text => !state().library.read[text.id] && text !== last)
+      const best = unread.map(text => ({ text, ids: [...wordsByText.get(text.id)].filter(id => learned.has(id)) }))
+        .sort((a,b) => b.ids.length - a.ids.length)[0]
+      if (!best?.ids.length) return ''
+      const sample = best.ids.slice(0, 5).map(id => esc(words.get(id).lemma)).join(' · ')
+      return `<section class="lib-recommend">
+        <small>${FI.icon('book')}${th('lib.context.label')}</small>
+        <h3 lang="fi">${esc(best.text.title)}</h3>
+        <p>${th('lib.context.known', { n: best.ids.length })}</p>
+        <div lang="fi">${sample}</div>
+        <button class="btn sm" data-act="lib-text" data-id="${esc(best.text.id)}">${th('lib.context.read')}${FI.icon('arrowRight')}</button>
+      </section>`
+    }
+
     const pageSize = 30
     const fresh = () => ({
       query: '', limit: pageSize, fromSaved: null,
@@ -120,12 +176,22 @@
       </div>`
     }
     function wordSound(entry) {
-      const word = words.get(entry.wordId)
+      const word = words.get(entry.audioWordId ?? entry.wordId)
       return sameLemma(word, entry) ? FI.itemAudio(word) : null
     }
     function speakWord(entry, button) {
       stop()
-      play(spokenTerm(entry), 'normal', wordSound(entry), null, button)
+      const clip = wordSound(entry)
+      if (!clip && !finnishVoice()) {
+        indexChapter(entries.get(entry.id).chapter)
+        const lineId = button.dataset.line || state().library.saved[entry.id] || contexts.get(entry.id)?.[0]
+        const line = lines.get(lineId)?.line
+        if (!line?.audio?.path) { toast(t('lib.context.silent')); return }
+        toast(t('lib.context.fallback'))
+        play(line.text, view.speed, line.audio.path, null, button)
+        return
+      }
+      play(spokenTerm(entry), 'normal', clip, null, button)
     }
     function highlight(line) {
       let out = '', cursor = 0
@@ -157,12 +223,13 @@
           const ids = contexts.get(e.id) ?? []
           const lineId = ids.find(id => lines.get(id).text === view.text) ?? ids[0]
           return `<li>
-            <button class="lib-vocab-fi" data-act="lib-say" data-id="${esc(e.id)}" aria-label="${th('audio.word', { text: e.fi })}">
+            <button class="lib-vocab-fi" data-act="lib-say" data-id="${esc(e.id)}" data-line="${esc(lineId ?? '')}" aria-label="${th('audio.word', { text: e.fi })}">
               ${FI.icon('speaker')}<b lang="fi">${esc(e.fi)}</b>${e.colloquial ? `<span class="pill amber">${th('lib.colloquial')}</span>` : ''}
               ${e.standard ? `<span class="lib-std" lang="fi">= ${esc(e.standard)}</span>` : ''}
             </button>
             <span class="lib-vocab-meaning">${gloss(e)}</span>
             <span class="lib-word-tools">
+              ${lineId ? `<button class="lib-card-link context-play" data-act="lib-example" data-id="${esc(lineId)}">${FI.icon('speaker')}${th('lib.context.hear')}</button>` : ''}
               ${e.wordId ? `<button class="lib-card-link" data-act="lib-card" data-id="${esc(e.wordId)}">${th('lib.word.card')}</button>` : ''}
               ${addButton(e, lineId)}
             </span>
@@ -171,7 +238,7 @@
       </div>`
     }
 
-    function original(ctx, hit) {
+    function original(ctx, hit, fromCard = false) {
       if (!ctx) return ''
       const { line, text } = ctx
       const fi = hit
@@ -180,7 +247,8 @@
       return `<blockquote class="lib-context">
         <small>${th('lib.review.line')} · <span lang="fi">${esc(text.title)}</span></small>
         <p lang="fi">${fi}</p><div class="lib-vocab-meaning">${gloss(line.translation)}</div>
-        <button class="btn sm" data-modal="lib-example" data-id="${esc(line.id)}">${FI.icon('speaker')}${th('lib.line.play')}</button>
+        <button class="btn sm" data-${fromCard ? 'act' : 'modal'}="lib-example" data-id="${esc(line.id)}">${FI.icon('speaker')}${th('lib.line.play')}</button>
+        ${fromCard ? `<button class="btn sm ghost" data-act="context-open" data-id="${esc(line.id)}">${th('lib.context.read')}${FI.icon('right')}</button>` : ''}
       </blockquote>`
     }
     function entryInfo(entry, hit) {
@@ -191,8 +259,8 @@
           <p class="tip">${th('lib.word.derived')}</p>` : ''}
         <p class="tip">${th(entry.enReviewStatus === 'auto-derived' ? 'lib.gloss.autoEntry' : 'lib.translation.draft')}</p>`
     }
-    function soundButton(entry) {
-      return `<button class="btn sm only-ico" data-modal="lib-say" data-id="${esc(entry.id)}" aria-label="${th('audio.word', { text: entry.fi })}">${FI.icon('speaker')}</button>`
+    function soundButton(entry, lineId) {
+      return `<button class="btn sm only-ico" data-modal="lib-say" data-id="${esc(entry.id)}" data-line="${esc(lineId ?? '')}" aria-label="${th('audio.word', { text: entry.fi })}">${FI.icon('speaker')}</button>`
     }
     function showWord(ctx, hit) {
       const { entry } = hit
@@ -202,7 +270,7 @@
         ${surface.toLowerCase() !== entry.fi.toLowerCase() ? `<p>${th('lib.word.form')} · <b lang="fi">${esc(surface)}</b></p>` : ''}
         ${entryInfo(entry, hit)}${original(ctx, hit)}
         <div class="actions">
-          ${soundButton(entry)}
+          ${soundButton(entry, ctx?.line.id)}
           ${entry.wordId ? `<button class="btn sm" data-modal="lib-card" data-id="${esc(entry.wordId)}">${th('lib.word.card')}</button>` : ''}
           ${addButton(entry, ctx.line.id, true)}
         </div>
@@ -230,7 +298,7 @@
       const hit = ctx?.hits?.find(h => h.entry.id === id)
       showModal(`<div class="lib-pop">
         <div class="info-head"><h3>${th('head.kind.library')} · ${index + 1} / ${ids.length}</h3>${close()}</div>
-        <p class="lib-recall" lang="fi">${esc(entry.fi)} ${soundButton(entry)}</p>
+        <p class="lib-recall" lang="fi">${esc(entry.fi)} ${soundButton(entry, ctx?.line.id)}</p>
         ${reveal ? `${entryInfo(entry, hit)}${original(ctx, hit)}
           <div class="actions"><button class="btn" data-modal="lib-again">${th('game.flashcard.again')}</button>
           <button class="btn primary" data-modal="lib-known">${th('game.flashcard.known')}</button></div>`
@@ -341,6 +409,7 @@
           <small>${th('lib.position', { n: last.i + 1, total: last.text.lines.length })}</small></span>
           <span class="btn primary sm">${th('lib.shelf.continue')}</span>
         </button>` : ''}
+        ${suggestion(last?.text)}
         <div class="saved-shelf">
           <button class="lib-item" data-act="lib-saved">
             ${FI.icon('bookmark')}
@@ -441,7 +510,7 @@
             <h2 lang="fi">${esc(text.title)}</h2>
             ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}
           </div>
-          ${tag(text.kind)}<span class="spacer"></span>${back(view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
+          ${tag(text.kind)}<span class="spacer"></span>${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
         </div>
         ${player()}
         ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
@@ -516,15 +585,15 @@
       }
       if (focus) node.focus({ preventScroll: true })
     }
-    function open(id, i = 0, fromSaved = null) {
+    function open(id, i = 0, fromSaved = null, fromWord = false) {
       const text = texts.find(x => x.id === id)
       if (!text) return
       stop()
       view = { ...fresh(), text, screen: 'read', current: i, speed: view.speed,
-        fromSaved, query: view.query, limit: view.limit }
-      savePosition()
+        fromSaved, fromWord, query: view.query, limit: view.limit }
+      if (!fromWord) savePosition()
       render()
-      if (i) reveal(i, true)
+      if (i || fromWord) reveal(i, true)
       else { window.scrollTo(0, 0); ignoredScroll = window.scrollY }
     }
 
@@ -737,6 +806,7 @@
         }
         case 'lib-say': speakWord(entry, el); return
         case 'lib-example': {
+          stop()
           const { line } = lines.get(id)
           play(line.text, view.speed, line.audio?.path, null, el)
           return
@@ -802,7 +872,16 @@
       render()
     }
     return {
-      texts, chapterOf, paint, handle, stop, open, reviewEntry, startReview, searchSaved,
+      texts, chapterOf, paint, handle, stop, open, reviewEntry, startReview, searchSaved, wordExamples,
+      openSource(lineId) {
+        const ctx = lines.get(lineId)
+        if (!ctx) return
+        const prior = view
+        open(ctx.text.id, ctx.i, null, true)
+        return () => { view = prior }
+      },
+      isSource: () => view.fromWord,
+      leaveSource() { view.fromWord = false },
       restore() {
         if (view.screen === 'read' && !view.listen) reveal(view.current, true)
       },

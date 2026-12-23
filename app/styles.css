@@ -1872,3 +1872,42 @@ body:has(#codex-q) .shell-search{display:none}
   .memory-panel{padding-inline:7px}
   .modal.progress-modal:has(.memory-panel){padding-inline:8px}
 }
+
+/* Reading connections on word cards and the bookshelf. */
+.word-examples{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.word-examples summary,.lib-recommend small,.lib-word-tools .context-play{display:flex;align-items:center;gap:7px;color:var(--teal)}
+.word-examples summary{min-height:48px;cursor:pointer;font-size:14px;font-weight:600;padding:10px 14px;list-style:none;background:var(--teal-soft)}
+.word-examples summary::-webkit-details-marker{display:none}
+.word-examples summary span{flex:1}
+.word-examples[open] summary .ico:last-child{transform:rotate(180deg)}
+.source-lines{max-height:min(58vh,510px);overflow:auto;overscroll-behavior:contain;padding-inline:12px}
+.source-lines .lib-context{margin:0;padding:15px 4px;overflow-wrap:anywhere;background:none;border-radius:0;text-align:start}
+.source-lines .lib-context+.lib-context{border-top:1px solid var(--line)}
+.source-lines .lib-context p{line-height:1.6}
+.source-lines .lib-context strong{color:var(--teal);background:var(--teal-soft);border-radius:4px}
+.source-lines .btn,.lib-word-tools .lib-card-link,.lib-recommend .btn,.lib-vocab-fi{min-height:44px;line-height:1.4;white-space:normal}
+.source-lines .btn,.lib-word-tools .lib-card-link{font-size:13px}
+.word-examples>.tip{display:block;padding:6px 16px 12px;font-size:12px}
+.lib-recommend{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:16px 0;padding:16px 18px;border-radius:16px;background:var(--teal-soft);overflow-wrap:anywhere}
+.lib-recommend>:not(button){grid-column:1}
+.lib-recommend small{font-size:13px;font-weight:600;margin-bottom:4px}
+.lib-recommend h3{margin:0;font-size:18px;line-height:1.35}
+.lib-recommend p,.lib-recommend div{margin:0;font-size:14px}
+.lib-recommend div{color:var(--teal);font-weight:600}
+.lib-recommend button{grid-column:2;grid-row:1/5}
+.lib-word-tools .lib-card-link{padding:0 5px}
+.lib-word-tools .ico{width:16px;height:16px}
+.sample-note{background:var(--blue-soft);color:var(--text);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.55}
+.sample-note b{color:var(--blue);margin-right:4px}
+.sample-tag{font-size:11px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 5px}
+.backup-scope{font-size:14px;line-height:1.6;margin-bottom:10px}
+.backup-scope p{margin:6px 0;color:var(--muted)}
+.backup-scope .backup-paused{background:var(--amber-soft);padding:8px 12px;border-radius:10px;color:var(--text)}
+.backup-scope summary{color:var(--blue);line-height:44px;cursor:pointer}
+@media(max-width:640px){
+  .lib-recommend{grid-template-columns:1fr;padding:14px}
+  .lib-recommend button{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+  .lib-word-tools{gap:4px 8px}
+  .source-lines .lib-context .btn{max-width:100%}
+  .progress-levels:has(.sample-tag){grid-template-columns:minmax(0,1fr)}
+}

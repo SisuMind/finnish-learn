@@ -15,6 +15,8 @@
    announcement. Find-image adds one extra reward: the correctly picked word
    card flips over to its illustration and the word is read aloud once. */
 (function () {
+  // Do not migrate or save a progress file using an incomplete content pack.
+  if (document.documentElement.dataset.loadError) return
   const FI = window.FI
   const { pack, groups: groupIndex, topics: topicTable } = window.FI_DATA
   const maps = FI.itemMaps(pack)
@@ -1490,6 +1492,31 @@
     } else submitAnswer()
     return true
   }
+  // A letter changes the blanks and sometimes the available keys. Keep the
+  // prompt, audio controls, keyboard focus and viewport in place. Entering or
+  // leaving the final correction window still needs the full action row.
+  function refreshLetters(q, r) {
+    const slots = app.querySelector('#slots')
+    const erase = app.querySelector('.slot-delete')
+    const keys = app.querySelectorAll('.letter-keyboard [data-letter]')
+    const pool = letterPool(q, r.mode, r)
+    if (!slots || !erase || keys.length !== pool.length || app.querySelector('.slot-submit')) return render()
+    const cursor = activeSlot(q, r)
+    for (const input of slots.querySelectorAll('[data-slot]')) {
+      const i = Number(input.dataset.slot)
+      const value = r.slots[i] ?? ''
+      if (input.value !== value) input.value = value
+      input.classList.toggle('cursor', i === cursor)
+    }
+    keys.forEach((button, i) => {
+      const ch = pool[i]
+      if (button.dataset.letter === ch) return
+      button.dataset.letter = ch
+      button.textContent = ch
+      button.setAttribute('aria-label', t('letters.aria.pick', { ch }))
+    })
+    erase.disabled = backspaceSlot(q, r) < 0
+  }
   function insertLetter(ch, touch = false) {
     const r = session?.round
     if (!r || r.feedback || !LETTER_MODES.includes(r.mode)) return
@@ -1499,7 +1526,7 @@
     r.slots[i] = ch
     r.slotCursor = i
     persist()
-    if (!maybeAutoSubmit(q, r, touch)) render()
+    if (!maybeAutoSubmit(q, r, touch)) refreshLetters(q, r)
   }
   function deleteLetter(index) {
     const r = session?.round
@@ -1512,7 +1539,7 @@
     // After erasing everything, typing a word again starts at its first blank.
     r.slotCursor = index == null && backspaceSlot(q, r) < 0 ? null : i
     persist()
-    render()
+    refreshLetters(q, r)
     announce('letters.erased', { n: i + 1 })
   }
   function moveCursor(delta) {
@@ -1525,7 +1552,7 @@
       i = (i + delta + len) % len
       if (slotOpen(q, r, i)) { r.slotCursor = i; break }
     }
-    render()
+    refreshLetters(q, r)
   }
 
   function memNext() {
@@ -1814,7 +1841,7 @@
         ${FI.CEFR.map(l => `<button class="segbtn${level === l ? ' on' : ''}${levels.has(l) ? ' ready' : ''}" data-act="game-level" data-level="${l}" aria-pressed="${level === l}">${l}
           <span class="sr-only">${th(levels.has(l) ? 'games.ready' : 'games.locked')}</span></button>`).join('')}
       </div>
-    </div>`
+    </div>${sampleNote(level)}`
     if (!levels.has(level)) {
       const other = FI.CEFR.find(l => levels.has(l))
       const lesson = gameLesson(level)
@@ -2317,7 +2344,7 @@
     const sections = codexSections(words)
     const grouped = c.group !== 'none'
     const unfiltered = c.level === 'all' && c.topic === 'all' && !c.q
-    const count = `<p class="codex-count">${th(unfiltered ? 'codex.count' : 'codex.count.filtered', { n: words.length })}</p>`
+    const count = `${sampleNote(c.level)}<p class="codex-count">${th(unfiltered ? 'codex.count' : 'codex.count.filtered', { n: words.length })}</p>`
     if (!words.length) return `${count}<div class="empty">${th('codex.search.none')}</div>`
 
     // Ungrouped: one flat list, paged. Grouped: EVERY group gets a heading and
@@ -2410,6 +2437,7 @@
       </div>
       <div class="stage">
         ${memorizeWord(item)}
+        ${reader.wordExamples(item.id)}
         <div class="stage-foot">
           <button class="btn sm" data-act="codex-prev" data-id="${esc(prev?.id ?? '')}" ${prev ? '' : 'disabled'}>${FI.icon('arrowLeft')}${th('codex.detail.prev')}</button>
           <span class="spacer"></span><span class="tip">${th('codex.detail.keys')}</span>
@@ -2447,8 +2475,51 @@
     } catch { return false } // A local file viewer may forbid session history.
   }
 
+  // A dictionary detour preserves the prior reading screen and only saves
+  // a new reading position once the learner starts interacting with it.
+  function readSource(lineId, fromHistory = false) {
+    const c = ui.codex
+    const scroll = window.scrollY
+    const details = app.querySelector('.word-examples .source-lines')
+    const offset = details?.scrollTop ?? 0
+    stopTimers()
+    ui.view = 'articles'
+    const restore = reader.openSource(lineId)
+    if (!restore) { ui.view = 'codexDetail'; return }
+    const pushed = c.history && (fromHistory || rememberPage('source', true, { lineId }))
+    ui.source = { lineId, scroll, offset, pushed, restore }
+  }
+
+  function returnToWord(fromHistory = false) {
+    const source = ui.source
+    if (!source) return
+    if (!fromHistory && source.pushed && history.state?.fiPage?.view === 'source') {
+      history.back()
+      return
+    }
+    stopTimers()
+    source.restore()
+    ui.source = null
+    ui.view = 'codexDetail'
+    render()
+    const panel = app.querySelector('.word-examples')
+    if (!panel) return
+    panel.open = true
+    panel.querySelector('.source-lines').scrollTop = source.offset
+    window.scrollTo(0, source.scroll)
+    const link = [...panel.querySelectorAll('[data-act="context-open"]')].find(el => el.dataset.id === source.lineId)
+    link?.focus({ preventScroll: true })
+  }
+
+  function leaveSource() {
+    if (!ui.source) return
+    reader.leaveSource()
+    ui.source = null
+  }
+
   function openCodexDetail(id, pool, query, fromHistory = false) {
     if (!maps.words.has(id)) return
+    leaveSource()
     const c = ui.codex
     if (ui.view !== 'codexDetail') {
       c.returnView = ui.view
@@ -2504,7 +2575,9 @@
   window.addEventListener('popstate', e => {
     const page = e.state?.fiPage
     if (page?.visit !== visit || FOCUS_VIEWS.includes(ui.view)) return
-    if (page.view === 'codex' && ui.view === 'codexDetail') returnFromWord(true)
+    if (page.view === 'source' && ui.view === 'codexDetail') readSource(page.lineId, true)
+    else if (page.view === 'codexDetail' && ui.source && reader.isSource()) returnToWord(true)
+    else if (page.view === 'codex' && ui.view === 'codexDetail') returnFromWord(true)
     else if (page.view === 'codexDetail' && ui.view === 'codex') openCodexDetail(page.id, null, null, true)
     else if (ui.view === 'codex' || page.view === 'codex') navigate(page.view, true)
   })
@@ -2547,6 +2620,18 @@
   }
 
   /* ── shared pieces of the tab views ───────────────────────── */
+  function sampleNote(level) {
+    if (!FI.isSampleLevel(level)) return ''
+    const info = groupIndex.levels.find(x => x.level === level)
+    return `<div class="sample-note"><b>${th('course.sampleSize', {
+      words: info.wordCount, sentences: info.sentenceCount,
+    })}</b> ${th('course.sampleHelp')}</div>`
+  }
+
+  function levelAchievement(level) {
+    return t(FI.isSampleLevel(level) ? 'course.sampleDone' : 'recap.level', { level })
+  }
+
   function startPicker(level, chosenId, id) {
     const choices = groupIndex.groups.filter(g => g.level === level)
     const selected = choices.find(g => g.id === chosenId) ?? choices[0]
@@ -2554,6 +2639,7 @@
     const previous = groupIndex.groups.slice(0, groupIndex.groups.indexOf(selected))
       .filter(g => (!state.groups[g.id] || state.groups[g.id].status === 'not-started') && !savedGroup(g.id))
     return `<div class="start-picker">
+      ${sampleNote(level)}
       <label for="${id}">${th('start.label')}</label>
       <select id="${id}" aria-describedby="${id}-note">
         ${['word', 'sentence'].map(kind => `<optgroup label="${th(kind === 'word' ? 'today.words' : 'today.sentences')}">
@@ -2851,7 +2937,7 @@
       .map((x) => x.g)
     const levelTabs = FI.CEFR.map((l) => {
       const info = groupIndex.levels.find((x) => x.level === l)
-      return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${th('home.levelTab', { n: info.wordGroups + info.sentenceGroups })}</span></button>`
+      return `<button class="leveltab ${l === ui.level ? 'active' : ''}" data-act="level" data-level="${l}">${l}<span style="opacity:.7;font-size:11px">${FI.isSampleLevel(l) ? th('course.preview') : th('home.levelTab', { n: info.wordGroups + info.sentenceGroups })}</span></button>`
     }).join('')
     const earlier = groupIndex.groups.filter(g => g.level === ui.level && FI.Study.assumed(state, g)).length
     const visibleWords = ordered(wordGroups).slice(0, ui.groupCatalogLimit)
@@ -2865,6 +2951,7 @@
       </div>
       <p class="tip">${th('today.all.tip')}</p>
       <div class="leveltabs">${levelTabs}</div>
+      ${sampleNote(ui.level)}
       <div class="group-tools">
         ${earlier ? `<span class="pill teal">${th('start.count', { n: earlier })}</span>` : ''}
         <button class="btn sm${ui.groupsUnfinishedOnly ? ' primary' : ''}" data-act="groups-filter" aria-pressed="${ui.groupsUnfinishedOnly}">${th(ui.groupsUnfinishedOnly ? 'groups.showAll' : 'groups.showUnfinished')}</button>
@@ -2887,16 +2974,33 @@
   const reader = FI.createReader({
     book: LIB, app, words: maps.words, state: () => state, render, persist, setPref,
     t, th, esc, foldSearch: SHELL.fold, showModal, closeModal, play, toast, announce, readingMilestone,
+    finnishVoice,
+    learnedIds: () => new Set(FI.learnedPack(state, pack).words.map(w => w.id)),
     openCard: id => openCodexDetail(id, pack.words),
     openQueue: () => openReviews('library', true),
     stopSound,
   })
 
   /* ── 我的 tab ─────────────────────────────────────────────── */
+  function backupScope() {
+    const paused = Object.keys(state.checkpoints).length + Number(Boolean(state.session))
+    const when = Date.parse(state.lastExportedAt)
+    const date = Number.isFinite(when) && new Intl.DateTimeFormat(uiLang() === 'zh' ? 'zh-CN' : 'en-GB', {
+      dateStyle: 'medium', timeStyle: 'short',
+    }).format(when)
+    return `<div class="backup-scope">
+      <p>${th('backup.local')}</p>
+      <b>${date ? th('backup.download', { date }) : th('me.data.never')}</b>
+      ${paused ? `<p class="backup-paused">${th('backup.paused', { n: paused })}</p>` : ''}
+      <details><summary>${th('backup.scope')}</summary>
+        <p>${th('backup.includes')}</p><p>${th('backup.excludes')}</p></details>
+    </div>`
+  }
+
   function progressByLevel() {
     return `<div class="progress-levels">${FI.Study.levelProgress(state).filter(row => row.total).map(({ level, done, total }) =>
-      `<button data-act="progress-level" data-level="${level}" aria-label="${th('me.progress.open', { level, done, total })}">
-        <b>${level}</b>
+      `<button data-act="progress-level" data-level="${level}" aria-label="${th('me.progress.open', { level, done, total })}${FI.isSampleLevel(level) ? ' ' + th('course.preview') : ''}">
+        <b>${level}</b>${FI.isSampleLevel(level) ? `<small class="sample-tag">${th('course.preview')}</small>` : ''}
         <span class="level-track"><i style="width:${100 * done / total}%"></i></span>
         <span>${done} / ${total}</span>${FI.icon('right')}
       </button>`).join('')}</div>`
@@ -3022,7 +3126,7 @@
         <div class="lvgrid compact">${FI.CEFR.map((l) => {
           const info = levels.find((x) => x.level === l)
           return `<button class="lvcard${l === p.targetLevel ? ' on' : ''}" data-act="me-level" data-level="${l}" aria-pressed="${l === p.targetLevel}">
-            <b>${l}</b><span>${th('intro.level.words', { n: info?.wordCount ?? 0 })}</span></button>`
+            <b>${l}</b><span>${FI.isSampleLevel(l) ? th('course.preview') : th('intro.level.words', { n: info?.wordCount ?? 0 })}</span></button>`
         }).join('')}</div>
         ${startPicker(p.targetLevel, p.targetGroupId, 'me-start-group')}
         <p class="tip">${th('me.level.desc')}</p>
@@ -3089,8 +3193,7 @@
 
       <section class="card">
         <div class="card-title">${FI.icon('download')}<h3>${th('me.data.title')}</h3></div>
-        <p class="tip">${th('me.data.desc')}</p>
-        <p class="tip">${th('me.data.lastExport', { date: state.lastExportedAt ? state.lastExportedAt.slice(0, 16).replace('T', ' ') : t('me.data.never') })}</p>
+        ${backupScope()}
         <div class="actions">
           <button class="btn sm" data-act="me-export">${FI.icon('download')}<span>${th('me.data.export')}</span></button>
           <button class="btn sm" data-act="me-import">${FI.icon('upload')}<span>${th('me.data.import')}</span></button>
@@ -3621,7 +3724,7 @@
   /* ── completed-group share card ─────────────────────────────── */
   function shareAchievement(stop) {
     const log = session.achievements ?? {}
-    if (session.levelCompleted) return { title: t('recap.level', { level: session.levelCompleted }) }
+    if (session.levelCompleted) return { title: levelAchievement(session.levelCompleted) }
     if (log.streak) return { field: 'streak', title: t('streak.milestone', { n: log.streak }) }
     const stars = FI.Study.totalStars(state)
     const thousands = Math.floor(stars / 1000) * 1000
@@ -3711,7 +3814,7 @@
     const days = FI.Store.todayGroups(state).length
     const log = session.achievements ?? {}
     const fresh = FI.Progress.badges(state).filter(b => b.earned && log.badges?.includes(b.id))
-    const learned = session.levelCompleted ? th('recap.level', { level: session.levelCompleted }) : ''
+    const learned = session.levelCompleted ? esc(levelAchievement(session.levelCompleted)) : ''
     const prizes = `${learned ? `<p class="retry-summary">${FI.icon('trophy')}${learned}</p>` : ''}
       ${journey.arrival(FI.Progress.stops[log.stop], true)}${progress.unlock(fresh, true)}
       ${log.streak ? milestoneBadge(log.streak) : ''}`.trim()
@@ -3892,6 +3995,8 @@
       dropped: the session stays in the store and Today offers Continue. */
   function navigate(tab, fromHistory = false) {
     if (!SHELL?.TABS.includes(tab) && !['settings','report','courses'].includes(tab)) return
+    if (tab === 'codex' && ui.source && reader.isSource()) return returnToWord()
+    leaveSource()
     if (!fromHistory && tab === 'codex' && ui.view !== 'codex') {
       if (ui.view === 'codexDetail' && ui.codex.history) return returnFromWord()
       rememberPage(SHELL.TABS.includes(ui.view) || ['report', 'settings', 'courses'].includes(ui.view)
@@ -4022,6 +4127,8 @@
     if (!el || el.disabled) return
     if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault()
     const act = el.dataset.act
+    if (act === 'context-open') { readSource(el.dataset.id); return }
+    if (act === 'lib-back' && ui.source && reader.isSource()) { returnToWord(); return }
     if (act === 'lib-line' && e.target.closest('.lib-translation')) return
     if (act.startsWith('lib-')) { reader.handle(act, el); return }
     switch (act) {
@@ -4495,6 +4602,11 @@
       return
     }
     if (celebrateRoot.firstChild && e.key === 'Escape') { dismissCelebration(); return }
+    if (ui.source && reader.isSource() && ui.view === 'articles' && e.key === 'Escape') {
+      e.preventDefault()
+      returnToWord()
+      return
+    }
     // Codex detail: ← / → walk the current list, Esc goes back to where the
     // entry was opened from.
     if (ui.view === 'codexDetail') {
@@ -4587,7 +4699,7 @@
     }
     persist()
     if (maybeAutoSubmit(q, r)) return
-    render()
+    refreshLetters(q, r)
   })
 
   /* ── shell wiring ─────────────────────────────────────────── */

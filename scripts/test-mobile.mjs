@@ -8,6 +8,7 @@
  * must match that desktop 1:1 reference.
  *
  *   node scripts/test-mobile.mjs
+ *   node scripts/test-mobile.mjs --release  (required browser, isolated smoke checks)
  *   CHROME=/path/to/chrome node scripts/test-mobile.mjs
  *
  * Requires Node >= 22 (global WebSocket) and a local Chrome/Chromium.
@@ -17,7 +18,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const PAGE = `file://${join(ROOT, 'tests/mobile-find-image.html')}`
@@ -34,14 +35,16 @@ function chromeBinary() {
   return candidates.find(existsSync) ?? null
 }
 
+const release = process.argv.includes('--release')
 if (typeof WebSocket === 'undefined' || !chromeBinary()) {
+  if (release) throw new Error('Release checks require Node 22 and Chrome or Chromium')
   console.log('SKIP mobile regression: needs Node >= 22 with WebSocket and a local Chrome/Chromium')
   process.exit(0)
 }
 
 const userDataDir = mkdtempSync(join(tmpdir(), 'fi-mobile-'))
 const proc = spawn(chromeBinary(), [
-  '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+  '--headless=new', '--disable-gpu', '--disable-dev-shm-usage',
   '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`,
   '--window-size=390,844', 'about:blank',
 ], { stdio: 'ignore' })
@@ -94,6 +97,61 @@ const evaluate = async (expression) => {
 await send('Page.enable')
 await send('Runtime.enable')
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+
+// Keep these checks short enough to run before publishing. Each fixture
+// seeds an isolated browser profile and reports its own assertion results.
+async function smoke() {
+  const url = file => pathToFileURL(join(ROOT, file)).href
+  const check = (cond, name) => {
+    if (!cond) throw new Error(name)
+    console.log(`PASS ${name}`)
+  }
+  async function waitFor(expression, description) {
+    for (let i = 0; i < 150; i++) {
+      const value = await evaluate(expression)
+      if (value) return value
+      await sleep(100)
+    }
+    throw new Error('Timed out waiting for ' + description)
+  }
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 2, mobile: true,
+  })
+  const home = url('index.html')
+  await send('Network.enable')
+  await send('Network.setBlockedURLs', { urls: ['*/app/curriculum.js'] })
+  await send('Page.navigate', { url: home })
+  await waitFor(`document.readyState === 'complete' && document.querySelector('#load-help button')?.offsetHeight`, 'missing-file recovery')
+  check(await evaluate(`!document.querySelector('#app').children.length`), 'partial load never starts a lesson')
+  await send('Network.setBlockedURLs', { urls: [] })
+  await evaluate(`document.querySelector('#load-help button').click()`)
+  await waitFor(`document.querySelector('#load-help')?.hidden && !document.querySelector('#load-status') && !!document.querySelector('.today-card')`, 'retry to Today')
+  check(await evaluate(`!!window.FI_LIBRARY && !!window.FI?.sentenceTarget`), 'retry restores the library and curriculum')
+  for (const mode of ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'dictation']) {
+    const fixture = mode === 'dictation' ? 'tests/mobile-all-modes.html' : 'tests/game-layout.html'
+    const page = url(fixture) + '?mode=' + mode
+    await send('Page.navigate', { url: page })
+    const done = await waitFor(`location.href === ${JSON.stringify(page)} &&
+      (document.getElementById('out')?.textContent.match(/WAITING_FOR_PROBE|FAIL .*/)?.[0])`, mode)
+    const report = await evaluate('window.__WEBKIT_PROBE?.()')
+    if (!report) throw new Error(`${mode}: ${done}`)
+    const result = JSON.parse(report)
+    const issues = result.checks.filter(c => !c.pass)
+    if (issues.length) throw new Error(`${mode}: ${JSON.stringify(issues)}`)
+    check(result.mode === mode && result.pass > 0, `${mode}: ${result.pass} checks`)
+  }
+}
+if (release) {
+  try {
+    await smoke()
+    ws.close()
+    cleanup(0)
+  } catch (err) {
+    console.error('FAIL release checks: ' + err.message)
+    ws.close()
+    cleanup(1)
+  }
+}
 
 const CASES = [
   // Desktop is the reference geometry: square cards. The phone cases below
