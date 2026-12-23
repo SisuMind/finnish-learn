@@ -395,6 +395,10 @@
       const last = lines.get(state().library.position?.lineId)
       return `<div class="wrap">
         <div class="page-head"><h2>${th('articles.title')}</h2></div>
+        <aside class="lib-rights" aria-labelledby="lib-rights-title">
+          <h3 id="lib-rights-title">${FI.icon('info')}${th('lib.rights.title')}</h3>
+          <p>${th('lib.rights.notice')}</p>
+        </aside>
         <button class="lib-book" data-act="lib-open">
           <span class="lib-cover" aria-hidden="true"><b lang="fi">${esc(book.title)}</b></span>
           <span class="lib-book-meta">
