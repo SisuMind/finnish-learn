@@ -273,7 +273,7 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       getComputedStyle($('.shell-top')).top === '0px')
     const shellBarBox = $('.shell-top').getBoundingClientRect()
     const shellContentBox = $('.wrap').getBoundingClientRect()
-    ok('shell: menu shares the page background and the 1040px content column',
+    ok('shell: menu shares the page background and the responsive content column',
       getComputedStyle($('.shell-top')).backgroundColor === getComputedStyle(document.body).backgroundColor &&
       Math.abs(shellBarBox.width - shellContentBox.width) < 1 &&
       Math.abs(shellBarBox.left - shellContentBox.left) < 1,
@@ -1053,15 +1053,15 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       Boolean($('.focus-bar [data-act="focus-bgm"]')) &&
       $('.focus-count')?.textContent.trim() === '1/7')
     ok('focus bar: the old header card is gone', $('.learn-head') === null)
-    const focusWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--focus-width'))
+    const baseRem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const focusWidth = Math.min(80*baseRem,Math.max(64*baseRem,innerWidth*.8))
     const focusBarBox = $('.focus-bar').getBoundingClientRect()
     const focusStageBox = $('.stage').getBoundingClientRect()
     const focusCloseBox = $('.focus-bar [data-act="focus-close"]').getBoundingClientRect()
     // The layout viewport excludes any non-overlay scrollbar.
     const canvasWidth = document.documentElement.clientWidth
     const focusPad = innerWidth <= 860 ? 12 : 24
-    ok('focus bar: full-width canvas, stage on the 1040px column, controls aligned',
-      focusWidth === 1040 &&
+    ok('focus bar: full-width canvas, stage on the fluid practice column, controls aligned',
       Math.abs(focusBarBox.left) < 1 && Math.abs(focusBarBox.width - canvasWidth) < 1 &&
       Math.abs(focusStageBox.width - Math.min(focusWidth, canvasWidth)) < 1 &&
       Math.abs((focusStageBox.left + focusPad) - focusCloseBox.left) < 1,

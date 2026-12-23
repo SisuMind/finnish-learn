@@ -162,9 +162,12 @@ window.Audio = class {
     const fits = () => document.documentElement.scrollWidth <= innerWidth + 1
     click('.shell-tabs [data-tab="articles"]')
     const known = FI.learnedPack(FI.Store.load(), FI_DATA.pack).words.map(w => w.lemma)
+    const notice = $('details.lib-rights')
+    notice.querySelector('summary').click()
     ok('reading: copyright notice can be opened below the book without horizontal overflow',
-      $('.lib-feature ~ details.lib-rights summary') && $('.lib-rights').offsetHeight > 0 &&
-      $('.lib-rights p').textContent.includes('Suomen mestari 1') && fits())
+      notice.open && notice.getBoundingClientRect().top >= $('.lib-feature').getBoundingClientRect().bottom &&
+      notice.querySelector('p').offsetHeight > 0 && notice.textContent.includes('Suomen mestari 1') && fits())
+    notice.querySelector('summary').click()
     ok('reading: book recommendation uses completed words only',
       !!$('.lib-recommend') && $('.lib-recommend div').textContent.split(' · ').every(word => known.includes(word)) && fits())
     click('[data-act="lib-open"]')

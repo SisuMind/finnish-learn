@@ -447,6 +447,8 @@
       const last = lines.get(state().library.position?.lineId)
       return `<div class="wrap">
         <div class="page-head"><h2>${th('articles.title')}</h2></div>
+        <div class="lib-shelf">
+        <div class="lib-primary">
         <section class="lib-feature">
           <button class="lib-book" data-act="lib-open">
             <span class="lib-cover" aria-hidden="true"></span>
@@ -466,6 +468,8 @@
           </div>
         </section>
         ${archived ? `<p class="tip">${th('lib.archived', { n: archived })}</p>` : ''}
+        </div>
+        <div class="lib-extras">
         ${suggestion(last?.text)}
         <div class="saved-shelf">
           <button class="lib-item" data-act="lib-saved">
@@ -477,6 +481,8 @@
           ${hasDueCards() ? `<button class="btn sm" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
         </div>
         ${report()}
+        </div>
+        </div>
         <details class="lib-rights">
           <summary>${FI.icon('info')}${th('lib.rights.title')}</summary>
           <p>${th('lib.rights.notice')}</p>

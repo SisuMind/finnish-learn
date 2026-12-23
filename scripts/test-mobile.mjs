@@ -139,6 +139,37 @@ async function smoke() {
     const issues = result.checks.filter(c => !c.pass)
     if (issues.length) throw new Error(`${mode}: ${JSON.stringify(issues)}`)
     check(result.mode === mode && result.pass > 0, `${mode}: ${result.pass} checks`)
+    if (mode === 'rewards') {
+      // Use a populated profile so sidebars, badges and the travel card are present.
+      for (const [width,height] of [[320,700],[667,375],[768,1024],[861,768],[1024,768],[1440,900],[1920,1080]]) {
+        await send('Emulation.setDeviceMetricsOverride', {
+          width,height,deviceScaleFactor:1,mobile:width <= 860,
+        })
+        const failures = await evaluate(`(async () => {
+          const issues = []
+          const $ = s => document.querySelector(s)
+          const rect = el => el.getBoundingClientRect()
+          for (const id of ['today','me','articles']) {
+            $('.shell-tabs [data-tab="'+id+'"]').click()
+            await new Promise(requestAnimationFrame)
+            const page = $('.wrap')
+            if (!page || Math.abs(rect(page).width-rect($('.shell-top')).width)>1 ||
+                document.documentElement.scrollWidth>document.documentElement.clientWidth+1) issues.push(id+' frame')
+            const pair = {today:['.today-plan','.today-extra',1120], me:['.me-summary','.me-awards',760],
+              articles:['.lib-primary','.lib-extras',760]}[id]
+            const a = $(pair[0]), b = $(pair[1])
+            if (!a || !b || (rect(a).right <= rect(b).left) !== (innerWidth>=pair[2])) issues.push(id+' columns')
+            if (id==='today' && innerWidth>=1120 && $('.today-word-body')?.clientWidth<150) issues.push('word squeezed')
+            for (const el of document.querySelectorAll('.shell-inner,.today-card,.today-pick,.me-grid,.lib-feature,.lib-extras')) {
+              if (el.scrollWidth>el.clientWidth+1) issues.push(el.className)
+            }
+          }
+          return issues
+        })()`)
+        check(failures?.length===0, `responsive layout at ${width}×${height}: ${JSON.stringify(failures)}`)
+      }
+      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true})
+    }
   }
 }
 if (release) {

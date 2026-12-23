@@ -2899,6 +2899,8 @@
         <div class="today-topline"><p class="today-date">${esc(todayDateLine())}</p>${starBalance()}</div>
         <h1 class="today-greet">${th(`today.greet.${slot}`)}<span class="pill teal">${th(`today.greet.fi.${slot}`)}</span></h1>
       </header>
+      <div class="today-board">
+      <div class="today-plan">
       ${task}
       ${renderScene()}
 
@@ -2914,6 +2916,8 @@
       </div>
 
       ${progress.links(state, { completed, words }, true)}
+      </div>
+      <div class="today-extra">
       ${wordCard}
       ${readCard}
 
@@ -2924,6 +2928,8 @@
         </span>
         <span class="today-entry-arrow">${FI.icon('right')}</span>
       </button>
+      </div>
+      </div>
     </div>`
   }
 
