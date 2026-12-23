@@ -13,6 +13,14 @@
   FI.UI_LANG_NAME = { zh: '中文', en: 'English' }
 
   const ZH = {
+    "lib.option.side": "译文和词汇",
+    "lib.panel": "对照阅读",
+    "lib.focus": "专注阅读",
+    "density.title": "显示密度",
+    "density.standard": "标准",
+    "density.comfortable": "舒适",
+    "density.compact": "紧凑",
+    "density.hint": "调整界面文字和间距。课文正文字号可在阅读页 Aa 中单独设置。",
     "theme.coast": "海岸",
     "theme.ruska": "秋林",
     "journey.rewards": "篇章奖励与纪念册",
@@ -1236,6 +1244,14 @@
   }
 
   const EN = {
+    "lib.option.side": "Translation + words",
+    "lib.panel": "Study view",
+    "lib.focus": "Focus",
+    "density.title": "Display density",
+    "density.standard": "Standard",
+    "density.comfortable": "Comfortable",
+    "density.compact": "Compact",
+    "density.hint": "Adjust interface text and spacing. Set reading text size separately under Aa.",
     "theme.coast": "Coast",
     "theme.ruska": "Autumn",
     "journey.rewards": "Rewards and albums",

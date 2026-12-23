@@ -12,6 +12,8 @@
    warm) plus the legacy "system" value, which resolves to light or dark. */
 try {
   var saved = JSON.parse(localStorage.getItem('finnish-learn:v1') || '{}')
+  var density = (saved.preferences || {}).density
+  if (['compact', 'comfortable'].includes(density)) document.documentElement.dataset.density = density
   var choice = (saved.preferences || {}).theme || 'light'
   var systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
   var resolved = choice === 'system' ? (systemDark ? 'dark' : 'light') : choice

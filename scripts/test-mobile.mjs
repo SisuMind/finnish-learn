@@ -127,8 +127,9 @@ async function smoke() {
   await evaluate(`document.querySelector('#load-help button').click()`)
   await waitFor(`document.querySelector('#load-help')?.hidden && !document.querySelector('#load-status') && !!document.querySelector('.today-card')`, 'retry to Today')
   check(await evaluate(`!!window.FI_LIBRARY && !!window.FI?.sentenceTarget`), 'retry restores the library and curriculum')
-  for (const mode of ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', 'dictation']) {
-    const fixture = mode === 'dictation' ? 'tests/mobile-all-modes.html' : 'tests/game-layout.html'
+  const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
+  for (const mode of ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice]) {
+    const fixture = practice.includes(mode) ? 'tests/mobile-all-modes.html' : 'tests/game-layout.html'
     const page = url(fixture) + '?mode=' + mode
     await send('Page.navigate', { url: page })
     const done = await waitFor(`location.href === ${JSON.stringify(page)} &&

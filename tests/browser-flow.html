@@ -485,6 +485,14 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       Boolean($('.lib-translation [lang="zh-CN"]')) && Boolean($('.lib-translation [lang="en"]')))
     click('[data-act="lib-translation-all"]')
     ok('library: all translations can be revealed', $$('.lib-translation:not([hidden])').length === 20)
+    click('[data-act="lib-panel"]')
+    ok('library: study view pairs translations with interactive vocabulary',
+      Boolean($('.lib-read[data-study="true"] .lib-study-word[data-act="lib-word"]')))
+    click('[data-act="lib-panel"]')
+    ok('library: focus hides study notes', !$('.lib-translation:not([hidden])') && !$('.lib-study-word'))
+    click('[data-act="lib-setting"][data-key="translations"][data-value="tap"]')
+    click('[data-act="lib-close-settings"]')
+    click('[data-act="lib-translation-all"]')
     click('[data-act="lib-listen"]')
     ok('library: listening hides text and translations', !$('.lib-lines') && !$('.lib-picture') && Boolean($('.lib-player')))
     click('[data-act="lib-blind"]')
@@ -741,6 +749,11 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       $('[data-act="me-pref"][data-key="uiLang"][data-value="zh"]')?.getAttribute('aria-pressed') === 'true')
     ok('me: three meaning languages', $$('[data-act="me-pref"][data-key="meaningLang"]').length === 3)
     ok('me: the meaning language is explained', $('#app')?.textContent.includes('与界面语言互不影响'))
+    for (const density of ['comfortable', 'compact', 'standard']) {
+      click(`[data-key="density"][data-value="${density}"]`)
+      ok('me: save and apply density ' + density, FI.Store.load().preferences.density === density &&
+        document.documentElement.dataset.density === density)
+    }
     ok('me: five appearance options', $$('[data-act="me-pref"][data-key="theme"]').length === 5)
     ok('me: autoplay and sfx default to on',
       ['autoplay', 'sfx'].every((k) => $(`[data-act="me-toggle"][data-key="${k}"]`)?.getAttribute('aria-checked') === 'true'))

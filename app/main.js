@@ -455,6 +455,7 @@
     document.title = t('app.title')
   }
   function applyPrefs() {
+    document.documentElement.dataset.density = pref().density || 'standard'
     applyTheme(); applyBgm(); applyUiLang()
     FI.Sfx?.setEnabled(pref().sfx !== false)
   }
@@ -1551,12 +1552,12 @@
     refreshLetters(q, r)
     announce('letters.erased', { n: i + 1 })
   }
-  function moveCursor(delta) {
+  function moveCursor(delta, fromEdge = false) {
     const r = session?.round
     if (!r || r.feedback || !LETTER_MODES.includes(r.mode)) return
     const q = r.questions[r.index]
     const len = q.letters.length
-    let i = activeSlot(q, r)
+    let i = fromEdge ? (delta > 0 ? -1 : 0) : activeSlot(q, r)
     for (let step = 0; step < len; step++) {
       i = (i + delta + len) % len
       if (slotOpen(q, r, i)) { r.slotCursor = i; break }
@@ -3189,6 +3190,11 @@
             <b>${esc(t('theme.' + v))}</b>
           </button>`).join('')}</div>
         <p class="tip">${th('me.appearance.desc')}</p>
+        <div class="card-title tight"><h3 id="density-label">${th('density.title')}</h3></div>
+        <div class="seg" role="group" aria-labelledby="density-label">
+          ${seg('density', FI.DENSITIES, Object.fromEntries(FI.DENSITIES.map(v => [v, t('density.' + v)])))}
+        </div>
+        <p class="tip">${th('density.hint')}</p>
       </section>
 
       <section class="card">
@@ -3587,8 +3593,10 @@
     const done = r.matched.length === r.scopeIds.length
     return `<div class="stage">
       ${stageHead(esc(modeLabel('match')), 'match', `<span class="pill">${th('match.pill', { done: r.matched.length, total: r.scopeIds.length })}</span>`)}
-      <div class="match-row">${alive('left').map((x) => tile('left', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
+        <div class="match-board">
+        <div class="match-row">${alive('left').map((x) => tile('left', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
       <div class="match-row">${alive('right').map((x) => tile('right', x)).join('') || `<span class="tip">${th('match.allMatched')}</span>`}</div>
+      </div>
       ${r.mismatches.length ? `<p class="tip" style="margin-top:12px;color:var(--no-text)">${th('match.mismatch', { n: r.mismatches.length / 2 })}</p>` : ''}
       ${done ? `<div class="feedback ok">${FI.icon('check')}${th('match.done')}</div>` : ''}
     </div>`
@@ -3640,21 +3648,25 @@
     return `<div class="stage">
       ${stageHead(esc(modeLabel(mode)), mode, `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}
       ${sentenceGoal(q, fb)}
-      ${prompt}
-      ${peeking ? `<div class="peek" role="status">${esc(peek.answer)}</div>` : ''}
-      <div class="slots" id="slots">${slots}</div>
-      ${fb?.near ? `<div class="accent-note"><strong>${th('letters.near')}</strong>
-        ${spellingComparison(fb.val, q.answer)}</div>` : `<div class="letter-keyboard-wrap">
-        <div class="letter-keyboard" role="group" aria-label="${th('letters.keyboard.aria')}">
-          ${letterPool(q, mode, r).map((c) => `<button class="btn letter-key" data-act="slot-letter" data-letter="${esc(c)}" aria-label="${th('letters.aria.pick', { ch: c })}">${esc(c)}</button>`).join('')}
+      <div class="spelling-grid">
+        ${prompt}
+        <div class="spelling-input">
+          ${peeking ? `<div class="peek" role="status">${esc(peek.answer)}</div>` : ''}
+          <div class="slots" id="slots">${slots}</div>
+          ${fb?.near ? `<div class="accent-note"><strong>${th('letters.near')}</strong>
+            ${spellingComparison(fb.val, q.answer)}</div>` : `<div class="letter-keyboard-wrap">
+            <div class="letter-keyboard" role="group" aria-label="${th('letters.keyboard.aria')}">
+              ${letterPool(q, mode, r).map((c) => `<button class="btn letter-key" data-act="slot-letter" data-letter="${esc(c)}" aria-label="${th('letters.aria.pick', { ch: c })}">${esc(c)}</button>`).join('')}
+            </div>
+          </div>`}
+          <div class="answer-row">
+            ${fb?.near ? '' : `<button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th(session.quick ? 'quick.help' : 'letters.hint')}</button>`}
+            <span class="spacer"></span>
+            ${pending ? `<button class="btn slot-submit" data-act="submit" style="--wait:${DELAY.touchCorrection}ms">${th('letters.submit')}</button>` : ''}
+            ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>`
+              : `<button class="btn slot-delete" data-act="slot-delete" ${backspaceSlot(q, r) < 0 ? 'disabled' : ''}>${FI.icon('backspace')}${th('letters.delete')}</button>`}
+          </div>
         </div>
-      </div>`}
-      <div class="answer-row">
-        ${fb?.near ? '' : `<button class="btn" data-act="hint" ${fb || pending || peeking ? 'disabled' : ''}>${th(session.quick ? 'quick.help' : 'letters.hint')}</button>`}
-        <span class="spacer"></span>
-        ${pending ? `<button class="btn slot-submit" data-act="submit" style="--wait:${DELAY.touchCorrection}ms">${th('letters.submit')}</button>` : ''}
-        ${fb ? `<button class="btn primary" data-act="next">${th('letters.next')}${FI.icon('arrowRight')}</button>`
-          : `<button class="btn slot-delete" data-act="slot-delete" ${backspaceSlot(q, r) < 0 ? 'disabled' : ''}>${FI.icon('backspace')}${th('letters.delete')}</button>`}
       </div>
     </div>`
   }
@@ -3945,7 +3957,7 @@
     else if (LETTER_MODES.includes(p)) stage = renderLetters(g, p)
     else stage = renderComplete(g)
     const stars = session.review ? null : FI.Study.totalStars(state)
-    app.innerHTML = `${focusBar({ ...learnProgress(), stars, closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col${p === 'complete' || p === 'result' ? ' outcome-col' : ''}">${learnContext(g)}${stage}</div></div>`
+    app.innerHTML = `${focusBar({ ...learnProgress(), stars, closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap" data-practice="${esc(p)}"><div class="focus-col${p === 'complete' || p === 'result' ? ' outcome-col' : ''}">${learnContext(g)}${stage}</div></div>`
     // No automatic focus in letter modes: on a phone that opens the IME and
     // covers the letter keyboard. The active blank is marked by CSS instead.
     autoSpeak()
@@ -4401,10 +4413,18 @@
       case 'share-card': openSharePreview(); break
       /* ── 我的 tab ── */
       case 'me-pref': {
+        const top = el.getBoundingClientRect().top
         setPref(el.dataset.key, el.dataset.key === 'dailyGoal' ? Number(el.dataset.value) : el.dataset.value)
         if (el.dataset.key === 'theme') toast(t('toast.theme', { name: themeName(el.dataset.value) }))
         if (el.dataset.key === 'uiLang') toast(t('toast.uiLang', { name: uiName() }))
         sfx('tap'); render()
+        if (el.dataset.key === 'density') {
+          const selected = app.querySelector('[data-key="density"].on')
+          if (selected) {
+            window.scrollBy(0, selected.getBoundingClientRect().top - top)
+            selected.focus({ preventScroll: true })
+          }
+        }
         break
       }
       case 'me-toggle': {
@@ -4807,11 +4827,16 @@
       // A physical keyboard can type straight into the logical cursor on a
       // computer; the 12 on-screen letters remain the only phone input path.
       const target = e.target
-      if (e.key === 'Enter' && target?.dataset?.act === 'slot-delete') return
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'Enter' && target?.closest?.('button')) return
       const inOtherField = target && (target.tagName === 'TEXTAREA' ||
         (target.tagName === 'INPUT' && !target.classList.contains('slot')) || target.isContentEditable)
-      if (!inOtherField && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !session.round?.feedback) {
-        if (e.key === 'Backspace') { e.preventDefault(); deleteLetter(); return }
+      if (inOtherField) return
+      if (!session.round?.feedback) {
+        if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteLetter(); return }
+        if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault(); moveCursor(e.key === 'Home' ? 1 : -1, true); return
+        }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault(); moveCursor(e.key === 'ArrowLeft' ? -1 : 1); return
         }
@@ -4821,7 +4846,7 @@
       }
       if (e.key === 'Enter') {
         e.preventDefault()
-        session.round.feedback ? nextQuestion() : submitAnswer()
+        if (!e.repeat) session.round.feedback ? nextQuestion() : submitAnswer()
         return
       }
     }

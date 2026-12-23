@@ -163,7 +163,7 @@
     typeSize: ['18', '16', '20', '22'],
     leading: ['normal', 'tight', 'airy'],
     paper: ['auto', 'light', 'cream', 'night'],
-    translations: ['tap', 'all', 'off'],
+    translations: ['tap', 'all', 'side', 'off'],
     vocabulary: ['on', 'off'],
     pictures: ['on', 'off'],
   }
@@ -172,6 +172,7 @@
   FI.MEANING_LABEL = { both: '中英文都显示', zh: '只显示中文', en: '只显示英文' }
   /* Aurora joins the regular palettes at the last stop. System follows
      the device and is selected in Settings only. */
+  FI.DENSITIES = ['standard', 'comfortable', 'compact']
   FI.THEMES = ['light', 'dark', 'cool', 'warm']
   FI.THEME_OPTIONS = [...FI.THEMES, 'system']
   FI.themeOptions = state => [ ...FI.THEME_OPTIONS,
@@ -205,6 +206,7 @@
       lakeCard: p.lakeCard === true,
       arcticFrame: p.arcticFrame === true,
       auroraCard: p.lakeCard !== true && p.auroraCard === true,
+      density: FI.DENSITIES.includes(p.density) ? p.density : 'standard',
       theme: FI.THEME_OPTIONS.includes(p.theme) || ['aurora', 'forest', 'coast', 'ruska'].includes(p.theme) ? p.theme : 'light',
       bgm: p.bgm === true,
       bgmTrack: FI.bgmTrackId(p.bgmTrack),

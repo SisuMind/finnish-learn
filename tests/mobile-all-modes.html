@@ -73,7 +73,7 @@ window.Audio = class {
       .memorize-stage .lemma{font-size:38px!important}`
     document.head.appendChild(style)
   }
-  const STAGE_KEY = 'fi-all-modes-stage'
+  const STAGE_KEY = 'fi-all-modes-stage-' + MODE
   const FI_LETTERS = 'abcdefghijklmnopqrstuvwxyzåäö'
   const out = document.getElementById('out')
 
@@ -608,6 +608,15 @@ window.Audio = class {
         key.dataset.letter === key.textContent && key.getAttribute('aria-label')?.includes(key.dataset.letter)))
     ok('interaction: deletion keeps the native keyboard closed', document.activeElement?.dataset?.slot === undefined)
     if (MODE === 'dictation') {
+      const q0 = FI.Store.load().session.round.questions[0]
+      const keydown = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      keydown('End')
+      ok('dictation: End selects the last blank', $('.slot.cursor')?.dataset.slot === String(q0.letters.length - 1))
+      keydown('Home')
+      ok('dictation: Home returns to the first blank', $('.slot.cursor')?.dataset.slot === '0')
+      press('slot-letter')
+      keydown('Delete')
+      ok('dictation: physical Delete corrects touch input', !current().slots[0] && $('.slot.cursor')?.dataset.slot === '0')
       press('slot-letter')
       press('slot-letter')
       const second = current().slots[1]
@@ -619,7 +628,6 @@ window.Audio = class {
       press('slot-delete')
       ok('dictation: repeated deletes after a correction reset to the first blank',
         current().slots.every(ch => ch === '') && $('.slot.cursor')?.dataset.slot === '0')
-      const q0 = FI.Store.load().session.round.questions[0]
       for (const letter of q0.letters) {
         $(`[data-letter="${letter}"]`).dispatchEvent(new PointerEvent('click', { pointerType: 'touch', bubbles: true }))
       }

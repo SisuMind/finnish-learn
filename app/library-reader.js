@@ -623,6 +623,18 @@
       if (i < 0) return ''
       return `<span class="lib-face" aria-hidden="true" style="background-position:${i % 2 ? 92.5 : 50}% ${[0, 50, 100][Math.floor(i / 2)]}%"></span>`
     }
+    function studyWords(line) {
+      if (readerPrefs().translations !== 'side' || readerPrefs().vocabulary === 'off') return ''
+      const spoken = readingMode() === 'spoken' && line.spoken
+      const hits = lines.get(line.id)[spoken ? 'spokenHits' : 'hits']
+      const seen = new Set()
+      return hits.map(({ entry }, idx) => {
+        if (seen.size >= 2 || seen.has(entry.id)) return ''
+        seen.add(entry.id)
+        return `<button class="lib-study-word" data-act="lib-word" data-id="${esc(line.id)}" ${spoken ? 'data-spoken="1"' : ''} data-idx="${idx}">
+          <b lang="fi">${esc(entry.fi)}</b><span>${gloss(entry)}</span></button>`
+      }).join('')
+    }
     function lineHTML(line, i) {
       const expanded = view.expanded.has(line.id)
       const current = view.current === i
@@ -636,7 +648,7 @@
           <button ${readerPrefs().translations === 'off' ? 'hidden' : ''} class="btn sm lib-line-translation" data-act="lib-translation-line" data-id="${line.id}"
             aria-expanded="${expanded}" aria-controls="translation-${i}">${th(expanded ? 'lib.translation.hideLine' : 'lib.translation.showLine')}</button>
         </span>
-        <div class="lib-translation" id="translation-${i}" ${expanded ? '' : 'hidden'}>${gloss(line.translation)}</div>
+        <div class="lib-translation" id="translation-${i}" ${expanded ? '' : 'hidden'}>${gloss(line.translation)}${expanded ? studyWords(line) : ''}</div>
       </div>`
     }
     app.addEventListener('keydown', e => {
@@ -704,10 +716,12 @@
       const prev = texts[at - 1], next = texts[at + 1]
       const all = view.expanded.size === text.lines.length
       const opt = readerPrefs()
-      return `<div class="wrap lib-read" data-paper="${opt.paper}" style="--reading-size:${opt.typeSize}px;--leading:${({tight:1.55,normal:1.8,airy:2.1})[opt.leading]}">
+      return `<div class="wrap lib-read" data-study="${!view.listen && opt.translations === 'side' && view.expanded.size > 0}" data-paper="${opt.paper}" style="--reading-size:${opt.typeSize}px;--leading:${({tight:1.55,normal:1.8,airy:2.1})[opt.leading]}">
         <div class="lib-head">
           ${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
           <span>${esc(chapterName(chapter))} / ${chapters.length}</span>
+          ${view.listen ? '' : `<button class="btn sm lib-panel" data-act="lib-panel" aria-controls="lib-lines">
+            ${th(opt.translations === 'side' && view.expanded.size ? 'lib.focus' : 'lib.panel')}</button>`}
           ${settings(all)}
         </div>
         <div class="lib-reading-title"><h2 lang="fi">${esc(text.title)}</h2>
@@ -803,7 +817,7 @@
       stop()
       view = { ...fresh(), text, screen: 'read', current: i, speed: view.speed,
         fromSaved, fromWord, query: view.query, limit: view.limit }
-      if (readerPrefs().translations === 'all') view.expanded = new Set(text.lines.map(l => l.id))
+      if (['all', 'side'].includes(readerPrefs().translations)) view.expanded = new Set(text.lines.map(l => l.id))
       if (!fromWord) savePosition()
       render()
       if (i || fromWord) reveal(i, true)
@@ -1018,22 +1032,28 @@
           app.querySelector('.lib-settings').open = false
           app.querySelector('.lib-settings summary').focus()
           return
+        case 'lib-panel':
         case 'lib-setting': {
-          const { key } = el.dataset
+          const panel = el.dataset.act === 'lib-panel'
+          const key = panel ? 'translations' : el.dataset.key
+          const value = panel ? (readerPrefs().translations === 'side' && view.expanded.size ? 'off' : 'side') : el.dataset.value
           if (!FI.READER_OPTIONS[key]?.includes(value)) return
           const offset = lineNode(view.current)?.getBoundingClientRect().top
           const settingsScroll = app.querySelector('.lib-options').scrollTop
           setPref('reader', { ...readerPrefs(), [key]: value })
-          if (key === 'translations') view.expanded = new Set(value === 'all' ? text.lines.map(l => l.id) : [])
+          if (key === 'translations') view.expanded = new Set(['all', 'side'].includes(value) ? text.lines.map(l => l.id) : [])
           render()
           const details = app.querySelector('.lib-settings')
-          details.open = true
-          details.querySelector('.lib-options').scrollTop = settingsScroll
+          if (!panel) {
+            details.open = true
+            details.querySelector('.lib-options').scrollTop = settingsScroll
+          }
           if (offset != null && window.scrollY > 0) {
             window.scrollBy(0, lineNode(view.current).getBoundingClientRect().top - offset)
             ignoredScroll = window.scrollY
           }
-          details.querySelector(`[data-key="${key}"][data-value="${value}"]`)?.focus({ preventScroll: true })
+          if (panel) app.querySelector('.lib-panel').focus({ preventScroll: true })
+          else details.querySelector(`[data-key="${key}"][data-value="${value}"]`)?.focus({ preventScroll: true })
           return
         }
         case 'lib-mode':
