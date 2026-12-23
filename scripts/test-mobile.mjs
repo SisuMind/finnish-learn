@@ -165,8 +165,37 @@ async function smoke() {
               if (el.scrollWidth>el.clientWidth+1) issues.push(el.className)
             }
           }
+          const frame = rect($('.wrap'))
+          const inset = parseFloat(getComputedStyle($('.wrap')).paddingLeft)
+          const aligned = (selector, label = selector) => {
+            const box = rect($(selector))
+            if (Math.abs(box.left-frame.left-inset)>1 || Math.abs(box.right-frame.right+inset)>1 ||
+                document.documentElement.scrollWidth>document.documentElement.clientWidth+1) issues.push([label,box.left,box.right,frame.left,inset,document.documentElement.scrollWidth])
+          }
+          const action = name => $('#app [data-act="'+name+'"]').click()
+          action('lib-open')
+          action('lib-text')
+          for (let mode=0; mode<2; mode++) {
+            aligned('.lib-head')
+            if (innerWidth>=760) aligned('.lib-player')
+            action('lib-panel')
+          }
+          action('lib-back')
+          action('lib-back')
+          $('.shell-tabs [data-tab="me"]').click()
+          for (const name of ['week-report','me-progress','settings']) {
+            action(name)
+            await new Promise(requestAnimationFrame)
+            aligned('.wrap .page-head',name)
+            action('back-me')
+          }
+          $('.shell-tabs [data-tab="games"]').click()
+          $('[data-act="start-game"][data-game="memory"][data-variant="pic"]').click()
+          aligned('.game-stage .stage-head')
+          if (Math.abs(rect($('.focus-bar .focus-btn')).left-frame.left-inset)>1) issues.push('game exit')
+          action('focus-close')
           return issues
-        })()`)
+        })().catch(error => [error.stack])`)
         check(failures?.length===0, `responsive layout at ${width}×${height}: ${JSON.stringify(failures)}`)
       }
       await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true})

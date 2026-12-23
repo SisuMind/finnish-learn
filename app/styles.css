@@ -66,16 +66,17 @@
 .motif-bg{fill:var(--pic-bg)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+/* Keep long and short pages aligned on desktops with classic scrollbars. */
+@media(min-width:861px){html:has(body.shell-browse,.lib-read,.game-wrap){scrollbar-gutter:stable}}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-/* Browsing pages share a fluid grid. Practice, reports and long text have
-   separate measures so answer targets and reading lines stay manageable. */
+/* Share the browsing frame across subpages. Limit text within the reader
+   and keep the separate lesson width for practice targets. */
 :root{
   --browse-width:clamp(64rem,91%,100rem);
   --focus-width:clamp(64rem,80vw,80rem);
-  --reading-width:clamp(46.5rem,58vw,54rem);
   --space-scale:1;
   --type-scale:1;
   --radius-card:1.125rem;
@@ -1007,6 +1008,9 @@ body.shell-focus{background:var(--focus-canvas)}
 .focus-count{flex:0 0 auto;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 .focus-wrap{padding:22px 0 calc(28px + env(safe-area-inset-bottom,0px))}
 .focus-col{max-width:var(--focus-width);margin:0 auto}
+.game-wrap .focus-col{max-width:var(--browse-width)}
+.game-wrap .stage{padding-inline:var(--edge)}
+.focus-bar:has(+ .game-wrap){padding-inline:max(var(--edge),calc((100% - var(--browse-width)) / 2 + var(--edge)))}
 .focus-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:0 24px;font-size:12px;color:var(--muted)}
 .focus-ctx b{font-weight:600;color:var(--text);overflow-wrap:anywhere}
 
@@ -1075,7 +1079,6 @@ button .ico.speaker{width:20px;height:20px}
 /* ── 我的 ──────────────────────────────────────────────────── */
 /* Personal progress and settings are separate destinations. */
 .profile .page-head .btn,.profile-settings .page-head .btn,.profile-report .page-head .btn{min-height:44px}
-.profile-report,.profile-settings{max-width:clamp(48rem,75vw,68rem)}
 .me-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:start}
 .me-summary,.me-awards,.me-links{min-width:0;padding:15px 18px;background:var(--surface);border:var(--stroke);border-radius:var(--radius-card);box-shadow:var(--shadow)}
 .me-summary{margin:0;align-self:stretch}
@@ -1655,7 +1658,6 @@ body.intro-open{overflow:hidden}
 .lib-title-group,.lib-reading-title,.lib-line,.lib-vocab,.lib-pop{overflow-wrap:anywhere}
 .lib-tick{flex:0 0 auto;color:var(--teal);font-size:13px;min-width:14px;text-align:right}
 .lib-toolbar,.lib-track,.lib-player,.lib-word-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.lib-read{max-width:930px}
 .lib-player{position:sticky;top:var(--shell-h);z-index:5;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 @media(min-width:701px){
   .lib-player .lib-toolbar{display:grid;grid-template-columns:minmax(100px,auto) minmax(112px,auto) 54px}
@@ -1984,7 +1986,7 @@ details.lib-rights{background:none;margin:20px 0 0;padding:10px;color:var(--mute
 .lib-face{display:inline-block;flex:none;width:32px;height:32px;vertical-align:middle;border-radius:50%;background:url(../assets/kuppi-cast.jpg) center/456% auto;margin-right:6px}
 body:has(.lib-read) :is(.shell-top,.shell-tabbar){display:none}
 body:has(.lib-read){--shell-h:0px;background:var(--bg)}
-body .wrap.lib-read{max-width:var(--reading-width);padding:0 14px calc(182px + env(safe-area-inset-bottom));min-height:100dvh;background:var(--bg);color:var(--text)}
+body .wrap.lib-read{padding:0 var(--edge) calc(182px + env(safe-area-inset-bottom));min-height:100dvh;background:var(--bg);color:var(--text)}
 .lib-read[data-paper="cream"],.lib-read[data-paper="light"]{--bg:#faf5e9;--surface:#fffdf7;--text:#282e33;--line:#e4dcca;--muted:#645f56;--blue:#205e99;--blue-soft:#e4eff9;--teal:#126756;--teal-soft:#dbf3ed;--teal-line:#afd6cb}
 .lib-read[data-paper="light"]{--bg:white;--surface:#f4f7fa}
 .lib-read[data-paper="night"]{--bg:#101923;--surface:#1c2937;--text:#edf4fb;--muted:#b0bdcb;--line:#374a59;--blue:#94c9ff;--blue-soft:#263b53;--teal:#85e0cc;--teal-soft:#183f3b;--teal-line:#477f77}
@@ -2003,6 +2005,7 @@ body .wrap.lib-read{max-width:var(--reading-width);padding:0 14px calc(182px + e
 .lib-read .lib-goal{margin:6px 0}
 .lib-read .lib-mode{margin:8px 0}
 .lib-read .lib-mode .seg{max-width:none}
+.lib-read .lib-say,.lib-read .lib-translation>span{min-width:0;max-width:68ch;overflow-wrap:anywhere}
 .lib-read .lib-say{font-size:var(--reading-size);line-height:var(--leading)}
 .lib-read .lib-variant{font-size:.94em;color:var(--teal);border-radius:6px;background:var(--teal-soft);padding:4px 8px}
 .lib-variant strong{font-weight:750}
@@ -2010,7 +2013,10 @@ body .wrap.lib-read{max-width:var(--reading-width);padding:0 14px calc(182px + e
 .lib-read .lib-translation .lib-vocab-en{font-size:14px;color:var(--muted)}
 .lib-read .lib-line{scroll-margin:70px 0 170px}
 .lib-read .lib-line-translation[hidden]{display:none}
-.lib-read .lib-player{display:flex;position:fixed;inset:auto 0 0;width:min(100%,calc(var(--reading-width) - 28px));margin:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--surface);gap:6px;box-shadow:0 -4px 20px #1833480d;z-index:10}
+.lib-read .lib-player{display:flex;position:fixed;inset:auto 0 0;width:100%;margin:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--surface);gap:6px;box-shadow:0 -4px 20px #1833480d;z-index:10}
+@media(min-width:760px){
+  .lib-read .lib-player{width:calc(min(100%,var(--browse-width)) - 2 * var(--edge))}
+}
 .lib-read .lib-player .lib-toolbar{display:flex;flex:1 1 100%;gap:6px;flex-wrap:nowrap}
 .lib-read .lib-player .lib-toolbar .btn{flex:1;min-width:0;padding:4px;font-size:13px}
 .lib-read .lib-player .lib-toolbar [data-act="lib-speed"]{flex:0 0 52px}
@@ -2402,7 +2408,6 @@ body .wrap.lib-read{max-width:var(--reading-width);padding:0 14px calc(182px + e
 .lib-study-word>span{display:grid}
 .lib-read[data-study=true] .lib-translation{min-width:0;overflow-wrap:anywhere}
 @media(min-width:960px){
- .lib-read[data-study=true]{--reading-width:min(94%,84rem)}
  .lib-read[data-study=true] .lib-line{grid-template-columns:5rem minmax(0,1fr) auto minmax(0,40%);align-items:start}
  .lib-read[data-study=true] .lib-line.prose{grid-template-columns:minmax(0,1fr) auto minmax(0,40%)}
  .lib-read[data-study=true] .lib-line .lib-translation{grid-column:-2/-1;padding-inline:var(--inset) 0}

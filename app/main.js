@@ -2211,7 +2211,7 @@
       }
       stage = `<div class="stage game-stage"><div class="stage-head"><h3 id="stage-heading" tabindex="-1">${esc(name)}${esc(variant)}</h3><span class="spacer"></span>${gameSignal(s)}</div>${body}</div>`
     }
-    app.innerHTML = `${focusBar({ ...gameProgress(s), closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap"><div class="focus-col">${stage}</div></div>`
+    app.innerHTML = `${focusBar({ ...gameProgress(s), closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap game-wrap"><div class="focus-col">${stage}</div></div>`
   }
 
   /* ── mistake book ───────────────────────────────────────────
