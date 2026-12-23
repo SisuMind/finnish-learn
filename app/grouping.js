@@ -176,7 +176,7 @@
   FI.THEME_OPTIONS = [...FI.THEMES, 'system']
   FI.themeOptions = state => [ ...FI.THEME_OPTIONS,
     ...(FI.Progress.growth(state).current.level >= 5 ? ['forest'] : []),
-    ...(FI.Progress.journey(state).aurora ? ['aurora'] : []),
+    ...['aurora','coast','ruska'].slice(0, Math.max(0, FI.Progress.journey(state).chapters-2)),
   ]
   FI.SPLASH_MODES = ['daily', 'always', 'off']
   FI.THEME_LABEL = { light: '亮色', dark: '暗色', cool: '冷色', warm: '暖色', system: '跟随系统', aurora: '极光' }
@@ -202,8 +202,10 @@
       uiLang: uiLangs.includes(p.uiLang) ? p.uiLang : 'zh',
       featured: Array.isArray(p.featured) ? [...new Set(p.featured.filter(id => typeof id === 'string' && /^[a-z][a-zA-Z0-9]{0,31}$/.test(id)))].slice(0,3) : [],
       avatar: [1,2,3,4].includes(p.avatar) ? p.avatar : 0,
-      auroraCard: p.auroraCard === true,
-      theme: FI.THEME_OPTIONS.includes(p.theme) || ['aurora', 'forest'].includes(p.theme) ? p.theme : 'light',
+      lakeCard: p.lakeCard === true,
+      arcticFrame: p.arcticFrame === true,
+      auroraCard: p.lakeCard !== true && p.auroraCard === true,
+      theme: FI.THEME_OPTIONS.includes(p.theme) || ['aurora', 'forest', 'coast', 'ruska'].includes(p.theme) ? p.theme : 'light',
       bgm: p.bgm === true,
       bgmTrack: FI.bgmTrackId(p.bgmTrack),
       bgmVolume: FI.sanitizeVolume(p.bgmVolume),

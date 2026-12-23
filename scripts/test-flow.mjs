@@ -1186,10 +1186,23 @@ console.log('Journey, achievement history and calendar')
       ok(lang + ' route and language content at ' + stop.name,
         html.includes(stop.greeting) && !/undefined|NaN|journey\.|\{\{/.test(html) &&
         (page.match(/data-modal="trip-visit"/g)||[]).length === 6 &&
-        (page.match(/data-modal="trip-listen"/g)||[]).length === (stop.chapter ? 0 : 9) &&
-        (page.match(/data-correct="true"/g)||[]).length === (stop.chapter ? 0 : 2) &&
+        (page.match(/data-modal="trip-listen"/g)||[]).length === 9 &&
+        (page.match(/data-correct="true"/g)||[]).length === 3 &&
         page.includes('trip-theme') === (stop.day >= 100))
     }
+    const final = FI.Store.reset()
+    final.streak.days = Array.from({length:730},(_,i)=>day(i+1))
+    const end = FI.Progress.journey(final)
+    const albums = [365,730].map(n => view.album(end,n))
+    ok(lang + ' albums freeze at the correct milestone without private account data',
+      albums.every((doc,i)=>(doc.match(/<article>/g)||[]).length === [30,36][i] &&
+        !/<script|anonId|undefined|NaN|journey\./.test(doc)) &&
+        !albums[0].includes(day(366)) && albums[1].includes(day(730)))
+    ok('all 36 illustrations differ independently of gradient IDs',
+      new Set(FI.Progress.stops.map(s=>view.landscape(s,'test'))).size === 36)
+    ok('chapter rewards keep late themes gated', !FI.themeOptions(state).includes('coast') &&
+      ['coast','ruska','aurora'].every(id=>FI.themeOptions(final).includes(id)) &&
+      view.passport(end).includes('trip-album'))
     view.passport(trip, FI.Progress.stops[0])
     ok('revisiting a destination is read-only', snapshot === JSON.stringify(state))
   }

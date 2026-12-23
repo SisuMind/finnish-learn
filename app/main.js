@@ -156,6 +156,11 @@
     const current = FI.Progress.journey(state).current
     const arrival = current.index > lastStop.index ? current : null
     lastStop = current
+    if (arrival) requestAnimationFrame(() => {
+      const selector = `[data-arrival="${arrival.index}"]`
+      const target = celebrateRoot.querySelector(selector) || document.querySelector(selector)
+      journey.reveal(arrival,target,()=>sfx('stamp'))
+    })
     return { fresh: FI.Progress.award(state, today()), arrival }
   }
 
@@ -427,8 +432,7 @@
 
   /* ── display preferences ───────────────────────────────────── */
   function applyTheme() {
-    if (pref().theme === 'forest' && FI.Progress.growth(state).current.level < 5) pref().theme = 'light'
-    if (pref().theme === 'aurora' && !FI.Progress.journey(state).aurora) pref().theme = 'light'
+    if (!FI.themeOptions(state).includes(pref().theme)) pref().theme = 'light'
     const choice = pref().theme
     const resolved = choice === 'system'
       ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -438,7 +442,7 @@
     if (meta) meta.setAttribute('content', THEME_COLOR[resolved] ?? THEME_COLOR.light)
   }
   // Browser chrome colour per palette, so a phone status bar matches the page.
-  const THEME_COLOR = { forest: '#EAF4EC', light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9', aurora: '#0B2031' }
+  const THEME_COLOR = { coast: '#E6F5F7', ruska: '#FFF2DF', forest: '#EAF4EC', light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9', aurora: '#0B2031' }
   function applyBgm() {
     if (!FI.Bgm) return
     FI.Bgm.setVolume(pref().bgmVolume)
@@ -3783,9 +3787,10 @@
         zh: meaning.zh, en: meaning.en,
       }
     }).filter(Boolean)
-    const { current } = FI.Progress.journey(state)
+    const { current, chapters } = FI.Progress.journey(state)
     const { accuracy, stars, max } = FI.Study.summary(session)
     FI.SharePreview.open({
+      lakeCard: pref().lakeCard && chapters >= 2,
       auroraCard: pref().auroraCard && FI.Progress.growth(state).current.level >= 3,
       groupId: session.groupId, level: session.level, kind: session.kind,
       title: groupCaption(g), date: today(), items, accuracy, stars, max,
@@ -4120,8 +4125,9 @@
     const trip = FI.Progress.journey(state)
     if (selected && selected.day > trip.total) return
     if (ui.modal) stopSound()
-    showModal(journey.passport(trip, selected, tab, chapter), 'progress-modal trip-modal')
+    showModal(journey.passport(trip, selected, tab, chapter, pref()), 'progress-modal trip-modal')
     if (selected) modalRoot.querySelector('[data-modal="trip-say"]')?.focus()
+    journey.bindMap(modalRoot)
     const selector = modalRoot.querySelector('.trip-chapter')
     if (selector) selector.onchange = () => {
       openJourney(selected, 'map', Number(selector.value))
@@ -4535,7 +4541,10 @@
       const avatar = Number(el.dataset.value)
       if (act === 'growth-avatar' && progress.avatarAllowed(avatar, level)) setPref('avatar', avatar)
       if (act === 'growth-theme' && level >= 5) setPref('theme', pref().theme === 'forest' ? 'light' : 'forest')
-      if (act === 'growth-card' && level >= 3) setPref('auroraCard', !pref().auroraCard)
+      if (act === 'growth-card' && level >= 3) {
+        if (pref().lakeCard) setPref('lakeCard',false)
+        setPref('auroraCard', !pref().auroraCard)
+      }
       render()
       showModal(progress.growth(state, true), 'progress-modal')
       modalRoot.querySelector(act === 'growth-avatar' ? `[data-modal="growth-avatar"][data-value="${avatar}"]` : `[data-modal="${act}"]`)?.focus()
@@ -4598,17 +4607,40 @@
     if (act.startsWith('trip-')) {
       const trip = FI.Progress.journey(state)
       const tabs = modalRoot.querySelector('.trip-tabs').dataset
-      if (act === 'trip-zoom') {
-        const svg = el.querySelector('svg')
-        const zoom = el.getAttribute('aria-pressed') !== 'true'
-        svg.setAttribute('viewBox', zoom ? svg.dataset.closeup : '0 0 212 330')
-        el.setAttribute('aria-pressed', String(zoom))
-        el.querySelector('span').textContent = t(zoom ? 'journey.overview' : 'journey.zoom')
-        return
-      }
+      if (act === 'trip-zoom') return
       if (act === 'trip-map' || act === 'trip-passport') {
         openJourney(FI.Progress.stops[Number(tabs.selected)], act.slice(5), Number(tabs.chapter))
         modalRoot.querySelector('[data-modal="'+act+'"]')?.focus()
+        return
+      }
+      if (act === 'trip-album') {
+        try {
+          journey.saveAlbum(trip,Number(el.dataset.days))
+          toast(t('share.saved'))
+        } catch { toast(t('journey.failed')) }
+        return
+      }
+      if (act === 'trip-poster' || act === 'trip-reward') {
+        const i = Number(el.dataset.chapter)
+        if (!Number.isInteger(i) || i<0 || i>=trip.chapters) return
+        if (act === 'trip-poster') {
+          el.disabled = true
+          journey.poster(trip,i).then(()=>toast(t('share.saved')),()=>toast(t('journey.failed')))
+            .finally(()=>{el.disabled=false})
+          return
+        }
+        if (i===1) setPref('lakeCard',!pref().lakeCard)
+        else if (i===5) setPref('arcticFrame',!pref().arcticFrame)
+        else if (i===3 || i===4) {
+          const theme = i===3?'coast':'ruska'
+          setPref('theme',pref().theme===theme?'light':theme)
+        } else return
+        const scroll = modalRoot.querySelector('.trip-modal').scrollTop
+        if (app.querySelector('.me-trip')) render()
+        openJourney(FI.Progress.stops[Number(tabs.selected)],tabs.view,Number(tabs.chapter))
+        modalRoot.querySelector('.trip-rewards').open=true
+        modalRoot.querySelector('.trip-modal').scrollTop=scroll
+        modalRoot.querySelector(`[data-modal="trip-reward"][data-chapter="${i}"]`)?.focus({preventScroll:true})
         return
       }
       if (act === 'trip-theme' && trip.aurora) {

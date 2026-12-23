@@ -26,6 +26,7 @@
 
   // [frequency Hz, start offset s, length s, waveform, peak gain]
   const CUES = {
+    stamp: [[125, 0, .11, 'triangle', .09], [86, .018, .13, 'sine', .07], [784, .13, .21, 'sine', .024]],
     tap: [[620, 0, 0.05, 'triangle', 0.05]],
     tab: [[520, 0, 0.05, 'sine', 0.05], [780, 0.045, 0.07, 'sine', 0.05]],
     pop: [[880, 0, 0.05, 'sine', 0.045]],

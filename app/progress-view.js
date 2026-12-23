@@ -22,7 +22,7 @@
       const { current, stars, percent, next, remaining } = FI.Progress.growth(state)
       const p = state.preferences
       const avatar = avatarAllowed(p.avatar, current.level) ? p.avatar : 0
-      const summary = `<span class="growth-main">${emblem(avatar ? avatar + 11 : current.level - 1)}
+      const summary = `<span class="growth-main${p.arcticFrame && FI.Progress.journey(state).chapters===6 ? ' arctic-frame' : ''}">${emblem(avatar ? avatar + 11 : current.level - 1)}
         <span><b>Lv.${current.level} · ${current.fi}</b><small>${current[uiLang()]}${expanded ? ' · ' + stars + ' ★' : ''}</small>
           <span class="level-track"><i style="width:${percent}%"></i></span>
           <small>${next ? th('growth.next', {n:remaining, name:next.fi}) : th('growth.top')}</small>

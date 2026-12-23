@@ -705,6 +705,11 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('journey: chapter closeup and unearned stamps', $('.trip-map').getAttribute('viewBox') === $('.trip-map').dataset.closeup &&
       $$('.trip-stamp.pending').length === 5)
     click('[data-modal="trip-zoom"]')
+    click('[data-scale="1.45"]')
+    const map = $('.trip-map')
+    const beforePan = map.getAttribute('viewBox')
+    map.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft', bubbles:true}))
+    ok('journey: custom zoom and keyboard pan', beforePan !== map.getAttribute('viewBox') && map.viewBox.baseVal.width < 212)
     click('[data-modal="trip-say"]')
     ok('journey: city greeting uses Finnish pronunciation', window.__ttsCalls.at(-1) === 'Tervetuloa Helsinkiin!')
     click('[data-modal="cancel"]')
@@ -2303,6 +2308,10 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('journey: day 100 reveals the optional theme after import', !!$('[data-act="me-pref"][data-value="aurora"]'))
     click('[data-act="back-me"]')
     click('.trip-open')
+    click('.trip-rewards summary')
+    click('[data-modal="trip-reward"][data-chapter="1"]')
+    ok('journey: lake cards persist at day 100', FI.Store.load().preferences.lakeCard &&
+      !FI.Store.load().preferences.auroraCard && $$('[data-modal="trip-poster"]').length === 3)
     click('[data-modal="trip-passport"]')
     ok('journey: eighteen stops and their stamp dates survive import', $$('.trip-stops button:enabled').length === 18 &&
       $('[data-modal="trip-visit"][data-index="17"]')?.textContent.includes(travelState.streak.days[99]))
@@ -2334,6 +2343,14 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
         return [img.width,img.height].join('x')
       }))
       ok('journey: both printable formats', sizes.join() === '1440x960,1080x1440')
+      cardURL = null
+      click('.trip-rewards summary')
+      click('[data-modal="trip-poster"][data-chapter="2"]')
+      for (let i=0; i<100 && !cardURL; i++) await wait(TICK)
+      const poster = new Image()
+      poster.src = cardURL
+      await poster.decode()
+      ok('journey: six-stop chapter poster', poster.width === 1440 && poster.height === 1920)
     } finally { HTMLAnchorElement.prototype.click = oldClick }
     click('[data-modal="trip-theme"]')
     ok('journey: Aurora is opt-in and persistent', document.documentElement.dataset.theme === 'aurora' &&

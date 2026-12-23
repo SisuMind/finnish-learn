@@ -2164,10 +2164,47 @@ body .wrap.lib-read{max-width:744px;padding:0 14px calc(182px + env(safe-area-in
   100% {transform:rotate(-10deg)}
 }
 @media(prefers-reduced-motion:no-preference){
- .trip-new .trip-stamp {animation:trip-ink .52s ease-out both}
+ .trip-new .arrival-view {animation:arrival-open .86s ease-out both}
 }
 .trip-zoom {display:grid;grid-template-rows:auto 44px;align-items:center;min-width:0;padding:0;border:0;background:var(--bg);border-radius:14px;color:var(--blue);font-size:13px;font-weight:600}
 .trip-stamp.pending {border:1.5px dashed;transform:none;letter-spacing:1px;font-size:13px}
 .trip-book .trip-stamp.pending {font-size:18px;font-weight:500}
-.trip-zoom[aria-pressed=true] .trip-map g {display:none}
-.trip-zoom[aria-pressed=true] .trip-map .trip-here {fill:#cd572d;stroke-width:1.3}
+.trip-skip {position:absolute;right:10px;top:10px;pointer-events:auto;min-width:44px;min-height:44px}
+.trip-zoom:has([aria-pressed=true]) .trip-map circle:not(.trip-car circle){r:2.1px;stroke-width:.6px}
+.trip-zoom {grid-template-rows:auto auto auto;overflow:hidden}
+.trip-map {touch-action:none;cursor:grab;aspect-ratio:212/330}
+.trip-map:active {cursor:grabbing}
+.trip-tools {display:flex;justify-content:center}
+.trip-zoom button {color:var(--blue);font:inherit;min-height:44px;min-width:44px;background:transparent;border:0}
+.trip-tools button {font-size:20px}
+.trip-zoom button:hover {background:var(--blue-soft)}
+@media(prefers-reduced-motion:no-preference){
+ .trip-car {animation:trip-ride 1.5s ease-out both}
+}
+@keyframes trip-ride {from {transform:translate(var(--from-x),var(--from-y))}}
+.trip-new {display:grid;grid-template-columns:auto 1fr;overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.trip-new .arrival-view {grid-column:1/-1;overflow:hidden;position:relative;border-radius:9px;display:block}
+.trip-new .trip-art {height:92px;object-fit:cover}
+.arrival-train {display:none}
+.reading-milestone .trip-new {pointer-events:auto;cursor:pointer}
+@keyframes arrival-pass {from{transform:translateX(-110%)}to{transform:translateX(650%)}}
+@keyframes arrival-open {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .trip-new .arrival-train {display:block;position:absolute;left:0;bottom:4%;width:20%;animation:arrival-pass 1.55s ease-in-out both}
+ .trip-new .trip-stamp {animation:trip-ink .55s 1.45s ease-out both}
+}
+:root[data-theme="coast"]{--bg:#e6f5f7;--surface:#faffff;--text:#153b52;--blue:#09618c;--blue-soft:#d5edf5;--muted:#476678;--line:#c3e2e7;--teal:#10665e;--teal-soft:#d9f3ed;--teal-line:#b4dedb}
+:root[data-theme="ruska"]{--bg:#fff2df;--surface:#fffdf8;--text:#432d28;--blue:#934122;--blue-hover:#743125;--blue-soft:#f9e6cf;--muted:#795649;--line:#ecd5bc;--teal:#676021;--teal-soft:#f5efce;--teal-line:#dfd6ac}
+.sw-coast{background:linear-gradient(145deg,#1a6882,#abdfeb 56%,#f9e0b6 57%)}
+.sw-ruska{background:linear-gradient(145deg,#8c3324,#de772b 55%,#ffce63)}
+.arctic-frame .growth-art {border-radius:50%;outline:2px solid #367583;outline-offset:4px;box-shadow:0 0 0 3px #f6c557,0 0 0 5px #74dcb8,0 0 16px #4089c0;margin:6px}
+.trip-rewards{font-size:14px;border-bottom:1px solid var(--line)}
+.trip-rewards summary{padding:14px 4px;font-weight:600;cursor:pointer;color:var(--blue)}
+.trip-rewards section{padding:12px;background:var(--bg);border-radius:14px;margin-bottom:8px}
+.trip-rewards section>div:first-child{display:flex;gap:12px;align-items:center}
+.trip-rewards small{display:block;color:var(--muted);margin-top:4px}
+.trip-rewards .trip-actions{padding:10px 0 0}
+.trip-rewards .btn[aria-pressed=true]{background:var(--teal-soft);color:var(--teal)}
+.trip-rewards>.btn{min-height:44px;margin:6px}
+.trip-medal{width:56px;height:65px;flex:none;filter:drop-shadow(0 2px 2px #1233)}
+.trip-zoom:has([aria-pressed=true]) .trip-here{fill:#cd572d}

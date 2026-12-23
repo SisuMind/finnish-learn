@@ -64,7 +64,8 @@
     const current = stops.filter(s => s.day <= total).at(-1)
     const next = stops[current.index + 1]
     const percent = next ? 100 * (total - current.day) / (next.day - current.day) : 100
-    return { days, total, current, next, percent, aurora: total >= auroraDay, remaining: next ? next.day - total : 0 }
+    const chapters = Math.floor((current.index+1)/6)
+    return { days, total, current, next, percent, chapters, aurora: total >= auroraDay, remaining: next ? next.day - total : 0 }
   }
 
   // Stars reflect practice, independent of the level of the course studied.

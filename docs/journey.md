@@ -35,12 +35,27 @@
 
 逐站验证前一日、抵达当天、重复学习、跨年和中断。旧六站日期、100 天主题、最高天数和历史勋章不丢失。验证重访不改进度、未到站不可领章、双语与键盘、窄屏、离线导出、读屏标签和减少动效。将未实现的设计与实际发布范围明确分开。
 
-## 本轮交付
+## 当前实现
 
-- P0 完成。数据入口为 `app/progress.js`，旅行不新建存档，按已有学习记录推导。第 100 天抵达伊纳里后仍能继续下一站。城市系列由 5 阶扩至 10 阶。
-- P1 首版。个人页独立入口，手机全屏视图、按篇章选择的芬兰示意图、可操作的站点列表和 36 枚编号章。图中位置近似，按学习顺序连线。首章有六种不同场景，后续章节复用部分风景。支持全图与本章放大视图切换，暂未支持自由缩放、拖动和列车动画。
-- P2 首章。6 篇原创旅行片段、18 句、30 个词和 12 道词义题。点击芬兰语可用现有语音功能朗读。其余章节的故事和文化问答留待逐站编辑。
-- P3 首版。提供印章入场动效、芬兰月份决定的地图配色和 1440×960、1080×1440 两种 PNG。长动画、章末海报、额外主题和纪念册仍在规划中。
+- 数据由 `app/progress.js` 根据现有学习日推导。旅程不创建额外进度档案。第一站从启程开始，学习日与实际日历年相互独立。36 张站点图用本地 SVG 绘制，风景、邮戳、结算卡、海报与纪念册共用同一份画面。
+- 路线图允许拖动、双指或滚轮缩放、键盘方向键及加减号操作，放大范围为 1–8 倍，按钮可复位。列车按两站之间的学习日比例移动。地点和线路为示意，仅作学习引导。
+- 抵达时在现有奖励界面展开风景、驶入列车、落下邮戳。音效沿用设置，减少动效时静态展示。旧档回放及重访不触发盖章仪式。
+- 每站含一篇原创片段、三句表达、五个词、一题阅读理解和两题词义题。支持中英释义与芬兰语朗读。旅程内容在本地，朗读沿用设备语音，取决于浏览器和已安装的语音包。
+- 进入「我的 → 芬兰之旅 → 篇章奖励与纪念册」可查看已获权益。每章完成后可导出 1440×1920 六站海报，单站保留 1440×960 及 1080×1440 两种 PNG。
+- 纪念册以本地学习日期为准，分别截止到第 365 和第 730 个学习日，收录前 30 站和全部 36 站。导出无脚本 HTML，内嵌插画与双语故事，可离线打开或用浏览器打印。文件含抵达日期，不含账号、错题、测验或备份数据。导入更早记录可能改变重新导出时的日期。
+
+| 学习日 | 解锁 | 使用方法 |
+|---|---|---|
+| 14 | 南部旅行纪念章 | 在篇章奖励中展示 |
+| 45 | 湖泊分享背景 | 旅程及成就分享卡可选，与极光背景互斥 |
+| 100 | 极光主题 | 继续沿用旧主题开关 |
+| 200 | 海岸主题 | 可在篇章奖励或设置中启用 |
+| 365 | 秋日森林主题、首本纪念册 | 主题可选，纪念册单独导出 |
+| 730 | 北境探险家纪念章、头像框、第二本纪念册 | 可切换头像框并保留原有头像 |
+
+### 维护与验证
+
+站点增改需同步检查 `app/progress.js` 中的站序、地名变格与门槛，`app/journey.js` 中的坐标、插画、故事和阅读题，以及中英标签和本页资料来源。运行 `node scripts/test-flow.mjs`、`node scripts/test-mobile.mjs --release` 和浏览器中的 `tests/browser-flow.html`。重点复查跨篇章列车、移动触控、重访、主题资格、海报和纪念册导出。
 
 ### 首章取材
 
@@ -52,3 +67,13 @@
 - [赫尔辛基机场交通](https://www.finavia.fi/en/airports/helsinki-airport/access)
 - [坦佩雷公共桑拿](https://visittampere.fi/en/articles/the-hottest-public-saunas-in-tampere/)
 - [海梅城堡](https://www.kansallismuseo.fi/en/haemeenlinna/yhteystiedot-2)
+
+### 第二至六章取材
+
+以下链接按路线顺序对应各站的场景，练习文字为原创。故事中的第一人称经历属于虚构，不提供实时开放或交通信息。
+
+- 湖泊与森林　[Lahti](https://www.hiihtomuseo.fi/en/do-and-discover/services-of-lahti-sports-centre/) · [Jyväskylä](https://visitjyvaskyla.fi/en/tour/the-aalto-route/) · [Kuopio](https://www.kuopio.fi/en/destinations/puijo-observation-tower/) · [Oulu](https://visitoulu.fi/en/product/pyoraillen-oulussa/) · [Mikkeli](https://www.visitmikkeli.fi/en/palvelut/mikkeli-market-square) · [Savonlinna](https://www.visitsaimaa.fi/all-destinations/olavinlinna)
+- 北极光之路　[Kemi](https://www.icebreaking.com/icebreaker-sampo-cruise/) · [Rovaniemi](https://santaclausvillage.info/) · [Sodankylä](https://msfilmfestival.fi/en/history/) · [Saariselkä](https://www.saariselkamajoitus.fi/en/tobogganing/) · [Ivalo](https://laplandnorth.fi/en/destinations/ivalo/?navref=paragraph) · [Inari](https://www.museot.fi/en/museums/saamelaismuseo-siida)
+- 波罗的海之风　[Turku](https://en.visitturku.fi/the-aura-riverside-explore-local) · [Naantali](https://www.naantali.fi/en/nr-7-naantalis-old-port) · [Rauma](https://whc.unesco.org/en/list/582/) · [Pori](https://www.visitpori.fi/en/yyteri/yyteri/) · [Vaasa](https://www.vaasa.fi/en/see-and-experience/the-kvarken-archipelago-world-heritage-site/experience-kvarken/to-see-in-the-kvarken/the-gems-of-the-archipelago/) · [Mariehamn](https://www.pommern.ax/en/plan-your-visit/)
+- 东部秘境　[Lappeenranta](https://www.visitlappeenranta.fi/en/Experience/Sandcastle) · [Imatra](https://kansallisihme.fi/en/imatrankoski-rapids) · [Joensuu](https://www.joensuu.fi/en/latest/articles/light-and-wood-by-the-river/) · [Koli](https://www.visitkarelia.fi/en/koli-iconic-landscape) · [Nurmes](https://visitbomba.fi/en/all-places/bomba-house/) · [Kajaani](https://www.visitkajaani.fi/en/palvelu/Kajaani-Castle-Ruins/)
+- 北境远征　[Kuusamo](https://www.luontoon.fi/sv/artiklar/oulangan-historia) · [Ruka](https://www.ruka.fi/en/rinteet) · [Levi](https://www.levi.fi/en/ski/levi-ski-resort-services/scenic-lifts/) · [Ylläs](https://map.yllas.fi/) · [Kilpisjärvi](https://www.luontoon.fi/fi/kohteet/saana-ja-kilpisjarvi/ohjeet-ja-saannot) · [Utsjoki](https://exploreutsjoki.fi/en/see-and-experience-utsjoki/sami-saldi-the-sami-bridge/)
