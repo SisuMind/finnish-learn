@@ -406,12 +406,12 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     tab('articles')
     ok('library: the tab is labelled 文库', $('.shell-tabs .tab.active')?.textContent.trim() === '文库')
     ok('library: the shelf shows the coursebook card', Boolean($('.lib-book')) &&
-      $('.lib-book-meta b')?.textContent === 'Lin Turussa')
+      $('.lib-book-meta b')?.textContent === 'Neljäs kuppi')
     ok('library: nothing can be started here', !$('[data-act="start-group"]') && !$('[data-act="start-game"]'))
     click('.lib-book')
     ok('library: contents list every chapter with its texts',
-      $$('.lib-chapter').length === 12 && $$('.lib-item[data-act="lib-text"]').length === 12)
-    click('.lib-item[data-id="arki-koti"]')
+      $$('.lib-chapter').length === 9 && $$('.lib-item[data-act="lib-text"]').length === 9)
+    click('.lib-item[data-id="kuppi-ovi"]')
     ok('library: the current line has a visible replay action and repeat is labelled',
       $('[data-act="lib-current"] .speaker')?.getBoundingClientRect().width > 0 &&
       Boolean($('[data-act="lib-repeat"]')?.getAttribute('aria-label')))
@@ -428,14 +428,16 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       !$('[data-voice]') && !!$('[data-act="lib-from"]') && $('[data-act="lib-play"]').textContent === '整篇朗读')
     click('[data-act="lib-listen"]')
     ok('library: the reading view renders the dialogue line by line',
-      $$('.lib-line').length === 5 && $$('.lib-line .lib-who').length === 5)
+      $$('.lib-line').length === 20 && $$('.lib-line .lib-who').length === 15)
+    ok('library: first chapter shows scene headings, a goal and an optional model answer',
+      $$('.lib-scene').length === 3 && !!$('.lib-goal') && !!$('.lib-study details [lang="fi"]'))
     ok('library: chapter vocabulary is highlighted in the text', $$('.lib-line .lib-w').length > 0)
     click('[data-act="lib-meaning-lang"][data-value="both"]')
     click('[data-act="lib-translation-line"]')
     ok('library: one line reveals two translations', $$('.lib-translation:not([hidden])').length === 1 &&
       Boolean($('.lib-translation [lang="zh-CN"]')) && Boolean($('.lib-translation [lang="en"]')))
     click('[data-act="lib-translation-all"]')
-    ok('library: all translations can be revealed', $$('.lib-translation:not([hidden])').length === 5)
+    ok('library: all translations can be revealed', $$('.lib-translation:not([hidden])').length === 20)
     click('[data-act="lib-listen"]')
     ok('library: listening hides text and translations', !$('.lib-lines') && Boolean($('.lib-player')))
     click('[data-act="lib-listen"]')
@@ -456,7 +458,7 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     click('.lib-pop [data-modal="cancel"]')
     ok('library: the gloss closes again', $('.lib-pop') === null)
     click('[data-act="lib-vocab"]')
-    ok('library: the chapter word list expands', $$('.lib-vocab li').length === 5)
+    ok('library: the chapter word list expands', $$('.lib-vocab li').length === 16)
     click('[data-act="lib-play"]')
     ok('library: play-all starts on the first line', $('.lib-line.playing')?.dataset.i === '0')
     const libAction = action => click(`[data-act="lib-${action}"]`)
@@ -494,7 +496,7 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       currentLine() === '1' && window.__audioCalls.length === beforeGap + 1 && !$('.lib-line.playing'))
     libAction('play')
     ok('library: resuming after a seek starts the selected line',
-      !!$('.lib-line.playing') && window.__clip.src.includes('arki-koti-02'))
+      !!$('.lib-line.playing') && window.__clip.src.includes('kuppi-ovi-02'))
     libAction('repeat')
     window.__clip.onended()
     await wait(TICK)
@@ -508,29 +510,29 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     await wait(TICK)
     ok('library: stop cancels pending advancement and never marks an unfinished text read',
       currentLine() === '2' && !$('.lib-line.playing') && !$('[data-voice]') &&
-      !window.FI.Store.load().library.read['arki-koti'])
+      !window.FI.Store.load().library.read['kuppi-ovi'])
     libAction('current')
     window.__clip.onerror()
     libAction('play')
     window.__utterance.onend()
     libAction('play')
     ok('library: fallback speech resumes on the same sentence',
-      currentLine() === '2' && window.__clip.src.includes('arki-koti-03') &&
+      currentLine() === '2' && window.__clip.src.includes('kuppi-ovi-03') &&
       !!$('[data-voice="playing"]'))
     libAction('stop')
     libAction('play')
     // Only the test driver simulates track endings. Production waits for media events.
-    for (let i = 0; i < 18 && $('.lib-line.playing'); i++) {
+    for (let i = 0; i < 20 && $('.lib-line.playing'); i++) {
       window.__clip.onended()
       await wait(TICK)
     }
     ok('library: play-all marks the text read once it finishes',
-      Boolean(window.FI.Store.load().library.read['arki-koti']))
+      Boolean(window.FI.Store.load().library.read['kuppi-ovi']))
     click('.lib-line[data-i="2"]')
     ok('library: tapping a line plays that line only',
-      String(window.__audioCalls.at(-1)?.src).includes('arki-koti-03'))
+      String(window.__audioCalls.at(-1)?.src).includes('kuppi-ovi-03'))
     click('[data-act="lib-back"]')
-    ok('library: back returns to the contents', $$('.lib-chapter').length === 12)
+    ok('library: back returns to the contents', $$('.lib-chapter').length === 9)
     click('[data-act="lib-back"]')
     ok('library: back again returns to the shelf', Boolean($('.lib-book')))
     click('[data-act="lib-resume"]')
@@ -580,7 +582,7 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       searchSaved(zhGloss) && !!$('.saved-detail') && !$('.saved-detail .lib-vocab-zh') &&
       searchSaved(enGloss) && firstGloss('en') === enGloss)
     click('[data-act="lib-meaning-lang"][data-value="both"]')
-    ok('saved words: the source title also finds a word', searchSaved('punainen ovi') && !!$('.saved-detail'))
+    ok('saved words: the source title also finds a word', searchSaved('sama talo') && !!$('.saved-detail'))
     libAction('detail')
     ok('saved words: the original example and audio are accessible', !!$('.lib-context strong') &&
       $('[data-modal="lib-example"]')?.dataset.id === savedLine)
@@ -588,7 +590,7 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('saved words: jump to the original line', currentLine() === hitLine)
     libAction('back')
     ok('saved words: going back preserves search and restores focus',
-      $('#lib-saved-q')?.value === 'punainen ovi' && document.activeElement?.dataset.id === savedId)
+      $('#lib-saved-q')?.value === 'sama talo' && document.activeElement?.dataset.id === savedId)
     libAction('queue')
     ok('saved words: the queue preselects only the library set',
       $('.mistake-row.selected input')?.dataset.id === savedId && !$('#app [data-act="mistake-review"]').disabled)

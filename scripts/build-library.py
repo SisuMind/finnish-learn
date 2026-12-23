@@ -1,4 +1,4 @@
-"""Build the original A1 collection from a single reviewed source tree."""
+"""Build the original A1 collection from a single source file."""
 import csv
 import json
 import re
@@ -17,49 +17,73 @@ def fields(row, size, sep='|'):
     return parts
 
 
+def languages(row):
+    fi, zh, en = fields(row, 3)
+    return dict(fi=fi, zh=zh, en=en)
+
+
 def build():
     chapters, forms, ids = [], {}, set()
     for index, block in enumerate((ROOT / SOURCE).read_text(encoding='utf8').strip().split('\n\n')):
-        head, *rows, glossary, q1, q2 = block.splitlines()
+        head, *rows, glossary, q1, q2, q3 = block.splitlines()
+        notes = {}
+        for part in ('goal', 'pattern', 'usage', 'exercise', 'solution'):
+            if not rows or not rows[0].startswith('!'):
+                raise ValueError(f'Missing {part} in {head}')
+            notes[part] = languages(rows.pop(0)[1:])
         slug, title, zh, en = fields(head, 4)
         if not re.fullmatch('[a-z]+', slug) or slug in ids or len(rows) < 3:
             raise ValueError(head)
         ids.add(slug)
-        key = 'arki-' + slug
+        key = 'kuppi-' + slug
         lines, vocab, questions = [], [], []
-        for i, row in enumerate(rows, 1):
+        scene = None
+        for row in rows:
+            if row.startswith('@'):
+                if scene:
+                    raise ValueError(f'Empty scene in {head}')
+                scene = languages(row[1:])
+                continue
+            i = len(lines) + 1
             speaker, sep, rest = row.partition('|')
+            if not sep:
+                raise ValueError(row)
             fi, cn, eng = fields(rest, 3)
             lines.append(dict(id=f'{key}-{i:02}', speaker=speaker, text=fi,
                               translation=dict(zh=cn, en=eng)))
+            if scene:
+                lines[-1]['scene'] = scene
+                scene = None
+        if scene or not lines or not lines[0].get('scene'):
+            raise ValueError(f'Check scene headings in {head}')
         tokens = set(re.findall(r'[\w-]+', ' '.join(line['text'].lower() for line in lines)))
         for item in glossary.split('|'):
             term, cn, eng = fields(item, 3, ':')
             lemma, _, form = term.partition('=')
             form = form or lemma
-            if form not in tokens or any(v['fi'] == lemma for v in vocab):
+            if not set(form.split()) <= tokens or any(v['fi'] == lemma for v in vocab):
                 raise ValueError(item)
-            entry = dict(id=f'lib:arki:{slug}:{lemma}', fi=lemma, zh=cn, en=eng,
+            entry = dict(id=f'lib:kuppi:{slug}:{lemma}', fi=lemma, zh=cn, en=eng,
                          surface=form, standard='', colloquial=False, enReviewStatus='draft')
-            # The course teaches lehti as a publication, not a plant leaf.
-            if lemma in words and lemma != 'lehti':
+            # Avoid links to a different sense, e.g. glassware vs window glass.
+            if lemma in words and lemma not in {'lasi', 'hakea', 'tunti', 'nuori', 'ottaa', 'takaisin'}:
                 entry['wordId'] = words[lemma]
                 if forms.setdefault(form, words[lemma]) != words[lemma]:
                     raise ValueError(form)
             vocab.append(entry)
-        for j, row in enumerate((q1, q2)):
-            n, cn, eng, answer, b, c = fields(row, 6)
+        for j, row in enumerate((q1, q2, q3)):
+            n, cn, eng, answer, b, c, prompt = fields(row, 7)
             options = [answer, b, c]
             if len(set(options)) != 3 or not 1 <= int(n) <= len(lines):
                 raise ValueError(row)
             offset = (index + j + 1) % 3
-            questions.append(dict(lineId=lines[int(n)-1]['id'], zh=cn, en=eng,
+            questions.append(dict(fi=prompt, lineId=lines[int(n)-1]['id'], zh=cn, en=eng,
                                   options=options[offset:]+options[:offset], answer=answer))
         story = dict(id=key, title=title, titleTranslation=dict(zh=zh, en=en),
-                     kind='dialogue' if lines[0]['speaker'] else 'text', lines=lines,
+                     kind='dialogue', lines=lines, study=notes,
                      questions=questions, translationStatus='draft')
         chapters.append(dict(id=key, title=title, texts=[story], vocab=vocab))
-    return dict(format='finnish-learn-library', schema=2, id='arki', title='Lin Turussa',
+    return dict(format='finnish-learn-library', schema=2, id='kuppi', title='Neljäs kuppi',
                 source=SOURCE, chapters=chapters, wordForms=forms)
 
 

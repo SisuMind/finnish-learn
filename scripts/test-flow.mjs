@@ -47,13 +47,18 @@ console.log('Course and reading links')
   ok('every library entry has bilingual glosses without dictionary fallback',
     vocab.length > 0 && vocab.every(e => e.en?.trim() && e.zh?.trim() && e.enReviewStatus !== 'auto-derived'))
   ok('original stories use an independent namespace and device speech',
-    texts.length === 12 && texts.every(t => t.id.startsWith('arki-') &&
+    texts.length === 9 && texts.every(t => t.id.startsWith('kuppi-') &&
       t.lines.every(l => l.translation.zh && l.translation.en && !l.audio)) &&
-      vocab.every(v => v.id.startsWith('lib:arki:')))
+      vocab.every(v => v.id.startsWith('lib:kuppi:')))
+  ok('each chapter has bilingual teaching notes, scene breaks and a unique ID',
+    new Set(texts.map(t => t.id)).size === texts.length && texts.every(t =>
+      t.lines.filter(l => l.scene?.fi && l.scene.zh && l.scene.en).length >= 3 &&
+      ['goal','pattern','usage','exercise','solution'].every(key =>
+        ['fi','zh','en'].every(lang => t.study[key][lang].trim()))))
   ok('attested forms resolve to course words', wordForms.talo === 'talo' &&
     Object.values(wordForms).every(id => byId.has(id)))
-  ok('reading questions have evidence and unique options', texts.every(t => t.questions.length === 2 &&
-    t.questions.every(q => t.lines.some(l => l.id === q.lineId) && q.options.includes(q.answer) &&
+  ok('reading questions have evidence and unique options', texts.every(t => t.questions.length === 3 &&
+    t.questions.every(q => q.fi && t.lines.some(l => l.id === q.lineId) && q.options.includes(q.answer) &&
       new Set(q.options).size === 3)))
 }
 

@@ -448,6 +448,17 @@
       </div>`
     }
 
+    function studyNotes(study) {
+      const item = part => `<p><strong lang="fi">${esc(part.fi)}</strong><br>${esc(part[prefs().uiLang])}</p>`
+      return `<details class="lib-study">
+        <summary>${th('lib.study.title')}</summary>
+        ${item(study.pattern)}${item(study.usage)}${item(study.exercise)}
+        <details><summary>${th('lib.study.key')}</summary>
+          <p lang="fi">${esc(study.solution.fi)}</p></details>
+        <p><b>${th('lib.study.task')}</b> · ${esc(study.solution[prefs().uiLang])}</p>
+      </details>`
+    }
+
     function quiz() {
       const { questions } = view.text
       const count = view.answers.filter((x, i) => x === questions[i].answer).length
@@ -460,7 +471,7 @@
         ${view.quizOpen ? questions.map((q, i) => {
           const answer = view.answers[i]
           const correct = answer === q.answer
-          return `<fieldset><legend>${i + 1}. ${esc(q[prefs().uiLang])}</legend>
+          return `<fieldset><legend>${i + 1}. <span lang="fi">${esc(q.fi)}</span><br><small>${esc(q[prefs().uiLang])}</small></legend>
             <div class="actions">${q.options.map((option, j) =>
               `<button class="btn sm" lang="fi" data-act="lib-answer" data-i="${i}" data-idx="${j}"
                 ${answer ? 'disabled' : ''}>${answer && option === q.answer ? FI.icon('check') : option === answer ? FI.icon('close') : ''}${esc(option)}</button>`).join('')}</div>
@@ -474,7 +485,9 @@
     function lineHTML(line, i) {
       const expanded = view.expanded.has(line.id)
       const current = view.current === i
-      return `<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback && !playback.paused ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
+      const heading = line.scene ? `<h3 class="lib-scene"><span lang="fi">${esc(line.scene.fi)}</span>
+        <small>${esc(line.scene[prefs().uiLang])}</small></h3>` : ''
+      return `${heading}<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback && !playback.paused ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
         ${line.speaker ? `<b class="lib-who" lang="fi">${esc(line.speaker)}</b>` : ''}
         <span class="lib-say" lang="fi">${highlight(line)}</span>
         <span class="lib-line-tools">
@@ -518,6 +531,7 @@
           </div>
           ${tag(text.kind)}<span class="spacer"></span>${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
         </div>
+        ${!view.listen && text.study ? `<p class="lib-goal">${esc(text.study.goal[prefs().uiLang])}</p>` : ''}
         ${player()}
         ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
           ${languageSwitch()}
@@ -527,7 +541,7 @@
         </div>
         ${!text.lines[0].audio ? `<p class="tip">${th('lib.device')}</p>` : ''}
         <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
-        ${quiz()}`}
+        ${quiz()}${text.study ? studyNotes(text.study) : ''}`}
         <div class="lib-foot">
           ${prev ? `<button class="btn sm" data-act="lib-text" data-id="${prev.id}">${FI.icon('arrowLeft')}${th('lib.prev')}</button>` : ''}
           <span class="spacer"></span>

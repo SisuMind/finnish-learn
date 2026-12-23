@@ -1656,6 +1656,14 @@ body.intro-open{overflow:hidden}
 .lib-reading-title h2{margin:0}
 .lib-reading-title small{font-size:13px;color:var(--muted)}
 .lib-meaning-lang{margin:0}
+.lib-scene{margin:16px 0 6px;font-size:16px;color:var(--teal);overflow-wrap:anywhere}
+.lib-scene small{display:block;font-weight:400;font-size:13px;color:var(--text)}
+.lib-goal{font-size:14px;margin:0 0 14px;line-height:1.6}
+.lib-study{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:14px 0;overflow-wrap:anywhere}
+.lib-study summary{cursor:pointer;padding:12px 0;min-height:46px;font-weight:600;color:var(--blue)}
+.lib-study p{line-height:1.7;margin:0 0 14px}
+.lib-study strong{color:var(--teal)}
+.lib-study details{border-top:1px solid var(--line)}
 .lib-lines{display:grid;gap:4px}
 .lib-line{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr) auto;gap:8px 10px;align-items:baseline;padding:12px;border-radius:10px;cursor:pointer;border-inline-start:3px solid transparent;scroll-margin-top:calc(var(--shell-h) + 86px)}
 .lib-line.prose{grid-template-columns:minmax(0,1fr) auto}

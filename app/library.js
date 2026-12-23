@@ -2,91 +2,282 @@
 window.FI_LIBRARY = {
   "format": "finnish-learn-library",
   "schema": 2,
-  "id": "arki",
-  "title": "Lin Turussa",
+  "id": "kuppi",
+  "title": "Neljäs kuppi",
   "source": "data/library/arki.txt",
   "chapters": [
     {
-      "id": "arki-koti",
-      "title": "Punainen ovi",
+      "id": "kuppi-ovi",
+      "title": "Sama talo",
       "texts": [
         {
-          "id": "arki-koti",
-          "title": "Punainen ovi",
+          "id": "kuppi-ovi",
+          "title": "Sama talo",
           "titleTranslation": {
-            "zh": "红色的门",
-            "en": "The red door"
+            "zh": "同一栋楼",
+            "en": "The same building"
           },
           "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-koti-01",
-              "speaker": "Lin",
-              "text": "Hei, olen Lin. Asun nyt Turussa.",
+              "id": "kuppi-ovi-01",
+              "speaker": "",
+              "text": "On elokuu. Tampereella on lämmin ilta.",
               "translation": {
-                "zh": "你好，我叫林。我现在住在图尔库。",
-                "en": "Hi, I'm Lin. I live in Turku now."
+                "zh": "八月，坦佩雷的傍晚很暖和。",
+                "en": "It is a warm August evening in Tampere."
+              },
+              "scene": {
+                "fi": "Pihalla",
+                "zh": "在院子里",
+                "en": "In the courtyard"
               }
             },
             {
-              "id": "arki-koti-02",
-              "speaker": "Aino",
-              "text": "Tervetuloa! Onko tämä sinun uusi kotisi?",
+              "id": "kuppi-ovi-02",
+              "speaker": "",
+              "text": "Nora on pihalla. Hänellä on kaksi isoa kassia.",
               "translation": {
-                "zh": "欢迎！这是你的新家吗？",
-                "en": "Welcome! Is this your new home?"
+                "zh": "诺拉站在院子里，手里提着两个大袋子。",
+                "en": "Nora is in the courtyard with two big bags."
               }
             },
             {
-              "id": "arki-koti-03",
-              "speaker": "Lin",
-              "text": "Kyllä. Talo on vanha, mutta ovi on uusi.",
+              "id": "kuppi-ovi-03",
+              "speaker": "Nora",
+              "text": "Hei! Anteeksi, onko tämä Koivukatu kahdeksan?",
               "translation": {
-                "zh": "是的。房子很旧，但门是新的。",
-                "en": "Yes. The house is old, but the door is new."
+                "zh": "你好！打扰了，这里是白桦街八号吗？",
+                "en": "Hi! Excuse me, is this 8 Koivukatu?"
               }
             },
             {
-              "id": "arki-koti-04",
-              "speaker": "Aino",
-              "text": "Minkä värinen ovi on?",
+              "id": "kuppi-ovi-04",
+              "speaker": "Sami",
+              "text": "On. Tämä on oikea talo. Tässä on A-rappu.",
               "translation": {
-                "zh": "门是什么颜色的？",
-                "en": "What colour is the door?"
+                "zh": "是的，就是这栋楼。这里是 A 单元。",
+                "en": "Yes, this is the right building. This is entrance A."
               }
             },
             {
-              "id": "arki-koti-05",
-              "speaker": "Lin",
-              "text": "Se on punainen. Löydät minut helposti!",
+              "id": "kuppi-ovi-05",
+              "speaker": "Nora",
+              "text": "Entä B-rappu? Missä se on?",
               "translation": {
-                "zh": "红色。你很容易就能找到我！",
-                "en": "It's red. You'll find me easily!"
+                "zh": "那 B 单元呢？在哪儿？",
+                "en": "And entrance B? Where is it?"
+              }
+            },
+            {
+              "id": "kuppi-ovi-06",
+              "speaker": "Sami",
+              "text": "Tuolla, tuon ison puun takana. Minäkin asun siellä.",
+              "translation": {
+                "zh": "那边，在那棵大树后面。我也住在那个单元。",
+                "en": "Over there, behind that big tree. I live in that part of the building too."
+              }
+            },
+            {
+              "id": "kuppi-ovi-07",
+              "speaker": "Nora",
+              "text": "Ai! Minä olen Nora, uusi naapuri.",
+              "translation": {
+                "zh": "啊！我叫诺拉，是新搬来的邻居。",
+                "en": "Oh! I'm Nora, your new neighbour."
+              }
+            },
+            {
+              "id": "kuppi-ovi-08",
+              "speaker": "Sami",
+              "text": "Moi, minä olen Sami. Autanko vähän?",
+              "translation": {
+                "zh": "嗨，我叫萨米。要我搭把手吗？",
+                "en": "Hi, I'm Sami. Shall I give you a hand?"
+              }
+            },
+            {
+              "id": "kuppi-ovi-09",
+              "speaker": "Nora",
+              "text": "Kiitos! Tämä kassi on kevyt.",
+              "translation": {
+                "zh": "谢谢！这个袋子轻。",
+                "en": "Thanks! This bag is light."
+              }
+            },
+            {
+              "id": "kuppi-ovi-10",
+              "speaker": "Sami",
+              "text": "Selvä. Minä otan sen toisen.",
+              "translation": {
+                "zh": "好，那我拿另一个。",
+                "en": "Right. I'll take the other one."
+              }
+            },
+            {
+              "id": "kuppi-ovi-11",
+              "speaker": "Sami",
+              "text": "Huh! Mitä tässä kassissa on?",
+              "translation": {
+                "zh": "哎哟！这个袋子里装了什么？",
+                "en": "Phew! What's in this bag?"
+              },
+              "scene": {
+                "fi": "B-rapussa",
+                "zh": "在 B 单元里",
+                "en": "Inside entrance B"
+              }
+            },
+            {
+              "id": "kuppi-ovi-12",
+              "speaker": "Nora",
+              "text": "Kirjoja. Paljon kirjoja.",
+              "translation": {
+                "zh": "书。好多书。",
+                "en": "Books. Lots of books."
+              }
+            },
+            {
+              "id": "kuppi-ovi-13",
+              "speaker": "Sami",
+              "text": "Ja siinä kevyessä kassissa?",
+              "translation": {
+                "zh": "那轻的那个袋子呢？",
+                "en": "And in the light bag?"
+              }
+            },
+            {
+              "id": "kuppi-ovi-14",
+              "speaker": "Nora",
+              "text": "Yksi tyyny.",
+              "translation": {
+                "zh": "一个枕头。",
+                "en": "One pillow."
+              }
+            },
+            {
+              "id": "kuppi-ovi-15",
+              "speaker": "",
+              "text": "Ovessa on pieni lappu. Nora lukee sen.",
+              "translation": {
+                "zh": "门上有张小纸条。诺拉读了读。",
+                "en": "There is a small note on the door. Nora reads it."
+              }
+            },
+            {
+              "id": "kuppi-ovi-16",
+              "speaker": "",
+              "text": "Meidän piha ennen ja nyt",
+              "translation": {
+                "zh": "我们的院子，过去与现在",
+                "en": "Our courtyard then and now"
+              },
+              "scene": {
+                "fi": "Lappu ovessa",
+                "zh": "门上的通知",
+                "en": "The notice on the door"
+              }
+            },
+            {
+              "id": "kuppi-ovi-17",
+              "speaker": "",
+              "text": "Onko sinulla vanha kuva tästä talosta? Tuo kuva pihalle sunnuntaina!",
+              "translation": {
+                "zh": "你有这栋楼的老照片吗？请在星期天带到院子里来！",
+                "en": "Do you have an old photo of this building? Bring it to the courtyard on Sunday!"
+              }
+            },
+            {
+              "id": "kuppi-ovi-18",
+              "speaker": "Nora",
+              "text": "Minulla ei ole vanhaa kuvaa.",
+              "translation": {
+                "zh": "我没有老照片。",
+                "en": "I don't have an old photo."
+              }
+            },
+            {
+              "id": "kuppi-ovi-19",
+              "speaker": "Sami",
+              "text": "Ei se mitään. Onko sinulla kamera?",
+              "translation": {
+                "zh": "没关系。你有相机吗？",
+                "en": "That's all right. Do you have a camera?"
+              }
+            },
+            {
+              "id": "kuppi-ovi-20",
+              "speaker": "Nora",
+              "text": "On. Puhelimessa!",
+              "translation": {
+                "zh": "有啊。在手机里！",
+                "en": "Yes. On my phone!"
               }
             }
           ],
+          "study": {
+            "goal": {
+              "fi": "Tervehdi ja kysy tietä.",
+              "zh": "打招呼，确认地址，问清楚要找的单元。",
+              "en": "Greet someone, check an address and ask for the right entrance."
+            },
+            "pattern": {
+              "fi": "Minä olen Nora. Oletko sinä Sami? Onko tämä B-rappu?",
+              "zh": "先找人称。minä olen、sinä olet、hän on。问“是不是”时把动词移到前面，接 -ko 或 -kö。回答 Oletko…? 用 Olen. 或 En ole.",
+              "en": "Match the verb to the person. Put the verb first and add -ko or -kö for a yes/no question. Answer Oletko…? with Olen. or En ole."
+            },
+            "usage": {
+              "fi": "Minä olen Nora. → Mä oon Nora.",
+              "zh": "右边是常见口语。听到 oon，先想起 olen。开口时用完整形式也很自然。",
+              "en": "On the right is a common spoken form. Recognise oon as olen. The full form is fine too."
+            },
+            "exercise": {
+              "fi": "Onko tämä A-rappu? → ___ on B-rappu. / Minä ___ Nora. Sinä ___ Sami.",
+              "zh": "先纠正走错楼道的人，再填两个动词。",
+              "en": "Correct a visitor at entrance B, then fill in the two verbs."
+            },
+            "solution": {
+              "fi": "Ei, tämä on B-rappu. / Minä olen Nora. Sinä olet Sami.",
+              "zh": "换成自己的名字，扮演邻居。问好、确认门牌，再主动帮忙。",
+              "en": "Use your own name. Greet a neighbour, check the address and offer help."
+            }
+          },
           "questions": [
             {
-              "lineId": "arki-koti-03",
-              "zh": "什么东西很旧？",
-              "en": "What is old?",
+              "fi": "Missä B-rappu on?",
+              "lineId": "kuppi-ovi-06",
+              "zh": "B 单元在哪里？",
+              "en": "Where is entrance B?",
               "options": [
-                "Ovi",
-                "Auto",
-                "Talo"
+                "Kadun toisella puolella",
+                "Kaupan vieressä",
+                "Puun takana"
               ],
-              "answer": "Talo"
+              "answer": "Puun takana"
             },
             {
-              "lineId": "arki-koti-05",
-              "zh": "门是什么颜色的？",
-              "en": "What colour is the door?",
+              "fi": "Mitä Samin kassissa on?",
+              "lineId": "kuppi-ovi-12",
+              "zh": "萨米提的袋子里是什么？",
+              "en": "What is in Sami's bag?",
               "options": [
-                "musta",
-                "punainen",
-                "sininen"
+                "Kamera",
+                "Kirjoja",
+                "Yksi tyyny"
               ],
-              "answer": "punainen"
+              "answer": "Kirjoja"
+            },
+            {
+              "fi": "Mihin kuva pitää tuoda sunnuntaina?",
+              "lineId": "kuppi-ovi-17",
+              "zh": "星期天要把照片带到哪里？",
+              "en": "Where should people bring photos on Sunday?",
+              "options": [
+                "Pihalle",
+                "Kauppaan",
+                "Kirjastoon"
+              ],
+              "answer": "Pihalle"
             }
           ],
           "translationStatus": "draft"
@@ -94,10 +285,10 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:koti:talo",
+          "id": "lib:kuppi:ovi:talo",
           "fi": "talo",
-          "zh": "房子",
-          "en": "house",
+          "zh": "楼房",
+          "en": "building",
           "surface": "talo",
           "standard": "",
           "colloquial": false,
@@ -105,29 +296,145 @@ window.FI_LIBRARY = {
           "wordId": "talo"
         },
         {
-          "id": "lib:arki:koti:ovi",
-          "fi": "ovi",
-          "zh": "门",
-          "en": "door",
-          "surface": "ovi",
+          "id": "lib:kuppi:ovi:piha",
+          "fi": "piha",
+          "zh": "院子",
+          "en": "courtyard",
+          "surface": "pihalla",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ovi:kassi",
+          "fi": "kassi",
+          "zh": "手提袋",
+          "en": "bag",
+          "surface": "kassia",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ovi:rappu",
+          "fi": "rappu",
+          "zh": "楼道或单元",
+          "en": "stairwell",
+          "surface": "b-rappu",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ovi:missä",
+          "fi": "missä",
+          "zh": "在哪里",
+          "en": "where",
+          "surface": "missä",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-ovi"
+          "wordId": "xw-missa"
         },
         {
-          "id": "lib:arki:koti:punainen",
-          "fi": "punainen",
-          "zh": "红色的",
-          "en": "red",
-          "surface": "punainen",
+          "id": "lib:kuppi:ovi:tuolla",
+          "fi": "tuolla",
+          "zh": "在那边",
+          "en": "over there",
+          "surface": "tuolla",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-punainen"
+          "wordId": "xw-tuolla"
         },
         {
-          "id": "lib:arki:koti:vanha",
+          "id": "lib:kuppi:ovi:asua",
+          "fi": "asua",
+          "zh": "居住",
+          "en": "to live",
+          "surface": "asun",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "asua"
+        },
+        {
+          "id": "lib:kuppi:ovi:uusi",
+          "fi": "uusi",
+          "zh": "新的",
+          "en": "new",
+          "surface": "uusi",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-uusi"
+        },
+        {
+          "id": "lib:kuppi:ovi:naapuri",
+          "fi": "naapuri",
+          "zh": "邻居",
+          "en": "neighbour",
+          "surface": "naapuri",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-naapuri"
+        },
+        {
+          "id": "lib:kuppi:ovi:kevyt",
+          "fi": "kevyt",
+          "zh": "轻的",
+          "en": "light in weight",
+          "surface": "kevyt",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kevyt"
+        },
+        {
+          "id": "lib:kuppi:ovi:kirja",
+          "fi": "kirja",
+          "zh": "书",
+          "en": "book",
+          "surface": "kirjoja",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "kirja"
+        },
+        {
+          "id": "lib:kuppi:ovi:tyyny",
+          "fi": "tyyny",
+          "zh": "枕头",
+          "en": "pillow",
+          "surface": "tyyny",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ovi:lappu",
+          "fi": "lappu",
+          "zh": "纸条",
+          "en": "note",
+          "surface": "lappu",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ovi:kuva",
+          "fi": "kuva",
+          "zh": "照片",
+          "en": "photo",
+          "surface": "kuva",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kuva"
+        },
+        {
+          "id": "lib:kuppi:ovi:vanha",
           "fi": "vanha",
           "zh": "旧的",
           "en": "old",
@@ -138,525 +445,290 @@ window.FI_LIBRARY = {
           "wordId": "xw-vanha"
         },
         {
-          "id": "lib:arki:koti:uusi",
-          "fi": "uusi",
-          "zh": "新的",
-          "en": "new",
-          "surface": "uusi",
+          "id": "lib:kuppi:ovi:kamera",
+          "fi": "kamera",
+          "zh": "相机",
+          "en": "camera",
+          "surface": "kamera",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-uusi"
+          "wordId": "xw-kamera"
         }
       ]
     },
     {
-      "id": "arki-avain",
-      "title": "Avain hukassa",
+      "id": "kuppi-laatikko",
+      "title": "Kuva numero neljä",
       "texts": [
         {
-          "id": "arki-avain",
-          "title": "Avain hukassa",
+          "id": "kuppi-laatikko",
+          "title": "Kuva numero neljä",
           "titleTranslation": {
-            "zh": "钥匙不见了",
-            "en": "The missing key"
-          },
-          "kind": "text",
-          "lines": [
-            {
-              "id": "arki-avain-01",
-              "speaker": "",
-              "text": "Aamulla Lin etsii avainta.",
-              "translation": {
-                "zh": "早晨，林在找钥匙。",
-                "en": "In the morning Lin looks for her key."
-              }
-            },
-            {
-              "id": "arki-avain-02",
-              "speaker": "",
-              "text": "Takki on tuolilla.",
-              "translation": {
-                "zh": "外套在椅子上。",
-                "en": "The coat is on the chair."
-              }
-            },
-            {
-              "id": "arki-avain-03",
-              "speaker": "",
-              "text": "Taskussa on vain pieni kivi.",
-              "translation": {
-                "zh": "口袋里只有一块小石头。",
-                "en": "There is only a small stone in the pocket."
-              }
-            },
-            {
-              "id": "arki-avain-04",
-              "speaker": "",
-              "text": "Lin nostaa kengän.",
-              "translation": {
-                "zh": "林拿起一只鞋。",
-                "en": "Lin picks up a shoe."
-              }
-            },
-            {
-              "id": "arki-avain-05",
-              "speaker": "",
-              "text": "Avain putoaa lattialle!",
-              "translation": {
-                "zh": "钥匙掉到了地板上！",
-                "en": "The key falls onto the floor!"
-              }
-            }
-          ],
-          "questions": [
-            {
-              "lineId": "arki-avain-03",
-              "zh": "口袋里有什么？",
-              "en": "What is in the pocket?",
-              "options": [
-                "raha",
-                "kivi",
-                "avain"
-              ],
-              "answer": "kivi"
-            },
-            {
-              "lineId": "arki-avain-02",
-              "zh": "外套放在哪里？",
-              "en": "Where is the coat?",
-              "options": [
-                "tuolilla",
-                "lattialla",
-                "pöydällä"
-              ],
-              "answer": "tuolilla"
-            }
-          ],
-          "translationStatus": "draft"
-        }
-      ],
-      "vocab": [
-        {
-          "id": "lib:arki:avain:avain",
-          "fi": "avain",
-          "zh": "钥匙",
-          "en": "key",
-          "surface": "avain",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-avain"
-        },
-        {
-          "id": "lib:arki:avain:takki",
-          "fi": "takki",
-          "zh": "外套",
-          "en": "coat",
-          "surface": "takki",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-takki"
-        },
-        {
-          "id": "lib:arki:avain:pieni",
-          "fi": "pieni",
-          "zh": "小的",
-          "en": "small",
-          "surface": "pieni",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-pieni"
-        },
-        {
-          "id": "lib:arki:avain:kivi",
-          "fi": "kivi",
-          "zh": "石头",
-          "en": "stone",
-          "surface": "kivi",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        },
-        {
-          "id": "lib:arki:avain:vain",
-          "fi": "vain",
-          "zh": "只有",
-          "en": "only",
-          "surface": "vain",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-vain"
-        }
-      ]
-    },
-    {
-      "id": "arki-sade",
-      "title": "Yksi sateenvarjo",
-      "texts": [
-        {
-          "id": "arki-sade",
-          "title": "Yksi sateenvarjo",
-          "titleTranslation": {
-            "zh": "一把伞",
-            "en": "One umbrella"
-          },
-          "kind": "text",
-          "lines": [
-            {
-              "id": "arki-sade-01",
-              "speaker": "",
-              "text": "Ulkona sataa.",
-              "translation": {
-                "zh": "外面在下雨。",
-                "en": "It's raining outside."
-              }
-            },
-            {
-              "id": "arki-sade-02",
-              "speaker": "",
-              "text": "Lin odottaa bussia.",
-              "translation": {
-                "zh": "林在等公交车。",
-                "en": "Lin is waiting for a bus."
-              }
-            },
-            {
-              "id": "arki-sade-03",
-              "speaker": "",
-              "text": "Pysäkillä on myös Aino.",
-              "translation": {
-                "zh": "艾诺也在车站。",
-                "en": "Aino is at the stop too."
-              }
-            },
-            {
-              "id": "arki-sade-04",
-              "speaker": "",
-              "text": "Lin avaa ison sateenvarjon.",
-              "translation": {
-                "zh": "林撑开一把大伞。",
-                "en": "Lin opens a big umbrella."
-              }
-            },
-            {
-              "id": "arki-sade-05",
-              "speaker": "",
-              "text": "Nyt molemmat ovat sateenvarjon alla.",
-              "translation": {
-                "zh": "现在两个人都在伞下。",
-                "en": "Now both are under the umbrella."
-              }
-            }
-          ],
-          "questions": [
-            {
-              "lineId": "arki-sade-02",
-              "zh": "林在等什么？",
-              "en": "What is Lin waiting for?",
-              "options": [
-                "bussia",
-                "junaa",
-                "taksia"
-              ],
-              "answer": "bussia"
-            },
-            {
-              "lineId": "arki-sade-05",
-              "zh": "谁在伞下？",
-              "en": "Who is under the umbrella?",
-              "options": [
-                "vain Lin",
-                "vain Aino",
-                "molemmat"
-              ],
-              "answer": "molemmat"
-            }
-          ],
-          "translationStatus": "draft"
-        }
-      ],
-      "vocab": [
-        {
-          "id": "lib:arki:sade:ulkona",
-          "fi": "ulkona",
-          "zh": "在外面",
-          "en": "outside",
-          "surface": "ulkona",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        },
-        {
-          "id": "lib:arki:sade:sataa",
-          "fi": "sataa",
-          "zh": "下雨",
-          "en": "to rain",
-          "surface": "sataa",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-sataa"
-        },
-        {
-          "id": "lib:arki:sade:myös",
-          "fi": "myös",
-          "zh": "也",
-          "en": "also",
-          "surface": "myös",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-myos"
-        },
-        {
-          "id": "lib:arki:sade:odottaa",
-          "fi": "odottaa",
-          "zh": "等待",
-          "en": "to wait",
-          "surface": "odottaa",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-odottaa"
-        },
-        {
-          "id": "lib:arki:sade:alla",
-          "fi": "alla",
-          "zh": "在下方",
-          "en": "under",
-          "surface": "alla",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        }
-      ]
-    },
-    {
-      "id": "arki-leipa",
-      "title": "Viimeinen leipä",
-      "texts": [
-        {
-          "id": "arki-leipa",
-          "title": "Viimeinen leipä",
-          "titleTranslation": {
-            "zh": "最后一个面包",
-            "en": "The last loaf"
+            "zh": "第四号照片",
+            "en": "Photo number four"
           },
           "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-leipa-01",
-              "speaker": "Lin",
-              "text": "Onko teillä vielä leipää?",
+              "id": "kuppi-laatikko-01",
+              "speaker": "",
+              "text": "Pihalla on pitkä pöytä. Pöydällä on laatikko ja laatikossa on vanhoja valokuvia.",
               "translation": {
-                "zh": "你们还有面包吗？",
-                "en": "Do you still have bread?"
+                "zh": "院子里有一张长桌。桌上放着一个盒子，盒子里装着老照片。",
+                "en": "There is a long table in the courtyard. On it is a box of old photographs."
+              },
+              "scene": {
+                "fi": "Sunnuntaina pihalla",
+                "zh": "星期天的院子",
+                "en": "Sunday in the courtyard"
               }
             },
             {
-              "id": "arki-leipa-02",
-              "speaker": "Ossi",
-              "text": "Tässä on viimeinen leipä.",
+              "id": "kuppi-laatikko-02",
+              "speaker": "",
+              "text": "Pöydän vieressä istuu nainen. Hän järjestää kuvia.",
               "translation": {
-                "zh": "这是最后一个面包。",
-                "en": "Here is the last loaf."
+                "zh": "桌子旁坐着一位女士。她正在整理照片。",
+                "en": "A woman is sitting next to the table, sorting the pictures."
               }
             },
             {
-              "id": "arki-leipa-03",
-              "speaker": "Lin",
-              "text": "Paljonko se maksaa?",
+              "id": "kuppi-laatikko-03",
+              "speaker": "Elli",
+              "text": "Huomenta! Olen Elli. Oletko sinä se uusi naapuri?",
               "translation": {
-                "zh": "多少钱？",
-                "en": "How much is it?"
+                "zh": "早上好！我叫埃莉。你就是新来的邻居吗？",
+                "en": "Morning! I'm Elli. Are you the new neighbour?"
               }
             },
             {
-              "id": "arki-leipa-04",
-              "speaker": "Ossi",
-              "text": "Kaksi euroa. Haluatko myös pussin?",
+              "id": "kuppi-laatikko-04",
+              "speaker": "Nora",
+              "text": "Olen. Nimeni on Nora Ruiz.",
               "translation": {
-                "zh": "两欧元。还要袋子吗？",
-                "en": "Two euros. Would you like a bag too?"
+                "zh": "是的。我叫诺拉·鲁伊斯。",
+                "en": "Yes. My name is Nora Ruiz."
               }
             },
             {
-              "id": "arki-leipa-05",
-              "speaker": "Lin",
-              "text": "Ei kiitos, minulla on oma kassi.",
+              "id": "kuppi-laatikko-05",
+              "speaker": "Elli",
+              "text": "Miten sukunimesi kirjoitetaan?",
               "translation": {
-                "zh": "不用了，谢谢，我有自己的购物袋。",
-                "en": "No thanks, I have my own bag."
+                "zh": "你的姓怎么拼？",
+                "en": "How do you spell your surname?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-06",
+              "speaker": "Nora",
+              "text": "R, U, I, Z. Olen kotoisin Espanjasta, Valenciasta.",
+              "translation": {
+                "zh": "R、U、I、Z。我来自西班牙的瓦伦西亚。",
+                "en": "R, U, I, Z. I'm from Valencia in Spain."
+              }
+            },
+            {
+              "id": "kuppi-laatikko-07",
+              "speaker": "Elli",
+              "text": "Puhutko kotona espanjaa?",
+              "translation": {
+                "zh": "你在家说西班牙语吗？",
+                "en": "Do you speak Spanish at home?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-08",
+              "speaker": "Nora",
+              "text": "Puhun. Ja täällä pihalla puhun suomea. Hitaasti!",
+              "translation": {
+                "zh": "对。在这院子里我说芬兰语。说得很慢！",
+                "en": "Yes. And here in the courtyard I speak Finnish. Slowly!"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-09",
+              "speaker": "Elli",
+              "text": "Hyvä. Puhutaan sitten molemmat hitaasti!",
+              "translation": {
+                "zh": "好，那咱们俩都说慢点儿！",
+                "en": "All right, let's both speak slowly then!"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-10",
+              "speaker": "Sami",
+              "text": "Katso, Nora. Tässä on meidän talomme kesällä 1996.",
+              "translation": {
+                "zh": "看，诺拉。这是我们这栋楼在 1996 年夏天的样子。",
+                "en": "Look, Nora. Here's our building in the summer of 1996."
+              },
+              "scene": {
+                "fi": "Vanhat kuvat",
+                "zh": "老照片",
+                "en": "Old photographs"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-11",
+              "speaker": "Nora",
+              "text": "Onko tuo pieni puu nyt se iso puu B-rapun edessä?",
+              "translation": {
+                "zh": "那棵小树就是现在 B 单元前面的大树吗？",
+                "en": "Is that little tree the big one in front of entrance B now?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-12",
+              "speaker": "Sami",
+              "text": "On! Otatko sinä uuden kuvan samasta paikasta?",
+              "translation": {
+                "zh": "对！你能从同一个位置拍张新照片吗？",
+                "en": "Yes! Will you take a new photo from the same spot?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-13",
+              "speaker": "Nora",
+              "text": "Totta kai. Mikä tämän kuvan numero on?",
+              "translation": {
+                "zh": "当然。这张照片是几号？",
+                "en": "Of course. What number is this photo?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-14",
+              "speaker": "Elli",
+              "text": "Neljä. Kirjoita numero tähän.",
+              "translation": {
+                "zh": "四号。把号码写在这儿。",
+                "en": "Four. Write the number here."
+              }
+            },
+            {
+              "id": "kuppi-laatikko-15",
+              "speaker": "",
+              "text": "Nora katsoo kuvaa tarkasti. Pöydän ääressä istuu kolme ihmistä.",
+              "translation": {
+                "zh": "诺拉仔细看照片。桌边坐着三个人。",
+                "en": "Nora looks closely at the photo. Three people are sitting at the table."
+              }
+            },
+            {
+              "id": "kuppi-laatikko-16",
+              "speaker": "Nora",
+              "text": "Yksi, kaksi, kolme… neljä. Miksi pöydällä on neljä kuppia?",
+              "translation": {
+                "zh": "一、二、三……四。为什么桌上有四只杯子？",
+                "en": "One, two, three… four. Why are there four cups on the table?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-17",
+              "speaker": "Elli",
+              "text": "Hyvä kysymys. Katsotaan, mitä kuvan takana lukee.",
+              "translation": {
+                "zh": "好问题。看看照片背面写了什么吧。",
+                "en": "Good question. Let's see what it says on the back."
+              }
+            },
+            {
+              "id": "kuppi-laatikko-18",
+              "speaker": "",
+              "text": "Kesä 1996. Sunnuntaikahvit. L.",
+              "translation": {
+                "zh": "1996 年夏。星期天喝咖啡。L。",
+                "en": "Summer 1996. Sunday coffee. L."
+              },
+              "scene": {
+                "fi": "Kuvan takana",
+                "zh": "照片背面",
+                "en": "On the back of the photo"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-19",
+              "speaker": "Nora",
+              "text": "Kuka on L?",
+              "translation": {
+                "zh": "L 是谁？",
+                "en": "Who is L?"
+              }
+            },
+            {
+              "id": "kuppi-laatikko-20",
+              "speaker": "Elli",
+              "text": "En tiedä. Mutta minä tiedän, missä tuo pöytä on.",
+              "translation": {
+                "zh": "我不知道。不过我知道那张桌子在哪儿。",
+                "en": "I don't know. But I do know where that table is."
               }
             }
           ],
-          "questions": [
-            {
-              "lineId": "arki-leipa-04",
-              "zh": "面包多少钱？",
-              "en": "How much is the loaf?",
-              "options": [
-                "kolme euroa",
-                "viisi euroa",
-                "kaksi euroa"
-              ],
-              "answer": "kaksi euroa"
+          "study": {
+            "goal": {
+              "fi": "Kerro itsestäsi ja laske esineitä.",
+              "zh": "说出家乡和语言，数清老照片里的人和物。",
+              "en": "Give your hometown and language, then count the people and objects in the photo."
             },
-            {
-              "lineId": "arki-leipa-05",
-              "zh": "林带了什么？",
-              "en": "What does Lin have with her?",
-              "options": [
-                "pullo",
-                "kassi",
-                "kuppi"
-              ],
-              "answer": "kassi"
+            "pattern": {
+              "fi": "yksi kuppi → neljä kuppia / yksi ihminen → kolme ihmistä",
+              "zh": "在课文这种计数结构里，数词大于一时，后面的名词用单数部分格。比较一只杯子与四只杯子。",
+              "en": "In these counting phrases, numbers above one take a singular partitive noun. Compare one cup and four cups."
+            },
+            "usage": {
+              "fi": "Minä olen kotoisin… → Mä oon kotoisin…",
+              "zh": "地名一起记。Espanja → Espanjasta，Kiina → Kiinasta，Suomi → Suomesta。语言用小写，如 puhun kiinaa。",
+              "en": "Learn place names with their forms. In Finnish, language names start with a lower-case letter, as in puhun kiinaa."
+            },
+            "exercise": {
+              "fi": "yksi kuva → kaksi ___ / yksi kuppi → neljä ___",
+              "zh": "说出两张照片和四只杯子，再用完整句子描述桌面。",
+              "en": "Say two photos and four cups, then describe the table in a full sentence."
+            },
+            "solution": {
+              "fi": "kaksi kuvaa / neljä kuppia. Pöydällä on neljä kuppia.",
+              "zh": "用 Olen kotoisin… 和 Puhun… 介绍自己，再问对方会说哪种语言。",
+              "en": "Introduce yourself with Olen kotoisin… and Puhun… Then ask what language the other person speaks."
             }
-          ],
-          "translationStatus": "draft"
-        }
-      ],
-      "vocab": [
-        {
-          "id": "lib:arki:leipa:leipä",
-          "fi": "leipä",
-          "zh": "面包",
-          "en": "bread",
-          "surface": "leipä",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "leipa"
-        },
-        {
-          "id": "lib:arki:leipa:kaksi",
-          "fi": "kaksi",
-          "zh": "二",
-          "en": "two",
-          "surface": "kaksi",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-kaksi"
-        },
-        {
-          "id": "lib:arki:leipa:kassi",
-          "fi": "kassi",
-          "zh": "购物袋",
-          "en": "shopping bag",
-          "surface": "kassi",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        },
-        {
-          "id": "lib:arki:leipa:oma",
-          "fi": "oma",
-          "zh": "自己的",
-          "en": "own",
-          "surface": "oma",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        },
-        {
-          "id": "lib:arki:leipa:vielä",
-          "fi": "vielä",
-          "zh": "还",
-          "en": "still",
-          "surface": "vielä",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        }
-      ]
-    },
-    {
-      "id": "arki-posti",
-      "title": "Väärä kirje",
-      "texts": [
-        {
-          "id": "arki-posti",
-          "title": "Väärä kirje",
-          "titleTranslation": {
-            "zh": "送错的信",
-            "en": "The wrong letter"
           },
-          "kind": "text",
-          "lines": [
-            {
-              "id": "arki-posti-01",
-              "speaker": "",
-              "text": "Lin saa kirjeen.",
-              "translation": {
-                "zh": "林收到一封信。",
-                "en": "Lin gets a letter."
-              }
-            },
-            {
-              "id": "arki-posti-02",
-              "speaker": "",
-              "text": "Osoite on oikea, mutta nimi on vieras.",
-              "translation": {
-                "zh": "地址是对的，但名字很陌生。",
-                "en": "The address is right, but the name is unfamiliar."
-              }
-            },
-            {
-              "id": "arki-posti-03",
-              "speaker": "",
-              "text": "Lin kysyy neuvoa Ainolta.",
-              "translation": {
-                "zh": "林向艾诺征求意见。",
-                "en": "Lin asks Aino for advice."
-              }
-            },
-            {
-              "id": "arki-posti-04",
-              "speaker": "",
-              "text": "Aino tuntee entisen asukkaan.",
-              "translation": {
-                "zh": "艾诺认识以前的住户。",
-                "en": "Aino knows the former resident."
-              }
-            },
-            {
-              "id": "arki-posti-05",
-              "speaker": "",
-              "text": "He vievät kirjeen yhdessä postiin.",
-              "translation": {
-                "zh": "她们一起把信送到邮局。",
-                "en": "They take the letter to the post office together."
-              }
-            }
-          ],
           "questions": [
             {
-              "lineId": "arki-posti-02",
-              "zh": "信上哪项信息是正确的？",
-              "en": "Which detail is correct?",
+              "fi": "Mistä kaupungista Nora on kotoisin?",
+              "lineId": "kuppi-laatikko-06",
+              "zh": "诺拉来自哪座城市？",
+              "en": "Which city is Nora from?",
               "options": [
-                "puhelinnumero",
-                "osoite",
-                "nimi"
+                "Turku",
+                "Valencia",
+                "Tampere"
               ],
-              "answer": "osoite"
+              "answer": "Valencia"
             },
             {
-              "lineId": "arki-posti-05",
-              "zh": "她们把信送到哪里？",
-              "en": "Where do they take the letter?",
+              "fi": "Kuinka monta ihmistä pöydän ääressä istuu?",
+              "lineId": "kuppi-laatikko-15",
+              "zh": "桌边坐着几个人？",
+              "en": "How many people are seated at the table?",
               "options": [
-                "postiin",
-                "kouluun",
-                "pankkiin"
+                "Kolme",
+                "Neljä",
+                "Kaksi"
               ],
-              "answer": "postiin"
+              "answer": "Kolme"
+            },
+            {
+              "fi": "Mitä Elli tietää?",
+              "lineId": "kuppi-laatikko-20",
+              "zh": "埃莉知道什么？",
+              "en": "What does Elli know?",
+              "options": [
+                "Kuka L on",
+                "Kenen kuppi se on",
+                "Missä pöytä on"
+              ],
+              "answer": "Missä pöytä on"
             }
           ],
           "translationStatus": "draft"
@@ -664,148 +736,18 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:posti:osoite",
-          "fi": "osoite",
-          "zh": "地址",
-          "en": "address",
-          "surface": "osoite",
+          "id": "lib:kuppi:laatikko:pöytä",
+          "fi": "pöytä",
+          "zh": "桌子",
+          "en": "table",
+          "surface": "pöydällä",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-osoite"
+          "wordId": "xw-poyta"
         },
         {
-          "id": "lib:arki:posti:nimi",
-          "fi": "nimi",
-          "zh": "名字",
-          "en": "name",
-          "surface": "nimi",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-nimi"
-        },
-        {
-          "id": "lib:arki:posti:oikea",
-          "fi": "oikea",
-          "zh": "正确的",
-          "en": "correct",
-          "surface": "oikea",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        },
-        {
-          "id": "lib:arki:posti:vieras",
-          "fi": "vieras",
-          "zh": "陌生的",
-          "en": "unfamiliar",
-          "surface": "vieras",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        },
-        {
-          "id": "lib:arki:posti:yhdessä",
-          "fi": "yhdessä",
-          "zh": "一起",
-          "en": "together",
-          "surface": "yhdessä",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
-        }
-      ]
-    },
-    {
-      "id": "arki-siemen",
-      "title": "Kirjaston yllätys",
-      "texts": [
-        {
-          "id": "arki-siemen",
-          "title": "Kirjaston yllätys",
-          "titleTranslation": {
-            "zh": "图书馆的惊喜",
-            "en": "A library surprise"
-          },
-          "kind": "text",
-          "lines": [
-            {
-              "id": "arki-siemen-01",
-              "speaker": "",
-              "text": "Lin menee kirjastoon.",
-              "translation": {
-                "zh": "林去图书馆。",
-                "en": "Lin goes to the library."
-              }
-            },
-            {
-              "id": "arki-siemen-02",
-              "speaker": "",
-              "text": "Hän haluaa kirjan kasveista.",
-              "translation": {
-                "zh": "她想找一本关于植物的书。",
-                "en": "She wants a book about plants."
-              }
-            },
-            {
-              "id": "arki-siemen-03",
-              "speaker": "",
-              "text": "Oven vieressä on pieni laatikko.",
-              "translation": {
-                "zh": "门旁边有一个小盒子。",
-                "en": "There is a small box next to the door."
-              }
-            },
-            {
-              "id": "arki-siemen-04",
-              "speaker": "",
-              "text": "Laatikossa on ilmaisia siemeniä.",
-              "translation": {
-                "zh": "盒子里有免费的种子。",
-                "en": "There are free seeds in the box."
-              }
-            },
-            {
-              "id": "arki-siemen-05",
-              "speaker": "",
-              "text": "Lin ottaa kolme siementä mukaan.",
-              "translation": {
-                "zh": "林带走了三颗种子。",
-                "en": "Lin takes three seeds with her."
-              }
-            }
-          ],
-          "questions": [
-            {
-              "lineId": "arki-siemen-03",
-              "zh": "小盒子放在哪里？",
-              "en": "Where is the box?",
-              "options": [
-                "oven vieressä",
-                "ikkunan alla",
-                "pihalla"
-              ],
-              "answer": "oven vieressä"
-            },
-            {
-              "lineId": "arki-siemen-05",
-              "zh": "林拿走几颗种子？",
-              "en": "How many seeds does Lin take?",
-              "options": [
-                "yksi",
-                "viisi",
-                "kolme"
-              ],
-              "answer": "kolme"
-            }
-          ],
-          "translationStatus": "draft"
-        }
-      ],
-      "vocab": [
-        {
-          "id": "lib:arki:siemen:laatikko",
+          "id": "lib:kuppi:laatikko:laatikko",
           "fi": "laatikko",
           "zh": "盒子",
           "en": "box",
@@ -815,130 +757,410 @@ window.FI_LIBRARY = {
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:siemen:vieressä",
-          "fi": "vieressä",
-          "zh": "在旁边",
-          "en": "next to",
-          "surface": "vieressä",
+          "id": "lib:kuppi:laatikko:valokuva",
+          "fi": "valokuva",
+          "zh": "照片",
+          "en": "photograph",
+          "surface": "valokuvia",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-valokuva"
+        },
+        {
+          "id": "lib:kuppi:laatikko:istua",
+          "fi": "istua",
+          "zh": "坐",
+          "en": "to sit",
+          "surface": "istuu",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:siemen:kolme",
-          "fi": "kolme",
-          "zh": "三",
-          "en": "three",
-          "surface": "kolme",
+          "id": "lib:kuppi:laatikko:sukunimi",
+          "fi": "sukunimi",
+          "zh": "姓",
+          "en": "surname",
+          "surface": "sukunimesi",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-kolme"
+          "wordId": "xw-sukunimi"
         },
         {
-          "id": "lib:arki:siemen:mukaan",
-          "fi": "mukaan",
-          "zh": "随身带着",
-          "en": "along",
-          "surface": "mukaan",
+          "id": "lib:kuppi:laatikko:kotoisin",
+          "fi": "kotoisin",
+          "zh": "来自某地",
+          "en": "originally from",
+          "surface": "kotoisin",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:siemen:haluta",
-          "fi": "haluta",
-          "zh": "想要",
-          "en": "to want",
-          "surface": "haluaa",
+          "id": "lib:kuppi:laatikko:puhua",
+          "fi": "puhua",
+          "zh": "说某种语言",
+          "en": "to speak",
+          "surface": "puhutko",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "haluta"
+          "wordId": "puhua"
+        },
+        {
+          "id": "lib:kuppi:laatikko:hitaasti",
+          "fi": "hitaasti",
+          "zh": "慢慢地",
+          "en": "slowly",
+          "surface": "hitaasti",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:laatikko:puu",
+          "fi": "puu",
+          "zh": "树",
+          "en": "tree",
+          "surface": "puu",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-puu"
+        },
+        {
+          "id": "lib:kuppi:laatikko:kesä",
+          "fi": "kesä",
+          "zh": "夏天",
+          "en": "summer",
+          "surface": "kesällä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kesa"
+        },
+        {
+          "id": "lib:kuppi:laatikko:numero",
+          "fi": "numero",
+          "zh": "号码",
+          "en": "number",
+          "surface": "numero",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:laatikko:ihminen",
+          "fi": "ihminen",
+          "zh": "人",
+          "en": "person",
+          "surface": "ihmistä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "ihminen"
+        },
+        {
+          "id": "lib:kuppi:laatikko:neljä",
+          "fi": "neljä",
+          "zh": "四",
+          "en": "four",
+          "surface": "neljä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-nelja"
+        },
+        {
+          "id": "lib:kuppi:laatikko:kuppi",
+          "fi": "kuppi",
+          "zh": "杯子",
+          "en": "cup",
+          "surface": "kuppia",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kuppi"
+        },
+        {
+          "id": "lib:kuppi:laatikko:kysymys",
+          "fi": "kysymys",
+          "zh": "问题",
+          "en": "question",
+          "surface": "kysymys",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:laatikko:tietää",
+          "fi": "tietää",
+          "zh": "知道",
+          "en": "to know",
+          "surface": "tiedän",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-tietaa"
         }
       ]
     },
     {
-      "id": "arki-ruukku",
-      "title": "Kuppi ikkunalla",
+      "id": "kuppi-aika",
+      "title": "Puoli viisi vai puoli kuusi?",
       "texts": [
         {
-          "id": "arki-ruukku",
-          "title": "Kuppi ikkunalla",
+          "id": "kuppi-aika",
+          "title": "Puoli viisi vai puoli kuusi?",
           "titleTranslation": {
-            "zh": "窗台上的杯子",
-            "en": "A cup by the window"
+            "zh": "四点半还是五点半？",
+            "en": "Half past four or half past five?"
           },
           "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-ruukku-01",
-              "speaker": "Lin",
-              "text": "Tarvitsen ruukun. Onko sinulla yksi ylimääräinen?",
+              "id": "kuppi-aika-01",
+              "speaker": "",
+              "text": "Kello on seitsemän. Nora syö aamupalaa ja lukee puhelimesta Ellin viestin.",
               "translation": {
-                "zh": "我需要一个花盆。你有多余的吗？",
-                "en": "I need a flowerpot. Do you have a spare one?"
+                "zh": "现在七点。诺拉一边吃早饭，一边看手机上埃莉发来的消息。",
+                "en": "It's seven. Nora eats breakfast and reads Elli's message on her phone."
+              },
+              "scene": {
+                "fi": "Maanantaiaamu",
+                "zh": "星期一早晨",
+                "en": "Monday morning"
               }
             },
             {
-              "id": "arki-ruukku-02",
-              "speaker": "Aino",
-              "text": "Ei, mutta tässä on vanha kuppi.",
+              "id": "kuppi-aika-02",
+              "speaker": "Elli",
+              "text": "Huomenta! Vanha pöytä on nyt kahvilassa. Kahvilan nimi on Paju.",
               "translation": {
-                "zh": "没有，但这里有一个旧杯子。",
-                "en": "No, but here is an old cup."
+                "zh": "早上好！那张老桌子现在放在一家叫 Paju 的咖啡馆里。",
+                "en": "Morning! The old table is now in a café called Paju."
               }
             },
             {
-              "id": "arki-ruukku-03",
-              "speaker": "Lin",
-              "text": "Hyvä! Laitan kuppiin multaa ja siemenet.",
+              "id": "kuppi-aika-03",
+              "speaker": "Elli",
+              "text": "Sami on siellä töissä. Kysy häneltä lisää!",
               "translation": {
-                "zh": "好！我把土和种子放进杯子里。",
-                "en": "Great! I'll put soil and the seeds in the cup."
+                "zh": "萨米在那里工作。去问问他吧！",
+                "en": "Sami works there. Ask him about it!"
               }
             },
             {
-              "id": "arki-ruukku-04",
-              "speaker": "Aino",
-              "text": "Muista antaa niille vettä.",
+              "id": "kuppi-aika-04",
+              "speaker": "",
+              "text": "Nora lähtee bussilla kouluun. Tänään hänellä on suomen tunti yhdeksästä yhteentoista.",
               "translation": {
-                "zh": "记得给它们浇水。",
-                "en": "Remember to give them water."
+                "zh": "诺拉坐公交去上学。她今天的芬兰语课从九点上到十一点。",
+                "en": "Nora takes the bus to school. Today she has Finnish class from nine to eleven."
               }
             },
             {
-              "id": "arki-ruukku-05",
-              "speaker": "Lin",
-              "text": "Nyt kuppi on ikkunalla auringossa.",
+              "id": "kuppi-aika-05",
+              "speaker": "",
+              "text": "Tunnin jälkeen hän soittaa Samille.",
               "translation": {
-                "zh": "杯子现在放在窗台上晒太阳。",
-                "en": "Now the cup is on the windowsill in the sun."
+                "zh": "下课后，她给萨米打电话。",
+                "en": "After class she calls Sami."
+              }
+            },
+            {
+              "id": "kuppi-aika-06",
+              "speaker": "Sami",
+              "text": "Kahvila Paju, Sami puhelimessa.",
+              "translation": {
+                "zh": "这里是 Paju 咖啡馆，我是萨米。",
+                "en": "Café Paju, Sami speaking."
+              },
+              "scene": {
+                "fi": "Puhelimessa",
+                "zh": "打电话",
+                "en": "On the phone"
+              }
+            },
+            {
+              "id": "kuppi-aika-07",
+              "speaker": "Nora",
+              "text": "Hei, Nora täällä. Onko sinulla tänään aikaa? Haluaisin nähdä sen pöydän.",
+              "translation": {
+                "zh": "嗨，我是诺拉。你今天有空吗？我想看看那张桌子。",
+                "en": "Hi, it's Nora. Do you have time today? I'd like to see that table."
+              }
+            },
+            {
+              "id": "kuppi-aika-08",
+              "speaker": "Sami",
+              "text": "Tänään on kiire. Miten olisi huomenna?",
+              "translation": {
+                "zh": "今天很忙。明天怎么样？",
+                "en": "It's busy today. How about tomorrow?"
+              }
+            },
+            {
+              "id": "kuppi-aika-09",
+              "speaker": "Nora",
+              "text": "Tiistaina? Minulla on töitä neljään asti. Käykö puoli viisi?",
+              "translation": {
+                "zh": "星期二吗？我工作到四点。四点半行吗？",
+                "en": "Tuesday? I work until four. Is half past four good?"
+              }
+            },
+            {
+              "id": "kuppi-aika-10",
+              "speaker": "Sami",
+              "text": "Ei ihan. Lopetan vasta viideltä. Nähdään puoli kuusi.",
+              "translation": {
+                "zh": "不太行。我五点才下班。五点半见吧。",
+                "en": "Not quite. I don't finish until five. Let's meet at half past five."
+              }
+            },
+            {
+              "id": "kuppi-aika-11",
+              "speaker": "Nora",
+              "text": "Anteeksi, voitko sanoa ajan vielä kerran?",
+              "translation": {
+                "zh": "不好意思，时间能再说一遍吗？",
+                "en": "Sorry, could you say the time again?"
+              }
+            },
+            {
+              "id": "kuppi-aika-12",
+              "speaker": "Sami",
+              "text": "Joo. Iltapäivällä kello viisi kolmekymmentä.",
+              "translation": {
+                "zh": "好。下午五点三十分。",
+                "en": "Sure. Five thirty in the afternoon."
+              }
+            },
+            {
+              "id": "kuppi-aika-13",
+              "speaker": "Nora",
+              "text": "Nyt ymmärrän. Missä tavataan?",
+              "translation": {
+                "zh": "这下我明白了。在哪里碰面？",
+                "en": "Now I understand. Where shall we meet?"
+              }
+            },
+            {
+              "id": "kuppi-aika-14",
+              "speaker": "Sami",
+              "text": "Tule suoraan kahvilaan. Se on kirjastoa vastapäätä.",
+              "translation": {
+                "zh": "直接来咖啡馆吧，就在图书馆对面。",
+                "en": "Come straight to the café. It's opposite the library."
+              }
+            },
+            {
+              "id": "kuppi-aika-15",
+              "speaker": "Nora",
+              "text": "Selvä. Otan kuvan mukaan.",
+              "translation": {
+                "zh": "好。我把照片带上。",
+                "en": "All right. I'll bring the photo."
+              }
+            },
+            {
+              "id": "kuppi-aika-16",
+              "speaker": "",
+              "text": "Tiistai, klo 17.30. Kahvila Paju. Muista kuva numero neljä!",
+              "translation": {
+                "zh": "星期二，17 点 30 分。Paju 咖啡馆。别忘了四号照片！",
+                "en": "Tuesday, 5.30 pm. Café Paju. Remember photo number four!"
+              },
+              "scene": {
+                "fi": "Kalenterissa",
+                "zh": "日历上的约定",
+                "en": "In the calendar"
+              }
+            },
+            {
+              "id": "kuppi-aika-17",
+              "speaker": "",
+              "text": "Nora laittaa kuvan kirjan väliin ja kirjan kassiin.",
+              "translation": {
+                "zh": "诺拉把照片夹进书里，再把书放进袋子里。",
+                "en": "Nora slips the photo between the pages of a book and puts the book in her bag."
+              }
+            },
+            {
+              "id": "kuppi-aika-18",
+              "speaker": "",
+              "text": "Tällä kertaa kassissa on vain yksi kirja.",
+              "translation": {
+                "zh": "这回袋子里只有一本书。",
+                "en": "This time there is just one book in the bag."
               }
             }
           ],
+          "study": {
+            "goal": {
+              "fi": "Sovi tapaaminen.",
+              "zh": "约见面，听不清时请对方重说。",
+              "en": "Arrange a meeting and ask for clarification."
+            },
+            "pattern": {
+              "fi": "puoli viisi = 16.30 / puoli kuusi = 17.30",
+              "zh": "这里说的是下午。芬兰语报半点时看下一个整点。问几点见，可答 Puoli kuudelta. 或用课文里的 Nähdään puoli kuusi.",
+              "en": "Here the speakers mean the afternoon. For half hours, name the coming hour. Puoli kuudelta means at half past five."
+            },
+            "usage": {
+              "fi": "Minulla on kiire. → Mulla on kiire.",
+              "zh": "minulla 表示“我这里有”。Minulla ei ole aikaa. 表示“我没时间”。注意否定里的 aikaa。",
+              "en": "Minulla on expresses possession. Notice the form aikaa in Minulla ei ole aikaa."
+            },
+            "exercise": {
+              "fi": "Kello on puoli seitsemän. / Nähdään puoli kolme.",
+              "zh": "假定都在下午或傍晚，写出两个 24 小时时刻。",
+              "en": "Give both times in 24-hour notation, assuming afternoon or evening."
+            },
+            "solution": {
+              "fi": "18.30 / 14.30",
+              "zh": "你四点下班，对方想约三点半。婉拒并提议四点半，最后把约定写成一条短信。",
+              "en": "You finish at four. Decline a meeting at half past three, propose half past four, then confirm by text."
+            }
+          },
           "questions": [
             {
-              "lineId": "arki-ruukku-02",
-              "zh": "艾诺给林什么容器？",
-              "en": "What container does Aino offer?",
+              "fi": "Milloin suomen tunti loppuu?",
+              "lineId": "kuppi-aika-04",
+              "zh": "芬兰语课什么时候结束？",
+              "en": "When does Finnish class end?",
               "options": [
-                "pullo",
-                "laatikko",
-                "kuppi"
+                "Kello 11",
+                "Kello 9",
+                "Kello 7"
               ],
-              "answer": "kuppi"
+              "answer": "Kello 11"
             },
             {
-              "lineId": "arki-ruukku-05",
-              "zh": "杯子最后放在哪里？",
-              "en": "Where is the cup at the end?",
+              "fi": "Mihin aikaan Sami pääsee töistä?",
+              "lineId": "kuppi-aika-10",
+              "zh": "萨米几点下班？",
+              "en": "When does Sami finish work?",
               "options": [
-                "lattialla",
-                "ikkunalla",
-                "sohvalla"
+                "Kello 16",
+                "Kello 18",
+                "Kello 17"
               ],
-              "answer": "ikkunalla"
+              "answer": "Kello 17"
+            },
+            {
+              "fi": "Minkä ajan Nora kirjoittaa kalenteriin?",
+              "lineId": "kuppi-aika-16",
+              "zh": "诺拉最终记下了哪个时间？",
+              "en": "What time does Nora put in her calendar?",
+              "options": [
+                "18.30",
+                "17.30",
+                "16.30"
+              ],
+              "answer": "17.30"
             }
           ],
           "translationStatus": "draft"
@@ -946,39 +1168,521 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:ruukku:kuppi",
-          "fi": "kuppi",
-          "zh": "杯子",
-          "en": "cup",
-          "surface": "kuppi",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-kuppi"
-        },
-        {
-          "id": "lib:arki:ruukku:hyvä",
-          "fi": "hyvä",
-          "zh": "好的",
-          "en": "good",
-          "surface": "hyvä",
+          "id": "lib:kuppi:aika:aamupala",
+          "fi": "aamupala",
+          "zh": "早饭",
+          "en": "breakfast",
+          "surface": "aamupalaa",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:ruukku:yksi",
-          "fi": "yksi",
-          "zh": "一",
-          "en": "one",
-          "surface": "yksi",
+          "id": "lib:kuppi:aika:viesti",
+          "fi": "viesti",
+          "zh": "消息",
+          "en": "message",
+          "surface": "viestin",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-yksi"
+          "wordId": "xw-viesti"
         },
         {
-          "id": "lib:arki:ruukku:vesi",
+          "id": "lib:kuppi:aika:kahvila",
+          "fi": "kahvila",
+          "zh": "咖啡馆",
+          "en": "café",
+          "surface": "kahvilassa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:tunti",
+          "fi": "tunti",
+          "zh": "课或小时",
+          "en": "lesson or hour",
+          "surface": "tunti",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:jälkeen",
+          "fi": "jälkeen",
+          "zh": "在…之后",
+          "en": "after",
+          "surface": "jälkeen",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:soittaa",
+          "fi": "soittaa",
+          "zh": "打电话",
+          "en": "to call",
+          "surface": "soittaa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-soittaa"
+        },
+        {
+          "id": "lib:kuppi:aika:aika",
+          "fi": "aika",
+          "zh": "时间",
+          "en": "time",
+          "surface": "aikaa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "aika"
+        },
+        {
+          "id": "lib:kuppi:aika:tänään",
+          "fi": "tänään",
+          "zh": "今天",
+          "en": "today",
+          "surface": "tänään",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:kiire",
+          "fi": "kiire",
+          "zh": "忙碌",
+          "en": "rush",
+          "surface": "kiire",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:huomenna",
+          "fi": "huomenna",
+          "zh": "明天",
+          "en": "tomorrow",
+          "surface": "huomenna",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:tiistai",
+          "fi": "tiistai",
+          "zh": "星期二",
+          "en": "Tuesday",
+          "surface": "tiistaina",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-tiistai"
+        },
+        {
+          "id": "lib:kuppi:aika:asti",
+          "fi": "asti",
+          "zh": "直到",
+          "en": "until",
+          "surface": "asti",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:puoli",
+          "fi": "puoli",
+          "zh": "半",
+          "en": "half",
+          "surface": "puoli",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-puoli"
+        },
+        {
+          "id": "lib:kuppi:aika:vasta",
+          "fi": "vasta",
+          "zh": "到…才",
+          "en": "not until",
+          "surface": "vasta",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:vastapäätä",
+          "fi": "vastapäätä",
+          "zh": "在…对面",
+          "en": "opposite",
+          "surface": "vastapäätä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:aika:mukaan",
+          "fi": "mukaan",
+          "zh": "随身带上",
+          "en": "along",
+          "surface": "mukaan",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        }
+      ]
+    },
+    {
+      "id": "kuppi-paju",
+      "title": "Ikkunapöytä",
+      "texts": [
+        {
+          "id": "kuppi-paju",
+          "title": "Ikkunapöytä",
+          "titleTranslation": {
+            "zh": "窗边的桌子",
+            "en": "The window table"
+          },
+          "kind": "dialogue",
+          "lines": [
+            {
+              "id": "kuppi-paju-01",
+              "speaker": "",
+              "text": "Tiistaina Nora on kahvilassa jo viideltä. Sami istuu ikkunan vieressä ja lukee lehteä.",
+              "translation": {
+                "zh": "星期二，诺拉五点就到了咖啡馆。萨米坐在窗边看报。",
+                "en": "On Tuesday Nora is at the café by five. Sami is sitting by the window reading the newspaper."
+              },
+              "scene": {
+                "fi": "Kahvila Pajussa",
+                "zh": "在 Paju 咖啡馆",
+                "en": "At Café Paju"
+              }
+            },
+            {
+              "id": "kuppi-paju-02",
+              "speaker": "Nora",
+              "text": "Olen vähän etuajassa. Haittaako se?",
+              "translation": {
+                "zh": "我早到了一点。没关系吧？",
+                "en": "I'm a bit early. Is that all right?"
+              }
+            },
+            {
+              "id": "kuppi-paju-03",
+              "speaker": "Sami",
+              "text": "Ei haittaa. Minäkin olen jo vapaa. Hae ensin jotain syötävää.",
+              "translation": {
+                "zh": "没关系。我也已经下班了。你先去买点吃的吧。",
+                "en": "That's fine. I'm off work already. Go and get something to eat first."
+              }
+            },
+            {
+              "id": "kuppi-paju-04",
+              "speaker": "Myyjä",
+              "text": "Hei! Mitä saisi olla?",
+              "translation": {
+                "zh": "你好！想来点什么？",
+                "en": "Hi! What can I get you?"
+              },
+              "scene": {
+                "fi": "Tiskillä",
+                "zh": "在柜台",
+                "en": "At the counter"
+              }
+            },
+            {
+              "id": "kuppi-paju-05",
+              "speaker": "Nora",
+              "text": "Yksi tee, kiitos. Mitä tuossa leivässä on?",
+              "translation": {
+                "zh": "一杯茶，谢谢。那个三明治里有什么？",
+                "en": "One tea, please. What's in that sandwich?"
+              }
+            },
+            {
+              "id": "kuppi-paju-06",
+              "speaker": "Myyjä",
+              "text": "Siinä on juustoa, kurkkua ja tomaattia. Tee ja leipä maksavat yhdessä kuusi euroa.",
+              "translation": {
+                "zh": "里面有奶酪、黄瓜和番茄。茶和三明治一起六欧元。",
+                "en": "It has cheese, cucumber and tomato. Tea and a sandwich cost six euros together."
+              }
+            },
+            {
+              "id": "kuppi-paju-07",
+              "speaker": "Nora",
+              "text": "Otan ne. Saanko myös lasin vettä?",
+              "translation": {
+                "zh": "那就要这两样。还可以给我一杯水吗？",
+                "en": "I'll have those. Could I also have a glass of water?"
+              }
+            },
+            {
+              "id": "kuppi-paju-08",
+              "speaker": "Myyjä",
+              "text": "Totta kai. Vesi on ilmaista. Maksatko kortilla?",
+              "translation": {
+                "zh": "当然，水是免费的。刷卡吗？",
+                "en": "Of course. Water is free. Are you paying by card?"
+              }
+            },
+            {
+              "id": "kuppi-paju-09",
+              "speaker": "Nora",
+              "text": "Joo. Ai, kortti on kotona! Käykö käteinen?",
+              "translation": {
+                "zh": "嗯。哎呀，卡落在家里了！能用现金吗？",
+                "en": "Yes. Oh, my card is at home! Can I pay cash?"
+              }
+            },
+            {
+              "id": "kuppi-paju-10",
+              "speaker": "Myyjä",
+              "text": "Käy. Sain kympin. Tässä neljä euroa takaisin, ole hyvä.",
+              "translation": {
+                "zh": "可以。收您十欧元。找您四欧元，请收好。",
+                "en": "Yes. Out of ten, that's four euros back. Here you go."
+              }
+            },
+            {
+              "id": "kuppi-paju-11",
+              "speaker": "",
+              "text": "Nora vie tarjottimen pöytään. Sami on pöydän alla.",
+              "translation": {
+                "zh": "诺拉把托盘端到桌边。萨米正钻在桌子底下。",
+                "en": "Nora takes the tray to the table. Sami is under the table."
+              },
+              "scene": {
+                "fi": "Pöydän alla",
+                "zh": "桌子底下",
+                "en": "Under the table"
+              }
+            },
+            {
+              "id": "kuppi-paju-12",
+              "speaker": "Nora",
+              "text": "Mitä sinä siellä teet?",
+              "translation": {
+                "zh": "你在那儿做什么呢？",
+                "en": "What are you doing down there?"
+              }
+            },
+            {
+              "id": "kuppi-paju-13",
+              "speaker": "Sami",
+              "text": "Etsin nimeä. Katso tänne!",
+              "translation": {
+                "zh": "我在找一个名字。看这里！",
+                "en": "I'm looking for a name. Look here!"
+              }
+            },
+            {
+              "id": "kuppi-paju-14",
+              "speaker": "",
+              "text": "Pöydän alla lukee lyijykynällä “Olli Lehto 1995”.",
+              "translation": {
+                "zh": "桌面底下有一行铅笔字：“Olli Lehto 1995”。",
+                "en": "Under the tabletop, written in pencil, are the words “Olli Lehto 1995”."
+              }
+            },
+            {
+              "id": "kuppi-paju-15",
+              "speaker": "Nora",
+              "text": "Lehto! Ehkä L tarkoittaa Lehtoa. Tunnetko sinä hänet?",
+              "translation": {
+                "zh": "Lehto！也许 L 指的就是 Lehto。你认识他吗？",
+                "en": "Lehto! Maybe L stands for Lehto. Do you know him?"
+              }
+            },
+            {
+              "id": "kuppi-paju-16",
+              "speaker": "Sami",
+              "text": "En tunne, mutta Elli tuntee kaikki. Kysytään häneltä.",
+              "translation": {
+                "zh": "不认识，不过埃莉谁都认识。咱们问问她。",
+                "en": "No, but Elli knows everyone. Let's ask her."
+              }
+            },
+            {
+              "id": "kuppi-paju-17",
+              "speaker": "",
+              "text": "Nora ottaa puhelimen esiin. Juuri silloin tulee viesti.",
+              "translation": {
+                "zh": "诺拉掏出手机。正好这时来了一条消息。",
+                "en": "Nora takes out her phone. Just then a message comes in."
+              }
+            },
+            {
+              "id": "kuppi-paju-18",
+              "speaker": "Elli",
+              "text": "Löysittekö pöydän? Veljeni Olli teki sen itse.",
+              "translation": {
+                "zh": "你们找到桌子了吗？那是我哥哥奥利亲手做的。",
+                "en": "Did you find the table? My brother Olli made it himself."
+              }
+            }
+          ],
+          "study": {
+            "goal": {
+              "fi": "Tilaa ja maksa.",
+              "zh": "在柜台询问食材、点餐、付款并核对找零。",
+              "en": "Ask about ingredients, order and check your change."
+            },
+            "pattern": {
+              "fi": "yksi tee / lasi vettä / leivässä on juustoa",
+              "zh": "一份茶可以说 yksi tee。水和奶酪在这里表示不定量，用部分格 vettä、juustoa。比较一份食物和其中的食材。",
+              "en": "Yksi tee is one serving. Use vettä and juustoa for an unspecified amount of water or cheese."
+            },
+            "usage": {
+              "fi": "Saanko lasin vettä? → Saisinko lasin vettä, kiitos?",
+              "zh": "后一句用条件式，语气更委婉。Saisinko…? 可先当作整句使用。",
+              "en": "The conditional makes the request more tentative. Learn Saisinko…? as a request for now."
+            },
+            "exercise": {
+              "fi": "lasi + vesi → ___ / Leivässä on ___ (juusto).",
+              "zh": "用课文中的形式补全。",
+              "en": "Complete both expressions using the forms in the café scene."
+            },
+            "solution": {
+              "fi": "lasi vettä / Leivässä on juustoa.",
+              "zh": "茶 2 欧元，三明治 4 欧元。点两杯茶和一个三明治，用 10 欧元现金结账。双方要说出总价和找零。",
+              "en": "Tea costs €2 and a sandwich €4. Order two teas and one sandwich. Pay with €10 and say the total and the change."
+            }
+          },
+          "questions": [
+            {
+              "fi": "Mitä tee ja leipä maksavat yhteensä?",
+              "lineId": "kuppi-paju-06",
+              "zh": "茶和三明治一起多少钱？",
+              "en": "How much are the tea and sandwich together?",
+              "options": [
+                "Neljä euroa",
+                "Kymmenen euroa",
+                "Kuusi euroa"
+              ],
+              "answer": "Kuusi euroa"
+            },
+            {
+              "fi": "Miksi Nora haluaa maksaa käteisellä?",
+              "lineId": "kuppi-paju-09",
+              "zh": "诺拉为什么想付现金？",
+              "en": "Why does Nora want to pay in cash?",
+              "options": [
+                "Vesi on kallista.",
+                "Kortti on kotona.",
+                "Kortti on rikki."
+              ],
+              "answer": "Kortti on kotona."
+            },
+            {
+              "fi": "Kuka teki pöydän?",
+              "lineId": "kuppi-paju-18",
+              "zh": "谁做了桌子？",
+              "en": "Who made the table?",
+              "options": [
+                "Ellin veli",
+                "Samin isä",
+                "Noran veli"
+              ],
+              "answer": "Ellin veli"
+            }
+          ],
+          "translationStatus": "draft"
+        }
+      ],
+      "vocab": [
+        {
+          "id": "lib:kuppi:paju:ikkuna",
+          "fi": "ikkuna",
+          "zh": "窗户",
+          "en": "window",
+          "surface": "ikkunan",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-ikkuna"
+        },
+        {
+          "id": "lib:kuppi:paju:lehti",
+          "fi": "lehti",
+          "zh": "报纸",
+          "en": "newspaper",
+          "surface": "lehteä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-lehti"
+        },
+        {
+          "id": "lib:kuppi:paju:etuajassa",
+          "fi": "etuajassa",
+          "zh": "提前",
+          "en": "early",
+          "surface": "etuajassa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:paju:tee",
+          "fi": "tee",
+          "zh": "茶",
+          "en": "tea",
+          "surface": "tee",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-tee"
+        },
+        {
+          "id": "lib:kuppi:paju:leipä",
+          "fi": "leipä",
+          "zh": "面包或三明治",
+          "en": "bread or sandwich",
+          "surface": "leivässä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "leipa"
+        },
+        {
+          "id": "lib:kuppi:paju:juusto",
+          "fi": "juusto",
+          "zh": "奶酪",
+          "en": "cheese",
+          "surface": "juustoa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-juusto"
+        },
+        {
+          "id": "lib:kuppi:paju:kurkku",
+          "fi": "kurkku",
+          "zh": "黄瓜",
+          "en": "cucumber",
+          "surface": "kurkkua",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kurkku"
+        },
+        {
+          "id": "lib:kuppi:paju:tomaatti",
+          "fi": "tomaatti",
+          "zh": "西红柿",
+          "en": "tomato",
+          "surface": "tomaattia",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-tomaatti"
+        },
+        {
+          "id": "lib:kuppi:paju:vesi",
           "fi": "vesi",
           "zh": "水",
           "en": "water",
@@ -989,98 +1693,327 @@ window.FI_LIBRARY = {
           "wordId": "vesi"
         },
         {
-          "id": "lib:arki:ruukku:nyt",
-          "fi": "nyt",
-          "zh": "现在",
-          "en": "now",
-          "surface": "nyt",
+          "id": "lib:kuppi:paju:maksaa",
+          "fi": "maksaa",
+          "zh": "价格为",
+          "en": "to cost",
+          "surface": "maksavat",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-maksaa"
+        },
+        {
+          "id": "lib:kuppi:paju:kortti",
+          "fi": "kortti",
+          "zh": "卡",
+          "en": "card",
+          "surface": "kortilla",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kortti"
+        },
+        {
+          "id": "lib:kuppi:paju:käteinen",
+          "fi": "käteinen",
+          "zh": "现金",
+          "en": "cash",
+          "surface": "käteinen",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kateinen"
+        },
+        {
+          "id": "lib:kuppi:paju:takaisin",
+          "fi": "takaisin",
+          "zh": "回去或退回",
+          "en": "back",
+          "surface": "takaisin",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:paju:kymppi",
+          "fi": "kymppi",
+          "zh": "十欧元（口语）",
+          "en": "ten euros (informal)",
+          "surface": "kympin",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:paju:etsiä",
+          "fi": "etsiä",
+          "zh": "寻找",
+          "en": "to look for",
+          "surface": "etsin",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-etsia"
+        },
+        {
+          "id": "lib:kuppi:paju:veli",
+          "fi": "veli",
+          "zh": "兄弟",
+          "en": "brother",
+          "surface": "veljeni",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-veli"
         }
       ]
     },
     {
-      "id": "arki-kuva",
-      "title": "Ensimmäinen kuva",
+      "id": "kuppi-perhe",
+      "title": "Kenen kuppi se on?",
       "texts": [
         {
-          "id": "arki-kuva",
-          "title": "Ensimmäinen kuva",
+          "id": "kuppi-perhe",
+          "title": "Kenen kuppi se on?",
           "titleTranslation": {
-            "zh": "第一张照片",
-            "en": "The first photo"
+            "zh": "那是谁的杯子？",
+            "en": "Whose cup is it?"
           },
-          "kind": "text",
+          "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-kuva-01",
+              "id": "kuppi-perhe-01",
               "speaker": "",
-              "text": "On sunnuntai. Lin herää aikaisin.",
+              "text": "Keskiviikkona Nora käy Ellin luona. Keittiön pöydällä on kaksi kuppia.",
               "translation": {
-                "zh": "今天是星期天。林很早就醒了。",
-                "en": "It's Sunday. Lin wakes up early."
+                "zh": "星期三，诺拉去埃莉家做客。厨房桌上有两只杯子。",
+                "en": "On Wednesday Nora visits Elli. There are two cups on the kitchen table."
+              },
+              "scene": {
+                "fi": "Ellin keittiössä",
+                "zh": "在埃莉的厨房",
+                "en": "In Elli’s kitchen"
               }
             },
             {
-              "id": "arki-kuva-02",
-              "speaker": "",
-              "text": "Kupissa näkyy pieni vihreä lehti.",
+              "id": "kuppi-perhe-02",
+              "speaker": "Elli",
+              "text": "Tänään meitä on vain kaksi. Kaksi ihmistä ja kaksi kuppia!",
               "translation": {
-                "zh": "杯子里能看到一片小绿叶。",
-                "en": "A small green leaf is visible in the cup."
+                "zh": "今天就咱俩。两个人，两只杯子！",
+                "en": "There are just two of us today. Two people and two cups!"
               }
             },
             {
-              "id": "arki-kuva-03",
-              "speaker": "",
-              "text": "Lin ottaa kuvan puhelimella.",
+              "id": "kuppi-perhe-03",
+              "speaker": "Nora",
+              "text": "Entä tässä kuvassa? Onko tuo mies sinun veljesi?",
               "translation": {
-                "zh": "林用手机拍了一张照片。",
-                "en": "Lin takes a photo with her phone."
+                "zh": "那这张照片里呢？那个男人是你哥哥吗？",
+                "en": "What about this photo? Is that man your brother?"
               }
             },
             {
-              "id": "arki-kuva-04",
-              "speaker": "",
-              "text": "Hän lähettää kuvan äidille.",
+              "id": "kuppi-perhe-04",
+              "speaker": "Elli",
+              "text": "On. Hänellä on vielä musta tukka. Nyt se on ihan valkoinen.",
               "translation": {
-                "zh": "她把照片发给妈妈。",
-                "en": "She sends the photo to her mother."
+                "zh": "对。那时他的头发还是黑的。现在全白了。",
+                "en": "Yes. His hair is still black there. Now it's completely white."
               }
             },
             {
-              "id": "arki-kuva-05",
-              "speaker": "",
-              "text": "Äiti vastaa heti. Hän haluaa myös siemeniä!",
+              "id": "kuppi-perhe-05",
+              "speaker": "Nora",
+              "text": "Entä nainen vasemmalla? Hän näyttää vähän sinulta.",
               "translation": {
-                "zh": "妈妈马上回了消息。她也想要种子！",
-                "en": "Mum replies right away. She wants seeds too!"
+                "zh": "左边的女士呢？她看起来有点像你。",
+                "en": "And the woman on the left? She looks a little like you."
+              }
+            },
+            {
+              "id": "kuppi-perhe-06",
+              "speaker": "Elli",
+              "text": "Hän on meidän äitimme. Ja oikealla on isä. Joimme ennen kahvia pihalla sunnuntaisin.",
+              "translation": {
+                "zh": "她是我们的妈妈。右边是爸爸。我们以前常在星期天去院子里喝咖啡。",
+                "en": "That's our mum. And on the right is Dad. We used to have coffee in the courtyard on Sundays."
+              }
+            },
+            {
+              "id": "kuppi-perhe-07",
+              "speaker": "Nora",
+              "text": "Oletko sinä siis kameran takana?",
+              "translation": {
+                "zh": "那你是在相机后面吗？",
+                "en": "So are you behind the camera?"
+              }
+            },
+            {
+              "id": "kuppi-perhe-08",
+              "speaker": "Elli",
+              "text": "En. Siihen aikaan minä asuin Oulussa. Soitetaanko Ollille?",
+              "translation": {
+                "zh": "不是。那时我住在奥卢。给奥利打个电话好吗？",
+                "en": "No. I lived in Oulu at the time. Shall we call Olli?"
+              }
+            },
+            {
+              "id": "kuppi-perhe-09",
+              "speaker": "Olli",
+              "text": "Moi, Elli! No mitä kuuluu?",
+              "translation": {
+                "zh": "嗨，埃莉！最近怎么样？",
+                "en": "Hi, Elli! How are things?"
+              },
+              "scene": {
+                "fi": "Puhelu Ollille",
+                "zh": "给奥利打电话",
+                "en": "A call to Olli"
+              }
+            },
+            {
+              "id": "kuppi-perhe-10",
+              "speaker": "Elli",
+              "text": "Hyvää, kiitos. Kuule, muistatko sen vanhan pöydän ja ne siniset kupit?",
+              "translation": {
+                "zh": "挺好的，谢谢。哎，你还记得那张旧桌子和那些蓝杯子吗？",
+                "en": "Fine, thanks. Listen, do you remember the old table and the blue cups?"
+              }
+            },
+            {
+              "id": "kuppi-perhe-11",
+              "speaker": "Olli",
+              "text": "Totta kai. Minulla on vielä yksi sellainen kuppi.",
+              "translation": {
+                "zh": "当然。我还留着一只那样的杯子。",
+                "en": "Of course. I still have one of those cups."
+              }
+            },
+            {
+              "id": "kuppi-perhe-12",
+              "speaker": "Nora",
+              "text": "Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yksi pieni keltainen kuppi.",
+              "translation": {
+                "zh": "你好，我是埃莉的邻居诺拉。我们有张老照片，上面有三只蓝杯子和一只黄色的小杯子。",
+                "en": "Hi, this is Nora, Elli's neighbour. We've got an old photo. There are three blue cups and one little yellow cup in it."
+              }
+            },
+            {
+              "id": "kuppi-perhe-13",
+              "speaker": "Olli",
+              "text": "Ai se! Se on tyttäreni Leenan kuppi. Leena joi siitä aina omenamehua.",
+              "translation": {
+                "zh": "哦，那只呀！那是我女儿莱娜的杯子。莱娜以前总用它喝苹果汁。",
+                "en": "Oh, that one! It's my daughter Leena's cup. Leena always drank apple juice from it."
+              }
+            },
+            {
+              "id": "kuppi-perhe-14",
+              "speaker": "Nora",
+              "text": "Leena! Siinä meillä on L! Mutta missä hän on?",
+              "translation": {
+                "zh": "莱娜！这下知道 L 是谁了！可她在哪儿呢？",
+                "en": "Leena! There's our L! But where is she?"
+              }
+            },
+            {
+              "id": "kuppi-perhe-15",
+              "speaker": "Olli",
+              "text": "Odota vähän. Lähetän sinulle hänen numeronsa. Saat kysyä itse.",
+              "translation": {
+                "zh": "稍等。我把她的号码发给你。你可以自己问问她。",
+                "en": "Just a moment. I'll send you her number. You can ask her yourself."
+              }
+            },
+            {
+              "id": "kuppi-perhe-16",
+              "speaker": "",
+              "text": "Hei Nora! Isä kertoi kuvasta. Olen perjantaina töissä kirjastossa. Pääsetkö käymään?",
+              "translation": {
+                "zh": "你好，诺拉！爸爸跟我说了照片的事。我星期五在图书馆上班。你能来一趟吗？",
+                "en": "Hi Nora! Dad told me about the picture. I'm at work at the library on Friday. Can you drop by?"
+              },
+              "scene": {
+                "fi": "Viesti Leenalta",
+                "zh": "莱娜的回复",
+                "en": "A message from Leena"
+              }
+            },
+            {
+              "id": "kuppi-perhe-17",
+              "speaker": "",
+              "text": "Ota kuva mukaan. Tarvitsemme myös hyvän lampun!",
+              "translation": {
+                "zh": "带上照片。我们还得有一盏亮一点的灯！",
+                "en": "Bring the picture. We'll need a good lamp too!"
               }
             }
           ],
+          "study": {
+            "goal": {
+              "fi": "Kuvaile perhekuvaa.",
+              "zh": "介绍亲属、描述外貌，问一样东西是谁的。",
+              "en": "Introduce relatives, describe their appearance and ask who owns something."
+            },
+            "pattern": {
+              "fi": "Kuka hän on? → Hän on Leena. / Kenen kuppi? → Leenan kuppi.",
+              "zh": "kuka 问人，kenen 问归属。注意 Leena → Leenan、Olli → Ollin。Hänellä on musta tukka. 用来描述头发。",
+              "en": "Kuka asks who, kenen asks whose. Add -n in Leenan and Ollin. Hänellä on musta tukka describes hair."
+            },
+            "usage": {
+              "fi": "meidän äitimme → meidän äiti",
+              "zh": "书面语里常用物主后缀。口语里，尤其说家人时，常听到 meidän äiti，甚至 meijän äiti。",
+              "en": "Standard Finnish often uses a possessive suffix. In conversation you may hear meidän äiti or meijän äiti."
+            },
+            "exercise": {
+              "fi": "___ hän on? / ___ kuppi tämä on? Se on ___ (Leena) kuppi.",
+              "zh": "填入 kuka、kenen 和名字的正确形式。",
+              "en": "Complete the questions with kuka or kenen and put Leena in the right form."
+            },
+            "solution": {
+              "fi": "Kuka hän on? / Kenen kuppi tämä on? Se on Leenan kuppi.",
+              "zh": "画出埃莉、奥利和莱娜的关系。用芬兰语介绍两个人，再描述其中一人的头发。",
+              "en": "Sketch the relationship between Elli, Olli and Leena. Introduce two people and describe one person's hair."
+            }
+          },
           "questions": [
             {
-              "lineId": "arki-kuva-01",
-              "zh": "今天星期几？",
-              "en": "What day is it?",
+              "fi": "Kuka on kuvassa oikealla?",
+              "lineId": "kuppi-perhe-06",
+              "zh": "照片右边是谁？",
+              "en": "Who is on the right in the photo?",
               "options": [
-                "lauantai",
-                "sunnuntai",
-                "tiistai"
+                "Ellin veli",
+                "Ellin isä",
+                "Ellin äiti"
               ],
-              "answer": "sunnuntai"
+              "answer": "Ellin isä"
             },
             {
-              "lineId": "arki-kuva-04",
-              "zh": "林把照片发给谁？",
-              "en": "Who gets the photo?",
+              "fi": "Missä Elli asui silloin?",
+              "lineId": "kuppi-perhe-08",
+              "zh": "埃莉那时住在哪里？",
+              "en": "Where did Elli live then?",
               "options": [
-                "äidille",
-                "Ainolle",
-                "naapurille"
+                "Oulussa",
+                "Tampereella",
+                "Valenciassa"
               ],
-              "answer": "äidille"
+              "answer": "Oulussa"
+            },
+            {
+              "fi": "Kuka joi mehua keltaisesta kupista?",
+              "lineId": "kuppi-perhe-13",
+              "zh": "谁用黄色杯子喝果汁？",
+              "en": "Who drank juice from the yellow cup?",
+              "options": [
+                "Elli",
+                "Olli",
+                "Leena"
+              ],
+              "answer": "Leena"
             }
           ],
           "translationStatus": "draft"
@@ -1088,159 +2021,124 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:kuva:sunnuntai",
-          "fi": "sunnuntai",
-          "zh": "星期天",
-          "en": "Sunday",
-          "surface": "sunnuntai",
+          "id": "lib:kuppi:perhe:keittiö",
+          "fi": "keittiö",
+          "zh": "厨房",
+          "en": "kitchen",
+          "surface": "keittiön",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-sunnuntai"
+          "wordId": "xw-keittio"
         },
         {
-          "id": "lib:arki:kuva:vihreä",
-          "fi": "vihreä",
-          "zh": "绿色的",
-          "en": "green",
-          "surface": "vihreä",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-vihrea"
-        },
-        {
-          "id": "lib:arki:kuva:lehti",
-          "fi": "lehti",
-          "zh": "叶子",
-          "en": "leaf",
-          "surface": "lehti",
+          "id": "lib:kuppi:perhe:luona",
+          "fi": "luona",
+          "zh": "在某人那里",
+          "en": "at someone's place",
+          "surface": "luona",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:kuva:äiti",
+          "id": "lib:kuppi:perhe:mies",
+          "fi": "mies",
+          "zh": "男人",
+          "en": "man",
+          "surface": "mies",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-mies"
+        },
+        {
+          "id": "lib:kuppi:perhe:musta",
+          "fi": "musta",
+          "zh": "黑色的",
+          "en": "black",
+          "surface": "musta",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-musta"
+        },
+        {
+          "id": "lib:kuppi:perhe:tukka",
+          "fi": "tukka",
+          "zh": "头发",
+          "en": "hair",
+          "surface": "tukka",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:perhe:valkoinen",
+          "fi": "valkoinen",
+          "zh": "白色的",
+          "en": "white",
+          "surface": "valkoinen",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-valkoinen"
+        },
+        {
+          "id": "lib:kuppi:perhe:vasemmalla",
+          "fi": "vasemmalla",
+          "zh": "在左边",
+          "en": "on the left",
+          "surface": "vasemmalla",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:perhe:oikealla",
+          "fi": "oikealla",
+          "zh": "在右边",
+          "en": "on the right",
+          "surface": "oikealla",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:perhe:äiti",
           "fi": "äiti",
-          "zh": "妈妈",
+          "zh": "母亲",
           "en": "mother",
-          "surface": "äiti",
+          "surface": "äitimme",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
           "wordId": "xw-aiti"
         },
         {
-          "id": "lib:arki:kuva:heti",
-          "fi": "heti",
-          "zh": "马上",
-          "en": "immediately",
-          "surface": "heti",
+          "id": "lib:kuppi:perhe:isä",
+          "fi": "isä",
+          "zh": "父亲",
+          "en": "father",
+          "surface": "isä",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
-        }
-      ]
-    },
-    {
-      "id": "arki-torilla",
-      "title": "Keltainen pyörä",
-      "texts": [
-        {
-          "id": "arki-torilla",
-          "title": "Keltainen pyörä",
-          "titleTranslation": {
-            "zh": "黄色的自行车",
-            "en": "The yellow bike"
-          },
-          "kind": "text",
-          "lines": [
-            {
-              "id": "arki-torilla-01",
-              "speaker": "",
-              "text": "Kesällä Lin ostaa käytetyn pyörän.",
-              "translation": {
-                "zh": "夏天，林买了一辆二手自行车。",
-                "en": "In summer Lin buys a second-hand bike."
-              }
-            },
-            {
-              "id": "arki-torilla-02",
-              "speaker": "",
-              "text": "Pyörä on keltainen.",
-              "translation": {
-                "zh": "自行车是黄色的。",
-                "en": "The bike is yellow."
-              }
-            },
-            {
-              "id": "arki-torilla-03",
-              "speaker": "",
-              "text": "Edessä on iso kori.",
-              "translation": {
-                "zh": "前面有个大车篮。",
-                "en": "There is a big basket at the front."
-              }
-            },
-            {
-              "id": "arki-torilla-04",
-              "speaker": "",
-              "text": "Lin ajaa torille ja ostaa perunoita.",
-              "translation": {
-                "zh": "林骑到市场买土豆。",
-                "en": "Lin rides to the market and buys potatoes."
-              }
-            },
-            {
-              "id": "arki-torilla-05",
-              "speaker": "",
-              "text": "Kotimatkalla kori on täynnä.",
-              "translation": {
-                "zh": "回家路上，车篮装满了。",
-                "en": "On the way home the basket is full."
-              }
-            }
-          ],
-          "questions": [
-            {
-              "lineId": "arki-torilla-02",
-              "zh": "自行车是什么颜色？",
-              "en": "What colour is the bike?",
-              "options": [
-                "keltainen",
-                "valkoinen",
-                "punainen"
-              ],
-              "answer": "keltainen"
-            },
-            {
-              "lineId": "arki-torilla-04",
-              "zh": "林在市场买什么？",
-              "en": "What does Lin buy at the market?",
-              "options": [
-                "kukkia",
-                "kalaa",
-                "perunoita"
-              ],
-              "answer": "perunoita"
-            }
-          ],
-          "translationStatus": "draft"
-        }
-      ],
-      "vocab": [
-        {
-          "id": "lib:arki:torilla:pyörä",
-          "fi": "pyörä",
-          "zh": "自行车",
-          "en": "bicycle",
-          "surface": "pyörä",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "xw-isa"
         },
         {
-          "id": "lib:arki:torilla:keltainen",
+          "id": "lib:kuppi:perhe:sininen",
+          "fi": "sininen",
+          "zh": "蓝色的",
+          "en": "blue",
+          "surface": "sinistä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-sininen"
+        },
+        {
+          "id": "lib:kuppi:perhe:keltainen",
           "fi": "keltainen",
           "zh": "黄色的",
           "en": "yellow",
@@ -1251,119 +2149,302 @@ window.FI_LIBRARY = {
           "wordId": "xw-keltainen"
         },
         {
-          "id": "lib:arki:torilla:iso",
-          "fi": "iso",
-          "zh": "大的",
-          "en": "big",
-          "surface": "iso",
+          "id": "lib:kuppi:perhe:tytär",
+          "fi": "tytär",
+          "zh": "女儿",
+          "en": "daughter",
+          "surface": "tyttäreni",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:torilla:kori",
-          "fi": "kori",
-          "zh": "篮子",
-          "en": "basket",
-          "surface": "kori",
+          "id": "lib:kuppi:perhe:omenamehu",
+          "fi": "omenamehu",
+          "zh": "苹果汁",
+          "en": "apple juice",
+          "surface": "omenamehua",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:perhe:kirjasto",
+          "fi": "kirjasto",
+          "zh": "图书馆",
+          "en": "library",
+          "surface": "kirjastossa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:perhe:lamppu",
+          "fi": "lamppu",
+          "zh": "灯",
+          "en": "lamp",
+          "surface": "lampun",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-kori"
-        },
-        {
-          "id": "lib:arki:torilla:täynnä",
-          "fi": "täynnä",
-          "zh": "满的",
-          "en": "full",
-          "surface": "täynnä",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft"
+          "wordId": "xw-lamppu"
         }
       ]
     },
     {
-      "id": "arki-keitto",
-      "title": "Liikaa suolaa",
+      "id": "kuppi-reitti",
+      "title": "Kaksi ovea",
       "texts": [
         {
-          "id": "arki-keitto",
-          "title": "Liikaa suolaa",
+          "id": "kuppi-reitti",
+          "title": "Kaksi ovea",
           "titleTranslation": {
-            "zh": "盐放多了",
-            "en": "Too much salt"
+            "zh": "两扇门",
+            "en": "Two doors"
           },
           "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-keitto-01",
-              "speaker": "Aino",
-              "text": "Mitä tänään on ruoaksi?",
+              "id": "kuppi-reitti-01",
+              "speaker": "",
+              "text": "Perjantaina sataa vettä. Nora lähtee kotoa varttia vaille kolme.",
               "translation": {
-                "zh": "今天吃什么？",
-                "en": "What's for dinner today?"
+                "zh": "星期五下着雨。诺拉两点四十五分从家里出发。",
+                "en": "It's raining on Friday. Nora leaves home at a quarter to three."
+              },
+              "scene": {
+                "fi": "Perjantaina matkalla kirjastoon",
+                "zh": "星期五去图书馆的路上",
+                "en": "On the way to the library on Friday"
               }
             },
             {
-              "id": "arki-keitto-02",
-              "speaker": "Lin",
-              "text": "Teen perunakeittoa. Maista vähän!",
+              "id": "kuppi-reitti-02",
+              "speaker": "",
+              "text": "Tavallisesti hän kävelee keskustaan, mutta tänään hän menee bussilla.",
               "translation": {
-                "zh": "我在做土豆汤。尝一点！",
-                "en": "I'm making potato soup. Have a taste!"
+                "zh": "平时她走路去市中心，今天她坐公交车。",
+                "en": "She usually walks to the centre, but today she takes the bus."
               }
             },
             {
-              "id": "arki-keitto-03",
-              "speaker": "Aino",
-              "text": "Keitto on hyvää, mutta siinä on liikaa suolaa.",
+              "id": "kuppi-reitti-03",
+              "speaker": "",
+              "text": "Pysäkillä hän huomaa, että puhelimessa on vain vähän virtaa.",
               "translation": {
-                "zh": "汤很好喝，不过盐有点多。",
-                "en": "The soup is good, but there's too much salt."
+                "zh": "在车站她发现手机快没电了。",
+                "en": "At the stop she notices that her phone is low on battery."
               }
             },
             {
-              "id": "arki-keitto-04",
-              "speaker": "Lin",
-              "text": "Lisään vähän vettä. Entä nyt?",
+              "id": "kuppi-reitti-04",
+              "speaker": "Nora",
+              "text": "Anteeksi, meneekö tämä bussi kirjaston lähelle?",
               "translation": {
-                "zh": "我加一点水。现在呢？",
-                "en": "I'll add a little water. How about now?"
+                "zh": "不好意思，这辆车到图书馆附近吗？",
+                "en": "Excuse me, does this bus go near the library?"
               }
             },
             {
-              "id": "arki-keitto-05",
-              "speaker": "Aino",
-              "text": "Nyt se on juuri sopivaa.",
+              "id": "kuppi-reitti-05",
+              "speaker": "Kuljettaja",
+              "text": "Menee. Jää pois torilla. Se on kolmas pysäkki tästä.",
               "translation": {
-                "zh": "现在刚刚好。",
-                "en": "Now it's just right."
+                "zh": "到。在市场广场下车。从这里数第三站。",
+                "en": "Yes. Get off at the market square. It's the third stop from here."
+              }
+            },
+            {
+              "id": "kuppi-reitti-06",
+              "speaker": "Nora",
+              "text": "Kiitos. Voitteko sanoa, kun olemme perillä?",
+              "translation": {
+                "zh": "谢谢。到了能告诉我一声吗？",
+                "en": "Thank you. Could you let me know when we get there?"
+              }
+            },
+            {
+              "id": "kuppi-reitti-07",
+              "speaker": "Kuljettaja",
+              "text": "Voin kyllä. Istu tähän eteen.",
+              "translation": {
+                "zh": "当然可以。坐到前面这儿来吧。",
+                "en": "Of course. Take a seat up here at the front."
+              }
+            },
+            {
+              "id": "kuppi-reitti-08",
+              "speaker": "",
+              "text": "Torilla Nora jää pois bussista. Kadun toisella puolella näkyy tuttu kyltti. Kahvila Paju!",
+              "translation": {
+                "zh": "诺拉在市场广场下车。街对面能看见一块熟悉的招牌。是 Paju 咖啡馆！",
+                "en": "Nora gets off at the market square. Across the street she sees a familiar sign. Café Paju!"
+              },
+              "scene": {
+                "fi": "Torilta kirjastoon",
+                "zh": "从广场到图书馆",
+                "en": "From the square to the library"
+              }
+            },
+            {
+              "id": "kuppi-reitti-09",
+              "speaker": "",
+              "text": "Kirjasto on aivan hänen takanaan. Nora kääntyy ja kokeilee ovea. Se on lukossa.",
+              "translation": {
+                "zh": "图书馆就在她背后。诺拉转过身，试着开门。门锁着。",
+                "en": "The library is right behind her. Nora turns and tries the door. It's locked."
+              }
+            },
+            {
+              "id": "kuppi-reitti-10",
+              "speaker": "",
+              "text": "Ovessa lukee “Sisäänkäynti pihan puolelta”.",
+              "translation": {
+                "zh": "门上写着“请从院子一侧进入”。",
+                "en": "A sign on the door says “Entrance on the courtyard side”."
+              }
+            },
+            {
+              "id": "kuppi-reitti-11",
+              "speaker": "Nora",
+              "text": "Anteeksi, miten pääsen tästä kirjaston pihalle?",
+              "translation": {
+                "zh": "打扰一下，从这里怎么去图书馆的院子？",
+                "en": "Excuse me, how do I get to the library courtyard from here?"
+              }
+            },
+            {
+              "id": "kuppi-reitti-12",
+              "speaker": "Mies",
+              "text": "Kävele suoraan eteenpäin ja käänny kulmasta oikealle. Älä mene kadun yli.",
+              "translation": {
+                "zh": "一直往前走，到拐角右转。别过马路。",
+                "en": "Go straight ahead and turn right at the corner. Don't cross the street."
+              }
+            },
+            {
+              "id": "kuppi-reitti-13",
+              "speaker": "Mies",
+              "text": "Näet kohta vihreän portin. Mene siitä sisään. Ovi on vasemmalla.",
+              "translation": {
+                "zh": "很快你就会看到一扇绿色的大门。穿过去，入口在左边。",
+                "en": "You'll soon see a green gate. Go through it. The door is on the left."
+              }
+            },
+            {
+              "id": "kuppi-reitti-14",
+              "speaker": "Nora",
+              "text": "Siis kulmasta oikealle ja portista sisään?",
+              "translation": {
+                "zh": "也就是到拐角右转，然后穿过大门？",
+                "en": "So, right at the corner and in through the gate?"
+              }
+            },
+            {
+              "id": "kuppi-reitti-15",
+              "speaker": "Mies",
+              "text": "Juuri niin. Minäkin menen kirjastoon, mutta ensin haen kahvin.",
+              "translation": {
+                "zh": "没错。我也要去图书馆，不过要先去买杯咖啡。",
+                "en": "Exactly. I'm going to the library too, but first I'm getting a coffee."
+              }
+            },
+            {
+              "id": "kuppi-reitti-16",
+              "speaker": "",
+              "text": "Nora panee märän sateenvarjon telineeseen. Puhelin sammuu.",
+              "translation": {
+                "zh": "诺拉把湿雨伞放进伞架。手机关机了。",
+                "en": "Nora puts her wet umbrella in the stand. Her phone dies."
+              },
+              "scene": {
+                "fi": "Kirjastossa",
+                "zh": "图书馆里",
+                "en": "Inside the library"
+              }
+            },
+            {
+              "id": "kuppi-reitti-17",
+              "speaker": "",
+              "text": "Miten hän nyt löytää Leenan? Hän ei edes tiedä, miltä Leena näyttää.",
+              "translation": {
+                "zh": "这下她怎么找莱娜呢？她连莱娜长什么样都不知道。",
+                "en": "How will she find Leena now? She doesn't even know what Leena looks like."
+              }
+            },
+            {
+              "id": "kuppi-reitti-18",
+              "speaker": "",
+              "text": "Sitten Nora näkee tiskillä pienen keltaisen kupin. Kupissa on kyniä.",
+              "translation": {
+                "zh": "这时诺拉看到服务台上有只黄色的小杯子。杯里插着笔。",
+                "en": "Then Nora sees a little yellow cup on the counter. There are pens in it."
               }
             }
           ],
+          "study": {
+            "goal": {
+              "fi": "Kysy ja neuvo tietä.",
+              "zh": "问公交站，听懂转弯方向，用自己的话复述路线。",
+              "en": "Ask about a stop, follow directions and repeat the route back."
+            },
+            "pattern": {
+              "fi": "Missä? kirjastossa / Mistä? kirjastosta / Mihin? kirjastoon",
+              "zh": "在图书馆、从图书馆出来、到图书馆去。先看动作再选词形。对照 torilla、torilta、torille。",
+              "en": "Location, source and destination have different endings. Compare the series for the square, torilla, torilta, torille."
+            },
+            "usage": {
+              "fi": "Mene suoraan. Käänny oikealle. Älä mene kadun yli.",
+              "zh": "前两句是给一个人指路，最后一句是提醒对方不要做某件事。oikealla 是“在右边”，oikealle 是“往右”。",
+              "en": "These directions address one person. Älä gives a negative instruction. Compare on the right with to the right."
+            },
+            "exercise": {
+              "fi": "Menen ___. Olen ___. Lähden ___. (kirjasto)",
+              "zh": "按“去、在、离开”的顺序变形。",
+              "en": "Use the correct library form for going, being there and leaving."
+            },
+            "solution": {
+              "fi": "Menen kirjastoon. Olen kirjastossa. Lähden kirjastosta.",
+              "zh": "从广场走到图书馆。只看关键词 suoraan、oikealle、portti、vasemmalla，给搭档指路，再交换角色。",
+              "en": "Guide a partner from the square using suoraan, oikealle, portti and vasemmalla. Then swap roles."
+            }
+          },
           "questions": [
             {
-              "lineId": "arki-keitto-03",
-              "zh": "什么放多了？",
-              "en": "What is there too much of?",
+              "fi": "Missä Noran pitää jäädä pois bussista?",
+              "lineId": "kuppi-reitti-05",
+              "zh": "司机让诺拉在哪儿下车？",
+              "en": "Where should Nora get off?",
               "options": [
-                "vettä",
-                "maitoa",
-                "suolaa"
+                "Torilla",
+                "Asemalla",
+                "Koululla"
               ],
-              "answer": "suolaa"
+              "answer": "Torilla"
             },
             {
-              "lineId": "arki-keitto-04",
-              "zh": "林往汤里加了什么？",
-              "en": "What does Lin add?",
+              "fi": "Mitä Noran pitää tehdä kulmassa?",
+              "lineId": "kuppi-reitti-12",
+              "zh": "到了拐角该怎么走？",
+              "en": "What should Nora do at the corner?",
               "options": [
-                "sokeria",
-                "vettä",
-                "öljyä"
+                "Kääntyä vasemmalle",
+                "Mennä kadun yli",
+                "Kääntyä oikealle"
               ],
-              "answer": "vettä"
+              "answer": "Kääntyä oikealle"
+            },
+            {
+              "fi": "Mitä keltaisessa kupissa on nyt?",
+              "lineId": "kuppi-reitti-18",
+              "zh": "黄杯子里现在装着什么？",
+              "en": "What is in the yellow cup now?",
+              "options": [
+                "Omenamehua",
+                "Kyniä",
+                "Kahvia"
+              ],
+              "answer": "Kyniä"
             }
           ],
           "translationStatus": "draft"
@@ -1371,141 +2452,456 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:keitto:keitto",
-          "fi": "keitto",
-          "zh": "汤",
-          "en": "soup",
-          "surface": "keitto",
+          "id": "lib:kuppi:reitti:sataa",
+          "fi": "sataa",
+          "zh": "下雨",
+          "en": "to rain",
+          "surface": "sataa",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-keitto"
+          "wordId": "xw-sataa"
         },
         {
-          "id": "lib:arki:keitto:tänään",
-          "fi": "tänään",
-          "zh": "今天",
-          "en": "today",
-          "surface": "tänään",
+          "id": "lib:kuppi:reitti:kotoa",
+          "fi": "kotoa",
+          "zh": "从家里",
+          "en": "from home",
+          "surface": "kotoa",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:keitto:liikaa",
-          "fi": "liikaa",
-          "zh": "太多",
-          "en": "too much",
-          "surface": "liikaa",
+          "id": "lib:kuppi:reitti:keskusta",
+          "fi": "keskusta",
+          "zh": "市中心",
+          "en": "city centre",
+          "surface": "keskustaan",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-keskusta"
+        },
+        {
+          "id": "lib:kuppi:reitti:bussi",
+          "fi": "bussi",
+          "zh": "公交车",
+          "en": "bus",
+          "surface": "bussilla",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-bussi"
+        },
+        {
+          "id": "lib:kuppi:reitti:pysäkki",
+          "fi": "pysäkki",
+          "zh": "车站",
+          "en": "stop",
+          "surface": "pysäkki",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:keitto:vähän",
-          "fi": "vähän",
-          "zh": "一点",
-          "en": "a little",
-          "surface": "vähän",
+          "id": "lib:kuppi:reitti:jäädä",
+          "fi": "jäädä",
+          "zh": "在 jäädä pois 中指下车",
+          "en": "to get off",
+          "surface": "jää",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-vahan"
+          "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:keitto:suola",
-          "fi": "suola",
-          "zh": "盐",
-          "en": "salt",
-          "surface": "suolaa",
+          "id": "lib:kuppi:reitti:tori",
+          "fi": "tori",
+          "zh": "市场广场",
+          "en": "market square",
+          "surface": "torilla",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-suola"
+          "wordId": "xw-tori"
+        },
+        {
+          "id": "lib:kuppi:reitti:kolmas",
+          "fi": "kolmas",
+          "zh": "第三",
+          "en": "third",
+          "surface": "kolmas",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kolmas"
+        },
+        {
+          "id": "lib:kuppi:reitti:kyltti",
+          "fi": "kyltti",
+          "zh": "招牌",
+          "en": "sign",
+          "surface": "kyltti",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:reitti:lukossa",
+          "fi": "lukossa",
+          "zh": "锁着",
+          "en": "locked",
+          "surface": "lukossa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:reitti:sisäänkäynti",
+          "fi": "sisäänkäynti",
+          "zh": "入口",
+          "en": "entrance",
+          "surface": "sisäänkäynti",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:reitti:kulma",
+          "fi": "kulma",
+          "zh": "拐角",
+          "en": "corner",
+          "surface": "kulmasta",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:reitti:oikealle",
+          "fi": "oikealle",
+          "zh": "向右",
+          "en": "to the right",
+          "surface": "oikealle",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-oikealle"
+        },
+        {
+          "id": "lib:kuppi:reitti:portti",
+          "fi": "portti",
+          "zh": "大门",
+          "en": "gate",
+          "surface": "portin",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-portti"
+        },
+        {
+          "id": "lib:kuppi:reitti:sateenvarjo",
+          "fi": "sateenvarjo",
+          "zh": "雨伞",
+          "en": "umbrella",
+          "surface": "sateenvarjon",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:reitti:kynä",
+          "fi": "kynä",
+          "zh": "笔",
+          "en": "pen",
+          "surface": "kyniä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kyna"
         }
       ]
     },
     {
-      "id": "arki-ilta",
-      "title": "Valot sammuvat",
+      "id": "kuppi-ikkuna",
+      "title": "Katso ikkunaa!",
       "texts": [
         {
-          "id": "arki-ilta",
-          "title": "Valot sammuvat",
+          "id": "kuppi-ikkuna",
+          "title": "Katso ikkunaa!",
           "titleTranslation": {
-            "zh": "灯灭了",
-            "en": "The lights go out"
+            "zh": "看看窗户！",
+            "en": "Look at the window!"
           },
-          "kind": "text",
+          "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-ilta-01",
-              "speaker": "",
-              "text": "Ulkona on jo pimeää.",
+              "id": "kuppi-ikkuna-01",
+              "speaker": "Nora",
+              "text": "Hei! Oletko sinä Leena? Minä olen Nora.",
               "translation": {
-                "zh": "外面天已经黑了。",
-                "en": "It's already dark outside."
+                "zh": "你好！你是莱娜吗？我是诺拉。",
+                "en": "Hi! Are you Leena? I'm Nora."
+              },
+              "scene": {
+                "fi": "Palvelutiskillä",
+                "zh": "在服务台",
+                "en": "At the service desk"
               }
             },
             {
-              "id": "arki-ilta-02",
-              "speaker": "",
-              "text": "Yhtäkkiä kaikki valot sammuvat.",
+              "id": "kuppi-ikkuna-02",
+              "speaker": "Leena",
+              "text": "Hei Nora! Mistä tiesit, että se olen minä?",
               "translation": {
-                "zh": "突然，所有的灯都灭了。",
-                "en": "Suddenly all the lights go out."
+                "zh": "嗨，诺拉！你怎么知道是我？",
+                "en": "Hi Nora! How did you know it was me?"
               }
             },
             {
-              "id": "arki-ilta-03",
-              "speaker": "",
-              "text": "Lin löytää taskulampun laatikosta.",
+              "id": "kuppi-ikkuna-03",
+              "speaker": "Nora",
+              "text": "Tunnistin kupin. Isäsi kertoi siitä puhelimessa.",
               "translation": {
-                "zh": "林在抽屉里找到手电筒。",
-                "en": "Lin finds a torch in a drawer."
+                "zh": "我认出了那只杯子。你爸爸在电话里跟我说过。",
+                "en": "I recognised the cup. Your dad told me about it on the phone."
               }
             },
             {
-              "id": "arki-ilta-04",
-              "speaker": "",
-              "text": "Hän tekee seinälle varjon.",
+              "id": "kuppi-ikkuna-04",
+              "speaker": "Leena",
+              "text": "En juo siitä enää. Katso, tässä on pieni halkeama.",
               "translation": {
-                "zh": "她在墙上投出一个影子。",
-                "en": "She makes a shadow on the wall."
+                "zh": "我已经不用它喝东西了。看，这儿有条小裂缝。",
+                "en": "I don't drink from it any more. Look, there's a little crack here."
               }
             },
             {
-              "id": "arki-ilta-05",
+              "id": "kuppi-ikkuna-05",
               "speaker": "",
-              "text": "Aino nauraa. Varjo näyttää kanilta!",
+              "text": "Leena ottaa kupista kynän ja kirjoittaa paperille “1996”.",
               "translation": {
-                "zh": "艾诺笑了。影子看起来像兔子！",
-                "en": "Aino laughs. The shadow looks like a rabbit!"
+                "zh": "莱娜从杯子里取出一支笔，在纸上写下“1996”。",
+                "en": "Leena takes a pen from the cup and writes “1996” on a piece of paper."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-06",
+              "speaker": "Leena",
+              "text": "Olin silloin kahdeksanvuotias. Asuin isän kanssa samassa talossa kuin mummo ja vaari.",
+              "translation": {
+                "zh": "那时我八岁。我和爸爸跟爷爷奶奶住在同一栋楼里。",
+                "en": "I was eight then. Dad and I lived in the same building as Grandma and Grandpa."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-07",
+              "speaker": "Nora",
+              "text": "Muistatko tämän sunnuntain?",
+              "translation": {
+                "zh": "你还记得那个星期天吗？",
+                "en": "Do you remember that Sunday?"
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-08",
+              "speaker": "Leena",
+              "text": "Muistan. Oli kuuma päivä. Vaari luki lehteä ja mummo toi kahvia ulos.",
+              "translation": {
+                "zh": "记得。那天很热。爷爷在看报纸，奶奶把咖啡端到了外面。",
+                "en": "I do. It was a hot day. Grandpa was reading the paper and Grandma brought coffee outside."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-09",
+              "speaker": "Leena",
+              "text": "Minulla oli uusi kamera. Se oli syntymäpäivälahja.",
+              "translation": {
+                "zh": "我那时有一台新相机，是生日礼物。",
+                "en": "I had a new camera. It was a birthday present."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-10",
+              "speaker": "Nora",
+              "text": "Nyt minä ymmärrän! Sinä otit kuvan. Siksi sinä et ole siinä.",
+              "translation": {
+                "zh": "我懂了！照片是你拍的。所以你不在照片里。",
+                "en": "Now I get it! You took the photo. That's why you're not in it."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-11",
+              "speaker": "Leena",
+              "text": "Olenpas! Tule, mennään tuonne lampun alle.",
+              "translation": {
+                "zh": "我在呀！来，咱们到那盏灯下面去。",
+                "en": "I am, though! Come on, let's go over there under the lamp."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-12",
+              "speaker": "",
+              "text": "Leena hakee suurennuslasin. Nora katsoo ensin pöytää, sitten puuta.",
+              "translation": {
+                "zh": "莱娜拿来放大镜。诺拉先看桌子，又看了看树。",
+                "en": "Leena gets a magnifying glass. Nora looks first at the table, then at the tree."
+              },
+              "scene": {
+                "fi": "Suurennuslasi",
+                "zh": "放大镜",
+                "en": "The magnifying glass"
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-13",
+              "speaker": "Nora",
+              "text": "En löydä sinua mistään.",
+              "translation": {
+                "zh": "我哪儿都找不到你。",
+                "en": "I can't see you anywhere."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-14",
+              "speaker": "Leena",
+              "text": "Katso ikkunaa isän takana. Mitä näet lasissa?",
+              "translation": {
+                "zh": "看看爸爸身后的窗户。你在玻璃上看到了什么？",
+                "en": "Look at the window behind Dad. What can you see in the glass?"
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-15",
+              "speaker": "Nora",
+              "text": "Jotain punaista. Hetkinen… punainen paita ja kaksi kättä!",
+              "translation": {
+                "zh": "有个红色的东西。等等……一件红上衣，还有两只手！",
+                "en": "Something red. Wait… a red shirt and two hands!"
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-16",
+              "speaker": "Leena",
+              "text": "Niin. Ja käsissä on kamera. Ikkuna on kuin peili.",
+              "translation": {
+                "zh": "对。手里拿着相机。那扇窗户就像一面镜子。",
+                "en": "Yes. And there's a camera in my hands. The window is like a mirror."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-17",
+              "speaker": "Nora",
+              "text": "Sinä olet siis kuvassa kahdella tavalla. Tässä olet sinä, ja tässä on sinun kuppisi.",
+              "translation": {
+                "zh": "原来照片里有两处都能找到你。这是你，这儿是你的杯子。",
+                "en": "So you're in the picture twice. Here you are, and here's your cup."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-18",
+              "speaker": "Leena",
+              "text": "Niinpä. Kirjoitin kuvan taakse vain yhden kirjaimen. Koko nimi ei mahtunut. Kirjoitin silloin aika isosti.",
+              "translation": {
+                "zh": "可不是嘛。我在照片背面只写了一个字母。全名写不下。那时我的字写得可大了。",
+                "en": "Exactly. I wrote just one letter on the back. My whole name wouldn't fit. I used to write in very big letters."
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-19",
+              "speaker": "Nora",
+              "text": "Meillä on ensi viikon lauantaina pihajuhlat. Saammeko näyttää kuvan siellä?",
+              "translation": {
+                "zh": "下星期六我们院子里有聚会。我们能在那里展示这张照片吗？",
+                "en": "We're having a courtyard party next Saturday. May we show the picture there?"
+              },
+              "scene": {
+                "fi": "Uusi idea",
+                "zh": "一个新主意",
+                "en": "A new idea"
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-20",
+              "speaker": "Leena",
+              "text": "Saatte. Saanko minäkin tulla?",
+              "translation": {
+                "zh": "可以呀。我也能来吗？",
+                "en": "Of course. May I come too?"
+              }
+            },
+            {
+              "id": "kuppi-ikkuna-21",
+              "speaker": "Nora",
+              "text": "Totta kai! Ja ota kuppi mukaan.",
+              "translation": {
+                "zh": "当然！记得带上杯子。",
+                "en": "Of course! And bring the cup."
               }
             }
           ],
+          "study": {
+            "goal": {
+              "fi": "Kerro lyhyesti menneestä.",
+              "zh": "从一张旧照片讲起，说出过去和现在的差别。",
+              "en": "Use an old photograph to contrast then and now."
+            },
+            "pattern": {
+              "fi": "Nyt olen aikuinen. Silloin olin lapsi. / Minulla on… → Minulla oli…",
+              "zh": "先会用 olin、oli。otit、toi、kirjoitin 是本章只需认出的过去式。不要给所有动词机械加 i。",
+              "en": "Start with olin and oli. Recognise otit, toi and kirjoitin in context. Past forms are not made by simply adding i to every verb."
+            },
+            "usage": {
+              "fi": "Olenpas!",
+              "zh": "对方刚说“你不在照片里”，莱娜俏皮地反驳“我明明就在呀”。-pas 在这里加强反驳语气。",
+              "en": "Leena playfully contradicts Nora. The ending -pas adds emphasis to the reply."
+            },
+            "exercise": {
+              "fi": "Nyt olen täällä. Eilen ___ kotona. / Nyt on kylmä. Eilen ___ kuuma.",
+              "zh": "把昨天发生的事改成过去式。",
+              "en": "Supply the past forms for yesterday."
+            },
+            "solution": {
+              "fi": "Eilen olin kotona. / Eilen oli kuuma.",
+              "zh": "选一张自己的照片，用 Silloin olin…、Minulla oli… 和 Nyt… 各说一句。",
+              "en": "Choose a photo and say one sentence each with Silloin olin…, Minulla oli… and Nyt…"
+            }
+          },
           "questions": [
             {
-              "lineId": "arki-ilta-03",
-              "zh": "林找到了什么？",
-              "en": "What does Lin find?",
+              "fi": "Miksi Leena ei enää juo kupista?",
+              "lineId": "kuppi-ikkuna-04",
+              "zh": "莱娜为什么不用黄杯子喝水了？",
+              "en": "Why has Leena stopped drinking from the cup?",
               "options": [
-                "kellon",
-                "taskulampun",
-                "kynttilän"
+                "Se on liian iso.",
+                "Se on kadonnut.",
+                "Siinä on halkeama."
               ],
-              "answer": "taskulampun"
+              "answer": "Siinä on halkeama."
             },
             {
-              "lineId": "arki-ilta-05",
-              "zh": "影子像什么？",
-              "en": "What does the shadow look like?",
+              "fi": "Kuinka vanha Leena oli silloin?",
+              "lineId": "kuppi-ikkuna-06",
+              "zh": "拍照那年莱娜几岁？",
+              "en": "How old was Leena that year?",
               "options": [
-                "kanilta",
-                "kissalta",
-                "koiralta"
+                "Kymmenen vuotta",
+                "Kahdeksan vuotta",
+                "Kuusi vuotta"
               ],
-              "answer": "kanilta"
+              "answer": "Kahdeksan vuotta"
+            },
+            {
+              "fi": "Mikä oli kuin peili?",
+              "lineId": "kuppi-ikkuna-16",
+              "zh": "什么东西像镜子一样映出了莱娜？",
+              "en": "What reflected Leena like a mirror?",
+              "options": [
+                "Ikkuna",
+                "Kamera",
+                "Kuppi"
+              ],
+              "answer": "Ikkuna"
             }
           ],
           "translationStatus": "draft"
@@ -1513,53 +2909,168 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:ilta:yhtäkkiä",
-          "fi": "yhtäkkiä",
-          "zh": "突然",
-          "en": "suddenly",
-          "surface": "yhtäkkiä",
+          "id": "lib:kuppi:ikkuna:halkeama",
+          "fi": "halkeama",
+          "zh": "裂缝",
+          "en": "crack",
+          "surface": "halkeama",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:ilta:kaikki",
-          "fi": "kaikki",
-          "zh": "所有的",
-          "en": "all",
-          "surface": "kaikki",
+          "id": "lib:kuppi:ikkuna:silloin",
+          "fi": "silloin",
+          "zh": "那时",
+          "en": "then",
+          "surface": "silloin",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-kaikki"
+          "wordId": "xw-silloin"
         },
         {
-          "id": "lib:arki:ilta:varjo",
-          "fi": "varjo",
-          "zh": "影子",
-          "en": "shadow",
-          "surface": "varjo",
+          "id": "lib:kuppi:ikkuna:mummo",
+          "fi": "mummo",
+          "zh": "奶奶或外婆",
+          "en": "grandma",
+          "surface": "mummo",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:ilta:löytää",
-          "fi": "löytää",
-          "zh": "找到",
-          "en": "to find",
-          "surface": "löytää",
+          "id": "lib:kuppi:ikkuna:vaari",
+          "fi": "vaari",
+          "zh": "爷爷或外公",
+          "en": "grandpa",
+          "surface": "vaari",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:muistaa",
+          "fi": "muistaa",
+          "zh": "记得",
+          "en": "to remember",
+          "surface": "muistatko",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-loytaa"
+          "wordId": "muistaa"
         },
         {
-          "id": "lib:arki:ilta:jo",
-          "fi": "jo",
-          "zh": "已经",
-          "en": "already",
-          "surface": "jo",
+          "id": "lib:kuppi:ikkuna:kuuma",
+          "fi": "kuuma",
+          "zh": "炎热的",
+          "en": "hot",
+          "surface": "kuuma",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:syntymäpäivälahja",
+          "fi": "syntymäpäivälahja",
+          "zh": "生日礼物",
+          "en": "birthday present",
+          "surface": "syntymäpäivälahja",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:ottaa",
+          "fi": "ottaa",
+          "zh": "拿或拍摄",
+          "en": "to take",
+          "surface": "otit",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:siksi",
+          "fi": "siksi",
+          "zh": "因此",
+          "en": "therefore",
+          "surface": "siksi",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-siksi"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:suurennuslasi",
+          "fi": "suurennuslasi",
+          "zh": "放大镜",
+          "en": "magnifying glass",
+          "surface": "suurennuslasin",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:katsoa",
+          "fi": "katsoa",
+          "zh": "看",
+          "en": "to look at",
+          "surface": "katso",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-katsoa"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:lasi",
+          "fi": "lasi",
+          "zh": "玻璃",
+          "en": "glass",
+          "surface": "lasissa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:paita",
+          "fi": "paita",
+          "zh": "衬衫或上衣",
+          "en": "shirt",
+          "surface": "paita",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-paita"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:käsi",
+          "fi": "käsi",
+          "zh": "手",
+          "en": "hand",
+          "surface": "kättä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-kasi"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:peili",
+          "fi": "peili",
+          "zh": "镜子",
+          "en": "mirror",
+          "surface": "peili",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-peili"
+        },
+        {
+          "id": "lib:kuppi:ikkuna:pihajuhlat",
+          "fi": "pihajuhlat",
+          "zh": "庭院聚会",
+          "en": "courtyard party",
+          "surface": "pihajuhlat",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
@@ -1567,86 +3078,259 @@ window.FI_LIBRARY = {
       ]
     },
     {
-      "id": "arki-lahja",
-      "title": "Pieni lahja",
+      "id": "kuppi-kutsu",
+      "title": "Juhlat sateella?",
       "texts": [
         {
-          "id": "arki-lahja",
-          "title": "Pieni lahja",
+          "id": "kuppi-kutsu",
+          "title": "Juhlat sateella?",
           "titleTranslation": {
-            "zh": "一份小礼物",
-            "en": "A small gift"
+            "zh": "下雨还办聚会吗？",
+            "en": "A party in the rain?"
           },
-          "kind": "text",
+          "kind": "dialogue",
           "lines": [
             {
-              "id": "arki-lahja-01",
+              "id": "kuppi-kutsu-01",
               "speaker": "",
-              "text": "Syksyllä äiti tulee Turkuun.",
+              "text": "Lauantaihin on enää kolme päivää. Nora ja Sami istuvat pihalla ja tekevät ostoslistaa.",
               "translation": {
-                "zh": "秋天，妈妈来到图尔库。",
-                "en": "In autumn Mum comes to Turku."
+                "zh": "再过三天就是星期六。诺拉和萨米坐在院子里写购物清单。",
+                "en": "There are only three days until Saturday. Nora and Sami are sitting in the courtyard making a shopping list."
+              },
+              "scene": {
+                "fi": "Keskiviikkona töiden jälkeen",
+                "zh": "星期三下班后",
+                "en": "After work on Wednesday"
               }
             },
             {
-              "id": "arki-lahja-02",
-              "speaker": "",
-              "text": "Hän näkee ikkunalla kolme kasvia.",
+              "id": "kuppi-kutsu-02",
+              "speaker": "Sami",
+              "text": "Meitä on nyt kaksitoista. Kuinka paljon kahvia tarvitaan?",
               "translation": {
-                "zh": "她看到窗台上有三株植物。",
-                "en": "She sees three plants on the windowsill."
+                "zh": "我们现在有十二个人。需要多少咖啡？",
+                "en": "There are twelve of us now. How much coffee do we need?"
               }
             },
             {
-              "id": "arki-lahja-03",
-              "speaker": "",
-              "text": "Jokaisessa kasvissa on monta lehteä.",
+              "id": "kuppi-kutsu-03",
+              "speaker": "Nora",
+              "text": "Yksi paketti riittää. Onko meillä maitoa?",
               "translation": {
-                "zh": "每株植物都有很多叶子。",
-                "en": "Each plant has many leaves."
+                "zh": "一包就够了。有牛奶吗？",
+                "en": "One packet is enough. Do we have milk?"
               }
             },
             {
-              "id": "arki-lahja-04",
-              "speaker": "",
-              "text": "Lin antaa yhden kasvin äidille.",
+              "id": "kuppi-kutsu-04",
+              "speaker": "Sami",
+              "text": "Ei vielä. Ostetaan litra maitoa ja litra kaurajuomaa.",
               "translation": {
-                "zh": "林把其中一株送给妈妈。",
-                "en": "Lin gives one plant to her mother."
+                "zh": "还没有。买一升牛奶和一升燕麦奶吧。",
+                "en": "Not yet. Let's buy a litre of milk and a litre of oat drink."
               }
             },
             {
-              "id": "arki-lahja-05",
-              "speaker": "",
-              "text": "Äiti hymyilee. Nyt hänellä on oma pieni puu.",
+              "id": "kuppi-kutsu-05",
+              "speaker": "Nora",
+              "text": "Entä lapset? Juovatko hekin kahvia?",
               "translation": {
-                "zh": "妈妈笑了。现在她有自己的小树了。",
-                "en": "Mum smiles. Now she has a little tree of her own."
+                "zh": "孩子们呢？他们也喝咖啡吗？",
+                "en": "What about the children? Do they drink coffee too?"
+              }
+            },
+            {
+              "id": "kuppi-kutsu-06",
+              "speaker": "Sami",
+              "text": "Eivät. Hyvä kun muistit! Kaksi litraa omenamehua.",
+              "translation": {
+                "zh": "不喝。还好你想起来了！两升苹果汁。",
+                "en": "No. Good thing you remembered! Two litres of apple juice."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-07",
+              "speaker": "Nora",
+              "text": "Minä leivon omenapiirakan. Voitko sinä hakea pöydän kahvilasta?",
+              "translation": {
+                "zh": "我来烤苹果派。你能去咖啡馆把桌子取来吗？",
+                "en": "I'll bake an apple pie. Can you pick up the table from the café?"
+              }
+            },
+            {
+              "id": "kuppi-kutsu-08",
+              "speaker": "Sami",
+              "text": "Voin. Olli tulee pakettiautolla. Hän auttaa minua.",
+              "translation": {
+                "zh": "可以。奥利会开面包车来。他帮我搬。",
+                "en": "Yes. Olli is coming in his van. He'll help me."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-09",
+              "speaker": "",
+              "text": "Perjantaina Nora katsoo säätiedotusta. Lauantaina tuulee kovaa ja sataa koko päivän.",
+              "translation": {
+                "zh": "星期五，诺拉看天气预报。星期六会刮大风，还要下一整天雨。",
+                "en": "On Friday Nora checks the forecast. Saturday will be windy with rain all day."
+              },
+              "scene": {
+                "fi": "Perjantai-iltana",
+                "zh": "星期五晚上",
+                "en": "Friday evening"
+              }
+            },
+            {
+              "id": "kuppi-kutsu-10",
+              "speaker": "Nora",
+              "text": "Voi ei! Mitä me nyt teemme? Ulkona ei voi pitää juhlia.",
+              "translation": {
+                "zh": "糟了！现在怎么办？没法在室外办聚会了。",
+                "en": "Oh no! What do we do now? We can't have the party outside."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-11",
+              "speaker": "Elli",
+              "text": "Ei hätää. Alakerrassa on kerhohuone. Katson heti, onko se vapaa.",
+              "translation": {
+                "zh": "别急。楼下有间公共活动室。我马上看看有没有人用。",
+                "en": "Don't worry. There's a common room downstairs. I'll check if it's free."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-12",
+              "speaker": "",
+              "text": "Hetken kuluttua Elli soittaa takaisin.",
+              "translation": {
+                "zh": "过了一会儿，埃莉回了电话。",
+                "en": "A little later Elli calls back."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-13",
+              "speaker": "Elli",
+              "text": "Sain huoneen kolmesta kuuteen. Meidän täytyy vain siivota lopuksi.",
+              "translation": {
+                "zh": "我订到了三点到六点的时段。我们只要最后打扫一下就好。",
+                "en": "I got the room from three to six. We just have to clean up at the end."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-14",
+              "speaker": "Nora",
+              "text": "Hyvä! Minä kirjoitan uuden kutsun. Voitko viedä sen A-rapun oveen?",
+              "translation": {
+                "zh": "太好了！我来写新通知。你能把它贴到 A 单元门上吗？",
+                "en": "Great! I'll write a new invitation. Can you put it on the door of entrance A?"
+              }
+            },
+            {
+              "id": "kuppi-kutsu-15",
+              "speaker": "",
+              "text": "Tervetuloa naapurikahveille lauantaina kello 15.30!",
+              "translation": {
+                "zh": "欢迎大家星期六下午三点半来参加邻里咖啡会！",
+                "en": "Join us for coffee with the neighbours on Saturday at 3.30 pm!"
+              },
+              "scene": {
+                "fi": "Uusi kutsu",
+                "zh": "更新后的邀请",
+                "en": "The new invitation"
+              }
+            },
+            {
+              "id": "kuppi-kutsu-16",
+              "speaker": "",
+              "text": "Tapaamme sateen takia B-rapun kerhohuoneessa. Käynti pihan puolelta.",
+              "translation": {
+                "zh": "因为下雨，我们改在 B 单元的公共活动室见。从院子一侧进。",
+                "en": "Because of the rain we'll meet in the common room in entrance B. Enter from the courtyard."
+              }
+            },
+            {
+              "id": "kuppi-kutsu-17",
+              "speaker": "",
+              "text": "Tarjolla on kahvia, mehua ja omenapiirakkaa. Ota oma kuppi mukaan!",
+              "translation": {
+                "zh": "有咖啡、果汁和苹果派。请自带杯子！",
+                "en": "There will be coffee, juice and apple pie. Bring your own cup!"
+              }
+            },
+            {
+              "id": "kuppi-kutsu-18",
+              "speaker": "",
+              "text": "Ohjelmassa on myös pieni valokuvanäyttely. Terveisin Nora ja Sami",
+              "translation": {
+                "zh": "现场还有一个小型摄影展。诺拉和萨米敬上。",
+                "en": "There will also be a small photo exhibition. Best wishes, Nora and Sami."
               }
             }
           ],
+          "study": {
+            "goal": {
+              "fi": "Tee ostoslista ja kutsu vieras.",
+              "zh": "估算用量、分配任务，把聚会变更写成短消息。",
+              "en": "Plan quantities, share tasks and send a change of venue."
+            },
+            "pattern": {
+              "fi": "litra maitoa / kaksi litraa maitoa / Meidän täytyy siivota.",
+              "zh": "量词也要变形。两升是 kaksi litraa，牛奶仍用 maitoa。表示必须做某事，可以用 Meidän täytyy 加动词原形。",
+              "en": "The unit changes after two. The substance stays in the partitive. Meidän täytyy is followed by an infinitive."
+            },
+            "usage": {
+              "fi": "Ostamme maitoa. → Ostetaan maitoa!",
+              "zh": "前句说明“我们买牛奶”。后句在这段对话里是提议“我们买点牛奶吧”。",
+              "en": "The first sentence is a statement. In this conversation the second is a suggestion to buy milk."
+            },
+            "exercise": {
+              "fi": "kaksi ___ ___ (litra, mehu) / Meidän täytyy ___ (siivota).",
+              "zh": "说出数量，再把打扫的任务讲清楚。",
+              "en": "Give the quantity and state the cleaning task."
+            },
+            "solution": {
+              "fi": "kaksi litraa mehua / Meidän täytyy siivota.",
+              "zh": "用三行短信通知邻居，写清新地点、开始时间和要带什么。不要把订房时间当成开场时间。",
+              "en": "Send neighbours a three-line message with the new venue, start time and what to bring. Distinguish booking time from arrival time."
+            }
+          },
           "questions": [
             {
-              "lineId": "arki-lahja-02",
-              "zh": "窗台上有几株植物？",
-              "en": "How many plants are on the windowsill?",
+              "fi": "Kuinka paljon omenamehua ostetaan?",
+              "lineId": "kuppi-kutsu-06",
+              "zh": "需要买多少苹果汁？",
+              "en": "How much apple juice is on the list?",
               "options": [
-                "kolme",
-                "neljä",
-                "kaksi"
+                "Kolme litraa",
+                "Kaksi litraa",
+                "Yksi litra"
               ],
-              "answer": "kolme"
+              "answer": "Kaksi litraa"
             },
             {
-              "lineId": "arki-lahja-04",
-              "zh": "林把植物送给谁？",
-              "en": "Who receives a plant from Lin?",
+              "fi": "Mihin aikaan vieraat tulevat?",
+              "lineId": "kuppi-kutsu-15",
+              "zh": "客人应几点来？",
+              "en": "What time should guests arrive?",
               "options": [
-                "Ainolle",
-                "Ossille",
-                "äidille"
+                "Puoli neljältä",
+                "Kolmelta",
+                "Kuudelta"
               ],
-              "answer": "äidille"
+              "answer": "Puoli neljältä"
+            },
+            {
+              "fi": "Miksi juhlat ovat sisällä?",
+              "lineId": "kuppi-kutsu-16",
+              "zh": "聚会为什么搬到室内？",
+              "en": "Why was the party moved indoors?",
+              "options": [
+                "Melun takia",
+                "Lasten takia",
+                "Sateen takia"
+              ],
+              "answer": "Sateen takia"
             }
           ],
           "translationStatus": "draft"
@@ -1654,97 +3338,745 @@ window.FI_LIBRARY = {
       ],
       "vocab": [
         {
-          "id": "lib:arki:lahja:syksy",
-          "fi": "syksy",
-          "zh": "秋天",
-          "en": "autumn",
-          "surface": "syksyllä",
+          "id": "lib:kuppi:kutsu:ostoslista",
+          "fi": "ostoslista",
+          "zh": "购物清单",
+          "en": "shopping list",
+          "surface": "ostoslistaa",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-syksy"
+          "wordId": "xw-ostoslista"
         },
         {
-          "id": "lib:arki:lahja:monta",
-          "fi": "monta",
-          "zh": "许多",
-          "en": "many",
-          "surface": "monta",
-          "standard": "",
-          "colloquial": false,
-          "enReviewStatus": "draft",
-          "wordId": "xw-monta"
-        },
-        {
-          "id": "lib:arki:lahja:kasvi",
-          "fi": "kasvi",
-          "zh": "植物",
-          "en": "plant",
-          "surface": "kasvia",
+          "id": "lib:kuppi:kutsu:riittää",
+          "fi": "riittää",
+          "zh": "足够",
+          "en": "to be enough",
+          "surface": "riittää",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft"
         },
         {
-          "id": "lib:arki:lahja:antaa",
-          "fi": "antaa",
-          "zh": "给",
-          "en": "to give",
-          "surface": "antaa",
+          "id": "lib:kuppi:kutsu:maito",
+          "fi": "maito",
+          "zh": "牛奶",
+          "en": "milk",
+          "surface": "maitoa",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-antaa"
+          "wordId": "maito"
         },
         {
-          "id": "lib:arki:lahja:puu",
-          "fi": "puu",
-          "zh": "树",
-          "en": "tree",
-          "surface": "puu",
+          "id": "lib:kuppi:kutsu:litra",
+          "fi": "litra",
+          "zh": "升",
+          "en": "litre",
+          "surface": "litraa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:kaurajuoma",
+          "fi": "kaurajuoma",
+          "zh": "燕麦饮品",
+          "en": "oat drink",
+          "surface": "kaurajuomaa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:leipoa",
+          "fi": "leipoa",
+          "zh": "烘焙",
+          "en": "to bake",
+          "surface": "leivon",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:omenapiirakka",
+          "fi": "omenapiirakka",
+          "zh": "苹果派",
+          "en": "apple pie",
+          "surface": "omenapiirakan",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:hakea",
+          "fi": "hakea",
+          "zh": "去取",
+          "en": "to fetch",
+          "surface": "hakea",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:säätiedotus",
+          "fi": "säätiedotus",
+          "zh": "天气预报",
+          "en": "weather forecast",
+          "surface": "säätiedotusta",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:tuulla",
+          "fi": "tuulla",
+          "zh": "刮风",
+          "en": "to be windy",
+          "surface": "tuulee",
           "standard": "",
           "colloquial": false,
           "enReviewStatus": "draft",
-          "wordId": "xw-puu"
+          "wordId": "xw-tuulla"
+        },
+        {
+          "id": "lib:kuppi:kutsu:alakerrassa",
+          "fi": "alakerrassa",
+          "zh": "在楼下",
+          "en": "downstairs",
+          "surface": "alakerrassa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:kerhohuone",
+          "fi": "kerhohuone",
+          "zh": "公共活动室",
+          "en": "common room",
+          "surface": "kerhohuone",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:siivota",
+          "fi": "siivota",
+          "zh": "打扫",
+          "en": "to clean",
+          "surface": "siivota",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:kutsu",
+          "fi": "kutsu",
+          "zh": "邀请或请帖",
+          "en": "invitation",
+          "surface": "kutsun",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:oma",
+          "fi": "oma",
+          "zh": "自己的",
+          "en": "one's own",
+          "surface": "oma",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:kutsu:valokuvanäyttely",
+          "fi": "valokuvanäyttely",
+          "zh": "摄影展",
+          "en": "photo exhibition",
+          "surface": "valokuvanäyttely",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        }
+      ]
+    },
+    {
+      "id": "kuppi-juhlat",
+      "title": "Kaikki samaan kuvaan",
+      "texts": [
+        {
+          "id": "kuppi-juhlat",
+          "title": "Kaikki samaan kuvaan",
+          "titleTranslation": {
+            "zh": "大家一起入镜",
+            "en": "Everyone in the picture"
+          },
+          "kind": "dialogue",
+          "lines": [
+            {
+              "id": "kuppi-juhlat-01",
+              "speaker": "",
+              "text": "Ulkona sataa niin kovaa, että pihalla ei ole ketään. Kerhohuoneessa tuoksuu jo kahvi.",
+              "translation": {
+                "zh": "外面雨下得很大，院子里一个人也没有。活动室里已经飘着咖啡香。",
+                "en": "It's raining so hard that the courtyard is empty. The common room already smells of coffee."
+              },
+              "scene": {
+                "fi": "Lauantaina kello kolme",
+                "zh": "星期六下午三点",
+                "en": "Saturday at three"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-02",
+              "speaker": "",
+              "text": "Sami ja Olli kantavat vanhan pöydän sisään. Se ei mahdu ovesta.",
+              "translation": {
+                "zh": "萨米和奥利抬着旧桌子往里走。桌子过不了门。",
+                "en": "Sami and Olli try to carry the old table inside. It won't fit through the door."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-03",
+              "speaker": "Olli",
+              "text": "Käännä vähän! Nosta nyt sitä päätä. Noin, hyvä!",
+              "translation": {
+                "zh": "转一下！现在把你那头抬起来。对，好！",
+                "en": "Turn it a bit! Now lift your end. That's it, good!"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-04",
+              "speaker": "",
+              "text": "Nora ripustaa valokuvat seinälle. Neljännen kuvan vieressä on tyhjä paikka.",
+              "translation": {
+                "zh": "诺拉把照片挂到墙上。第四张照片旁留了一块空位。",
+                "en": "Nora hangs the photos on the wall. There is an empty space next to the fourth one."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-05",
+              "speaker": "Sami",
+              "text": "Eikö siinä pitänyt olla uusi kuva pihasta?",
+              "translation": {
+                "zh": "那里原本不是要放一张院子的新照片吗？",
+                "en": "Wasn't there supposed to be a new picture of the courtyard there?"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-06",
+              "speaker": "Nora",
+              "text": "Piti. Mutta minulla on nyt toinen idea.",
+              "translation": {
+                "zh": "对。不过我现在有了另一个主意。",
+                "en": "Yes. But now I've got another idea."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-07",
+              "speaker": "",
+              "text": "Puoli neljältä ovi aukeaa. Leena tulee sisään pienen pojan kanssa.",
+              "translation": {
+                "zh": "三点半，门开了。莱娜和一个小男孩走了进来。",
+                "en": "At half past three the door opens. Leena comes in with a little boy."
+              },
+              "scene": {
+                "fi": "Kahvipöydässä",
+                "zh": "咖啡桌旁",
+                "en": "Over coffee"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-08",
+              "speaker": "Leena",
+              "text": "Tässä on poikani Eetu. Eetu, näetkö vaarin tuolla seinällä?",
+              "translation": {
+                "zh": "这是我儿子埃图。埃图，你看到那面墙上的外公了吗？",
+                "en": "This is my son Eetu. Eetu, can you see Grandpa on that wall?"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-09",
+              "speaker": "Eetu",
+              "text": "Ei vaari ole seinällä. Hän syö tuolla piirakkaa!",
+              "translation": {
+                "zh": "外公才不在墙上呢。他在那边吃派！",
+                "en": "Grandpa isn't on the wall. He's over there eating pie!"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-10",
+              "speaker": "",
+              "text": "Olli nauraa ja tulee Eetun viereen. He katsovat vanhaa kuvaa yhdessä.",
+              "translation": {
+                "zh": "奥利笑着走到埃图身边。他们一起看那张老照片。",
+                "en": "Olli laughs and comes over to Eetu. They look at the old photo together."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-11",
+              "speaker": "Eetu",
+              "text": "Vaari, miksi sinulla on tuossa musta tukka?",
+              "translation": {
+                "zh": "外公，你在这上面怎么是黑头发？",
+                "en": "Grandpa, why is your hair black in that picture?"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-12",
+              "speaker": "Olli",
+              "text": "Koska tässä kuvassa minä olen vielä nuori. Löydätkö äidin?",
+              "translation": {
+                "zh": "因为这张照片里的我还年轻。你找得到妈妈吗？",
+                "en": "Because I'm still young in this photo. Can you find Mum?"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-13",
+              "speaker": "Eetu",
+              "text": "Tuolla! Ikkunassa! Hänellä on minun paitani päällään!",
+              "translation": {
+                "zh": "那儿！在窗户里！她穿着我的上衣！",
+                "en": "There! In the window! She's wearing my shirt!"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-14",
+              "speaker": "Leena",
+              "text": "Se oli ensin minun paitani. Nyt se on sinun.",
+              "translation": {
+                "zh": "那件衣服原来是我的。现在归你了。",
+                "en": "It was my shirt first. Now it's yours."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-15",
+              "speaker": "",
+              "text": "Nora pyytää Ollin, Leenan ja Eetun pöydän ääreen. Leena ottaa laukusta keltaisen kupin ja panee siihen lusikoita.",
+              "translation": {
+                "zh": "诺拉请奥利、莱娜和埃图坐到桌边。莱娜从包里取出黄杯子，放了几把勺子进去。",
+                "en": "Nora asks Olli, Leena and Eetu to sit at the table. Leena takes the yellow cup out of her bag and puts spoons in it."
+              },
+              "scene": {
+                "fi": "Uusi kuva",
+                "zh": "新照片",
+                "en": "The new picture"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-16",
+              "speaker": "Nora",
+              "text": "Nyt meillä on taas kolme ihmistä ja neljä kuppia. Otetaan kuva!",
+              "translation": {
+                "zh": "现在又是三个人、四只杯子了。咱们拍照吧！",
+                "en": "Now we have three people and four cups again. Let's take a picture!"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-17",
+              "speaker": "Eetu",
+              "text": "Mutta entä sinä? Meidän takanamme ei ole ikkunaa.",
+              "translation": {
+                "zh": "可是你呢？我们身后没有窗户呀。",
+                "en": "But what about you? There's no window behind us."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-18",
+              "speaker": "Nora",
+              "text": "Hyvä huomio! Siirrytään vähän. Mahdunko minäkin sinne?",
+              "translation": {
+                "zh": "你观察得真仔细！咱们挪一挪。我也坐得下吗？",
+                "en": "Good point! Let's move over a little. Is there room for me too?"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-19",
+              "speaker": "",
+              "text": "Nora asettaa puhelimen hyllylle ja käynnistää ajastimen. Hänellä on kymmenen sekuntia aikaa.",
+              "translation": {
+                "zh": "诺拉把手机放在架子上，启动定时拍摄。她有十秒钟。",
+                "en": "Nora puts her phone on a shelf and starts the timer. She has ten seconds."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-20",
+              "speaker": "Eetu",
+              "text": "Kymmenen, yhdeksän, kahdeksan… Juokse, Nora!",
+              "translation": {
+                "zh": "十、九、八……快跑，诺拉！",
+                "en": "Ten, nine, eight… Run, Nora!"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-21",
+              "speaker": "",
+              "text": "Kuvassa kaikki nauravat. Tällä kertaa ketään ei tarvitse etsiä.",
+              "translation": {
+                "zh": "照片里大家都在笑。这一次，一个人也不用找。",
+                "en": "Everyone is laughing in the photo. This time there's no need to look for anyone."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-22",
+              "speaker": "",
+              "text": "Kuvat ovat nyt B-rapun seinällä. Vanhan kuvan vieressä on uusi kuva. Sen alla on pieni lappu.",
+              "translation": {
+                "zh": "照片现在挂在 B 单元楼道的墙上。老照片旁多了一张新照片。下面有张小纸条。",
+                "en": "The photos are now on the wall in entrance B. A new photo hangs next to the old one. Underneath it is a small note."
+              },
+              "scene": {
+                "fi": "Sunnuntaina B-rapussa",
+                "zh": "星期天，在 B 单元",
+                "en": "Sunday in entrance B"
+              }
+            },
+            {
+              "id": "kuppi-juhlat-23",
+              "speaker": "",
+              "text": "Kuva 5. Kolme sukupolvea ja yksi uusi naapuri. Kuvan otti Nora Ruiz.",
+              "translation": {
+                "zh": "照片 5。三代人和一位新邻居。摄影：诺拉·鲁伊斯。",
+                "en": "Photo 5. Three generations and one new neighbour. Photo by Nora Ruiz."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-24",
+              "speaker": "Sami",
+              "text": "Katso, Nora. Tuolla on joku. Hänellä on kaksi isoa kassia.",
+              "translation": {
+                "zh": "诺拉，你看。那边有个人，提着两个大袋子。",
+                "en": "Look, Nora. There's someone over there with two big bags."
+              }
+            },
+            {
+              "id": "kuppi-juhlat-25",
+              "speaker": "Nora",
+              "text": "Hei! Etsitkö B-rappua? Minä voin auttaa. Kummassa kassissa kirjat ovat?",
+              "translation": {
+                "zh": "你好！在找 B 单元吗？我可以帮忙。书装在哪个袋子里？",
+                "en": "Hi! Are you looking for entrance B? I can help. Which bag has the books in it?"
+              }
+            }
+          ],
+          "study": {
+            "goal": {
+              "fi": "Ota vieras vastaan.",
+              "zh": "接待客人，解释照片里的故事，再向新邻居提供帮助。",
+              "en": "Welcome a guest, explain the photo and offer a new neighbour help."
+            },
+            "pattern": {
+              "fi": "Pöytä ei mahdu ovesta. / Mahdunko minäkin? / Istun tässä, koska täällä on tilaa.",
+              "zh": "mahtua 讲的是空间够不够。-kin 表示“也”。用 koska 给出原因。复习 kuvassa 和 kuvaan 的区别。",
+              "en": "Mahtua is about fitting into a space. The suffix -kin means too. Use koska to give a reason. Compare kuvassa and kuvaan."
+            },
+            "usage": {
+              "fi": "Autanko? / Voinko auttaa? / Minä voin auttaa.",
+              "zh": "同一件事有三种说法。前两种先询问，最后一种主动提出。换成 hakea、kantaa 再试一次。",
+              "en": "The first two ask, the third offers. Try the same pattern with hakea and kantaa."
+            },
+            "exercise": {
+              "fi": "Kuka otti vanhan kuvan? / Kuka otti uuden kuvan? / Kuka on Eetun äiti?",
+              "zh": "不翻回前文，先写出三个名字，再用完整句子核对。",
+              "en": "Write the three names from memory, then check with full sentences."
+            },
+            "solution": {
+              "fi": "Leena otti vanhan kuvan. Nora otti uuden kuvan. Leena on Eetun äiti.",
+              "zh": "结课任务。你是院子里的老住户，新邻居刚到。打招呼、指路、邀请喝咖啡、约时间，再用三句话讲黄杯子的故事。",
+              "en": "Final task. Welcome a new neighbour, give directions, invite them for coffee, agree on a time and tell the story of the yellow cup in three sentences."
+            }
+          },
+          "questions": [
+            {
+              "fi": "Mitä vaari tekee, kun Eetu näkee hänet?",
+              "lineId": "kuppi-juhlat-09",
+              "zh": "埃图看见外公在做什么？",
+              "en": "What does Eetu see Grandpa doing?",
+              "options": [
+                "Hän syö piirakkaa.",
+                "Hän lukee lehteä.",
+                "Hän kantaa pöytää."
+              ],
+              "answer": "Hän syö piirakkaa."
+            },
+            {
+              "fi": "Mitä Leena panee keltaiseen kuppiin?",
+              "lineId": "kuppi-juhlat-15",
+              "zh": "黄色杯子在聚会上装什么？",
+              "en": "What goes into the yellow cup at the party?",
+              "options": [
+                "Kyniä",
+                "Mehua",
+                "Lusikoita"
+              ],
+              "answer": "Lusikoita"
+            },
+            {
+              "fi": "Miten Nora pääsee itse mukaan kuvaan?",
+              "lineId": "kuppi-juhlat-19",
+              "zh": "诺拉怎样也能出现在照片里？",
+              "en": "How can Nora be in the photo too?",
+              "options": [
+                "Hän seisoo ikkunan edessä.",
+                "Hän käyttää ajastinta.",
+                "Sami ottaa kuvan."
+              ],
+              "answer": "Hän käyttää ajastinta."
+            }
+          ],
+          "translationStatus": "draft"
+        }
+      ],
+      "vocab": [
+        {
+          "id": "lib:kuppi:juhlat:kantaa",
+          "fi": "kantaa",
+          "zh": "抬或搬",
+          "en": "to carry",
+          "surface": "kantavat",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:mahtua",
+          "fi": "mahtua",
+          "zh": "容纳得下",
+          "en": "to fit",
+          "surface": "mahdu",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:ovi",
+          "fi": "ovi",
+          "zh": "门",
+          "en": "door",
+          "surface": "ovesta",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-ovi"
+        },
+        {
+          "id": "lib:kuppi:juhlat:seinä",
+          "fi": "seinä",
+          "zh": "墙",
+          "en": "wall",
+          "surface": "seinälle",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-seina"
+        },
+        {
+          "id": "lib:kuppi:juhlat:tyhjä",
+          "fi": "tyhjä",
+          "zh": "空的",
+          "en": "empty",
+          "surface": "tyhjä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:poika",
+          "fi": "poika",
+          "zh": "儿子或男孩",
+          "en": "son or boy",
+          "surface": "poikani",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-poika"
+        },
+        {
+          "id": "lib:kuppi:juhlat:nauraa",
+          "fi": "nauraa",
+          "zh": "笑",
+          "en": "to laugh",
+          "surface": "nauraa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-nauraa"
+        },
+        {
+          "id": "lib:kuppi:juhlat:nuori",
+          "fi": "nuori",
+          "zh": "年轻的",
+          "en": "young",
+          "surface": "nuori",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:laukku",
+          "fi": "laukku",
+          "zh": "包",
+          "en": "bag",
+          "surface": "laukusta",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:lusikka",
+          "fi": "lusikka",
+          "zh": "勺子",
+          "en": "spoon",
+          "surface": "lusikoita",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-lusikka"
+        },
+        {
+          "id": "lib:kuppi:juhlat:hylly",
+          "fi": "hylly",
+          "zh": "架子",
+          "en": "shelf",
+          "surface": "hyllylle",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-hylly"
+        },
+        {
+          "id": "lib:kuppi:juhlat:ajastin",
+          "fi": "ajastin",
+          "zh": "定时器",
+          "en": "timer",
+          "surface": "ajastimen",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:sekunti",
+          "fi": "sekunti",
+          "zh": "秒",
+          "en": "second",
+          "surface": "sekuntia",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-sekunti"
+        },
+        {
+          "id": "lib:kuppi:juhlat:etsiä",
+          "fi": "etsiä",
+          "zh": "寻找",
+          "en": "to look for",
+          "surface": "etsiä",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-etsia"
+        },
+        {
+          "id": "lib:kuppi:juhlat:sukupolvi",
+          "fi": "sukupolvi",
+          "zh": "一代人",
+          "en": "generation",
+          "surface": "sukupolvea",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft"
+        },
+        {
+          "id": "lib:kuppi:juhlat:auttaa",
+          "fi": "auttaa",
+          "zh": "帮忙",
+          "en": "to help",
+          "surface": "auttaa",
+          "standard": "",
+          "colloquial": false,
+          "enReviewStatus": "draft",
+          "wordId": "xw-auttaa"
         }
       ]
     }
   ],
   "wordForms": {
     "talo": "talo",
-    "ovi": "xw-ovi",
-    "punainen": "xw-punainen",
-    "vanha": "xw-vanha",
+    "missä": "xw-missa",
+    "tuolla": "xw-tuolla",
+    "asun": "asua",
     "uusi": "xw-uusi",
-    "avain": "xw-avain",
-    "takki": "xw-takki",
-    "pieni": "xw-pieni",
-    "vain": "xw-vain",
-    "sataa": "xw-sataa",
-    "myös": "xw-myos",
-    "odottaa": "xw-odottaa",
-    "leipä": "leipa",
-    "kaksi": "xw-kaksi",
-    "osoite": "xw-osoite",
-    "nimi": "xw-nimi",
-    "kolme": "xw-kolme",
-    "haluaa": "haluta",
-    "kuppi": "xw-kuppi",
-    "yksi": "xw-yksi",
+    "naapuri": "xw-naapuri",
+    "kevyt": "xw-kevyt",
+    "kirjoja": "kirja",
+    "kuva": "xw-kuva",
+    "vanha": "xw-vanha",
+    "kamera": "xw-kamera",
+    "pöydällä": "xw-poyta",
+    "valokuvia": "xw-valokuva",
+    "sukunimesi": "xw-sukunimi",
+    "puhutko": "puhua",
+    "puu": "xw-puu",
+    "kesällä": "xw-kesa",
+    "ihmistä": "ihminen",
+    "neljä": "xw-nelja",
+    "kuppia": "xw-kuppi",
+    "tiedän": "xw-tietaa",
+    "viestin": "xw-viesti",
+    "soittaa": "xw-soittaa",
+    "aikaa": "aika",
+    "tiistaina": "xw-tiistai",
+    "puoli": "xw-puoli",
+    "ikkunan": "xw-ikkuna",
+    "lehteä": "xw-lehti",
+    "tee": "xw-tee",
+    "leivässä": "leipa",
+    "juustoa": "xw-juusto",
+    "kurkkua": "xw-kurkku",
+    "tomaattia": "xw-tomaatti",
     "vettä": "vesi",
-    "sunnuntai": "xw-sunnuntai",
-    "vihreä": "xw-vihrea",
-    "äiti": "xw-aiti",
+    "maksavat": "xw-maksaa",
+    "kortilla": "xw-kortti",
+    "käteinen": "xw-kateinen",
+    "etsin": "xw-etsia",
+    "veljeni": "xw-veli",
+    "keittiön": "xw-keittio",
+    "mies": "xw-mies",
+    "musta": "xw-musta",
+    "valkoinen": "xw-valkoinen",
+    "äitimme": "xw-aiti",
+    "isä": "xw-isa",
+    "sinistä": "xw-sininen",
     "keltainen": "xw-keltainen",
-    "kori": "xw-kori",
-    "keitto": "xw-keitto",
-    "vähän": "xw-vahan",
-    "suolaa": "xw-suola",
-    "kaikki": "xw-kaikki",
-    "löytää": "xw-loytaa",
-    "syksyllä": "xw-syksy",
-    "monta": "xw-monta",
-    "antaa": "xw-antaa",
-    "puu": "xw-puu"
+    "lampun": "xw-lamppu",
+    "sataa": "xw-sataa",
+    "keskustaan": "xw-keskusta",
+    "bussilla": "xw-bussi",
+    "torilla": "xw-tori",
+    "kolmas": "xw-kolmas",
+    "oikealle": "xw-oikealle",
+    "portin": "xw-portti",
+    "kyniä": "xw-kyna",
+    "silloin": "xw-silloin",
+    "muistatko": "muistaa",
+    "siksi": "xw-siksi",
+    "katso": "xw-katsoa",
+    "paita": "xw-paita",
+    "kättä": "xw-kasi",
+    "peili": "xw-peili",
+    "ostoslistaa": "xw-ostoslista",
+    "maitoa": "maito",
+    "tuulee": "xw-tuulla",
+    "ovesta": "xw-ovi",
+    "seinälle": "xw-seina",
+    "poikani": "xw-poika",
+    "nauraa": "xw-nauraa",
+    "lusikoita": "xw-lusikka",
+    "hyllylle": "xw-hylly",
+    "sekuntia": "xw-sekunti",
+    "etsiä": "xw-etsia",
+    "auttaa": "xw-auttaa"
   }
 }

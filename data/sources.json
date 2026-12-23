@@ -3,8 +3,8 @@
   "contentVersion": "fi-a1b1-2026.11-xlsx",
   "sources": [
     {
-      "id": "lin-turussa",
-      "name": "Lin Turussa · original A1 stories, bilingual glosses and questions",
+      "id": "neljas-kuppi",
+      "name": "Neljäs kuppi · original A1 story, language practice, bilingual glosses and questions",
       "localCopy": "data/library/arki.txt",
       "license": "Original project material",
       "reviewStatus": "draft"
