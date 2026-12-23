@@ -176,7 +176,7 @@
   FI.THEME_OPTIONS = [...FI.THEMES, 'system']
   FI.themeOptions = state => [ ...FI.THEME_OPTIONS,
     ...(FI.Progress.growth(state).current.level >= 5 ? ['forest'] : []),
-    ...(FI.Streak.streakStats(state).total >= FI.Progress.stops.at(-1).day ? ['aurora'] : []),
+    ...(FI.Progress.journey(state).aurora ? ['aurora'] : []),
   ]
   FI.SPLASH_MODES = ['daily', 'always', 'off']
   FI.THEME_LABEL = { light: '亮色', dark: '暗色', cool: '冷色', warm: '暖色', system: '跟随系统', aurora: '极光' }

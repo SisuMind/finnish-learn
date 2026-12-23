@@ -119,7 +119,7 @@
   async function skyline(ctx, data) {
     const image = await data.scene()
     ctx.drawImage(image, 0, 0, W, 432)
-    const night = data.auroraCard || data.stop.index === FI.Progress.stops.length - 1
+    const night = data.auroraCard || data.stop.scene === 5
     if (data.auroraCard) {
       const sky = ctx.createLinearGradient(0, 0, W, 420)
       sky.addColorStop(0, '#0c2e56')

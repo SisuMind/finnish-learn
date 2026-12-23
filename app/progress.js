@@ -16,21 +16,55 @@
     return { completed, words: words.size }
   }
 
+  // Stops are derived from unique study dates. The legacy Aurora reward stays at Inari.
   const stops = [
-    ['Helsinki', '赫尔辛基', 'Helsinkiin', 0],
-    ['Porvoo', '波尔沃', 'Porvooseen', 3],
-    ['Tampere', '坦佩雷', 'Tampereelle', 10],
-    ['Oulu', '奥卢', 'Ouluun', 30],
-    ['Rovaniemi', '罗瓦涅米', 'Rovaniemelle', 60],
-    ['Inari', '伊纳里', 'Inariin', 100],
-  ].map(([name, zh, to, day], index) => ({ name, zh, day, index, greeting: `Tervetuloa ${to}!` }))
+    ['Helsinki','赫尔辛基','Helsinkiin',0,0],
+    ['Porvoo','波尔沃','Porvooseen',3,1],
+    ['Espoo','埃斯波','Espooseen',5,6],
+    ['Vantaa','万塔','Vantaalle',7,7],
+    ['Tampere','坦佩雷','Tampereelle',10,2],
+    ['Hämeenlinna','海门林纳','Hämeenlinnaan',14,8],
+    ['Lahti','拉赫蒂','Lahteen',18,4],
+    ['Jyväskylä','于韦斯屈莱','Jyväskylään',22,6],
+    ['Kuopio','库奥皮奥','Kuopioon',26,6],
+    ['Oulu','奥卢','Ouluun',30,3],
+    ['Mikkeli','米凯利','Mikkeliin',37,6],
+    ['Savonlinna','萨翁林纳','Savonlinnaan',45,6],
+    ['Kemi','凯米','Kemiin',52,4],
+    ['Rovaniemi','罗瓦涅米','Rovaniemelle',60,4],
+    ['Sodankylä','索丹屈莱','Sodankylään',70,4],
+    ['Saariselkä','萨利色尔卡','Saariselälle',80,5],
+    ['Ivalo','伊瓦洛','Ivaloon',90,4],
+    ['Inari','伊纳里','Inariin',100,5],
+    ['Turku','图尔库','Turkuun',115,1],
+    ['Naantali','楠塔利','Naantaliin',130,1],
+    ['Rauma','劳马','Raumalle',145,1],
+    ['Pori','波里','Poriin',160,6],
+    ['Vaasa','瓦萨','Vaasaan',180,3],
+    ['Mariehamn','玛丽港','Maarianhaminaan',200,3],
+    ['Lappeenranta','拉彭兰塔','Lappeenrantaan',225,6],
+    ['Imatra','伊马特拉','Imatralle',250,6],
+    ['Joensuu','约恩苏','Joensuuhun',275,6],
+    ['Koli','科利','Kolille',300,6],
+    ['Nurmes','努尔梅斯','Nurmekseen',330,1],
+    ['Kajaani','卡亚尼','Kajaaniin',365,6],
+    ['Kuusamo','库萨莫','Kuusamoon',410,4],
+    ['Ruka','鲁卡','Rukalle',460,4],
+    ['Levi','列维','Leville',520,5],
+    ['Ylläs','于莱斯','Ylläkselle',580,4],
+    ['Kilpisjärvi','基尔皮斯耶尔维','Kilpisjärvelle',650,5],
+    ['Utsjoki','乌茨约基','Utsjoelle',730,5],
+  ].map(([name, zh, to, day, scene], index) => ({
+    name, zh, day, scene, index, chapter: Math.floor(index / 6), greeting: `Tervetuloa ${to}!`
+  }))
+  const auroraDay = stops.find(stop => stop.name === 'Inari').day
 
   function journey(state) {
     const { days, total } = FI.Streak.streakStats(state)
     const current = stops.filter(s => s.day <= total).at(-1)
     const next = stops[current.index + 1]
     const percent = next ? 100 * (total - current.day) / (next.day - current.day) : 100
-    return { days, total, current, next, percent, remaining: next ? next.day - total : 0 }
+    return { days, total, current, next, percent, aurora: total >= auroraDay, remaining: next ? next.day - total : 0 }
   }
 
   // Stars reflect practice, independent of the level of the course studied.
@@ -196,7 +230,7 @@
     extend('reading', 'saved10', 'bookmark', saved, [25, 50, 100])
     extend('games', 'drill', 'zap', state.games[FI.gameKey('weak')]?.plays ?? 0, [25, 50, 100])
     for (const mode of ['listen', 'dictation']) extend('listening', mode, 'headphones', mastered(mode), [1, 10, 30, 60, 100, 180])
-    extend('culture', 'cities', 'globe', stops.filter(stop => stop.day && total >= stop.day).length, [1, 2, 3, 4, 5])
+    extend('culture', 'cities', 'globe', stops.filter(stop => stop.day && total >= stop.day).length, [1, 2, 3, 4, 5, 11, 17, 23, 29, 35])
     for (const days of [30, 90, 180]) {
       const n = Object.entries(state.unaided?.[days] ?? {}).filter(([id, s]) => courseIds.has(id) && s[1] === true).length
       extend('recall', 'memory' + days, 'clock', n, [1, 10, 50, 100, 300, 500])

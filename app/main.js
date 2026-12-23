@@ -428,7 +428,7 @@
   /* ── display preferences ───────────────────────────────────── */
   function applyTheme() {
     if (pref().theme === 'forest' && FI.Progress.growth(state).current.level < 5) pref().theme = 'light'
-    if (pref().theme === 'aurora' && FI.Progress.journey(state).next) pref().theme = 'light'
+    if (pref().theme === 'aurora' && !FI.Progress.journey(state).aurora) pref().theme = 'light'
     const choice = pref().theme
     const resolved = choice === 'system'
       ? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -3090,7 +3090,6 @@
         <section class="card me-summary">
           <div class="card-title">${FI.icon('chart')}<h3>${th('me.status.title')}</h3>${starBalance()}</div>
           ${progress.growth(state)}
-          ${journey.hero(trip)}
           <div class="me-stats">
             <button data-act="streak"><b>${FI.icon('flame')}<span class="day-number">${info.current}</span></b><span>${th('profile.streak')}</span></button>
             <button data-act="me-progress"><b>${counts.words}</b><span>${th('me.status.words')}</span></button>
@@ -3098,6 +3097,7 @@
           </div>
           ${!info.total && !counts.completed ? `<button class="me-first" data-act="go-today">${th('today.task.start')}${FI.icon('right')}</button>` : ''}
         </section>
+        <section class="card me-trip">${journey.hero(trip)}</section>
         ${progress.showcase(FI.Progress.badges(state, counts), pref().featured)}
         <div class="me-links">
           ${row('week-report', 'calendar', 'week.title', th('week.activity', { n: FI.Study.weekReport(state).days }))}
@@ -3842,7 +3842,7 @@
 
   function renderComplete(g) {
     const info = FI.Study.summary(session)
-    const { current, next } = FI.Progress.journey(state)
+    const { current } = FI.Progress.journey(state)
     const days = FI.Store.todayGroups(state).length
     const log = session.achievements ?? {}
     const fresh = FI.Progress.badges(state).filter(b => b.earned && log.badges?.includes(b.id))
@@ -3853,7 +3853,7 @@
     const title = session.recap ? 'start.recapTitle' : session.review ? 'mistake.review.title' : 'complete.title'
     const hero = session.review
       ? `<p class="review-note">${session.recap ? th('start.reviewDone') : th('mistake.resultTip', { n: session.resolvedCount ?? 0 })}</p>`
-      : `<div class="trip-poster${next ? '' : ' night'}">${journey.landscape(current, 'recap')}
+      : `<div class="trip-poster${current.scene === 5 ? ' night' : ''}">${journey.landscape(current, 'recap')}
           <span class="trip-place"><small>${journey.label(current)} · ${current.name}</small><b lang="fi">Hienoa!</b>
           <span>${uiLang() === 'zh' ? current.zh : th('journey.title')}</span></span></div>
         <div class="recap-total">${groupReward()}${goalMeter(days)}</div>`
@@ -4116,12 +4116,17 @@
         <button class="btn ghost" data-modal="cancel">${th('common.cancel')}</button>
       </div>`)
   }
-  function openJourney(selected) {
+  function openJourney(selected, tab, chapter) {
     const trip = FI.Progress.journey(state)
     if (selected && selected.day > trip.total) return
     if (ui.modal) stopSound()
-    showModal(journey.passport(trip, selected), 'progress-modal trip-modal')
+    showModal(journey.passport(trip, selected, tab, chapter), 'progress-modal trip-modal')
     if (selected) modalRoot.querySelector('[data-modal="trip-say"]')?.focus()
+    const selector = modalRoot.querySelector('.trip-chapter')
+    if (selector) selector.onchange = () => {
+      openJourney(selected, 'map', Number(selector.value))
+      modalRoot.querySelector('.trip-chapter')?.focus()
+    }
   }
 
   function openCalendar(date, from) {
@@ -4592,7 +4597,21 @@
     }
     if (act.startsWith('trip-')) {
       const trip = FI.Progress.journey(state)
-      if (act === 'trip-theme' && !trip.next) {
+      const tabs = modalRoot.querySelector('.trip-tabs').dataset
+      if (act === 'trip-zoom') {
+        const svg = el.querySelector('svg')
+        const zoom = el.getAttribute('aria-pressed') !== 'true'
+        svg.setAttribute('viewBox', zoom ? svg.dataset.closeup : '0 0 212 330')
+        el.setAttribute('aria-pressed', String(zoom))
+        el.querySelector('span').textContent = t(zoom ? 'journey.overview' : 'journey.zoom')
+        return
+      }
+      if (act === 'trip-map' || act === 'trip-passport') {
+        openJourney(FI.Progress.stops[Number(tabs.selected)], act.slice(5), Number(tabs.chapter))
+        modalRoot.querySelector('[data-modal="'+act+'"]')?.focus()
+        return
+      }
+      if (act === 'trip-theme' && trip.aurora) {
         closeModal()
         setPref('theme', 'aurora')
         render()
@@ -4601,11 +4620,22 @@
       }
       const stop = FI.Progress.stops[Number(el.dataset.index)]
       if (!stop || stop.day > trip.total) return
-      if (act === 'trip-visit') openJourney(stop)
+      if (act === 'trip-visit') openJourney(stop, tabs.view)
       if (act === 'trip-say') speak(stop.greeting, 'normal', null, el)
-      if (act === 'trip-save') {
+      if (act === 'trip-listen') speak(el.querySelector('[lang="fi"]').textContent, 'normal', null, el)
+      if (act === 'trip-answer') {
+        const field = el.closest('fieldset')
+        const correct = el.dataset.correct === 'true'
+        field.querySelector('output').textContent = t(correct ? 'journey.yes' : 'journey.no')
+        el.setAttribute('aria-pressed', 'true')
+        for (const btn of field.querySelectorAll('button')) {
+          if (correct || btn === el) btn.disabled = true
+          if (btn !== el) btn.removeAttribute('aria-pressed')
+        }
+      }
+      if (act === 'trip-save' || act === 'trip-portrait') {
         el.disabled = true
-        journey.postcard(stop, trip.days[stop.day-1] ?? '', journey.label(stop))
+        journey.postcard(stop, trip.days[stop.day-1] ?? '', journey.label(stop), act === 'trip-portrait')
           .then(() => toast(t('share.saved')), () => toast(t('journey.failed')))
           .finally(() => { el.disabled = false })
       }

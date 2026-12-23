@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js', 'app/progress.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -1156,6 +1156,8 @@ console.log('Journey, achievement history and calendar')
     FI.Progress.badges(state).find(b => b.id === 'week').value === 0)
   ok('new learners start in Helsinki without gifted scores', travel().current.name === 'Helsinki' &&
     travel().remaining === 3 && travel().percent === 0 && !FI.themeOptions(state).includes('aurora'))
+  ok('original arrival dates survive expansion', FI.Progress.stops.length === 36 &&
+    FI.Progress.stops.filter(s => [0,3,10,30,60,100].includes(s.day)).map(s => s.name).join() === 'Helsinki,Porvoo,Tampere,Oulu,Rovaniemi,Inari')
   for (const stop of FI.Progress.stops.slice(1)) {
     state.streak.days = Array.from({ length: stop.day - 1 }, (_, i) => day(i + 1))
     ok(stop.name + ' is locked one day early', travel().next === stop && travel().remaining === 1)
@@ -1163,6 +1165,33 @@ console.log('Journey, achievement history and calendar')
     FI.Streak.markStudyDay(state, day(stop.day))
     ok(stop.name + ' unlocks exactly once on its threshold',
       travel().current === stop && travel().total === stop.day && travel().percent === (travel().next ? 0 : 100))
+  }
+  state.streak.days = Array.from({length:99}, (_,i) => day(i+1))
+  ok('Aurora stays locked before Inari', !FI.themeOptions(state).includes('aurora'))
+  state.streak.days.push(day(100))
+  for (const lang of ['zh','en']) {
+    const view = FI.journeyView({uiLang:()=>lang, th:(key,args)=>FI.trHtml(lang,key,args), header:()=>''})
+    const trip = travel()
+    const book = view.passport(trip, trip.current, 'passport')
+    ok(lang + ' passport lists all destinations and keeps the first 18 available',
+      (book.match(/data-modal="trip-visit"/g)||[]).length === 36 &&
+      (book.match(/ disabled/g)||[]).length === 18 && book.includes(day(100)) && book.includes(day(3)))
+    const snapshot = JSON.stringify(state)
+    for (const stop of FI.Progress.stops) {
+      const simulation = FI.Store.reset()
+      simulation.streak.days = Array.from({length:stop.day}, (_,i)=>day(i+1))
+      const reached = FI.Progress.journey(simulation)
+      const page = view.passport(reached)
+      const html = view.hero(reached) + page + view.arrival(stop)
+      ok(lang + ' route and language content at ' + stop.name,
+        html.includes(stop.greeting) && !/undefined|NaN|journey\.|\{\{/.test(html) &&
+        (page.match(/data-modal="trip-visit"/g)||[]).length === 6 &&
+        (page.match(/data-modal="trip-listen"/g)||[]).length === (stop.chapter ? 0 : 9) &&
+        (page.match(/data-correct="true"/g)||[]).length === (stop.chapter ? 0 : 2) &&
+        page.includes('trip-theme') === (stop.day >= 100))
+    }
+    view.passport(trip, FI.Progress.stops[0])
+    ok('revisiting a destination is read-only', snapshot === JSON.stringify(state))
   }
   ok('Aurora is available after 100 days, without forcing a theme change',
     FI.themeOptions(state).includes('aurora') && state.preferences.theme === 'light' &&
@@ -1198,7 +1227,7 @@ console.log('Journey, achievement history and calendar')
   delete parsed.file.data.badgeDates
   const older = FI.Store.overwrite(copy,parsed.file)
   ok('pre-journey backups compute only the achievements evidenced in them',
-    !FI.Progress.badges(older).some(b => b.id==='saved10' && b.earned) && FI.Progress.journey(older).current.name==='Inari')
+    !FI.Progress.badges(older).some(b => b.id==='saved10' && b.earned) && FI.Progress.journey(older).current.name==='Kuusamo')
 }
 
 console.log('Learning badges and memory by scheduled interval')

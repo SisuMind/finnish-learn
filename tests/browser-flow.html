@@ -701,6 +701,10 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('journey: Helsinki is available on the first study day',
       $$('.trip-stops button').length === 6 && $$('.trip-stops button:enabled').length === 1 &&
       $('.trip-greeting b')?.textContent === 'Tervetuloa Helsinkiin!' && !$('[data-modal="trip-theme"]'))
+    click('[data-modal="trip-zoom"]')
+    ok('journey: chapter closeup and unearned stamps', $('.trip-map').getAttribute('viewBox') === $('.trip-map').dataset.closeup &&
+      $$('.trip-stamp.pending').length === 5)
+    click('[data-modal="trip-zoom"]')
     click('[data-modal="trip-say"]')
     ok('journey: city greeting uses Finnish pronunciation', window.__ttsCalls.at(-1) === 'Tervetuloa Helsinkiin!')
     click('[data-modal="cancel"]')
@@ -2299,11 +2303,19 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('journey: day 100 reveals the optional theme after import', !!$('[data-act="me-pref"][data-value="aurora"]'))
     click('[data-act="back-me"]')
     click('.trip-open')
-    ok('journey: all six stops and their stamp dates survive import', $$('.trip-stops button:enabled').length === 6 &&
-      $('.trip-stops button:last-child')?.textContent.includes(travelState.streak.days[99]))
+    click('[data-modal="trip-passport"]')
+    ok('journey: eighteen stops and their stamp dates survive import', $$('.trip-stops button:enabled').length === 18 &&
+      $('[data-modal="trip-visit"][data-index="17"]')?.textContent.includes(travelState.streak.days[99]))
     click('[data-modal="trip-visit"][data-index="1"]')
     ok('journey: revisiting a city does not change progress', $('.trip-greeting b')?.textContent === 'Tervetuloa Porvooseen!' &&
       FI.Progress.journey(FI.Store.load()).current.name === 'Inari')
+    click('.trip-culture summary')
+    click('[data-modal="trip-listen"]')
+    ok('journey: read a local story aloud', window.__ttsCalls.at(-1).includes('Kävelen joen rannalla.'))
+    click('.trip-culture fieldset [data-correct="false"]')
+    click('.trip-culture fieldset [data-correct="true"]')
+    ok('journey: the quiz can be retried without advancing the journey',
+      !!$('.trip-culture output')?.textContent && FI.Progress.journey(FI.Store.load()).total === 100)
     const oldClick = HTMLAnchorElement.prototype.click
     let cardURL
     try {
@@ -2311,6 +2323,17 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
       click('[data-modal="trip-save"]')
       for (let i=0; i<50 && !cardURL; i++) await wait(TICK)
       ok('journey: the postcard can render offline as PNG', cardURL?.startsWith('data:image/png;base64,') && cardURL.length > 10000)
+      const landscape = cardURL
+      cardURL = null
+      click('[data-modal="trip-portrait"]')
+      for (let i=0; i<50 && !cardURL; i++) await wait(TICK)
+      const sizes = await Promise.all([landscape,cardURL].map(async url => {
+        const img = new Image()
+        img.src = url
+        await img.decode()
+        return [img.width,img.height].join('x')
+      }))
+      ok('journey: both printable formats', sizes.join() === '1440x960,1080x1440')
     } finally { HTMLAnchorElement.prototype.click = oldClick }
     click('[data-modal="trip-theme"]')
     ok('journey: Aurora is opt-in and persistent', document.documentElement.dataset.theme === 'aurora' &&
