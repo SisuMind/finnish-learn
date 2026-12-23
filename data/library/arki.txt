@@ -7,25 +7,25 @@ ovi|Sama talo|同一栋楼|The same building
 @Pihalla|在院子里|In the courtyard
 |On elokuu. Tampereella on lämmin ilta.|八月，坦佩雷的傍晚很暖和。|It is a warm August evening in Tampere.
 |Nora on pihalla. Hänellä on kaksi isoa kassia.|诺拉站在院子里，手里提着两个大袋子。|Nora is in the courtyard with two big bags.
-Nora|Hei! Anteeksi, onko tämä Koivukatu kahdeksan?|你好！打扰了，这里是白桦街八号吗？|Hi! Excuse me, is this 8 Koivukatu?
-Sami|On. Tämä on oikea talo. Tässä on A-rappu.|是的，就是这栋楼。这里是 A 单元。|Yes, this is the right building. This is entrance A.
+Nora|Hei! Anteeksi, onko tämä Koivukatu kahdeksan?|你好！打扰了，这里是白桦街八号吗？|Hi! Excuse me, is this 8 Koivukatu?|Hei! Anteeks, onks tää Koivukatu kaheksan?
+Sami|On. Tämä on oikea talo. Tässä on A-rappu.|是的，就是这栋楼。这里是 A 单元。|Yes, this is the right building. This is entrance A.|On. Tää on oikee talo. Tässä on A-rappu.
 Nora|Entä B-rappu? Missä se on?|那 B 单元呢？在哪儿？|And entrance B? Where is it?
-Sami|Tuolla, tuon ison puun takana. Minäkin asun siellä.|那边，在那棵大树后面。我也住在那个单元。|Over there, behind that big tree. I live in that part of the building too.
-Nora|Ai! Minä olen Nora, uusi naapuri.|啊！我叫诺拉，是新搬来的邻居。|Oh! I'm Nora, your new neighbour.
-Sami|Moi, minä olen Sami. Autanko vähän?|嗨，我叫萨米。要我搭把手吗？|Hi, I'm Sami. Shall I give you a hand?
-Nora|Kiitos! Tämä kassi on kevyt.|谢谢！这个袋子轻。|Thanks! This bag is light.
-Sami|Selvä. Minä otan sen toisen.|好，那我拿另一个。|Right. I'll take the other one.
+Sami|Tuolla, tuon ison puun takana. Minäkin asun siellä.|那边，在那棵大树后面。我也住在那个单元。|Over there, behind that big tree. I live in that part of the building too.|Tuolla, ton ison puun takana. Mäkin asun siellä.
+Nora|Ai! Minä olen Nora, uusi naapuri.|啊！我叫诺拉，是新搬来的邻居。|Oh! I'm Nora, your new neighbour.|Ai! Mä oon Nora, uus naapuri.
+Sami|Moi, minä olen Sami. Autanko vähän?|嗨，我叫萨米。要我搭把手吗？|Hi, I'm Sami. Shall I give you a hand?|Moi, mä oon Sami. Autanks mä vähän?
+Nora|Kiitos! Tämä kassi on kevyt.|谢谢！这个袋子轻。|Thanks! This bag is light.|Kiitos! Tää kassi on kevyt.
+Sami|Selvä. Minä otan sen toisen.|好，那我拿另一个。|Right. I'll take the other one.|Selvä. Mä otan sen toisen.
 @B-rapussa|在 B 单元里|Inside entrance B
 Sami|Huh! Mitä tässä kassissa on?|哎哟！这个袋子里装了什么？|Phew! What's in this bag?
 Nora|Kirjoja. Paljon kirjoja.|书。好多书。|Books. Lots of books.
 Sami|Ja siinä kevyessä kassissa?|那轻的那个袋子呢？|And in the light bag?
-Nora|Yksi tyyny.|一个枕头。|One pillow.
+Nora|Yksi tyyny.|一个枕头。|One pillow.|Yks tyyny.
 |Ovessa on pieni lappu. Nora lukee sen.|门上有张小纸条。诺拉读了读。|There is a small note on the door. Nora reads it.
 @Lappu ovessa|门上的通知|The notice on the door
 |Meidän piha ennen ja nyt|我们的院子，过去与现在|Our courtyard then and now
 |Onko sinulla vanha kuva tästä talosta? Tuo kuva pihalle sunnuntaina!|你有这栋楼的老照片吗？请在星期天带到院子里来！|Do you have an old photo of this building? Bring it to the courtyard on Sunday!
-Nora|Minulla ei ole vanhaa kuvaa.|我没有老照片。|I don't have an old photo.
-Sami|Ei se mitään. Onko sinulla kamera?|没关系。你有相机吗？|That's all right. Do you have a camera?
+Nora|Minulla ei ole vanhaa kuvaa.|我没有老照片。|I don't have an old photo.|Mulla ei oo vanhaa kuvaa.
+Sami|Ei se mitään. Onko sinulla kamera?|没关系。你有相机吗？|That's all right. Do you have a camera?|Ei se mitään. Onks sulla kamera?
 Nora|On. Puhelimessa!|有啊。在手机里！|Yes. On my phone!
 talo:楼房:building|piha=pihalla:院子:courtyard|kassi=kassia:手提袋:bag|rappu=b-rappu:楼道或单元:stairwell|missä:在哪里:where|tuolla:在那边:over there|asua=asun:居住:to live|uusi:新的:new|naapuri:邻居:neighbour|kevyt:轻的:light in weight|kirja=kirjoja:书:book|tyyny:枕头:pillow|lappu:纸条:note|kuva:照片:photo|vanha:旧的:old|kamera:相机:camera
 6|B 单元在哪里？|Where is entrance B?|Puun takana|Kadun toisella puolella|Kaupan vieressä|Missä B-rappu on?
@@ -41,26 +41,26 @@ laatikko|Kuva numero neljä|第四号照片|Photo number four
 @Sunnuntaina pihalla|星期天的院子|Sunday in the courtyard
 |Pihalla on pitkä pöytä. Pöydällä on laatikko ja laatikossa on vanhoja valokuvia.|院子里有一张长桌。桌上放着一个盒子，盒子里装着老照片。|There is a long table in the courtyard. On it is a box of old photographs.
 |Pöydän vieressä istuu nainen. Hän järjestää kuvia.|桌子旁坐着一位女士。她正在整理照片。|A woman is sitting next to the table, sorting the pictures.
-Elli|Huomenta! Olen Elli. Oletko sinä se uusi naapuri?|早上好！我叫埃莉。你就是新来的邻居吗？|Morning! I'm Elli. Are you the new neighbour?
-Nora|Olen. Nimeni on Nora Ruiz.|是的。我叫诺拉·鲁伊斯。|Yes. My name is Nora Ruiz.
-Elli|Miten sukunimesi kirjoitetaan?|你的姓怎么拼？|How do you spell your surname?
-Nora|R, U, I, Z. Olen kotoisin Espanjasta, Valenciasta.|R、U、I、Z。我来自西班牙的瓦伦西亚。|R, U, I, Z. I'm from Valencia in Spain.
-Elli|Puhutko kotona espanjaa?|你在家说西班牙语吗？|Do you speak Spanish at home?
-Nora|Puhun. Ja täällä pihalla puhun suomea. Hitaasti!|对。在这院子里我说芬兰语。说得很慢！|Yes. And here in the courtyard I speak Finnish. Slowly!
-Elli|Hyvä. Puhutaan sitten molemmat hitaasti!|好，那咱们俩都说慢点儿！|All right, let's both speak slowly then!
+Elli|Huomenta! Olen Elli. Oletko sinä se uusi naapuri?|早上好！我叫埃莉。你就是新来的邻居吗？|Morning! I'm Elli. Are you the new neighbour?|Huomenta! Mä oon Elli. Ootko sä se uus naapuri?
+Nora|Olen. Nimeni on Nora Ruiz.|是的。我叫诺拉·鲁伊斯。|Yes. My name is Nora Ruiz.|Oon. Mun nimi on Nora Ruiz.
+Elli|Miten sukunimesi kirjoitetaan?|你的姓怎么拼？|How do you spell your surname?|Miten sun sukunimi kirjotetaan?
+Nora|R, U, I, Z. Olen kotoisin Espanjasta, Valenciasta.|R、U、I、Z。我来自西班牙的瓦伦西亚。|R, U, I, Z. I'm from Valencia in Spain.|R, U, I, Z. Mä oon kotosin Espanjasta, Valenciasta.
+Elli|Puhutko kotona espanjaa?|你在家说西班牙语吗？|Do you speak Spanish at home?|Puhutko sä kotona espanjaa?
+Nora|Puhun. Ja täällä pihalla puhun suomea. Hitaasti!|对。在这院子里我说芬兰语。说得很慢！|Yes. And here in the courtyard I speak Finnish. Slowly!|Puhun. Ja täällä pihalla mä puhun suomee. Hitaasti!
+Elli|Hyvä. Puhutaan sitten molemmat hitaasti!|好，那咱们俩都说慢点儿！|All right, let's both speak slowly then!|Hyvä. Puhutaan sit molemmat hitaasti!
 @Vanhat kuvat|老照片|Old photographs
-Sami|Katso, Nora. Tässä on meidän talomme kesällä 1996.|看，诺拉。这是我们这栋楼在 1996 年夏天的样子。|Look, Nora. Here's our building in the summer of 1996.
-Nora|Onko tuo pieni puu nyt se iso puu B-rapun edessä?|那棵小树就是现在 B 单元前面的大树吗？|Is that little tree the big one in front of entrance B now?
-Sami|On! Otatko sinä uuden kuvan samasta paikasta?|对！你能从同一个位置拍张新照片吗？|Yes! Will you take a new photo from the same spot?
-Nora|Totta kai. Mikä tämän kuvan numero on?|当然。这张照片是几号？|Of course. What number is this photo?
-Elli|Neljä. Kirjoita numero tähän.|四号。把号码写在这儿。|Four. Write the number here.
+Sami|Katso, Nora. Tässä on meidän talomme kesällä 1996.|看，诺拉。这是我们这栋楼在 1996 年夏天的样子。|Look, Nora. Here's our building in the summer of 1996.|Kato, Nora. Tässä on meidän talo kesällä 1996.
+Nora|Onko tuo pieni puu nyt se iso puu B-rapun edessä?|那棵小树就是现在 B 单元前面的大树吗？|Is that little tree the big one in front of entrance B now?|Onks toi pieni puu nyt se iso puu B-rapun edessä?
+Sami|On! Otatko sinä uuden kuvan samasta paikasta?|对！你能从同一个位置拍张新照片吗？|Yes! Will you take a new photo from the same spot?|On! Otatko sä uuden kuvan samasta paikasta?
+Nora|Totta kai. Mikä tämän kuvan numero on?|当然。这张照片是几号？|Of course. What number is this photo?|Totta kai. Mikä tän kuvan numero on?
+Elli|Neljä. Kirjoita numero tähän.|四号。把号码写在这儿。|Four. Write the number here.|Neljä. Kirjota numero tähän.
 |Nora katsoo kuvaa tarkasti. Pöydän ääressä istuu kolme ihmistä.|诺拉仔细看照片。桌边坐着三个人。|Nora looks closely at the photo. Three people are sitting at the table.
-Nora|Yksi, kaksi, kolme… neljä. Miksi pöydällä on neljä kuppia?|一、二、三……四。为什么桌上有四只杯子？|One, two, three… four. Why are there four cups on the table?
-Elli|Hyvä kysymys. Katsotaan, mitä kuvan takana lukee.|好问题。看看照片背面写了什么吧。|Good question. Let's see what it says on the back.
+Nora|Yksi, kaksi, kolme… neljä. Miksi pöydällä on neljä kuppia?|一、二、三……四。为什么桌上有四只杯子？|One, two, three… four. Why are there four cups on the table?|Yks, kaks, kolme… neljä. Miks pöydällä on neljä kuppia?
+Elli|Hyvä kysymys. Katsotaan, mitä kuvan takana lukee.|好问题。看看照片背面写了什么吧。|Good question. Let's see what it says on the back.|Hyvä kysymys. Katotaan, mitä kuvan takana lukee.
 @Kuvan takana|照片背面|On the back of the photo
 |Kesä 1996. Sunnuntaikahvit. L.|1996 年夏。星期天喝咖啡。L。|Summer 1996. Sunday coffee. L.
 Nora|Kuka on L?|L 是谁？|Who is L?
-Elli|En tiedä. Mutta minä tiedän, missä tuo pöytä on.|我不知道。不过我知道那张桌子在哪儿。|I don't know. But I do know where that table is.
+Elli|En tiedä. Mutta minä tiedän, missä tuo pöytä on.|我不知道。不过我知道那张桌子在哪儿。|I don't know. But I do know where that table is.|En tiiä. Mut mä tiedän, missä toi pöytä on.
 pöytä=pöydällä:桌子:table|laatikko:盒子:box|valokuva=valokuvia:照片:photograph|istua=istuu:坐:to sit|sukunimi=sukunimesi:姓:surname|kotoisin:来自某地:originally from|puhua=puhutko:说某种语言:to speak|hitaasti:慢慢地:slowly|puu:树:tree|kesä=kesällä:夏天:summer|numero:号码:number|ihminen=ihmistä:人:person|neljä:四:four|kuppi=kuppia:杯子:cup|kysymys:问题:question|tietää=tiedän:知道:to know
 6|诺拉来自哪座城市？|Which city is Nora from?|Valencia|Tampere|Turku|Mistä kaupungista Nora on kotoisin?
 15|桌边坐着几个人？|How many people are seated at the table?|Kolme|Neljä|Kaksi|Kuinka monta ihmistä pöydän ääressä istuu?
@@ -75,20 +75,20 @@ aika|Puoli viisi vai puoli kuusi?|四点半还是五点半？|Half past four or 
 @Maanantaiaamu|星期一早晨|Monday morning
 |Kello on seitsemän. Nora syö aamupalaa ja lukee puhelimesta Ellin viestin.|现在七点。诺拉一边吃早饭，一边看手机上埃莉发来的消息。|It's seven. Nora eats breakfast and reads Elli's message on her phone.
 Elli|Huomenta! Vanha pöytä on nyt kahvilassa. Kahvilan nimi on Paju.|早上好！那张老桌子现在放在一家叫 Paju 的咖啡馆里。|Morning! The old table is now in a café called Paju.
-Elli|Sami on siellä töissä. Kysy häneltä lisää!|萨米在那里工作。去问问他吧！|Sami works there. Ask him about it!
+Elli|Sami on siellä töissä. Kysy häneltä lisää!|萨米在那里工作。去问问他吧！|Sami works there. Ask him about it!|Sami on siellä töissä. Kysy siltä lisää!
 |Nora lähtee bussilla kouluun. Tänään hänellä on suomen tunti yhdeksästä yhteentoista.|诺拉坐公交去上学。她今天的芬兰语课从九点上到十一点。|Nora takes the bus to school. Today she has Finnish class from nine to eleven.
 |Tunnin jälkeen hän soittaa Samille.|下课后，她给萨米打电话。|After class she calls Sami.
 @Puhelimessa|打电话|On the phone
 Sami|Kahvila Paju, Sami puhelimessa.|这里是 Paju 咖啡馆，我是萨米。|Café Paju, Sami speaking.
-Nora|Hei, Nora täällä. Onko sinulla tänään aikaa? Haluaisin nähdä sen pöydän.|嗨，我是诺拉。你今天有空吗？我想看看那张桌子。|Hi, it's Nora. Do you have time today? I'd like to see that table.
-Sami|Tänään on kiire. Miten olisi huomenna?|今天很忙。明天怎么样？|It's busy today. How about tomorrow?
-Nora|Tiistaina? Minulla on töitä neljään asti. Käykö puoli viisi?|星期二吗？我工作到四点。四点半行吗？|Tuesday? I work until four. Is half past four good?
-Sami|Ei ihan. Lopetan vasta viideltä. Nähdään puoli kuusi.|不太行。我五点才下班。五点半见吧。|Not quite. I don't finish until five. Let's meet at half past five.
-Nora|Anteeksi, voitko sanoa ajan vielä kerran?|不好意思，时间能再说一遍吗？|Sorry, could you say the time again?
-Sami|Joo. Iltapäivällä kello viisi kolmekymmentä.|好。下午五点三十分。|Sure. Five thirty in the afternoon.
-Nora|Nyt ymmärrän. Missä tavataan?|这下我明白了。在哪里碰面？|Now I understand. Where shall we meet?
-Sami|Tule suoraan kahvilaan. Se on kirjastoa vastapäätä.|直接来咖啡馆吧，就在图书馆对面。|Come straight to the café. It's opposite the library.
-Nora|Selvä. Otan kuvan mukaan.|好。我把照片带上。|All right. I'll bring the photo.
+Nora|Hei, Nora täällä. Onko sinulla tänään aikaa? Haluaisin nähdä sen pöydän.|嗨，我是诺拉。你今天有空吗？我想看看那张桌子。|Hi, it's Nora. Do you have time today? I'd like to see that table.|Hei, Nora täällä. Onks sulla tänään aikaa? Mä haluisin nähdä sen pöydän.
+Sami|Tänään on kiire. Miten olisi huomenna?|今天很忙。明天怎么样？|It's busy today. How about tomorrow?|Tänään on kiire. Miten ois huomenna?
+Nora|Tiistaina? Minulla on töitä neljään asti. Käykö puoli viisi?|星期二吗？我工作到四点。四点半行吗？|Tuesday? I work until four. Is half past four good?|Tiistaina? Mulla on töitä neljään asti. Käyks puoli viis?
+Sami|Ei ihan. Lopetan vasta viideltä. Nähdään puoli kuusi.|不太行。我五点才下班。五点半见吧。|Not quite. I don't finish until five. Let's meet at half past five.|Ei ihan. Mä lopetan vasta viideltä. Nähdään puoli kuus.
+Nora|Anteeksi, voitko sanoa ajan vielä kerran?|不好意思，时间能再说一遍吗？|Sorry, could you say the time again?|Anteeks, voitko sä sanoa ajan vielä kerran?
+Sami|Joo. Iltapäivällä kello viisi kolmekymmentä.|好。下午五点三十分。|Sure. Five thirty in the afternoon.|Joo. Iltapäivällä kello viis kolkyt.
+Nora|Nyt ymmärrän. Missä tavataan?|这下我明白了。在哪里碰面？|Now I understand. Where shall we meet?|Nyt mä ymmärrän. Missä tavataan?
+Sami|Tule suoraan kahvilaan. Se on kirjastoa vastapäätä.|直接来咖啡馆吧，就在图书馆对面。|Come straight to the café. It's opposite the library.|Tuu suoraan kahvilaan. Se on kirjastoo vastapäätä.
+Nora|Selvä. Otan kuvan mukaan.|好。我把照片带上。|All right. I'll bring the photo.|Selvä. Mä otan kuvan mukaan.
 @Kalenterissa|日历上的约定|In the calendar
 |Tiistai, klo 17.30. Kahvila Paju. Muista kuva numero neljä!|星期二，17 点 30 分。Paju 咖啡馆。别忘了四号照片！|Tuesday, 5.30 pm. Café Paju. Remember photo number four!
 |Nora laittaa kuvan kirjan väliin ja kirjan kassiin.|诺拉把照片夹进书里，再把书放进袋子里。|Nora slips the photo between the pages of a book and puts the book in her bag.
@@ -106,25 +106,25 @@ paju|Ikkunapöytä|窗边的桌子|The window table
 !lasi vettä / Leivässä on juustoa.|茶 2 欧元，三明治 4 欧元。点两杯茶和一个三明治，用 10 欧元现金结账。双方要说出总价和找零。|Tea costs €2 and a sandwich €4. Order two teas and one sandwich. Pay with €10 and say the total and the change.
 @Kahvila Pajussa|在 Paju 咖啡馆|At Café Paju
 |Tiistaina Nora on kahvilassa jo viideltä. Sami istuu ikkunan vieressä ja lukee lehteä.|星期二，诺拉五点就到了咖啡馆。萨米坐在窗边看报。|On Tuesday Nora is at the café by five. Sami is sitting by the window reading the newspaper.
-Nora|Olen vähän etuajassa. Haittaako se?|我早到了一点。没关系吧？|I'm a bit early. Is that all right?
-Sami|Ei haittaa. Minäkin olen jo vapaa. Hae ensin jotain syötävää.|没关系。我也已经下班了。你先去买点吃的吧。|That's fine. I'm off work already. Go and get something to eat first.
+Nora|Olen vähän etuajassa. Haittaako se?|我早到了一点。没关系吧？|I'm a bit early. Is that all right?|Mä oon vähän etuajassa. Haittaaks se?
+Sami|Ei haittaa. Minäkin olen jo vapaa. Hae ensin jotain syötävää.|没关系。我也已经下班了。你先去买点吃的吧。|That's fine. I'm off work already. Go and get something to eat first.|Ei haittaa. Mäkin oon jo vapaa. Hae ensin jotain syötävää.
 @Tiskillä|在柜台|At the counter
-Myyjä|Hei! Mitä saisi olla?|你好！想来点什么？|Hi! What can I get you?
-Nora|Yksi tee, kiitos. Mitä tuossa leivässä on?|一杯茶，谢谢。那个三明治里有什么？|One tea, please. What's in that sandwich?
-Myyjä|Siinä on juustoa, kurkkua ja tomaattia. Tee ja leipä maksavat yhdessä kuusi euroa.|里面有奶酪、黄瓜和番茄。茶和三明治一起六欧元。|It has cheese, cucumber and tomato. Tea and a sandwich cost six euros together.
-Nora|Otan ne. Saanko myös lasin vettä?|那就要这两样。还可以给我一杯水吗？|I'll have those. Could I also have a glass of water?
-Myyjä|Totta kai. Vesi on ilmaista. Maksatko kortilla?|当然，水是免费的。刷卡吗？|Of course. Water is free. Are you paying by card?
-Nora|Joo. Ai, kortti on kotona! Käykö käteinen?|嗯。哎呀，卡落在家里了！能用现金吗？|Yes. Oh, my card is at home! Can I pay cash?
-Myyjä|Käy. Sain kympin. Tässä neljä euroa takaisin, ole hyvä.|可以。收您十欧元。找您四欧元，请收好。|Yes. Out of ten, that's four euros back. Here you go.
+Myyjä|Hei! Mitä saisi olla?|你好！想来点什么？|Hi! What can I get you?|Hei! Mitä sais olla?
+Nora|Yksi tee, kiitos. Mitä tuossa leivässä on?|一杯茶，谢谢。那个三明治里有什么？|One tea, please. What's in that sandwich?|Yks tee, kiitos. Mitä tossa leivässä on?
+Myyjä|Siinä on juustoa, kurkkua ja tomaattia. Tee ja leipä maksavat yhdessä kuusi euroa.|里面有奶酪、黄瓜和番茄。茶和三明治一起六欧元。|It has cheese, cucumber and tomato. Tea and a sandwich cost six euros together.|Siinä on juustoo, kurkkua ja tomaattia. Tee ja leipä maksaa yhteensä kuus euroo.
+Nora|Otan ne. Saanko myös lasin vettä?|那就要这两样。还可以给我一杯水吗？|I'll have those. Could I also have a glass of water?|Mä otan ne. Saanks mä myös lasin vettä?
+Myyjä|Totta kai. Vesi on ilmaista. Maksatko kortilla?|当然，水是免费的。刷卡吗？|Of course. Water is free. Are you paying by card?|Totta kai. Vesi on ilmasta. Maksatko kortilla?
+Nora|Joo. Ai, kortti on kotona! Käykö käteinen?|嗯。哎呀，卡落在家里了！能用现金吗？|Yes. Oh, my card is at home! Can I pay cash?|Joo. Ai, kortti on kotona! Käyks käteinen?
+Myyjä|Käy. Sain kympin. Tässä neljä euroa takaisin, ole hyvä.|可以。收您十欧元。找您四欧元，请收好。|Yes. Out of ten, that's four euros back. Here you go.|Käy. Sain kympin. Tässä neljä euroo takas, ole hyvä.
 @Pöydän alla|桌子底下|Under the table
 |Nora vie tarjottimen pöytään. Sami on pöydän alla.|诺拉把托盘端到桌边。萨米正钻在桌子底下。|Nora takes the tray to the table. Sami is under the table.
-Nora|Mitä sinä siellä teet?|你在那儿做什么呢？|What are you doing down there?
-Sami|Etsin nimeä. Katso tänne!|我在找一个名字。看这里！|I'm looking for a name. Look here!
+Nora|Mitä sinä siellä teet?|你在那儿做什么呢？|What are you doing down there?|Mitä sä siellä teet?
+Sami|Etsin nimeä. Katso tänne!|我在找一个名字。看这里！|I'm looking for a name. Look here!|Mä etin nimee. Kato tänne!
 |Pöydän alla lukee lyijykynällä “Olli Lehto 1995”.|桌面底下有一行铅笔字：“Olli Lehto 1995”。|Under the tabletop, written in pencil, are the words “Olli Lehto 1995”.
-Nora|Lehto! Ehkä L tarkoittaa Lehtoa. Tunnetko sinä hänet?|Lehto！也许 L 指的就是 Lehto。你认识他吗？|Lehto! Maybe L stands for Lehto. Do you know him?
-Sami|En tunne, mutta Elli tuntee kaikki. Kysytään häneltä.|不认识，不过埃莉谁都认识。咱们问问她。|No, but Elli knows everyone. Let's ask her.
+Nora|Lehto! Ehkä L tarkoittaa Lehtoa. Tunnetko sinä hänet?|Lehto！也许 L 指的就是 Lehto。你认识他吗？|Lehto! Maybe L stands for Lehto. Do you know him?|Lehto! Ehkä L tarkottaa Lehtoa. Tunnetko sä sen?
+Sami|En tunne, mutta Elli tuntee kaikki. Kysytään häneltä.|不认识，不过埃莉谁都认识。咱们问问她。|No, but Elli knows everyone. Let's ask her.|En tunne, mut Elli tuntee kaikki. Kysytään siltä.
 |Nora ottaa puhelimen esiin. Juuri silloin tulee viesti.|诺拉掏出手机。正好这时来了一条消息。|Nora takes out her phone. Just then a message comes in.
-Elli|Löysittekö pöydän? Veljeni Olli teki sen itse.|你们找到桌子了吗？那是我哥哥奥利亲手做的。|Did you find the table? My brother Olli made it himself.
+Elli|Löysittekö pöydän? Veljeni Olli teki sen itse.|你们找到桌子了吗？那是我哥哥奥利亲手做的。|Did you find the table? My brother Olli made it himself.|Löysittekö pöydän? Mun veli Olli teki sen ite.
 ikkuna=ikkunan:窗户:window|lehti=lehteä:报纸:newspaper|etuajassa:提前:early|tee:茶:tea|leipä=leivässä:面包或三明治:bread or sandwich|juusto=juustoa:奶酪:cheese|kurkku=kurkkua:黄瓜:cucumber|tomaatti=tomaattia:西红柿:tomato|vesi=vettä:水:water|maksaa=maksavat:价格为:to cost|kortti=kortilla:卡:card|käteinen:现金:cash|takaisin:回去或退回:back|kymppi=kympin:十欧元（口语）:ten euros (informal)|etsiä=etsin:寻找:to look for|veli=veljeni:兄弟:brother
 6|茶和三明治一起多少钱？|How much are the tea and sandwich together?|Kuusi euroa|Neljä euroa|Kymmenen euroa|Mitä tee ja leipä maksavat yhteensä?
 9|诺拉为什么想付现金？|Why does Nora want to pay in cash?|Kortti on kotona.|Kortti on rikki.|Vesi on kallista.|Miksi Nora haluaa maksaa käteisellä?
@@ -138,21 +138,21 @@ perhe|Kenen kuppi se on?|那是谁的杯子？|Whose cup is it?
 !Kuka hän on? / Kenen kuppi tämä on? Se on Leenan kuppi.|画出埃莉、奥利和莱娜的关系。用芬兰语介绍两个人，再描述其中一人的头发。|Sketch the relationship between Elli, Olli and Leena. Introduce two people and describe one person's hair.
 @Ellin keittiössä|在埃莉的厨房|In Elli’s kitchen
 |Keskiviikkona Nora käy Ellin luona. Keittiön pöydällä on kaksi kuppia.|星期三，诺拉去埃莉家做客。厨房桌上有两只杯子。|On Wednesday Nora visits Elli. There are two cups on the kitchen table.
-Elli|Tänään meitä on vain kaksi. Kaksi ihmistä ja kaksi kuppia!|今天就咱俩。两个人，两只杯子！|There are just two of us today. Two people and two cups!
-Nora|Entä tässä kuvassa? Onko tuo mies sinun veljesi?|那这张照片里呢？那个男人是你哥哥吗？|What about this photo? Is that man your brother?
-Elli|On. Hänellä on vielä musta tukka. Nyt se on ihan valkoinen.|对。那时他的头发还是黑的。现在全白了。|Yes. His hair is still black there. Now it's completely white.
-Nora|Entä nainen vasemmalla? Hän näyttää vähän sinulta.|左边的女士呢？她看起来有点像你。|And the woman on the left? She looks a little like you.
-Elli|Hän on meidän äitimme. Ja oikealla on isä. Joimme ennen kahvia pihalla sunnuntaisin.|她是我们的妈妈。右边是爸爸。我们以前常在星期天去院子里喝咖啡。|That's our mum. And on the right is Dad. We used to have coffee in the courtyard on Sundays.
-Nora|Oletko sinä siis kameran takana?|那你是在相机后面吗？|So are you behind the camera?
-Elli|En. Siihen aikaan minä asuin Oulussa. Soitetaanko Ollille?|不是。那时我住在奥卢。给奥利打个电话好吗？|No. I lived in Oulu at the time. Shall we call Olli?
+Elli|Tänään meitä on vain kaksi. Kaksi ihmistä ja kaksi kuppia!|今天就咱俩。两个人，两只杯子！|There are just two of us today. Two people and two cups!|Tänään meitä on vaan kaks. Kaks ihmistä ja kaks kuppia!
+Nora|Entä tässä kuvassa? Onko tuo mies sinun veljesi?|那这张照片里呢？那个男人是你哥哥吗？|What about this photo? Is that man your brother?|Entä tässä kuvassa? Onks toi mies sun veli?
+Elli|On. Hänellä on vielä musta tukka. Nyt se on ihan valkoinen.|对。那时他的头发还是黑的。现在全白了。|Yes. His hair is still black there. Now it's completely white.|On. Sillä on vielä musta tukka. Nyt se on ihan valkonen.
+Nora|Entä nainen vasemmalla? Hän näyttää vähän sinulta.|左边的女士呢？她看起来有点像你。|And the woman on the left? She looks a little like you.|Entä nainen vasemmalla? Se näyttää vähän sulta.
+Elli|Hän on meidän äitimme. Ja oikealla on isä. Joimme ennen kahvia pihalla sunnuntaisin.|她是我们的妈妈。右边是爸爸。我们以前常在星期天去院子里喝咖啡。|That's our mum. And on the right is Dad. We used to have coffee in the courtyard on Sundays.|Se on meidän äiti. Ja oikeella on isä. Me juotiin ennen kahvia pihalla sunnuntaisin.
+Nora|Oletko sinä siis kameran takana?|那你是在相机后面吗？|So are you behind the camera?|Ootko sä siis kameran takana?
+Elli|En. Siihen aikaan minä asuin Oulussa. Soitetaanko Ollille?|不是。那时我住在奥卢。给奥利打个电话好吗？|No. I lived in Oulu at the time. Shall we call Olli?|En. Siihen aikaan mä asuin Oulussa. Soitetaanko Ollille?
 @Puhelu Ollille|给奥利打电话|A call to Olli
 Olli|Moi, Elli! No mitä kuuluu?|嗨，埃莉！最近怎么样？|Hi, Elli! How are things?
-Elli|Hyvää, kiitos. Kuule, muistatko sen vanhan pöydän ja ne siniset kupit?|挺好的，谢谢。哎，你还记得那张旧桌子和那些蓝杯子吗？|Fine, thanks. Listen, do you remember the old table and the blue cups?
-Olli|Totta kai. Minulla on vielä yksi sellainen kuppi.|当然。我还留着一只那样的杯子。|Of course. I still have one of those cups.
-Nora|Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yksi pieni keltainen kuppi.|你好，我是埃莉的邻居诺拉。我们有张老照片，上面有三只蓝杯子和一只黄色的小杯子。|Hi, this is Nora, Elli's neighbour. We've got an old photo. There are three blue cups and one little yellow cup in it.
-Olli|Ai se! Se on tyttäreni Leenan kuppi. Leena joi siitä aina omenamehua.|哦，那只呀！那是我女儿莱娜的杯子。莱娜以前总用它喝苹果汁。|Oh, that one! It's my daughter Leena's cup. Leena always drank apple juice from it.
-Nora|Leena! Siinä meillä on L! Mutta missä hän on?|莱娜！这下知道 L 是谁了！可她在哪儿呢？|Leena! There's our L! But where is she?
-Olli|Odota vähän. Lähetän sinulle hänen numeronsa. Saat kysyä itse.|稍等。我把她的号码发给你。你可以自己问问她。|Just a moment. I'll send you her number. You can ask her yourself.
+Elli|Hyvää, kiitos. Kuule, muistatko sen vanhan pöydän ja ne siniset kupit?|挺好的，谢谢。哎，你还记得那张旧桌子和那些蓝杯子吗？|Fine, thanks. Listen, do you remember the old table and the blue cups?|Hyvää, kiitos. Kuule, muistatko sä sen vanhan pöydän ja ne siniset kupit?
+Olli|Totta kai. Minulla on vielä yksi sellainen kuppi.|当然。我还留着一只那样的杯子。|Of course. I still have one of those cups.|Totta kai. Mulla on vielä yks sellanen kuppi.
+Nora|Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yksi pieni keltainen kuppi.|你好，我是埃莉的邻居诺拉。我们有张老照片，上面有三只蓝杯子和一只黄色的小杯子。|Hi, this is Nora, Elli's neighbour. We've got an old photo. There are three blue cups and one little yellow cup in it.|Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yks pieni keltanen kuppi.
+Olli|Ai se! Se on tyttäreni Leenan kuppi. Leena joi siitä aina omenamehua.|哦，那只呀！那是我女儿莱娜的杯子。莱娜以前总用它喝苹果汁。|Oh, that one! It's my daughter Leena's cup. Leena always drank apple juice from it.|Ai se! Se on mun tyttären Leenan kuppi. Leena joi siitä aina omenamehua.
+Nora|Leena! Siinä meillä on L! Mutta missä hän on?|莱娜！这下知道 L 是谁了！可她在哪儿呢？|Leena! There's our L! But where is she?|Leena! Siinä meillä on L! Mut missä se on?
+Olli|Odota vähän. Lähetän sinulle hänen numeronsa. Saat kysyä itse.|稍等。我把她的号码发给你。你可以自己问问她。|Just a moment. I'll send you her number. You can ask her yourself.|Oota vähän. Mä lähetän sulle sen numeron. Saat kysyä ite.
 @Viesti Leenalta|莱娜的回复|A message from Leena
 |Hei Nora! Isä kertoi kuvasta. Olen perjantaina töissä kirjastossa. Pääsetkö käymään?|你好，诺拉！爸爸跟我说了照片的事。我星期五在图书馆上班。你能来一趟吗？|Hi Nora! Dad told me about the picture. I'm at work at the library on Friday. Can you drop by?
 |Ota kuva mukaan. Tarvitsemme myös hyvän lampun!|带上照片。我们还得有一盏亮一点的灯！|Bring the picture. We'll need a good lamp too!
@@ -171,19 +171,19 @@ reitti|Kaksi ovea|两扇门|Two doors
 |Perjantaina sataa vettä. Nora lähtee kotoa varttia vaille kolme.|星期五下着雨。诺拉两点四十五分从家里出发。|It's raining on Friday. Nora leaves home at a quarter to three.
 |Tavallisesti hän kävelee keskustaan, mutta tänään hän menee bussilla.|平时她走路去市中心，今天她坐公交车。|She usually walks to the centre, but today she takes the bus.
 |Pysäkillä hän huomaa, että puhelimessa on vain vähän virtaa.|在车站她发现手机快没电了。|At the stop she notices that her phone is low on battery.
-Nora|Anteeksi, meneekö tämä bussi kirjaston lähelle?|不好意思，这辆车到图书馆附近吗？|Excuse me, does this bus go near the library?
+Nora|Anteeksi, meneekö tämä bussi kirjaston lähelle?|不好意思，这辆车到图书馆附近吗？|Excuse me, does this bus go near the library?|Anteeks, meneeks tää bussi kirjaston lähelle?
 Kuljettaja|Menee. Jää pois torilla. Se on kolmas pysäkki tästä.|到。在市场广场下车。从这里数第三站。|Yes. Get off at the market square. It's the third stop from here.
-Nora|Kiitos. Voitteko sanoa, kun olemme perillä?|谢谢。到了能告诉我一声吗？|Thank you. Could you let me know when we get there?
+Nora|Kiitos. Voitteko sanoa, kun olemme perillä?|谢谢。到了能告诉我一声吗？|Thank you. Could you let me know when we get there?|Kiitos. Voitteko sanoa, kun me ollaan perillä?
 Kuljettaja|Voin kyllä. Istu tähän eteen.|当然可以。坐到前面这儿来吧。|Of course. Take a seat up here at the front.
 @Torilta kirjastoon|从广场到图书馆|From the square to the library
 |Torilla Nora jää pois bussista. Kadun toisella puolella näkyy tuttu kyltti. Kahvila Paju!|诺拉在市场广场下车。街对面能看见一块熟悉的招牌。是 Paju 咖啡馆！|Nora gets off at the market square. Across the street she sees a familiar sign. Café Paju!
 |Kirjasto on aivan hänen takanaan. Nora kääntyy ja kokeilee ovea. Se on lukossa.|图书馆就在她背后。诺拉转过身，试着开门。门锁着。|The library is right behind her. Nora turns and tries the door. It's locked.
 |Ovessa lukee “Sisäänkäynti pihan puolelta”.|门上写着“请从院子一侧进入”。|A sign on the door says “Entrance on the courtyard side”.
-Nora|Anteeksi, miten pääsen tästä kirjaston pihalle?|打扰一下，从这里怎么去图书馆的院子？|Excuse me, how do I get to the library courtyard from here?
-Mies|Kävele suoraan eteenpäin ja käänny kulmasta oikealle. Älä mene kadun yli.|一直往前走，到拐角右转。别过马路。|Go straight ahead and turn right at the corner. Don't cross the street.
-Mies|Näet kohta vihreän portin. Mene siitä sisään. Ovi on vasemmalla.|很快你就会看到一扇绿色的大门。穿过去，入口在左边。|You'll soon see a green gate. Go through it. The door is on the left.
-Nora|Siis kulmasta oikealle ja portista sisään?|也就是到拐角右转，然后穿过大门？|So, right at the corner and in through the gate?
-Mies|Juuri niin. Minäkin menen kirjastoon, mutta ensin haen kahvin.|没错。我也要去图书馆，不过要先去买杯咖啡。|Exactly. I'm going to the library too, but first I'm getting a coffee.
+Nora|Anteeksi, miten pääsen tästä kirjaston pihalle?|打扰一下，从这里怎么去图书馆的院子？|Excuse me, how do I get to the library courtyard from here?|Anteeks, miten mä pääsen tästä kirjaston pihalle?
+Mies|Kävele suoraan eteenpäin ja käänny kulmasta oikealle. Älä mene kadun yli.|一直往前走，到拐角右转。别过马路。|Go straight ahead and turn right at the corner. Don't cross the street.|Kävele suoraan eteenpäin ja käänny kulmasta oikeelle. Älä mee kadun yli.
+Mies|Näet kohta vihreän portin. Mene siitä sisään. Ovi on vasemmalla.|很快你就会看到一扇绿色的大门。穿过去，入口在左边。|You'll soon see a green gate. Go through it. The door is on the left.|Sä näät kohta vihreen portin. Mee siitä sisään. Ovi on vasemmalla.
+Nora|Siis kulmasta oikealle ja portista sisään?|也就是到拐角右转，然后穿过大门？|So, right at the corner and in through the gate?|Siis kulmasta oikeelle ja portista sisään?
+Mies|Juuri niin. Minäkin menen kirjastoon, mutta ensin haen kahvin.|没错。我也要去图书馆，不过要先去买杯咖啡。|Exactly. I'm going to the library too, but first I'm getting a coffee.|Just niin. Mäkin meen kirjastoon, mut ensin mä haen kahvin.
 @Kirjastossa|图书馆里|Inside the library
 |Nora panee märän sateenvarjon telineeseen. Puhelin sammuu.|诺拉把湿雨伞放进伞架。手机关机了。|Nora puts her wet umbrella in the stand. Her phone dies.
 |Miten hän nyt löytää Leenan? Hän ei edes tiedä, miltä Leena näyttää.|这下她怎么找莱娜呢？她连莱娜长什么样都不知道。|How will she find Leena now? She doesn't even know what Leena looks like.
@@ -200,28 +200,28 @@ ikkuna|Katso ikkunaa!|看看窗户！|Look at the window!
 !Nyt olen täällä. Eilen ___ kotona. / Nyt on kylmä. Eilen ___ kuuma.|把昨天发生的事改成过去式。|Supply the past forms for yesterday.
 !Eilen olin kotona. / Eilen oli kuuma.|选一张自己的照片，用 Silloin olin…、Minulla oli… 和 Nyt… 各说一句。|Choose a photo and say one sentence each with Silloin olin…, Minulla oli… and Nyt…
 @Palvelutiskillä|在服务台|At the service desk
-Nora|Hei! Oletko sinä Leena? Minä olen Nora.|你好！你是莱娜吗？我是诺拉。|Hi! Are you Leena? I'm Nora.
-Leena|Hei Nora! Mistä tiesit, että se olen minä?|嗨，诺拉！你怎么知道是我？|Hi Nora! How did you know it was me?
-Nora|Tunnistin kupin. Isäsi kertoi siitä puhelimessa.|我认出了那只杯子。你爸爸在电话里跟我说过。|I recognised the cup. Your dad told me about it on the phone.
-Leena|En juo siitä enää. Katso, tässä on pieni halkeama.|我已经不用它喝东西了。看，这儿有条小裂缝。|I don't drink from it any more. Look, there's a little crack here.
+Nora|Hei! Oletko sinä Leena? Minä olen Nora.|你好！你是莱娜吗？我是诺拉。|Hi! Are you Leena? I'm Nora.|Hei! Ootko sä Leena? Mä oon Nora.
+Leena|Hei Nora! Mistä tiesit, että se olen minä?|嗨，诺拉！你怎么知道是我？|Hi Nora! How did you know it was me?|Hei Nora! Mistä sä tiesit, että se oon mä?
+Nora|Tunnistin kupin. Isäsi kertoi siitä puhelimessa.|我认出了那只杯子。你爸爸在电话里跟我说过。|I recognised the cup. Your dad told me about it on the phone.|Mä tunnistin kupin. Sun isä kerto siitä puhelimessa.
+Leena|En juo siitä enää. Katso, tässä on pieni halkeama.|我已经不用它喝东西了。看，这儿有条小裂缝。|I don't drink from it any more. Look, there's a little crack here.|Mä en juo siitä enää. Kato, tässä on pieni halkeama.
 |Leena ottaa kupista kynän ja kirjoittaa paperille “1996”.|莱娜从杯子里取出一支笔，在纸上写下“1996”。|Leena takes a pen from the cup and writes “1996” on a piece of paper.
-Leena|Olin silloin kahdeksanvuotias. Asuin isän kanssa samassa talossa kuin mummo ja vaari.|那时我八岁。我和爸爸跟爷爷奶奶住在同一栋楼里。|I was eight then. Dad and I lived in the same building as Grandma and Grandpa.
-Nora|Muistatko tämän sunnuntain?|你还记得那个星期天吗？|Do you remember that Sunday?
-Leena|Muistan. Oli kuuma päivä. Vaari luki lehteä ja mummo toi kahvia ulos.|记得。那天很热。爷爷在看报纸，奶奶把咖啡端到了外面。|I do. It was a hot day. Grandpa was reading the paper and Grandma brought coffee outside.
-Leena|Minulla oli uusi kamera. Se oli syntymäpäivälahja.|我那时有一台新相机，是生日礼物。|I had a new camera. It was a birthday present.
-Nora|Nyt minä ymmärrän! Sinä otit kuvan. Siksi sinä et ole siinä.|我懂了！照片是你拍的。所以你不在照片里。|Now I get it! You took the photo. That's why you're not in it.
-Leena|Olenpas! Tule, mennään tuonne lampun alle.|我在呀！来，咱们到那盏灯下面去。|I am, though! Come on, let's go over there under the lamp.
+Leena|Olin silloin kahdeksanvuotias. Asuin isän kanssa samassa talossa kuin mummo ja vaari.|那时我八岁。我和爸爸跟爷爷奶奶住在同一栋楼里。|I was eight then. Dad and I lived in the same building as Grandma and Grandpa.|Mä olin sillon kaheksanvuotias. Mä asuin isän kanssa samassa talossa ku mummo ja vaari.
+Nora|Muistatko tämän sunnuntain?|你还记得那个星期天吗？|Do you remember that Sunday?|Muistatko sä tän sunnuntain?
+Leena|Muistan. Oli kuuma päivä. Vaari luki lehteä ja mummo toi kahvia ulos.|记得。那天很热。爷爷在看报纸，奶奶把咖啡端到了外面。|I do. It was a hot day. Grandpa was reading the paper and Grandma brought coffee outside.|Muistan. Oli kuuma päivä. Vaari luki lehtee ja mummo toi kahvia ulos.
+Leena|Minulla oli uusi kamera. Se oli syntymäpäivälahja.|我那时有一台新相机，是生日礼物。|I had a new camera. It was a birthday present.|Mulla oli uus kamera. Se oli synttärilahja.
+Nora|Nyt minä ymmärrän! Sinä otit kuvan. Siksi sinä et ole siinä.|我懂了！照片是你拍的。所以你不在照片里。|Now I get it! You took the photo. That's why you're not in it.|Nyt mä ymmärrän! Sä otit kuvan. Siks sä et oo siinä.
+Leena|Olenpas! Tule, mennään tuonne lampun alle.|我在呀！来，咱们到那盏灯下面去。|I am, though! Come on, let's go over there under the lamp.|Oonpas! Tuu, mennään tonne lampun alle.
 @Suurennuslasi|放大镜|The magnifying glass
 |Leena hakee suurennuslasin. Nora katsoo ensin pöytää, sitten puuta.|莱娜拿来放大镜。诺拉先看桌子，又看了看树。|Leena gets a magnifying glass. Nora looks first at the table, then at the tree.
-Nora|En löydä sinua mistään.|我哪儿都找不到你。|I can't see you anywhere.
-Leena|Katso ikkunaa isän takana. Mitä näet lasissa?|看看爸爸身后的窗户。你在玻璃上看到了什么？|Look at the window behind Dad. What can you see in the glass?
-Nora|Jotain punaista. Hetkinen… punainen paita ja kaksi kättä!|有个红色的东西。等等……一件红上衣，还有两只手！|Something red. Wait… a red shirt and two hands!
-Leena|Niin. Ja käsissä on kamera. Ikkuna on kuin peili.|对。手里拿着相机。那扇窗户就像一面镜子。|Yes. And there's a camera in my hands. The window is like a mirror.
-Nora|Sinä olet siis kuvassa kahdella tavalla. Tässä olet sinä, ja tässä on sinun kuppisi.|原来照片里有两处都能找到你。这是你，这儿是你的杯子。|So you're in the picture twice. Here you are, and here's your cup.
-Leena|Niinpä. Kirjoitin kuvan taakse vain yhden kirjaimen. Koko nimi ei mahtunut. Kirjoitin silloin aika isosti.|可不是嘛。我在照片背面只写了一个字母。全名写不下。那时我的字写得可大了。|Exactly. I wrote just one letter on the back. My whole name wouldn't fit. I used to write in very big letters.
+Nora|En löydä sinua mistään.|我哪儿都找不到你。|I can't see you anywhere.|Mä en löydä sua mistään.
+Leena|Katso ikkunaa isän takana. Mitä näet lasissa?|看看爸爸身后的窗户。你在玻璃上看到了什么？|Look at the window behind Dad. What can you see in the glass?|Kato ikkunaa isän takana. Mitä sä näät lasissa?
+Nora|Jotain punaista. Hetkinen… punainen paita ja kaksi kättä!|有个红色的东西。等等……一件红上衣，还有两只手！|Something red. Wait… a red shirt and two hands!|Jotain punasta. Hetkinen… punanen paita ja kaks kättä!
+Leena|Niin. Ja käsissä on kamera. Ikkuna on kuin peili.|对。手里拿着相机。那扇窗户就像一面镜子。|Yes. And there's a camera in my hands. The window is like a mirror.|Niin. Ja käsissä on kamera. Ikkuna on ku peili.
+Nora|Sinä olet siis kuvassa kahdella tavalla. Tässä olet sinä, ja tässä on sinun kuppisi.|原来照片里有两处都能找到你。这是你，这儿是你的杯子。|So you're in the picture twice. Here you are, and here's your cup.|Sä oot siis kuvassa kahdella tavalla. Tässä oot sä, ja tässä on sun kuppi.
+Leena|Niinpä. Kirjoitin kuvan taakse vain yhden kirjaimen. Koko nimi ei mahtunut. Kirjoitin silloin aika isosti.|可不是嘛。我在照片背面只写了一个字母。全名写不下。那时我的字写得可大了。|Exactly. I wrote just one letter on the back. My whole name wouldn't fit. I used to write in very big letters.|Niinpä. Mä kirjotin kuvan taakse vaan yhden kirjaimen. Koko nimi ei mahtunu. Mä kirjotin sillon aika isosti.
 @Uusi idea|一个新主意|A new idea
-Nora|Meillä on ensi viikon lauantaina pihajuhlat. Saammeko näyttää kuvan siellä?|下星期六我们院子里有聚会。我们能在那里展示这张照片吗？|We're having a courtyard party next Saturday. May we show the picture there?
-Leena|Saatte. Saanko minäkin tulla?|可以呀。我也能来吗？|Of course. May I come too?
+Nora|Meillä on ensi viikon lauantaina pihajuhlat. Saammeko näyttää kuvan siellä?|下星期六我们院子里有聚会。我们能在那里展示这张照片吗？|We're having a courtyard party next Saturday. May we show the picture there?|Meillä on ens viikon lauantaina pihajuhlat. Saadaanko me näyttää kuva siellä?
+Leena|Saatte. Saanko minäkin tulla?|可以呀。我也能来吗？|Of course. May I come too?|Saatte. Saanks mäkin tulla?
 Nora|Totta kai! Ja ota kuppi mukaan.|当然！记得带上杯子。|Of course! And bring the cup.
 halkeama:裂缝:crack|silloin:那时:then|mummo:奶奶或外婆:grandma|vaari:爷爷或外公:grandpa|muistaa=muistatko:记得:to remember|kuuma:炎热的:hot|syntymäpäivälahja:生日礼物:birthday present|ottaa=otit:拿或拍摄:to take|siksi:因此:therefore|suurennuslasi=suurennuslasin:放大镜:magnifying glass|katsoa=katso:看:to look at|lasi=lasissa:玻璃:glass|paita:衬衫或上衣:shirt|käsi=kättä:手:hand|peili:镜子:mirror|pihajuhlat:庭院聚会:courtyard party
 4|莱娜为什么不用黄杯子喝水了？|Why has Leena stopped drinking from the cup?|Siinä on halkeama.|Se on liian iso.|Se on kadonnut.|Miksi Leena ei enää juo kupista?
@@ -236,20 +236,20 @@ kutsu|Juhlat sateella?|下雨还办聚会吗？|A party in the rain?
 !kaksi litraa mehua / Meidän täytyy siivota.|用三行短信通知邻居，写清新地点、开始时间和要带什么。不要把订房时间当成开场时间。|Send neighbours a three-line message with the new venue, start time and what to bring. Distinguish booking time from arrival time.
 @Keskiviikkona töiden jälkeen|星期三下班后|After work on Wednesday
 |Lauantaihin on enää kolme päivää. Nora ja Sami istuvat pihalla ja tekevät ostoslistaa.|再过三天就是星期六。诺拉和萨米坐在院子里写购物清单。|There are only three days until Saturday. Nora and Sami are sitting in the courtyard making a shopping list.
-Sami|Meitä on nyt kaksitoista. Kuinka paljon kahvia tarvitaan?|我们现在有十二个人。需要多少咖啡？|There are twelve of us now. How much coffee do we need?
-Nora|Yksi paketti riittää. Onko meillä maitoa?|一包就够了。有牛奶吗？|One packet is enough. Do we have milk?
-Sami|Ei vielä. Ostetaan litra maitoa ja litra kaurajuomaa.|还没有。买一升牛奶和一升燕麦奶吧。|Not yet. Let's buy a litre of milk and a litre of oat drink.
-Nora|Entä lapset? Juovatko hekin kahvia?|孩子们呢？他们也喝咖啡吗？|What about the children? Do they drink coffee too?
-Sami|Eivät. Hyvä kun muistit! Kaksi litraa omenamehua.|不喝。还好你想起来了！两升苹果汁。|No. Good thing you remembered! Two litres of apple juice.
-Nora|Minä leivon omenapiirakan. Voitko sinä hakea pöydän kahvilasta?|我来烤苹果派。你能去咖啡馆把桌子取来吗？|I'll bake an apple pie. Can you pick up the table from the café?
-Sami|Voin. Olli tulee pakettiautolla. Hän auttaa minua.|可以。奥利会开面包车来。他帮我搬。|Yes. Olli is coming in his van. He'll help me.
+Sami|Meitä on nyt kaksitoista. Kuinka paljon kahvia tarvitaan?|我们现在有十二个人。需要多少咖啡？|There are twelve of us now. How much coffee do we need?|Meitä on nyt kakstoista. Paljonko kahvia tarvitaan?
+Nora|Yksi paketti riittää. Onko meillä maitoa?|一包就够了。有牛奶吗？|One packet is enough. Do we have milk?|Yks paketti riittää. Onks meillä maitoo?
+Sami|Ei vielä. Ostetaan litra maitoa ja litra kaurajuomaa.|还没有。买一升牛奶和一升燕麦奶吧。|Not yet. Let's buy a litre of milk and a litre of oat drink.|Ei vielä. Ostetaan litra maitoo ja litra kaurajuomaa.
+Nora|Entä lapset? Juovatko hekin kahvia?|孩子们呢？他们也喝咖啡吗？|What about the children? Do they drink coffee too?|Entä lapset? Juoks nekin kahvia?
+Sami|Eivät. Hyvä kun muistit! Kaksi litraa omenamehua.|不喝。还好你想起来了！两升苹果汁。|No. Good thing you remembered! Two litres of apple juice.|Ei. Hyvä kun muistit! Kaks litraa omenamehua.
+Nora|Minä leivon omenapiirakan. Voitko sinä hakea pöydän kahvilasta?|我来烤苹果派。你能去咖啡馆把桌子取来吗？|I'll bake an apple pie. Can you pick up the table from the café?|Mä leivon omenapiirakan. Voitko sä hakea pöydän kahvilasta?
+Sami|Voin. Olli tulee pakettiautolla. Hän auttaa minua.|可以。奥利会开面包车来。他帮我搬。|Yes. Olli is coming in his van. He'll help me.|Voin. Olli tulee pakettiautolla. Se auttaa mua.
 @Perjantai-iltana|星期五晚上|Friday evening
 |Perjantaina Nora katsoo säätiedotusta. Lauantaina tuulee kovaa ja sataa koko päivän.|星期五，诺拉看天气预报。星期六会刮大风，还要下一整天雨。|On Friday Nora checks the forecast. Saturday will be windy with rain all day.
-Nora|Voi ei! Mitä me nyt teemme? Ulkona ei voi pitää juhlia.|糟了！现在怎么办？没法在室外办聚会了。|Oh no! What do we do now? We can't have the party outside.
-Elli|Ei hätää. Alakerrassa on kerhohuone. Katson heti, onko se vapaa.|别急。楼下有间公共活动室。我马上看看有没有人用。|Don't worry. There's a common room downstairs. I'll check if it's free.
+Nora|Voi ei! Mitä me nyt teemme? Ulkona ei voi pitää juhlia.|糟了！现在怎么办？没法在室外办聚会了。|Oh no! What do we do now? We can't have the party outside.|Voi ei! Mitä me nyt tehdään? Ulkona ei voi pitää juhlia.
+Elli|Ei hätää. Alakerrassa on kerhohuone. Katson heti, onko se vapaa.|别急。楼下有间公共活动室。我马上看看有没有人用。|Don't worry. There's a common room downstairs. I'll check if it's free.|Ei hätää. Alakerrassa on kerhohuone. Mä katon heti, onks se vapaa.
 |Hetken kuluttua Elli soittaa takaisin.|过了一会儿，埃莉回了电话。|A little later Elli calls back.
-Elli|Sain huoneen kolmesta kuuteen. Meidän täytyy vain siivota lopuksi.|我订到了三点到六点的时段。我们只要最后打扫一下就好。|I got the room from three to six. We just have to clean up at the end.
-Nora|Hyvä! Minä kirjoitan uuden kutsun. Voitko viedä sen A-rapun oveen?|太好了！我来写新通知。你能把它贴到 A 单元门上吗？|Great! I'll write a new invitation. Can you put it on the door of entrance A?
+Elli|Sain huoneen kolmesta kuuteen. Meidän täytyy vain siivota lopuksi.|我订到了三点到六点的时段。我们只要最后打扫一下就好。|I got the room from three to six. We just have to clean up at the end.|Mä sain huoneen kolmesta kuuteen. Meidän täytyy vaan siivota lopuks.
+Nora|Hyvä! Minä kirjoitan uuden kutsun. Voitko viedä sen A-rapun oveen?|太好了！我来写新通知。你能把它贴到 A 单元门上吗？|Great! I'll write a new invitation. Can you put it on the door of entrance A?|Hyvä! Mä kirjotan uuden kutsun. Voitko sä viedä sen A-rapun oveen?
 @Uusi kutsu|更新后的邀请|The new invitation
 |Tervetuloa naapurikahveille lauantaina kello 15.30!|欢迎大家星期六下午三点半来参加邻里咖啡会！|Join us for coffee with the neighbours on Saturday at 3.30 pm!
 |Tapaamme sateen takia B-rapun kerhohuoneessa. Käynti pihan puolelta.|因为下雨，我们改在 B 单元的公共活动室见。从院子一侧进。|Because of the rain we'll meet in the common room in entrance B. Enter from the courtyard.
@@ -271,30 +271,30 @@ juhlat|Kaikki samaan kuvaan|大家一起入镜|Everyone in the picture
 |Sami ja Olli kantavat vanhan pöydän sisään. Se ei mahdu ovesta.|萨米和奥利抬着旧桌子往里走。桌子过不了门。|Sami and Olli try to carry the old table inside. It won't fit through the door.
 Olli|Käännä vähän! Nosta nyt sitä päätä. Noin, hyvä!|转一下！现在把你那头抬起来。对，好！|Turn it a bit! Now lift your end. That's it, good!
 |Nora ripustaa valokuvat seinälle. Neljännen kuvan vieressä on tyhjä paikka.|诺拉把照片挂到墙上。第四张照片旁留了一块空位。|Nora hangs the photos on the wall. There is an empty space next to the fourth one.
-Sami|Eikö siinä pitänyt olla uusi kuva pihasta?|那里原本不是要放一张院子的新照片吗？|Wasn't there supposed to be a new picture of the courtyard there?
-Nora|Piti. Mutta minulla on nyt toinen idea.|对。不过我现在有了另一个主意。|Yes. But now I've got another idea.
+Sami|Eikö siinä pitänyt olla uusi kuva pihasta?|那里原本不是要放一张院子的新照片吗？|Wasn't there supposed to be a new picture of the courtyard there?|Eiks siinä pitäny olla uus kuva pihasta?
+Nora|Piti. Mutta minulla on nyt toinen idea.|对。不过我现在有了另一个主意。|Yes. But now I've got another idea.|Piti. Mut mulla on nyt toinen idea.
 @Kahvipöydässä|咖啡桌旁|Over coffee
 |Puoli neljältä ovi aukeaa. Leena tulee sisään pienen pojan kanssa.|三点半，门开了。莱娜和一个小男孩走了进来。|At half past three the door opens. Leena comes in with a little boy.
-Leena|Tässä on poikani Eetu. Eetu, näetkö vaarin tuolla seinällä?|这是我儿子埃图。埃图，你看到那面墙上的外公了吗？|This is my son Eetu. Eetu, can you see Grandpa on that wall?
-Eetu|Ei vaari ole seinällä. Hän syö tuolla piirakkaa!|外公才不在墙上呢。他在那边吃派！|Grandpa isn't on the wall. He's over there eating pie!
+Leena|Tässä on poikani Eetu. Eetu, näetkö vaarin tuolla seinällä?|这是我儿子埃图。埃图，你看到那面墙上的外公了吗？|This is my son Eetu. Eetu, can you see Grandpa on that wall?|Tässä on mun poika Eetu. Eetu, näätkö sä vaarin tuolla seinällä?
+Eetu|Ei vaari ole seinällä. Hän syö tuolla piirakkaa!|外公才不在墙上呢。他在那边吃派！|Grandpa isn't on the wall. He's over there eating pie!|Ei vaari oo seinällä. Se syö tuolla piirakkaa!
 |Olli nauraa ja tulee Eetun viereen. He katsovat vanhaa kuvaa yhdessä.|奥利笑着走到埃图身边。他们一起看那张老照片。|Olli laughs and comes over to Eetu. They look at the old photo together.
-Eetu|Vaari, miksi sinulla on tuossa musta tukka?|外公，你在这上面怎么是黑头发？|Grandpa, why is your hair black in that picture?
-Olli|Koska tässä kuvassa minä olen vielä nuori. Löydätkö äidin?|因为这张照片里的我还年轻。你找得到妈妈吗？|Because I'm still young in this photo. Can you find Mum?
-Eetu|Tuolla! Ikkunassa! Hänellä on minun paitani päällään!|那儿！在窗户里！她穿着我的上衣！|There! In the window! She's wearing my shirt!
-Leena|Se oli ensin minun paitani. Nyt se on sinun.|那件衣服原来是我的。现在归你了。|It was my shirt first. Now it's yours.
+Eetu|Vaari, miksi sinulla on tuossa musta tukka?|外公，你在这上面怎么是黑头发？|Grandpa, why is your hair black in that picture?|Vaari, miks sulla on tossa musta tukka?
+Olli|Koska tässä kuvassa minä olen vielä nuori. Löydätkö äidin?|因为这张照片里的我还年轻。你找得到妈妈吗？|Because I'm still young in this photo. Can you find Mum?|Koska tässä kuvassa mä oon vielä nuori. Löydätkö sä äidin?
+Eetu|Tuolla! Ikkunassa! Hänellä on minun paitani päällään!|那儿！在窗户里！她穿着我的上衣！|There! In the window! She's wearing my shirt!|Tuolla! Ikkunassa! Sillä on mun paita päällä!
+Leena|Se oli ensin minun paitani. Nyt se on sinun.|那件衣服原来是我的。现在归你了。|It was my shirt first. Now it's yours.|Se oli ensin mun paita. Nyt se on sun.
 @Uusi kuva|新照片|The new picture
 |Nora pyytää Ollin, Leenan ja Eetun pöydän ääreen. Leena ottaa laukusta keltaisen kupin ja panee siihen lusikoita.|诺拉请奥利、莱娜和埃图坐到桌边。莱娜从包里取出黄杯子，放了几把勺子进去。|Nora asks Olli, Leena and Eetu to sit at the table. Leena takes the yellow cup out of her bag and puts spoons in it.
 Nora|Nyt meillä on taas kolme ihmistä ja neljä kuppia. Otetaan kuva!|现在又是三个人、四只杯子了。咱们拍照吧！|Now we have three people and four cups again. Let's take a picture!
-Eetu|Mutta entä sinä? Meidän takanamme ei ole ikkunaa.|可是你呢？我们身后没有窗户呀。|But what about you? There's no window behind us.
-Nora|Hyvä huomio! Siirrytään vähän. Mahdunko minäkin sinne?|你观察得真仔细！咱们挪一挪。我也坐得下吗？|Good point! Let's move over a little. Is there room for me too?
+Eetu|Mutta entä sinä? Meidän takanamme ei ole ikkunaa.|可是你呢？我们身后没有窗户呀。|But what about you? There's no window behind us.|Mut entä sä? Meidän takana ei oo ikkunaa.
+Nora|Hyvä huomio! Siirrytään vähän. Mahdunko minäkin sinne?|你观察得真仔细！咱们挪一挪。我也坐得下吗？|Good point! Let's move over a little. Is there room for me too?|Hyvä huomio! Siirrytään vähän. Mahdunks mäkin sinne?
 |Nora asettaa puhelimen hyllylle ja käynnistää ajastimen. Hänellä on kymmenen sekuntia aikaa.|诺拉把手机放在架子上，启动定时拍摄。她有十秒钟。|Nora puts her phone on a shelf and starts the timer. She has ten seconds.
-Eetu|Kymmenen, yhdeksän, kahdeksan… Juokse, Nora!|十、九、八……快跑，诺拉！|Ten, nine, eight… Run, Nora!
+Eetu|Kymmenen, yhdeksän, kahdeksan… Juokse, Nora!|十、九、八……快跑，诺拉！|Ten, nine, eight… Run, Nora!|Kymmenen, yheksän, kaheksan… Juokse, Nora!
 |Kuvassa kaikki nauravat. Tällä kertaa ketään ei tarvitse etsiä.|照片里大家都在笑。这一次，一个人也不用找。|Everyone is laughing in the photo. This time there's no need to look for anyone.
 @Sunnuntaina B-rapussa|星期天，在 B 单元|Sunday in entrance B
 |Kuvat ovat nyt B-rapun seinällä. Vanhan kuvan vieressä on uusi kuva. Sen alla on pieni lappu.|照片现在挂在 B 单元楼道的墙上。老照片旁多了一张新照片。下面有张小纸条。|The photos are now on the wall in entrance B. A new photo hangs next to the old one. Underneath it is a small note.
 |Kuva 5. Kolme sukupolvea ja yksi uusi naapuri. Kuvan otti Nora Ruiz.|照片 5。三代人和一位新邻居。摄影：诺拉·鲁伊斯。|Photo 5. Three generations and one new neighbour. Photo by Nora Ruiz.
-Sami|Katso, Nora. Tuolla on joku. Hänellä on kaksi isoa kassia.|诺拉，你看。那边有个人，提着两个大袋子。|Look, Nora. There's someone over there with two big bags.
-Nora|Hei! Etsitkö B-rappua? Minä voin auttaa. Kummassa kassissa kirjat ovat?|你好！在找 B 单元吗？我可以帮忙。书装在哪个袋子里？|Hi! Are you looking for entrance B? I can help. Which bag has the books in it?
+Sami|Katso, Nora. Tuolla on joku. Hänellä on kaksi isoa kassia.|诺拉，你看。那边有个人，提着两个大袋子。|Look, Nora. There's someone over there with two big bags.|Kato, Nora. Tuolla on joku. Sillä on kaks isoo kassia.
+Nora|Hei! Etsitkö B-rappua? Minä voin auttaa. Kummassa kassissa kirjat ovat?|你好！在找 B 单元吗？我可以帮忙。书装在哪个袋子里？|Hi! Are you looking for entrance B? I can help. Which bag has the books in it?|Hei! Etsitkö sä B-rappua? Mä voin auttaa. Kummassa kassissa ne kirjat on?
 kantaa=kantavat:抬或搬:to carry|mahtua=mahdu:容纳得下:to fit|ovi=ovesta:门:door|seinä=seinälle:墙:wall|tyhjä:空的:empty|poika=poikani:儿子或男孩:son or boy|nauraa:笑:to laugh|nuori:年轻的:young|laukku=laukusta:包:bag|lusikka=lusikoita:勺子:spoon|hylly=hyllylle:架子:shelf|ajastin=ajastimen:定时器:timer|sekunti=sekuntia:秒:second|etsiä:寻找:to look for|sukupolvi=sukupolvea:一代人:generation|auttaa:帮忙:to help
 9|埃图看见外公在做什么？|What does Eetu see Grandpa doing?|Hän syö piirakkaa.|Hän lukee lehteä.|Hän kantaa pöytää.|Mitä vaari tekee, kun Eetu näkee hänet?
 15|黄色杯子在聚会上装什么？|What goes into the yellow cup at the party?|Lusikoita|Kyniä|Mehua|Mitä Leena panee keltaiseen kuppiin?

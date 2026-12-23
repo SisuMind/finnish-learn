@@ -159,6 +159,7 @@
   }
 
   /* ── display preferences ──────────────────────────────────── */
+  FI.READING_MODES = ['standard', 'parallel', 'spoken']
   FI.MEANING_LANGS = ['both', 'zh', 'en']
   FI.MEANING_LABEL = { both: '中英文都显示', zh: '只显示中文', en: '只显示英文' }
   /* Aurora joins the regular palettes at the last stop. System follows
@@ -184,6 +185,7 @@
       dailyGoal: FI.DAILY_GOALS.includes(p.dailyGoal) ? p.dailyGoal : 1,
       targetGroupId: typeof p.targetGroupId === 'string' ? p.targetGroupId : null,
       enabledModes: FI.sanitizeModes(p.enabledModes),
+      readingMode: FI.READING_MODES.includes(p.readingMode) ? p.readingMode : 'standard',
       meaningLang: FI.MEANING_LANGS.includes(p.meaningLang) ? p.meaningLang : 'both',
       uiLang: uiLangs.includes(p.uiLang) ? p.uiLang : 'zh',
       theme: FI.THEME_OPTIONS.includes(p.theme) || p.theme === 'aurora' ? p.theme : 'light',

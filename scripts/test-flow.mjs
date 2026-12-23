@@ -50,6 +50,12 @@ console.log('Course and reading links')
     texts.length === 9 && texts.every(t => t.id.startsWith('kuppi-') &&
       t.lines.every(l => l.translation.zh && l.translation.en && !l.audio)) &&
       vocab.every(v => v.id.startsWith('lib:kuppi:')))
+  ok('all chapters offer distinct spoken dialogue and keep narration intact',
+    texts.every(t => t.lines.some(l => l.spoken) && t.lines.every(l =>
+      !l.spoken || (l.speaker && l.spoken.trim() && l.spoken !== l.text))))
+  ok('reading mode defaults to standard and persists valid choices',
+    FI.sanitizePrefs({ readingMode: 'invalid' }).readingMode === 'standard' &&
+    FI.READING_MODES.every(readingMode => FI.sanitizePrefs({ readingMode }).readingMode === readingMode))
   ok('each chapter has bilingual teaching notes, scene breaks and a unique ID',
     new Set(texts.map(t => t.id)).size === texts.length && texts.every(t =>
       t.lines.filter(l => l.scene?.fi && l.scene.zh && l.scene.en).length >= 3 &&

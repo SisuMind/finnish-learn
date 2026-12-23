@@ -79,6 +79,7 @@
         for (const line of text.lines) {
           const hits = matches(line.text, terms)
           lines.get(line.id).hits = hits
+          if (line.spoken) lines.get(line.id).spokenHits = matches(line.spoken, terms)
           for (const hit of hits) {
             if (!contexts.has(hit.entry.id)) contexts.set(hit.entry.id, [])
             contexts.get(hit.entry.id).push(line.id)
@@ -193,14 +194,33 @@
       }
       play(spokenTerm(entry), 'normal', clip, null, button)
     }
-    function highlight(line) {
+    const readingMode = () => prefs().readingMode || 'standard'
+    function modeSwitch(text) {
+      if (!text.lines.some(l => l.spoken)) return ''
+      const mode = readingMode()
+      return `<div class="lib-mode">
+        <div class="seg" role="group" aria-label="${th('lib.mode.label')}">
+          ${FI.READING_MODES.map(key => `<button class="segbtn${mode === key ? ' on' : ''}" data-act="lib-mode" data-value="${key}"
+            aria-pressed="${mode === key}">${th('lib.mode.' + key)}</button>`).join('')}
+        </div>
+        <small>${th('lib.mode.' + mode + '.tip')}</small>
+      </div>`
+    }
+    function dialogue(line) {
+      if (!line.spoken || readingMode() === 'standard') return highlight(line)
+      const spoken = highlight(line, true)
+      if (readingMode() === 'spoken') return spoken
+      return `${highlight(line)}<span class="lib-variant"><small lang="${prefs().uiLang}">${th('lib.mode.spoken')}</small> ${spoken}</span>`
+    }
+    function highlight(line, spoken = false) {
+      const source = spoken ? line.spoken : line.text
       let out = '', cursor = 0
-      lines.get(line.id).hits.forEach(({ i, end }, idx) => {
-        out += esc(line.text.slice(cursor, i))
-        out += `<button class="lib-w" data-act="lib-word" data-id="${esc(line.id)}" data-idx="${idx}">${esc(line.text.slice(i, end))}</button>`
+      lines.get(line.id)[spoken ? 'spokenHits' : 'hits'].forEach(({ i, end }, idx) => {
+        out += esc(source.slice(cursor, i))
+        out += `<button class="lib-w" data-act="lib-word" data-id="${esc(line.id)}" ${spoken ? 'data-spoken="1"' : ''} data-idx="${idx}">${esc(source.slice(i, end))}</button>`
         cursor = end
       })
-      return out + esc(line.text.slice(cursor))
+      return out + esc(source.slice(cursor))
     }
     function addButton(entry, lineId, modal = false) {
       const scheduled = !!state().reviews[entry.id]
@@ -247,7 +267,7 @@
       return `<blockquote class="lib-context">
         <small>${th('lib.review.line')} · <span lang="fi">${esc(text.title)}</span></small>
         <p lang="fi">${fi}</p><div class="lib-vocab-meaning">${gloss(line.translation)}</div>
-        <button class="btn sm" data-${fromCard ? 'act' : 'modal'}="lib-example" data-id="${esc(line.id)}">${FI.icon('speaker')}${th('lib.line.play')}</button>
+        <button class="btn sm" data-${fromCard ? 'act' : 'modal'}="lib-example" ${ctx.spoken ? 'data-spoken="1"' : ''} data-id="${esc(line.id)}">${FI.icon('speaker')}${th('lib.line.play')}</button>
         ${fromCard ? `<button class="btn sm ghost" data-act="context-open" data-id="${esc(line.id)}">${th('lib.context.read')}${FI.icon('right')}</button>` : ''}
       </blockquote>`
     }
@@ -512,7 +532,7 @@
         <small>${esc(line.scene[prefs().uiLang])}</small></h3>` : ''
       return `${heading}<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback && !playback.paused ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
         ${line.speaker ? `<b class="lib-who" lang="fi">${esc(line.speaker)}</b>` : ''}
-        <span class="lib-say" lang="fi">${highlight(line)}</span>
+        <span class="lib-say" lang="fi">${dialogue(line)}</span>
         <span class="lib-line-tools">
           <button class="btn sm only-ico" data-act="lib-line-play" data-i="${i}" aria-label="${th('lib.line.play')} · ${i + 1}">${FI.icon('speaker')}</button>
           <button class="btn sm lib-line-translation" data-act="lib-translation-line" data-id="${line.id}"
@@ -556,6 +576,7 @@
         </div>
         ${view.listen ? '' : illustration(text)}
         ${!view.listen && text.study ? `<p class="lib-goal">${esc(text.study.goal[prefs().uiLang])}</p>` : ''}
+        ${modeSwitch(text)}
         ${player()}
         ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
           ${languageSwitch()}
@@ -707,16 +728,18 @@
       const run = { sequence, inline, paused }
       playback = run
       syncPlay()
-      function step(index) {
+      function step(index, second = false) {
         if (playback !== run) return
         selectLine(index)
         reveal(index)
         if (run.paused) {
-          run.pending = () => step(index)
+          run.pending = () => step(index, second)
           return
         }
         run.pending = null
         const line = activeLine()
+        const spoken = !!line.spoken && (second || readingMode() === 'spoken')
+        const compare = line.spoken && !second && readingMode() === 'parallel'
         let ended = false
         function done(ok = true) {
           if (ended || playback !== run || run.paused) return
@@ -726,21 +749,22 @@
           const last = !run.sequence || index === view.text.lines.length - 1
           function advance() {
             if (playback !== run || run.paused) return
-            if (view.repeat) step(index)
+            if (compare) step(index, true)
+            else if (view.repeat) step(index)
             else if (!last) step(index + 1)
             else {
               stop()
               if (run.sequence) { markRead(); render() }
             }
           }
-          if (last && !view.repeat) { advance(); return }
+          if (last && !view.repeat && !compare) { advance(); return }
           // Pausing in the gap preserves the next action, including any
           // change to repeat mode made before playback resumes.
           run.pending = advance
           run.timer = setTimeout(advance, window.FI_FAST_TEST ? 6 : 240)
         }
         const speaker = run.inline && lineNode(index)?.querySelector('[data-act="lib-line-play"]')
-        run.clip = play(line.text, view.speed, line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
+        run.clip = play(spoken ? line.spoken : line.text, view.speed, spoken ? undefined : line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
       }
       step(i)
     }
@@ -808,6 +832,14 @@
         case 'lib-next': markRead(); open(id); return
         case 'lib-finish': markRead(); break
         case 'lib-vocab': toggle(view.vocab, id); break
+        case 'lib-mode':
+          if (FI.READING_MODES.includes(value) && value !== readingMode()) {
+            stop()
+            setPref('readingMode', value)
+            render()
+            app.querySelector(`[data-act="lib-mode"][data-value="${value}"]`)?.focus({ preventScroll: true })
+          }
+          return
         case 'lib-meaning-lang':
           if (FI.MEANING_LANGS.includes(value)) setPref('meaningLang', value)
           break
@@ -846,14 +878,17 @@
           stop()
           const ctx = lines.get(id)
           selectLine(ctx.i)
-          showWord(ctx, ctx.hits[idx])
+          if (el.dataset.spoken) {
+            showWord({ ...ctx, line: { ...ctx.line, text: ctx.line.spoken }, spoken: true }, ctx.spokenHits[idx])
+          } else showWord(ctx, ctx.hits[idx])
           return
         }
         case 'lib-say': speakWord(entry, el); return
         case 'lib-example': {
           stop()
           const { line } = lines.get(id)
-          play(line.text, view.speed, line.audio?.path, null, el)
+          if (el.dataset.spoken) play(line.spoken, view.speed, undefined, null, el)
+          else play(line.text, view.speed, line.audio?.path, null, el)
           return
         }
         case 'lib-card':

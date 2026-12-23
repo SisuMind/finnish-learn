@@ -48,9 +48,13 @@ def build():
             speaker, sep, rest = row.partition('|')
             if not sep:
                 raise ValueError(row)
-            fi, cn, eng = fields(rest, 3)
+            fi, cn, eng, *spoken = fields(rest, 4 if rest.count('|') == 3 else 3)
+            if spoken and (not speaker or spoken[0] == fi):
+                raise ValueError(f'Invalid spoken variant in {row}')
             lines.append(dict(id=f'{key}-{i:02}', speaker=speaker, text=fi,
                               translation=dict(zh=cn, en=eng)))
+            if spoken:
+                lines[-1]['spoken'] = spoken[0]
             if scene:
                 lines[-1]['scene'] = scene
                 scene = None

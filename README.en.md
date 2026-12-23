@@ -90,7 +90,7 @@ B2, C1 and C2 each offer a sample of five words and five sentences. Completion c
 
 - Open an example from a linked word card and return to the same card. The shelf suggests stories based on completed groups.
 - Tap a highlighted word to save it with its source line. Previous collections keep their own read and saved IDs in local progress and backups. Unavailable entries are excluded from active practice.
-- Edit only the original stories in `data/library/arki.txt`. Each chapter contains a stable slug and titles, five study rows (!), scenes (@), parallel lines, a glossary and three questions. Each question starts with the evidence line number, lists the answer before the distractors and ends with the Finnish prompt. Run `python3 scripts/build-library.py` to build `app/library.js`.
+- Edit only the original stories in `data/library/arki.txt`. Each chapter contains a stable slug and titles, five study rows (!), scenes (@), parallel lines (optionally append | and a spoken variant after the English translation of dialogue), a glossary and three questions. Each question starts with the evidence line number, lists the answer before the distractors and ends with the Finnish prompt. Run `python3 scripts/build-library.py` to build `app/library.js`.
 - These new stories and translations await language review. Only publish original or explicitly licensed material. Keep third-party textbooks, translations and recordings out of Git and Pages.
 
 ### Where the A1–B1 vocabulary comes from

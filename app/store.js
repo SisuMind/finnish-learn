@@ -107,6 +107,7 @@
       preferences: {
         targetLevel: 'A1', dailyGoal: 1,
         enabledModes: ['choice', 'listen', 'findImage', 'match', 'cloze', 'dictation'],
+        readingMode: 'standard',
         meaningLang: 'both',
         uiLang: 'zh',
         theme: 'light',

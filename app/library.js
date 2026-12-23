@@ -49,7 +49,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你好！打扰了，这里是白桦街八号吗？",
                 "en": "Hi! Excuse me, is this 8 Koivukatu?"
-              }
+              },
+              "spoken": "Hei! Anteeks, onks tää Koivukatu kaheksan?"
             },
             {
               "id": "kuppi-ovi-04",
@@ -58,7 +59,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "是的，就是这栋楼。这里是 A 单元。",
                 "en": "Yes, this is the right building. This is entrance A."
-              }
+              },
+              "spoken": "On. Tää on oikee talo. Tässä on A-rappu."
             },
             {
               "id": "kuppi-ovi-05",
@@ -76,7 +78,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那边，在那棵大树后面。我也住在那个单元。",
                 "en": "Over there, behind that big tree. I live in that part of the building too."
-              }
+              },
+              "spoken": "Tuolla, ton ison puun takana. Mäkin asun siellä."
             },
             {
               "id": "kuppi-ovi-07",
@@ -85,7 +88,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "啊！我叫诺拉，是新搬来的邻居。",
                 "en": "Oh! I'm Nora, your new neighbour."
-              }
+              },
+              "spoken": "Ai! Mä oon Nora, uus naapuri."
             },
             {
               "id": "kuppi-ovi-08",
@@ -94,7 +98,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "嗨，我叫萨米。要我搭把手吗？",
                 "en": "Hi, I'm Sami. Shall I give you a hand?"
-              }
+              },
+              "spoken": "Moi, mä oon Sami. Autanks mä vähän?"
             },
             {
               "id": "kuppi-ovi-09",
@@ -103,7 +108,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "谢谢！这个袋子轻。",
                 "en": "Thanks! This bag is light."
-              }
+              },
+              "spoken": "Kiitos! Tää kassi on kevyt."
             },
             {
               "id": "kuppi-ovi-10",
@@ -112,7 +118,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "好，那我拿另一个。",
                 "en": "Right. I'll take the other one."
-              }
+              },
+              "spoken": "Selvä. Mä otan sen toisen."
             },
             {
               "id": "kuppi-ovi-11",
@@ -153,7 +160,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "一个枕头。",
                 "en": "One pillow."
-              }
+              },
+              "spoken": "Yks tyyny."
             },
             {
               "id": "kuppi-ovi-15",
@@ -194,7 +202,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我没有老照片。",
                 "en": "I don't have an old photo."
-              }
+              },
+              "spoken": "Mulla ei oo vanhaa kuvaa."
             },
             {
               "id": "kuppi-ovi-19",
@@ -203,7 +212,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "没关系。你有相机吗？",
                 "en": "That's all right. Do you have a camera?"
-              }
+              },
+              "spoken": "Ei se mitään. Onks sulla kamera?"
             },
             {
               "id": "kuppi-ovi-20",
@@ -500,7 +510,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "早上好！我叫埃莉。你就是新来的邻居吗？",
                 "en": "Morning! I'm Elli. Are you the new neighbour?"
-              }
+              },
+              "spoken": "Huomenta! Mä oon Elli. Ootko sä se uus naapuri?"
             },
             {
               "id": "kuppi-laatikko-04",
@@ -509,7 +520,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "是的。我叫诺拉·鲁伊斯。",
                 "en": "Yes. My name is Nora Ruiz."
-              }
+              },
+              "spoken": "Oon. Mun nimi on Nora Ruiz."
             },
             {
               "id": "kuppi-laatikko-05",
@@ -518,7 +530,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你的姓怎么拼？",
                 "en": "How do you spell your surname?"
-              }
+              },
+              "spoken": "Miten sun sukunimi kirjotetaan?"
             },
             {
               "id": "kuppi-laatikko-06",
@@ -527,7 +540,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "R、U、I、Z。我来自西班牙的瓦伦西亚。",
                 "en": "R, U, I, Z. I'm from Valencia in Spain."
-              }
+              },
+              "spoken": "R, U, I, Z. Mä oon kotosin Espanjasta, Valenciasta."
             },
             {
               "id": "kuppi-laatikko-07",
@@ -536,7 +550,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你在家说西班牙语吗？",
                 "en": "Do you speak Spanish at home?"
-              }
+              },
+              "spoken": "Puhutko sä kotona espanjaa?"
             },
             {
               "id": "kuppi-laatikko-08",
@@ -545,7 +560,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "对。在这院子里我说芬兰语。说得很慢！",
                 "en": "Yes. And here in the courtyard I speak Finnish. Slowly!"
-              }
+              },
+              "spoken": "Puhun. Ja täällä pihalla mä puhun suomee. Hitaasti!"
             },
             {
               "id": "kuppi-laatikko-09",
@@ -554,7 +570,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "好，那咱们俩都说慢点儿！",
                 "en": "All right, let's both speak slowly then!"
-              }
+              },
+              "spoken": "Hyvä. Puhutaan sit molemmat hitaasti!"
             },
             {
               "id": "kuppi-laatikko-10",
@@ -564,6 +581,7 @@ window.FI_LIBRARY = {
                 "zh": "看，诺拉。这是我们这栋楼在 1996 年夏天的样子。",
                 "en": "Look, Nora. Here's our building in the summer of 1996."
               },
+              "spoken": "Kato, Nora. Tässä on meidän talo kesällä 1996.",
               "scene": {
                 "fi": "Vanhat kuvat",
                 "zh": "老照片",
@@ -577,7 +595,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那棵小树就是现在 B 单元前面的大树吗？",
                 "en": "Is that little tree the big one in front of entrance B now?"
-              }
+              },
+              "spoken": "Onks toi pieni puu nyt se iso puu B-rapun edessä?"
             },
             {
               "id": "kuppi-laatikko-12",
@@ -586,7 +605,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "对！你能从同一个位置拍张新照片吗？",
                 "en": "Yes! Will you take a new photo from the same spot?"
-              }
+              },
+              "spoken": "On! Otatko sä uuden kuvan samasta paikasta?"
             },
             {
               "id": "kuppi-laatikko-13",
@@ -595,7 +615,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "当然。这张照片是几号？",
                 "en": "Of course. What number is this photo?"
-              }
+              },
+              "spoken": "Totta kai. Mikä tän kuvan numero on?"
             },
             {
               "id": "kuppi-laatikko-14",
@@ -604,7 +625,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "四号。把号码写在这儿。",
                 "en": "Four. Write the number here."
-              }
+              },
+              "spoken": "Neljä. Kirjota numero tähän."
             },
             {
               "id": "kuppi-laatikko-15",
@@ -622,7 +644,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "一、二、三……四。为什么桌上有四只杯子？",
                 "en": "One, two, three… four. Why are there four cups on the table?"
-              }
+              },
+              "spoken": "Yks, kaks, kolme… neljä. Miks pöydällä on neljä kuppia?"
             },
             {
               "id": "kuppi-laatikko-17",
@@ -631,7 +654,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "好问题。看看照片背面写了什么吧。",
                 "en": "Good question. Let's see what it says on the back."
-              }
+              },
+              "spoken": "Hyvä kysymys. Katotaan, mitä kuvan takana lukee."
             },
             {
               "id": "kuppi-laatikko-18",
@@ -663,7 +687,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我不知道。不过我知道那张桌子在哪儿。",
                 "en": "I don't know. But I do know where that table is."
-              }
+              },
+              "spoken": "En tiiä. Mut mä tiedän, missä toi pöytä on."
             }
           ],
           "study": {
@@ -950,7 +975,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "萨米在那里工作。去问问他吧！",
                 "en": "Sami works there. Ask him about it!"
-              }
+              },
+              "spoken": "Sami on siellä töissä. Kysy siltä lisää!"
             },
             {
               "id": "kuppi-aika-04",
@@ -991,7 +1017,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "嗨，我是诺拉。你今天有空吗？我想看看那张桌子。",
                 "en": "Hi, it's Nora. Do you have time today? I'd like to see that table."
-              }
+              },
+              "spoken": "Hei, Nora täällä. Onks sulla tänään aikaa? Mä haluisin nähdä sen pöydän."
             },
             {
               "id": "kuppi-aika-08",
@@ -1000,7 +1027,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "今天很忙。明天怎么样？",
                 "en": "It's busy today. How about tomorrow?"
-              }
+              },
+              "spoken": "Tänään on kiire. Miten ois huomenna?"
             },
             {
               "id": "kuppi-aika-09",
@@ -1009,7 +1037,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "星期二吗？我工作到四点。四点半行吗？",
                 "en": "Tuesday? I work until four. Is half past four good?"
-              }
+              },
+              "spoken": "Tiistaina? Mulla on töitä neljään asti. Käyks puoli viis?"
             },
             {
               "id": "kuppi-aika-10",
@@ -1018,7 +1047,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "不太行。我五点才下班。五点半见吧。",
                 "en": "Not quite. I don't finish until five. Let's meet at half past five."
-              }
+              },
+              "spoken": "Ei ihan. Mä lopetan vasta viideltä. Nähdään puoli kuus."
             },
             {
               "id": "kuppi-aika-11",
@@ -1027,7 +1057,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "不好意思，时间能再说一遍吗？",
                 "en": "Sorry, could you say the time again?"
-              }
+              },
+              "spoken": "Anteeks, voitko sä sanoa ajan vielä kerran?"
             },
             {
               "id": "kuppi-aika-12",
@@ -1036,7 +1067,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "好。下午五点三十分。",
                 "en": "Sure. Five thirty in the afternoon."
-              }
+              },
+              "spoken": "Joo. Iltapäivällä kello viis kolkyt."
             },
             {
               "id": "kuppi-aika-13",
@@ -1045,7 +1077,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "这下我明白了。在哪里碰面？",
                 "en": "Now I understand. Where shall we meet?"
-              }
+              },
+              "spoken": "Nyt mä ymmärrän. Missä tavataan?"
             },
             {
               "id": "kuppi-aika-14",
@@ -1054,7 +1087,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "直接来咖啡馆吧，就在图书馆对面。",
                 "en": "Come straight to the café. It's opposite the library."
-              }
+              },
+              "spoken": "Tuu suoraan kahvilaan. Se on kirjastoo vastapäätä."
             },
             {
               "id": "kuppi-aika-15",
@@ -1063,7 +1097,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "好。我把照片带上。",
                 "en": "All right. I'll bring the photo."
-              }
+              },
+              "spoken": "Selvä. Mä otan kuvan mukaan."
             },
             {
               "id": "kuppi-aika-16",
@@ -1368,7 +1403,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我早到了一点。没关系吧？",
                 "en": "I'm a bit early. Is that all right?"
-              }
+              },
+              "spoken": "Mä oon vähän etuajassa. Haittaaks se?"
             },
             {
               "id": "kuppi-paju-03",
@@ -1377,7 +1413,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "没关系。我也已经下班了。你先去买点吃的吧。",
                 "en": "That's fine. I'm off work already. Go and get something to eat first."
-              }
+              },
+              "spoken": "Ei haittaa. Mäkin oon jo vapaa. Hae ensin jotain syötävää."
             },
             {
               "id": "kuppi-paju-04",
@@ -1387,6 +1424,7 @@ window.FI_LIBRARY = {
                 "zh": "你好！想来点什么？",
                 "en": "Hi! What can I get you?"
               },
+              "spoken": "Hei! Mitä sais olla?",
               "scene": {
                 "fi": "Tiskillä",
                 "zh": "在柜台",
@@ -1400,7 +1438,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "一杯茶，谢谢。那个三明治里有什么？",
                 "en": "One tea, please. What's in that sandwich?"
-              }
+              },
+              "spoken": "Yks tee, kiitos. Mitä tossa leivässä on?"
             },
             {
               "id": "kuppi-paju-06",
@@ -1409,7 +1448,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "里面有奶酪、黄瓜和番茄。茶和三明治一起六欧元。",
                 "en": "It has cheese, cucumber and tomato. Tea and a sandwich cost six euros together."
-              }
+              },
+              "spoken": "Siinä on juustoo, kurkkua ja tomaattia. Tee ja leipä maksaa yhteensä kuus euroo."
             },
             {
               "id": "kuppi-paju-07",
@@ -1418,7 +1458,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那就要这两样。还可以给我一杯水吗？",
                 "en": "I'll have those. Could I also have a glass of water?"
-              }
+              },
+              "spoken": "Mä otan ne. Saanks mä myös lasin vettä?"
             },
             {
               "id": "kuppi-paju-08",
@@ -1427,7 +1468,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "当然，水是免费的。刷卡吗？",
                 "en": "Of course. Water is free. Are you paying by card?"
-              }
+              },
+              "spoken": "Totta kai. Vesi on ilmasta. Maksatko kortilla?"
             },
             {
               "id": "kuppi-paju-09",
@@ -1436,7 +1478,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "嗯。哎呀，卡落在家里了！能用现金吗？",
                 "en": "Yes. Oh, my card is at home! Can I pay cash?"
-              }
+              },
+              "spoken": "Joo. Ai, kortti on kotona! Käyks käteinen?"
             },
             {
               "id": "kuppi-paju-10",
@@ -1445,7 +1488,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "可以。收您十欧元。找您四欧元，请收好。",
                 "en": "Yes. Out of ten, that's four euros back. Here you go."
-              }
+              },
+              "spoken": "Käy. Sain kympin. Tässä neljä euroo takas, ole hyvä."
             },
             {
               "id": "kuppi-paju-11",
@@ -1468,7 +1512,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你在那儿做什么呢？",
                 "en": "What are you doing down there?"
-              }
+              },
+              "spoken": "Mitä sä siellä teet?"
             },
             {
               "id": "kuppi-paju-13",
@@ -1477,7 +1522,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我在找一个名字。看这里！",
                 "en": "I'm looking for a name. Look here!"
-              }
+              },
+              "spoken": "Mä etin nimee. Kato tänne!"
             },
             {
               "id": "kuppi-paju-14",
@@ -1495,7 +1541,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "Lehto！也许 L 指的就是 Lehto。你认识他吗？",
                 "en": "Lehto! Maybe L stands for Lehto. Do you know him?"
-              }
+              },
+              "spoken": "Lehto! Ehkä L tarkottaa Lehtoa. Tunnetko sä sen?"
             },
             {
               "id": "kuppi-paju-16",
@@ -1504,7 +1551,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "不认识，不过埃莉谁都认识。咱们问问她。",
                 "en": "No, but Elli knows everyone. Let's ask her."
-              }
+              },
+              "spoken": "En tunne, mut Elli tuntee kaikki. Kysytään siltä."
             },
             {
               "id": "kuppi-paju-17",
@@ -1522,7 +1570,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你们找到桌子了吗？那是我哥哥奥利亲手做的。",
                 "en": "Did you find the table? My brother Olli made it himself."
-              }
+              },
+              "spoken": "Löysittekö pöydän? Mun veli Olli teki sen ite."
             }
           ],
           "study": {
@@ -1803,7 +1852,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "今天就咱俩。两个人，两只杯子！",
                 "en": "There are just two of us today. Two people and two cups!"
-              }
+              },
+              "spoken": "Tänään meitä on vaan kaks. Kaks ihmistä ja kaks kuppia!"
             },
             {
               "id": "kuppi-perhe-03",
@@ -1812,7 +1862,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那这张照片里呢？那个男人是你哥哥吗？",
                 "en": "What about this photo? Is that man your brother?"
-              }
+              },
+              "spoken": "Entä tässä kuvassa? Onks toi mies sun veli?"
             },
             {
               "id": "kuppi-perhe-04",
@@ -1821,7 +1872,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "对。那时他的头发还是黑的。现在全白了。",
                 "en": "Yes. His hair is still black there. Now it's completely white."
-              }
+              },
+              "spoken": "On. Sillä on vielä musta tukka. Nyt se on ihan valkonen."
             },
             {
               "id": "kuppi-perhe-05",
@@ -1830,7 +1882,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "左边的女士呢？她看起来有点像你。",
                 "en": "And the woman on the left? She looks a little like you."
-              }
+              },
+              "spoken": "Entä nainen vasemmalla? Se näyttää vähän sulta."
             },
             {
               "id": "kuppi-perhe-06",
@@ -1839,7 +1892,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "她是我们的妈妈。右边是爸爸。我们以前常在星期天去院子里喝咖啡。",
                 "en": "That's our mum. And on the right is Dad. We used to have coffee in the courtyard on Sundays."
-              }
+              },
+              "spoken": "Se on meidän äiti. Ja oikeella on isä. Me juotiin ennen kahvia pihalla sunnuntaisin."
             },
             {
               "id": "kuppi-perhe-07",
@@ -1848,7 +1902,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那你是在相机后面吗？",
                 "en": "So are you behind the camera?"
-              }
+              },
+              "spoken": "Ootko sä siis kameran takana?"
             },
             {
               "id": "kuppi-perhe-08",
@@ -1857,7 +1912,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "不是。那时我住在奥卢。给奥利打个电话好吗？",
                 "en": "No. I lived in Oulu at the time. Shall we call Olli?"
-              }
+              },
+              "spoken": "En. Siihen aikaan mä asuin Oulussa. Soitetaanko Ollille?"
             },
             {
               "id": "kuppi-perhe-09",
@@ -1880,7 +1936,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "挺好的，谢谢。哎，你还记得那张旧桌子和那些蓝杯子吗？",
                 "en": "Fine, thanks. Listen, do you remember the old table and the blue cups?"
-              }
+              },
+              "spoken": "Hyvää, kiitos. Kuule, muistatko sä sen vanhan pöydän ja ne siniset kupit?"
             },
             {
               "id": "kuppi-perhe-11",
@@ -1889,7 +1946,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "当然。我还留着一只那样的杯子。",
                 "en": "Of course. I still have one of those cups."
-              }
+              },
+              "spoken": "Totta kai. Mulla on vielä yks sellanen kuppi."
             },
             {
               "id": "kuppi-perhe-12",
@@ -1898,7 +1956,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你好，我是埃莉的邻居诺拉。我们有张老照片，上面有三只蓝杯子和一只黄色的小杯子。",
                 "en": "Hi, this is Nora, Elli's neighbour. We've got an old photo. There are three blue cups and one little yellow cup in it."
-              }
+              },
+              "spoken": "Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yks pieni keltanen kuppi."
             },
             {
               "id": "kuppi-perhe-13",
@@ -1907,7 +1966,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "哦，那只呀！那是我女儿莱娜的杯子。莱娜以前总用它喝苹果汁。",
                 "en": "Oh, that one! It's my daughter Leena's cup. Leena always drank apple juice from it."
-              }
+              },
+              "spoken": "Ai se! Se on mun tyttären Leenan kuppi. Leena joi siitä aina omenamehua."
             },
             {
               "id": "kuppi-perhe-14",
@@ -1916,7 +1976,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "莱娜！这下知道 L 是谁了！可她在哪儿呢？",
                 "en": "Leena! There's our L! But where is she?"
-              }
+              },
+              "spoken": "Leena! Siinä meillä on L! Mut missä se on?"
             },
             {
               "id": "kuppi-perhe-15",
@@ -1925,7 +1986,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "稍等。我把她的号码发给你。你可以自己问问她。",
                 "en": "Just a moment. I'll send you her number. You can ask her yourself."
-              }
+              },
+              "spoken": "Oota vähän. Mä lähetän sulle sen numeron. Saat kysyä ite."
             },
             {
               "id": "kuppi-perhe-16",
@@ -2243,7 +2305,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "不好意思，这辆车到图书馆附近吗？",
                 "en": "Excuse me, does this bus go near the library?"
-              }
+              },
+              "spoken": "Anteeks, meneeks tää bussi kirjaston lähelle?"
             },
             {
               "id": "kuppi-reitti-05",
@@ -2261,7 +2324,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "谢谢。到了能告诉我一声吗？",
                 "en": "Thank you. Could you let me know when we get there?"
-              }
+              },
+              "spoken": "Kiitos. Voitteko sanoa, kun me ollaan perillä?"
             },
             {
               "id": "kuppi-reitti-07",
@@ -2311,7 +2375,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "打扰一下，从这里怎么去图书馆的院子？",
                 "en": "Excuse me, how do I get to the library courtyard from here?"
-              }
+              },
+              "spoken": "Anteeks, miten mä pääsen tästä kirjaston pihalle?"
             },
             {
               "id": "kuppi-reitti-12",
@@ -2320,7 +2385,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "一直往前走，到拐角右转。别过马路。",
                 "en": "Go straight ahead and turn right at the corner. Don't cross the street."
-              }
+              },
+              "spoken": "Kävele suoraan eteenpäin ja käänny kulmasta oikeelle. Älä mee kadun yli."
             },
             {
               "id": "kuppi-reitti-13",
@@ -2329,7 +2395,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "很快你就会看到一扇绿色的大门。穿过去，入口在左边。",
                 "en": "You'll soon see a green gate. Go through it. The door is on the left."
-              }
+              },
+              "spoken": "Sä näät kohta vihreen portin. Mee siitä sisään. Ovi on vasemmalla."
             },
             {
               "id": "kuppi-reitti-14",
@@ -2338,7 +2405,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "也就是到拐角右转，然后穿过大门？",
                 "en": "So, right at the corner and in through the gate?"
-              }
+              },
+              "spoken": "Siis kulmasta oikeelle ja portista sisään?"
             },
             {
               "id": "kuppi-reitti-15",
@@ -2347,7 +2415,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "没错。我也要去图书馆，不过要先去买杯咖啡。",
                 "en": "Exactly. I'm going to the library too, but first I'm getting a coffee."
-              }
+              },
+              "spoken": "Just niin. Mäkin meen kirjastoon, mut ensin mä haen kahvin."
             },
             {
               "id": "kuppi-reitti-16",
@@ -2642,6 +2711,7 @@ window.FI_LIBRARY = {
                 "zh": "你好！你是莱娜吗？我是诺拉。",
                 "en": "Hi! Are you Leena? I'm Nora."
               },
+              "spoken": "Hei! Ootko sä Leena? Mä oon Nora.",
               "scene": {
                 "fi": "Palvelutiskillä",
                 "zh": "在服务台",
@@ -2655,7 +2725,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "嗨，诺拉！你怎么知道是我？",
                 "en": "Hi Nora! How did you know it was me?"
-              }
+              },
+              "spoken": "Hei Nora! Mistä sä tiesit, että se oon mä?"
             },
             {
               "id": "kuppi-ikkuna-03",
@@ -2664,7 +2735,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我认出了那只杯子。你爸爸在电话里跟我说过。",
                 "en": "I recognised the cup. Your dad told me about it on the phone."
-              }
+              },
+              "spoken": "Mä tunnistin kupin. Sun isä kerto siitä puhelimessa."
             },
             {
               "id": "kuppi-ikkuna-04",
@@ -2673,7 +2745,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我已经不用它喝东西了。看，这儿有条小裂缝。",
                 "en": "I don't drink from it any more. Look, there's a little crack here."
-              }
+              },
+              "spoken": "Mä en juo siitä enää. Kato, tässä on pieni halkeama."
             },
             {
               "id": "kuppi-ikkuna-05",
@@ -2691,7 +2764,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那时我八岁。我和爸爸跟爷爷奶奶住在同一栋楼里。",
                 "en": "I was eight then. Dad and I lived in the same building as Grandma and Grandpa."
-              }
+              },
+              "spoken": "Mä olin sillon kaheksanvuotias. Mä asuin isän kanssa samassa talossa ku mummo ja vaari."
             },
             {
               "id": "kuppi-ikkuna-07",
@@ -2700,7 +2774,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你还记得那个星期天吗？",
                 "en": "Do you remember that Sunday?"
-              }
+              },
+              "spoken": "Muistatko sä tän sunnuntain?"
             },
             {
               "id": "kuppi-ikkuna-08",
@@ -2709,7 +2784,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "记得。那天很热。爷爷在看报纸，奶奶把咖啡端到了外面。",
                 "en": "I do. It was a hot day. Grandpa was reading the paper and Grandma brought coffee outside."
-              }
+              },
+              "spoken": "Muistan. Oli kuuma päivä. Vaari luki lehtee ja mummo toi kahvia ulos."
             },
             {
               "id": "kuppi-ikkuna-09",
@@ -2718,7 +2794,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我那时有一台新相机，是生日礼物。",
                 "en": "I had a new camera. It was a birthday present."
-              }
+              },
+              "spoken": "Mulla oli uus kamera. Se oli synttärilahja."
             },
             {
               "id": "kuppi-ikkuna-10",
@@ -2727,7 +2804,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我懂了！照片是你拍的。所以你不在照片里。",
                 "en": "Now I get it! You took the photo. That's why you're not in it."
-              }
+              },
+              "spoken": "Nyt mä ymmärrän! Sä otit kuvan. Siks sä et oo siinä."
             },
             {
               "id": "kuppi-ikkuna-11",
@@ -2736,7 +2814,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我在呀！来，咱们到那盏灯下面去。",
                 "en": "I am, though! Come on, let's go over there under the lamp."
-              }
+              },
+              "spoken": "Oonpas! Tuu, mennään tonne lampun alle."
             },
             {
               "id": "kuppi-ikkuna-12",
@@ -2759,7 +2838,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我哪儿都找不到你。",
                 "en": "I can't see you anywhere."
-              }
+              },
+              "spoken": "Mä en löydä sua mistään."
             },
             {
               "id": "kuppi-ikkuna-14",
@@ -2768,7 +2848,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "看看爸爸身后的窗户。你在玻璃上看到了什么？",
                 "en": "Look at the window behind Dad. What can you see in the glass?"
-              }
+              },
+              "spoken": "Kato ikkunaa isän takana. Mitä sä näät lasissa?"
             },
             {
               "id": "kuppi-ikkuna-15",
@@ -2777,7 +2858,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "有个红色的东西。等等……一件红上衣，还有两只手！",
                 "en": "Something red. Wait… a red shirt and two hands!"
-              }
+              },
+              "spoken": "Jotain punasta. Hetkinen… punanen paita ja kaks kättä!"
             },
             {
               "id": "kuppi-ikkuna-16",
@@ -2786,7 +2868,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "对。手里拿着相机。那扇窗户就像一面镜子。",
                 "en": "Yes. And there's a camera in my hands. The window is like a mirror."
-              }
+              },
+              "spoken": "Niin. Ja käsissä on kamera. Ikkuna on ku peili."
             },
             {
               "id": "kuppi-ikkuna-17",
@@ -2795,7 +2878,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "原来照片里有两处都能找到你。这是你，这儿是你的杯子。",
                 "en": "So you're in the picture twice. Here you are, and here's your cup."
-              }
+              },
+              "spoken": "Sä oot siis kuvassa kahdella tavalla. Tässä oot sä, ja tässä on sun kuppi."
             },
             {
               "id": "kuppi-ikkuna-18",
@@ -2804,7 +2888,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "可不是嘛。我在照片背面只写了一个字母。全名写不下。那时我的字写得可大了。",
                 "en": "Exactly. I wrote just one letter on the back. My whole name wouldn't fit. I used to write in very big letters."
-              }
+              },
+              "spoken": "Niinpä. Mä kirjotin kuvan taakse vaan yhden kirjaimen. Koko nimi ei mahtunu. Mä kirjotin sillon aika isosti."
             },
             {
               "id": "kuppi-ikkuna-19",
@@ -2814,6 +2899,7 @@ window.FI_LIBRARY = {
                 "zh": "下星期六我们院子里有聚会。我们能在那里展示这张照片吗？",
                 "en": "We're having a courtyard party next Saturday. May we show the picture there?"
               },
+              "spoken": "Meillä on ens viikon lauantaina pihajuhlat. Saadaanko me näyttää kuva siellä?",
               "scene": {
                 "fi": "Uusi idea",
                 "zh": "一个新主意",
@@ -2827,7 +2913,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "可以呀。我也能来吗？",
                 "en": "Of course. May I come too?"
-              }
+              },
+              "spoken": "Saatte. Saanks mäkin tulla?"
             },
             {
               "id": "kuppi-ikkuna-21",
@@ -3111,7 +3198,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我们现在有十二个人。需要多少咖啡？",
                 "en": "There are twelve of us now. How much coffee do we need?"
-              }
+              },
+              "spoken": "Meitä on nyt kakstoista. Paljonko kahvia tarvitaan?"
             },
             {
               "id": "kuppi-kutsu-03",
@@ -3120,7 +3208,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "一包就够了。有牛奶吗？",
                 "en": "One packet is enough. Do we have milk?"
-              }
+              },
+              "spoken": "Yks paketti riittää. Onks meillä maitoo?"
             },
             {
               "id": "kuppi-kutsu-04",
@@ -3129,7 +3218,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "还没有。买一升牛奶和一升燕麦奶吧。",
                 "en": "Not yet. Let's buy a litre of milk and a litre of oat drink."
-              }
+              },
+              "spoken": "Ei vielä. Ostetaan litra maitoo ja litra kaurajuomaa."
             },
             {
               "id": "kuppi-kutsu-05",
@@ -3138,7 +3228,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "孩子们呢？他们也喝咖啡吗？",
                 "en": "What about the children? Do they drink coffee too?"
-              }
+              },
+              "spoken": "Entä lapset? Juoks nekin kahvia?"
             },
             {
               "id": "kuppi-kutsu-06",
@@ -3147,7 +3238,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "不喝。还好你想起来了！两升苹果汁。",
                 "en": "No. Good thing you remembered! Two litres of apple juice."
-              }
+              },
+              "spoken": "Ei. Hyvä kun muistit! Kaks litraa omenamehua."
             },
             {
               "id": "kuppi-kutsu-07",
@@ -3156,7 +3248,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我来烤苹果派。你能去咖啡馆把桌子取来吗？",
                 "en": "I'll bake an apple pie. Can you pick up the table from the café?"
-              }
+              },
+              "spoken": "Mä leivon omenapiirakan. Voitko sä hakea pöydän kahvilasta?"
             },
             {
               "id": "kuppi-kutsu-08",
@@ -3165,7 +3258,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "可以。奥利会开面包车来。他帮我搬。",
                 "en": "Yes. Olli is coming in his van. He'll help me."
-              }
+              },
+              "spoken": "Voin. Olli tulee pakettiautolla. Se auttaa mua."
             },
             {
               "id": "kuppi-kutsu-09",
@@ -3188,7 +3282,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "糟了！现在怎么办？没法在室外办聚会了。",
                 "en": "Oh no! What do we do now? We can't have the party outside."
-              }
+              },
+              "spoken": "Voi ei! Mitä me nyt tehdään? Ulkona ei voi pitää juhlia."
             },
             {
               "id": "kuppi-kutsu-11",
@@ -3197,7 +3292,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "别急。楼下有间公共活动室。我马上看看有没有人用。",
                 "en": "Don't worry. There's a common room downstairs. I'll check if it's free."
-              }
+              },
+              "spoken": "Ei hätää. Alakerrassa on kerhohuone. Mä katon heti, onks se vapaa."
             },
             {
               "id": "kuppi-kutsu-12",
@@ -3215,7 +3311,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "我订到了三点到六点的时段。我们只要最后打扫一下就好。",
                 "en": "I got the room from three to six. We just have to clean up at the end."
-              }
+              },
+              "spoken": "Mä sain huoneen kolmesta kuuteen. Meidän täytyy vaan siivota lopuks."
             },
             {
               "id": "kuppi-kutsu-14",
@@ -3224,7 +3321,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "太好了！我来写新通知。你能把它贴到 A 单元门上吗？",
                 "en": "Great! I'll write a new invitation. Can you put it on the door of entrance A?"
-              }
+              },
+              "spoken": "Hyvä! Mä kirjotan uuden kutsun. Voitko sä viedä sen A-rapun oveen?"
             },
             {
               "id": "kuppi-kutsu-15",
@@ -3563,7 +3661,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那里原本不是要放一张院子的新照片吗？",
                 "en": "Wasn't there supposed to be a new picture of the courtyard there?"
-              }
+              },
+              "spoken": "Eiks siinä pitäny olla uus kuva pihasta?"
             },
             {
               "id": "kuppi-juhlat-06",
@@ -3572,7 +3671,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "对。不过我现在有了另一个主意。",
                 "en": "Yes. But now I've got another idea."
-              }
+              },
+              "spoken": "Piti. Mut mulla on nyt toinen idea."
             },
             {
               "id": "kuppi-juhlat-07",
@@ -3595,7 +3695,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "这是我儿子埃图。埃图，你看到那面墙上的外公了吗？",
                 "en": "This is my son Eetu. Eetu, can you see Grandpa on that wall?"
-              }
+              },
+              "spoken": "Tässä on mun poika Eetu. Eetu, näätkö sä vaarin tuolla seinällä?"
             },
             {
               "id": "kuppi-juhlat-09",
@@ -3604,7 +3705,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "外公才不在墙上呢。他在那边吃派！",
                 "en": "Grandpa isn't on the wall. He's over there eating pie!"
-              }
+              },
+              "spoken": "Ei vaari oo seinällä. Se syö tuolla piirakkaa!"
             },
             {
               "id": "kuppi-juhlat-10",
@@ -3622,7 +3724,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "外公，你在这上面怎么是黑头发？",
                 "en": "Grandpa, why is your hair black in that picture?"
-              }
+              },
+              "spoken": "Vaari, miks sulla on tossa musta tukka?"
             },
             {
               "id": "kuppi-juhlat-12",
@@ -3631,7 +3734,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "因为这张照片里的我还年轻。你找得到妈妈吗？",
                 "en": "Because I'm still young in this photo. Can you find Mum?"
-              }
+              },
+              "spoken": "Koska tässä kuvassa mä oon vielä nuori. Löydätkö sä äidin?"
             },
             {
               "id": "kuppi-juhlat-13",
@@ -3640,7 +3744,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那儿！在窗户里！她穿着我的上衣！",
                 "en": "There! In the window! She's wearing my shirt!"
-              }
+              },
+              "spoken": "Tuolla! Ikkunassa! Sillä on mun paita päällä!"
             },
             {
               "id": "kuppi-juhlat-14",
@@ -3649,7 +3754,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那件衣服原来是我的。现在归你了。",
                 "en": "It was my shirt first. Now it's yours."
-              }
+              },
+              "spoken": "Se oli ensin mun paita. Nyt se on sun."
             },
             {
               "id": "kuppi-juhlat-15",
@@ -3681,7 +3787,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "可是你呢？我们身后没有窗户呀。",
                 "en": "But what about you? There's no window behind us."
-              }
+              },
+              "spoken": "Mut entä sä? Meidän takana ei oo ikkunaa."
             },
             {
               "id": "kuppi-juhlat-18",
@@ -3690,7 +3797,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你观察得真仔细！咱们挪一挪。我也坐得下吗？",
                 "en": "Good point! Let's move over a little. Is there room for me too?"
-              }
+              },
+              "spoken": "Hyvä huomio! Siirrytään vähän. Mahdunks mäkin sinne?"
             },
             {
               "id": "kuppi-juhlat-19",
@@ -3708,7 +3816,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "十、九、八……快跑，诺拉！",
                 "en": "Ten, nine, eight… Run, Nora!"
-              }
+              },
+              "spoken": "Kymmenen, yheksän, kaheksan… Juokse, Nora!"
             },
             {
               "id": "kuppi-juhlat-21",
@@ -3749,7 +3858,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉，你看。那边有个人，提着两个大袋子。",
                 "en": "Look, Nora. There's someone over there with two big bags."
-              }
+              },
+              "spoken": "Kato, Nora. Tuolla on joku. Sillä on kaks isoo kassia."
             },
             {
               "id": "kuppi-juhlat-25",
@@ -3758,7 +3868,8 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你好！在找 B 单元吗？我可以帮忙。书装在哪个袋子里？",
                 "en": "Hi! Are you looking for entrance B? I can help. Which bag has the books in it?"
-              }
+              },
+              "spoken": "Hei! Etsitkö sä B-rappua? Mä voin auttaa. Kummassa kassissa ne kirjat on?"
             }
           ],
           "study": {

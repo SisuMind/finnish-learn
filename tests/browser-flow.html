@@ -414,6 +414,32 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('library: each chapter has its own illustration', new Set($$('.lib-item .lib-art').map(el => el.style.backgroundPosition)).size === 9)
     click('.lib-item[data-id="kuppi-ovi"]')
     ok('library: chapter art has a description and a speaking prompt', !!$('.lib-picture [aria-label]') && !!$('.lib-picture figcaption'))
+    const modeButton = mode => `[data-act="lib-mode"][data-value="${mode}"]`
+    const intro = '.lib-line[data-i="6"]'
+    ok('library: standard Finnish by default', $(modeButton('standard')).getAttribute('aria-pressed') === 'true' &&
+      $(intro).textContent.includes('Minä olen Nora') && !$('.lib-variant'))
+    click(intro + ' [data-act="lib-translation-line"]')
+    click(modeButton('parallel'))
+    ok('library: compare preserves the selected translation and avoids duplicate narration',
+      $(intro).matches('[aria-current="true"]') && !$(intro + ' .lib-translation').hidden &&
+      $(intro + ' .lib-variant').textContent.includes('Mä oon Nora') && !$('.prose .lib-variant'))
+    click(intro + ' [data-act="lib-line-play"]')
+    window.__clip.onended()
+    await wait(45)
+    ok('library: parallel playback follows the standard clip with spoken Finnish', window.__ttsCalls.at(-1)?.includes('Mä oon Nora'))
+    click(modeButton('spoken'))
+    ok('library: switching stops playback and selects only the spoken dialogue',
+      !$('.lib-line.playing') && !$(intro).textContent.includes('Minä olen Nora') && $(intro).textContent.includes('Mä oon Nora'))
+    const beforeSpoken = window.__ttsCalls.length
+    click('[data-act="lib-listen"]')
+    click('[data-act="lib-current"]')
+    ok('library: listening uses the chosen variant', window.__ttsCalls.length === beforeSpoken + 1 &&
+      window.__ttsCalls.at(-1).includes('Mä oon Nora'))
+    click(modeButton('standard'))
+    click('[data-act="lib-listen"]')
+    click(intro + ' [data-act="lib-translation-line"]')
+    click('[data-act="lib-back"]')
+    click('.lib-item[data-id="kuppi-ovi"]')
     ok('library: the current line has a visible replay action and repeat is labelled',
       $('[data-act="lib-current"] .speaker')?.getBoundingClientRect().width > 0 &&
       Boolean($('[data-act="lib-repeat"]')?.getAttribute('aria-label')))
