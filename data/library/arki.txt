@@ -1,0 +1,119 @@
+koti|Punainen ovi|红色的门|The red door
+Lin|Hei, olen Lin. Asun nyt Turussa.|你好，我叫林。我现在住在图尔库。|Hi, I'm Lin. I live in Turku now.
+Aino|Tervetuloa! Onko tämä sinun uusi kotisi?|欢迎！这是你的新家吗？|Welcome! Is this your new home?
+Lin|Kyllä. Talo on vanha, mutta ovi on uusi.|是的。房子很旧，但门是新的。|Yes. The house is old, but the door is new.
+Aino|Minkä värinen ovi on?|门是什么颜色的？|What colour is the door?
+Lin|Se on punainen. Löydät minut helposti!|红色。你很容易就能找到我！|It's red. You'll find me easily!
+talo:房子:house|ovi:门:door|punainen:红色的:red|vanha:旧的:old|uusi:新的:new
+3|什么东西很旧？|What is old?|Talo|Ovi|Auto
+5|门是什么颜色的？|What colour is the door?|punainen|sininen|musta
+
+avain|Avain hukassa|钥匙不见了|The missing key
+|Aamulla Lin etsii avainta.|早晨，林在找钥匙。|In the morning Lin looks for her key.
+|Takki on tuolilla.|外套在椅子上。|The coat is on the chair.
+|Taskussa on vain pieni kivi.|口袋里只有一块小石头。|There is only a small stone in the pocket.
+|Lin nostaa kengän.|林拿起一只鞋。|Lin picks up a shoe.
+|Avain putoaa lattialle!|钥匙掉到了地板上！|The key falls onto the floor!
+avain:钥匙:key|takki:外套:coat|pieni:小的:small|kivi:石头:stone|vain:只有:only
+3|口袋里有什么？|What is in the pocket?|kivi|avain|raha
+2|外套放在哪里？|Where is the coat?|tuolilla|lattialla|pöydällä
+
+sade|Yksi sateenvarjo|一把伞|One umbrella
+|Ulkona sataa.|外面在下雨。|It's raining outside.
+|Lin odottaa bussia.|林在等公交车。|Lin is waiting for a bus.
+|Pysäkillä on myös Aino.|艾诺也在车站。|Aino is at the stop too.
+|Lin avaa ison sateenvarjon.|林撑开一把大伞。|Lin opens a big umbrella.
+|Nyt molemmat ovat sateenvarjon alla.|现在两个人都在伞下。|Now both are under the umbrella.
+ulkona:在外面:outside|sataa:下雨:to rain|myös:也:also|odottaa:等待:to wait|alla:在下方:under
+2|林在等什么？|What is Lin waiting for?|bussia|junaa|taksia
+5|谁在伞下？|Who is under the umbrella?|molemmat|vain Lin|vain Aino
+
+leipa|Viimeinen leipä|最后一个面包|The last loaf
+Lin|Onko teillä vielä leipää?|你们还有面包吗？|Do you still have bread?
+Ossi|Tässä on viimeinen leipä.|这是最后一个面包。|Here is the last loaf.
+Lin|Paljonko se maksaa?|多少钱？|How much is it?
+Ossi|Kaksi euroa. Haluatko myös pussin?|两欧元。还要袋子吗？|Two euros. Would you like a bag too?
+Lin|Ei kiitos, minulla on oma kassi.|不用了，谢谢，我有自己的购物袋。|No thanks, I have my own bag.
+leipä:面包:bread|kaksi:二:two|kassi:购物袋:shopping bag|oma:自己的:own|vielä:还:still
+4|面包多少钱？|How much is the loaf?|kaksi euroa|kolme euroa|viisi euroa
+5|林带了什么？|What does Lin have with her?|kassi|kuppi|pullo
+
+posti|Väärä kirje|送错的信|The wrong letter
+|Lin saa kirjeen.|林收到一封信。|Lin gets a letter.
+|Osoite on oikea, mutta nimi on vieras.|地址是对的，但名字很陌生。|The address is right, but the name is unfamiliar.
+|Lin kysyy neuvoa Ainolta.|林向艾诺征求意见。|Lin asks Aino for advice.
+|Aino tuntee entisen asukkaan.|艾诺认识以前的住户。|Aino knows the former resident.
+|He vievät kirjeen yhdessä postiin.|她们一起把信送到邮局。|They take the letter to the post office together.
+osoite:地址:address|nimi:名字:name|oikea:正确的:correct|vieras:陌生的:unfamiliar|yhdessä:一起:together
+2|信上哪项信息是正确的？|Which detail is correct?|osoite|nimi|puhelinnumero
+5|她们把信送到哪里？|Where do they take the letter?|postiin|kouluun|pankkiin
+
+siemen|Kirjaston yllätys|图书馆的惊喜|A library surprise
+|Lin menee kirjastoon.|林去图书馆。|Lin goes to the library.
+|Hän haluaa kirjan kasveista.|她想找一本关于植物的书。|She wants a book about plants.
+|Oven vieressä on pieni laatikko.|门旁边有一个小盒子。|There is a small box next to the door.
+|Laatikossa on ilmaisia siemeniä.|盒子里有免费的种子。|There are free seeds in the box.
+|Lin ottaa kolme siementä mukaan.|林带走了三颗种子。|Lin takes three seeds with her.
+laatikko:盒子:box|vieressä:在旁边:next to|kolme:三:three|mukaan:随身带着:along|haluta=haluaa:想要:to want
+3|小盒子放在哪里？|Where is the box?|oven vieressä|ikkunan alla|pihalla
+5|林拿走几颗种子？|How many seeds does Lin take?|kolme|yksi|viisi
+
+ruukku|Kuppi ikkunalla|窗台上的杯子|A cup by the window
+Lin|Tarvitsen ruukun. Onko sinulla yksi ylimääräinen?|我需要一个花盆。你有多余的吗？|I need a flowerpot. Do you have a spare one?
+Aino|Ei, mutta tässä on vanha kuppi.|没有，但这里有一个旧杯子。|No, but here is an old cup.
+Lin|Hyvä! Laitan kuppiin multaa ja siemenet.|好！我把土和种子放进杯子里。|Great! I'll put soil and the seeds in the cup.
+Aino|Muista antaa niille vettä.|记得给它们浇水。|Remember to give them water.
+Lin|Nyt kuppi on ikkunalla auringossa.|杯子现在放在窗台上晒太阳。|Now the cup is on the windowsill in the sun.
+kuppi:杯子:cup|hyvä:好的:good|yksi:一:one|vesi=vettä:水:water|nyt:现在:now
+2|艾诺给林什么容器？|What container does Aino offer?|kuppi|pullo|laatikko
+5|杯子最后放在哪里？|Where is the cup at the end?|ikkunalla|sohvalla|lattialla
+
+kuva|Ensimmäinen kuva|第一张照片|The first photo
+|On sunnuntai. Lin herää aikaisin.|今天是星期天。林很早就醒了。|It's Sunday. Lin wakes up early.
+|Kupissa näkyy pieni vihreä lehti.|杯子里能看到一片小绿叶。|A small green leaf is visible in the cup.
+|Lin ottaa kuvan puhelimella.|林用手机拍了一张照片。|Lin takes a photo with her phone.
+|Hän lähettää kuvan äidille.|她把照片发给妈妈。|She sends the photo to her mother.
+|Äiti vastaa heti. Hän haluaa myös siemeniä!|妈妈马上回了消息。她也想要种子！|Mum replies right away. She wants seeds too!
+sunnuntai:星期天:Sunday|vihreä:绿色的:green|lehti:叶子:leaf|äiti:妈妈:mother|heti:马上:immediately
+1|今天星期几？|What day is it?|sunnuntai|tiistai|lauantai
+4|林把照片发给谁？|Who gets the photo?|äidille|Ainolle|naapurille
+
+torilla|Keltainen pyörä|黄色的自行车|The yellow bike
+|Kesällä Lin ostaa käytetyn pyörän.|夏天，林买了一辆二手自行车。|In summer Lin buys a second-hand bike.
+|Pyörä on keltainen.|自行车是黄色的。|The bike is yellow.
+|Edessä on iso kori.|前面有个大车篮。|There is a big basket at the front.
+|Lin ajaa torille ja ostaa perunoita.|林骑到市场买土豆。|Lin rides to the market and buys potatoes.
+|Kotimatkalla kori on täynnä.|回家路上，车篮装满了。|On the way home the basket is full.
+pyörä:自行车:bicycle|keltainen:黄色的:yellow|iso:大的:big|kori:篮子:basket|täynnä:满的:full
+2|自行车是什么颜色？|What colour is the bike?|keltainen|valkoinen|punainen
+4|林在市场买什么？|What does Lin buy at the market?|perunoita|kukkia|kalaa
+
+keitto|Liikaa suolaa|盐放多了|Too much salt
+Aino|Mitä tänään on ruoaksi?|今天吃什么？|What's for dinner today?
+Lin|Teen perunakeittoa. Maista vähän!|我在做土豆汤。尝一点！|I'm making potato soup. Have a taste!
+Aino|Keitto on hyvää, mutta siinä on liikaa suolaa.|汤很好喝，不过盐有点多。|The soup is good, but there's too much salt.
+Lin|Lisään vähän vettä. Entä nyt?|我加一点水。现在呢？|I'll add a little water. How about now?
+Aino|Nyt se on juuri sopivaa.|现在刚刚好。|Now it's just right.
+keitto:汤:soup|tänään:今天:today|liikaa:太多:too much|vähän:一点:a little|suola=suolaa:盐:salt
+3|什么放多了？|What is there too much of?|suolaa|vettä|maitoa
+4|林往汤里加了什么？|What does Lin add?|vettä|öljyä|sokeria
+
+ilta|Valot sammuvat|灯灭了|The lights go out
+|Ulkona on jo pimeää.|外面天已经黑了。|It's already dark outside.
+|Yhtäkkiä kaikki valot sammuvat.|突然，所有的灯都灭了。|Suddenly all the lights go out.
+|Lin löytää taskulampun laatikosta.|林在抽屉里找到手电筒。|Lin finds a torch in a drawer.
+|Hän tekee seinälle varjon.|她在墙上投出一个影子。|She makes a shadow on the wall.
+|Aino nauraa. Varjo näyttää kanilta!|艾诺笑了。影子看起来像兔子！|Aino laughs. The shadow looks like a rabbit!
+yhtäkkiä:突然:suddenly|kaikki:所有的:all|varjo:影子:shadow|löytää:找到:to find|jo:已经:already
+3|林找到了什么？|What does Lin find?|taskulampun|kynttilän|kellon
+5|影子像什么？|What does the shadow look like?|kanilta|kissalta|koiralta
+
+lahja|Pieni lahja|一份小礼物|A small gift
+|Syksyllä äiti tulee Turkuun.|秋天，妈妈来到图尔库。|In autumn Mum comes to Turku.
+|Hän näkee ikkunalla kolme kasvia.|她看到窗台上有三株植物。|She sees three plants on the windowsill.
+|Jokaisessa kasvissa on monta lehteä.|每株植物都有很多叶子。|Each plant has many leaves.
+|Lin antaa yhden kasvin äidille.|林把其中一株送给妈妈。|Lin gives one plant to her mother.
+|Äiti hymyilee. Nyt hänellä on oma pieni puu.|妈妈笑了。现在她有自己的小树了。|Mum smiles. Now she has a little tree of her own.
+syksy=syksyllä:秋天:autumn|monta:许多:many|kasvi=kasvia:植物:plant|antaa:给:to give|puu:树:tree
+2|窗台上有几株植物？|How many plants are on the windowsill?|kolme|neljä|kaksi
+4|林把植物送给谁？|Who receives a plant from Lin?|äidille|Ainolle|Ossille

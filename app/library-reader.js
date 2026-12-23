@@ -10,7 +10,7 @@
     const direct = new Map()
     const forms = new Map()
     for (const entry of chapter.vocab) {
-      for (const raw of [entry.fi, entry.standard]) {
+      for (const raw of [entry.fi, entry.standard, entry.surface || '']) {
         const term = raw.replace(/\s*\(\d\)/g, '').replace(/[.!?]+$/, '').trim().toLowerCase()
         if (term.length < 2 || /[+()=/.?*]/.test(term) || term.startsWith('-')) continue
         if (!direct.has(term)) direct.set(term, { entry, term })
@@ -149,7 +149,7 @@
     let review = null
     let scrollTimer
     const prefs = () => state().preferences
-    const chapterName = ch => t('lib.chapter', { n: chapters.indexOf(ch) })
+    const chapterName = ch => t('lib.chapter', { n: chapters.indexOf(ch) + 1 })
     const readCount = () => texts.filter(text => state().library.read[text.id]).length
     const activeLine = () => view.text?.lines[view.current]
     const positionLabel = () => t('lib.position', { n: view.current + 1, total: view.text.lines.length })
@@ -391,6 +391,7 @@
       if (!book) return ''
       const read = readCount()
       const saved = savedEntries()
+      const archived = Object.keys(state().library.saved).length - saved.length
       const last = lines.get(state().library.position?.lineId)
       return `<div class="wrap">
         <div class="page-head"><h2>${th('articles.title')}</h2></div>
@@ -409,6 +410,7 @@
           <small>${th('lib.position', { n: last.i + 1, total: last.text.lines.length })}</small></span>
           <span class="btn primary sm">${th('lib.shelf.continue')}</span>
         </button>` : ''}
+        ${archived ? `<p class="tip">${th('lib.archived', { n: archived })}</p>` : ''}
         ${suggestion(last?.text)}
         <div class="saved-shelf">
           <button class="lib-item" data-act="lib-saved">
@@ -519,6 +521,7 @@
             ${th(all ? 'lib.translation.hideAll' : 'lib.translation.showAll')}</button>
           ${text.translationStatus === 'draft' ? `<span class="tip">${th('lib.translation.draft')}</span>` : ''}
         </div>
+        ${!text.lines[0].audio ? `<p class="tip">${th('lib.device')}</p>` : ''}
         <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
         ${quiz()}`}
         <div class="lib-foot">

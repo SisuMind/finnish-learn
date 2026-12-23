@@ -9830,16 +9830,6 @@
     },
     {
       "kind": "example",
-      "id": "katu",
-      "cefr": "A1",
-      "text": "Mies nostaa autosta monta ruskeaa laatikkoa kadulle.",
-      "ssml": true,
-      "path": "assets/audio/examples/katu.mp3",
-      "durationSec": 5.16,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "kirja",
       "cefr": "A1",
       "text": "Kirja on talossa.",
@@ -10310,26 +10300,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-aiti",
-      "cefr": "A1",
-      "text": "Äiti menee Emman kanssa illalla ostoksille.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-aiti.mp3",
-      "durationSec": 4.46,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-isa",
-      "cefr": "A1",
-      "text": "Olen suomalainen mies ja isä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-isa.mp3",
-      "durationSec": 3.0,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-vanhempi",
       "cefr": "A1",
       "text": "Vanhempi hakee lapsen päiväkodista.",
@@ -10340,32 +10310,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-lapsi",
-      "cefr": "A1",
-      "text": "Heillä on yksi lapsi, Julia, joka on nelivuotias.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-lapsi.mp3",
-      "durationSec": 6.65,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-poika",
       "cefr": "A1",
       "text": "Poika pelaa jalkapalloa pihalla.",
       "ssml": true,
       "path": "assets/audio/examples/xw-poika.mp3",
       "durationSec": 2.86,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tytto",
-      "cefr": "A1",
-      "text": "Hän on söpö nelivuotias tyttö, ja hänen nimensä on Julia.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tytto.mp3",
-      "durationSec": 5.54,
       "status": "pending"
     },
     {
@@ -10386,36 +10336,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-sisko.mp3",
       "durationSec": 3.6,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-mies",
-      "cefr": "A1",
-      "text": "Olen suomalainen mies ja isä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-mies.mp3",
-      "durationSec": 2.86,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-nainen",
-      "cefr": "A1",
-      "text": "Olga Uitto on venäläinen nainen.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-nainen.mp3",
-      "durationSec": 3.36,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-naapuri",
-      "cefr": "A1",
-      "text": "Sinä olet meidän uusi naapuri.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-naapuri.mp3",
-      "durationSec": 2.95,
       "status": "pending"
     },
     {
@@ -10486,26 +10406,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-nimi.mp3",
       "durationSec": 4.06,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-etunimi",
-      "cefr": "A1",
-      "text": "Etunimi on Pedro ja sukunimi Ribeiro.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-etunimi.mp3",
-      "durationSec": 3.6,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-sukunimi",
-      "cefr": "A1",
-      "text": "Nimeni kirjoitetaan P – Ä – I – V – I ja sukunimeni K – O – S – K – E – L – A.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-sukunimi.mp3",
-      "durationSec": 10.9,
       "status": "pending"
     },
     {
@@ -10630,32 +10530,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-viikko",
-      "cefr": "A1",
-      "text": "Kolme kertaa viikossa!",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-viikko.mp3",
-      "durationSec": 2.54,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-kuukausi",
       "cefr": "A1",
       "text": "Vuokra maksetaan kerran kuukaudessa.",
       "ssml": true,
       "path": "assets/audio/examples/xw-kuukausi.mp3",
       "durationSec": 3.6,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tunti",
-      "cefr": "A1",
-      "text": "Uimme kaksi tuntia.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tunti.mp3",
-      "durationSec": 2.4,
       "status": "pending"
     },
     {
@@ -10710,36 +10590,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-ilta",
-      "cefr": "A1",
-      "text": "Äiti menee Emman kanssa illalla ostoksille.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-ilta.mp3",
-      "durationSec": 3.86,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-yo",
-      "cefr": "A1",
-      "text": "Yöllä on niin valoisaa, että on vaikea nukkua.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-yo.mp3",
-      "durationSec": 5.06,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-maanantai",
-      "cefr": "A1",
-      "text": "Kurssipäivät ovat maanantai, keskiviikko ja torstai.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-maanantai.mp3",
-      "durationSec": 5.54,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-tiistai",
       "cefr": "A1",
       "text": "Käymme hammaslääkärissä tiistaina.",
@@ -10750,42 +10600,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-keskiviikko",
-      "cefr": "A1",
-      "text": "Kurssipäivät ovat maanantai, keskiviikko ja torstai.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-keskiviikko.mp3",
-      "durationSec": 5.9,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-torstai",
-      "cefr": "A1",
-      "text": "Kurssipäivät ovat maanantai, keskiviikko ja torstai.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-torstai.mp3",
-      "durationSec": 5.9,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-perjantai",
       "cefr": "A1",
       "text": "Lähdemme mökille perjantai-iltana.",
       "ssml": true,
       "path": "assets/audio/examples/xw-perjantai.mp3",
       "durationSec": 3.31,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-lauantai",
-      "cefr": "A1",
-      "text": "Tänään on lauantai 3. syyskuuta.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-lauantai.mp3",
-      "durationSec": 4.61,
       "status": "pending"
     },
     {
@@ -10880,32 +10700,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-syyskuu",
-      "cefr": "A1",
-      "text": "Tänään on lauantai 3. syyskuuta.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-syyskuu.mp3",
-      "durationSec": 4.85,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-lokakuu",
       "cefr": "A1",
       "text": "Lokakuussa sää muuttuu usein sateiseksi.",
       "ssml": true,
       "path": "assets/audio/examples/xw-lokakuu.mp3",
       "durationSec": 4.1,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-marraskuu",
-      "cefr": "A1",
-      "text": "Nauti nyt, marraskuussa on sitten pimeää.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-marraskuu.mp3",
-      "durationSec": 4.42,
       "status": "pending"
     },
     {
@@ -10950,26 +10750,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-kolme",
-      "cefr": "A1",
-      "text": "Meillä on kolme eri annosta: kanarisotto, kurpitsakeitto ja savulohisalaatti.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kolme.mp3",
-      "durationSec": 7.51,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-nelja",
-      "cefr": "A1",
-      "text": "Talossa on neljä kerrosta.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-nelja.mp3",
-      "durationSec": 2.62,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-viisi",
       "cefr": "A1",
       "text": "Bussi tulee viiden minuutin kuluttua.",
@@ -10990,16 +10770,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-seitseman",
-      "cefr": "A1",
-      "text": "Yhteensä seitsemän.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-seitseman.mp3",
-      "durationSec": 2.45,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-kahdeksan",
       "cefr": "A1",
       "text": "Juna lähtee kello kahdeksan.",
@@ -11016,16 +10786,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-yhdeksan.mp3",
       "durationSec": 3.82,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-kymmenen",
-      "cefr": "A1",
-      "text": "Oho, kello on jo melkein kymmenen!",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kymmenen.mp3",
-      "durationSec": 4.15,
       "status": "pending"
     },
     {
@@ -11130,16 +10890,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-ensimmainen",
-      "cefr": "A1",
-      "text": "Tänään on Alexin ensimmäinen työpäivä Mix-Elektro Oy:ssä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-ensimmainen.mp3",
-      "durationSec": 5.62,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-toinen",
       "cefr": "A1",
       "text": "Perheeni asuu toisessa kaupungissa.",
@@ -11190,16 +10940,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-kaikki",
-      "cefr": "A1",
-      "text": "Kaikki muut vuorot ovat varattuja.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kaikki.mp3",
-      "durationSec": 3.05,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-jokainen",
       "cefr": "A1",
       "text": "Jokainen ihminen on erilainen.",
@@ -11240,36 +10980,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-huone",
-      "cefr": "A1",
-      "text": "Meillä on huone hotelli Pirkassa.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-huone.mp3",
-      "durationSec": 3.22,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-keittio",
-      "cefr": "A1",
-      "text": "Asunnossa on kaksi huonetta ja keittiö.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-keittio.mp3",
-      "durationSec": 3.65,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-olohuone",
-      "cefr": "A1",
-      "text": "Vie vaikka tämä lamppu pöydälle olohuoneeseen.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-olohuone.mp3",
-      "durationSec": 4.46,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-makuuhuone",
       "cefr": "A1",
       "text": "Pidämme makuuhuoneen ikkunan auki yöllä.",
@@ -11300,26 +11010,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-ovi",
-      "cefr": "A1",
-      "text": "Onko ovi auki?",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-ovi.mp3",
-      "durationSec": 1.94,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-ikkuna",
-      "cefr": "A1",
-      "text": "Kalle katsoo ulos ikkunasta.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-ikkuna.mp3",
-      "durationSec": 2.86,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-seina",
       "cefr": "A1",
       "text": "Ripustimme perhekuvan seinälle.",
@@ -11330,42 +11020,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-lattia",
-      "cefr": "A1",
-      "text": "Minä imuroin ja pesen lattiat sillä aikaa.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-lattia.mp3",
-      "durationSec": 4.25,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-katto",
       "cefr": "A1",
       "text": "Katon alla on ullakko.",
       "ssml": true,
       "path": "assets/audio/examples/xw-katto.mp3",
       "durationSec": 2.45,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-poyta",
-      "cefr": "A1",
-      "text": "Vie vaikka tämä lamppu pöydälle olohuoneeseen.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-poyta.mp3",
-      "durationSec": 4.3,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tuoli",
-      "cefr": "A1",
-      "text": "Minä kannan nämä tuolit.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tuoli.mp3",
-      "durationSec": 2.81,
       "status": "pending"
     },
     {
@@ -11390,42 +11050,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-kaappi",
-      "cefr": "A1",
-      "text": "Voit laittaa takkisi ja muut tavarat tuohon kaappiin.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kaappi.mp3",
-      "durationSec": 4.7,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-hylly",
       "cefr": "A1",
       "text": "Laitoin kirjat olohuoneen hyllylle.",
       "ssml": true,
       "path": "assets/audio/examples/xw-hylly.mp3",
       "durationSec": 3.7,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-lamppu",
-      "cefr": "A1",
-      "text": "Vie vaikka tämä lamppu pöydälle olohuoneeseen.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-lamppu.mp3",
-      "durationSec": 4.06,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-avain",
-      "cefr": "A1",
-      "text": "Et tarvitse avainta, siinä on koodilukko.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-avain.mp3",
-      "durationSec": 4.42,
       "status": "pending"
     },
     {
@@ -11460,16 +11090,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-jaakaappi",
-      "cefr": "A1",
-      "text": "Ja jos sinulla on omat eväät, voit laittaa ne tänne jääkaappiin.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-jaakaappi.mp3",
-      "durationSec": 6.31,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-liesi",
       "cefr": "A1",
       "text": "Laita keitto liedelle lämpenemään.",
@@ -11486,26 +11106,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-pesukone.mp3",
       "durationSec": 4.61,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-suihku",
-      "cefr": "A1",
-      "text": "Käyn ensin suihkussa ja puen sitten päälle.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-suihku.mp3",
-      "durationSec": 4.15,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-vuokra",
-      "cefr": "A1",
-      "text": "Paljonko sen vuokra on?",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-vuokra.mp3",
-      "durationSec": 2.35,
       "status": "pending"
     },
     {
@@ -11590,16 +11190,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-kana",
-      "cefr": "A1",
-      "text": "No siinä on pastaa, maissia, oliiveja, valkosipulia, kanaa ja chiliöljyä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kana.mp3",
-      "durationSec": 10.46,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-riisi",
       "cefr": "A1",
       "text": "Keitän riisiä curryn lisukkeeksi.",
@@ -11620,32 +11210,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-pasta",
-      "cefr": "A1",
-      "text": "No siinä on pastaa, maissia, oliiveja, valkosipulia, kanaa ja chiliöljyä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-pasta.mp3",
-      "durationSec": 9.86,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-keitto",
       "cefr": "A1",
       "text": "Tämä kasviskeitto on helppo tehdä.",
       "ssml": true,
       "path": "assets/audio/examples/xw-keitto.mp3",
       "durationSec": 3.74,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-salaatti",
-      "cefr": "A1",
-      "text": "Tämä salaatti on tosi hyvää!",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-salaatti.mp3",
-      "durationSec": 2.86,
       "status": "pending"
     },
     {
@@ -11796,26 +11366,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-oljy.mp3",
       "durationSec": 4.06,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-aamiainen",
-      "cefr": "A1",
-      "text": "Aamiainen on kello 7–10.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-aamiainen.mp3",
-      "durationSec": 3.96,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-lounas",
-      "cefr": "A1",
-      "text": "Mäkelät istuvat keittiössä ja syövät lounasta.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-lounas.mp3",
-      "durationSec": 4.66,
       "status": "pending"
     },
     {
@@ -12040,26 +11590,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-sininen",
-      "cefr": "A1",
-      "text": "Hänellä on siniset silmät ja silmälasit.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-sininen.mp3",
-      "durationSec": 4.1,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-vihrea",
-      "cefr": "A1",
-      "text": "Hänellä on vihreät silmät.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-vihrea.mp3",
-      "durationSec": 2.62,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-keltainen",
       "cefr": "A1",
       "text": "Valitsen keltaisen paidan tänään.",
@@ -12070,42 +11600,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-musta",
-      "cefr": "A1",
-      "text": "Minulla on musta kihara tukka ja tummat silmät.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-musta.mp3",
-      "durationSec": 4.06,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-valkoinen",
       "cefr": "A1",
       "text": "Pidän valkoisesta paidasta, mutta se likaantuu helposti.",
       "ssml": true,
       "path": "assets/audio/examples/xw-valkoinen.mp3",
       "durationSec": 5.26,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-harmaa",
-      "cefr": "A1",
-      "text": "Jatka sit vielä noin 100 metriä eteenpäin, ja meidän talo on se iso harmaa talo vasemmalla puolella.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-harmaa.mp3",
-      "durationSec": 8.16,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-ruskea",
-      "cefr": "A1",
-      "text": "Hänellä on ruskeat silmät.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-ruskea.mp3",
-      "durationSec": 2.62,
       "status": "pending"
     },
     {
@@ -12126,26 +11626,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-violetti.mp3",
       "durationSec": 3.82,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-vaalea",
-      "cefr": "A1",
-      "text": "Hänellä on pitkä vaalea suora tukka.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-vaalea.mp3",
-      "durationSec": 3.6,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tumma",
-      "cefr": "A1",
-      "text": "Hänellä on lyhyt ja tumma kihara tukka.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tumma.mp3",
-      "durationSec": 3.6,
       "status": "pending"
     },
     {
@@ -12210,16 +11690,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-silma",
-      "cefr": "A1",
-      "text": "Minulla on musta kihara tukka ja tummat silmät.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-silma.mp3",
-      "durationSec": 4.56,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-korva",
       "cefr": "A1",
       "text": "Vesi meni korvaan uidessa.",
@@ -12246,16 +11716,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-suu.mp3",
       "durationSec": 4.56,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-hammas",
-      "cefr": "A1",
-      "text": "Yhdeksältä lapset pesevät hampaat.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-hammas.mp3",
-      "durationSec": 3.36,
       "status": "pending"
     },
     {
@@ -12610,36 +12070,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-rakastaa",
-      "cefr": "A1",
-      "text": "Minä rakastan häntä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-rakastaa.mp3",
-      "durationSec": 2.71,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-nahda",
-      "cefr": "A1",
-      "text": "He haluavat nähdä, mitä pihalla tapahtuu.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-nahda.mp3",
-      "durationSec": 4.56,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-katsoa",
-      "cefr": "A1",
-      "text": "Ruoan jälkeen lapset haluavat katsoa televisiota.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-katsoa.mp3",
-      "durationSec": 4.46,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-kuulla",
       "cefr": "A1",
       "text": "Kuulin uutisen radiosta aamulla.",
@@ -12660,26 +12090,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-lukea",
-      "cefr": "A1",
-      "text": "Sen jälkeen teen keittiössä aamupalan ja luen lehteä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-lukea.mp3",
-      "durationSec": 4.85,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-kirjoittaa",
-      "cefr": "A1",
-      "text": "Voisitteko kirjoittaa tähän henkilötiedot.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kirjoittaa.mp3",
-      "durationSec": 3.36,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-oppia",
       "cefr": "A1",
       "text": "Opin nopeasti uusia asioita.",
@@ -12696,16 +12106,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-tyoskennella.mp3",
       "durationSec": 4.66,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-soittaa",
-      "cefr": "A1",
-      "text": "Tänään Pedro soittaa Mikolle videopuhelun.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-soittaa.mp3",
-      "durationSec": 3.7,
       "status": "pending"
     },
     {
@@ -12756,16 +12156,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-maksaa.mp3",
       "durationSec": 2.71,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-etsia",
-      "cefr": "A1",
-      "text": "Minä etsin töitä, mutta se ei ole helppoa.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-etsia.mp3",
-      "durationSec": 4.7,
       "status": "pending"
     },
     {
@@ -12830,16 +12220,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-odottaa",
-      "cefr": "A1",
-      "text": "Yhdeksältä Alexin pomo Jari odottaa Alexia yrityksen pääovella.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-odottaa.mp3",
-      "durationSec": 6.5,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-auttaa",
       "cefr": "A1",
       "text": "Voitko auttaa minua?",
@@ -12866,16 +12246,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-ymmartaa.mp3",
       "durationSec": 2.35,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tietaa",
-      "cefr": "A1",
-      "text": "Hyvä tietää.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tietaa.mp3",
-      "durationSec": 1.75,
       "status": "pending"
     },
     {
@@ -12936,16 +12306,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-hymyilla.mp3",
       "durationSec": 4.25,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tie",
-      "cefr": "A1",
-      "text": "Tässä vieressä on kioski ja tien toisella puolella on pizzeria.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tie.mp3",
-      "durationSec": 4.75,
       "status": "pending"
     },
     {
@@ -13040,16 +12400,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-metro",
-      "cefr": "A1",
-      "text": "Menen kotiin ensin bussilla ja sitten metrolla.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-metro.mp3",
-      "durationSec": 4.61,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-taksi",
       "cefr": "A1",
       "text": "Tilaan taksin asemalle.",
@@ -13090,32 +12440,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-vene",
-      "cefr": "A1",
-      "text": "Menemme sinne heidän uudella veneellä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-vene.mp3",
-      "durationSec": 3.65,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-lippu",
       "cefr": "A1",
       "text": "Yksi lippu, kiitos.",
       "ssml": true,
       "path": "assets/audio/examples/xw-lippu.mp3",
       "durationSec": 2.95,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-matka",
-      "cefr": "A1",
-      "text": "Meillä oli mukava matka, vaikka juna oli melkein puoli tuntia myöhässä.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-matka.mp3",
-      "durationSec": 6.1,
       "status": "pending"
     },
     {
@@ -13166,16 +12496,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-liikennevalo.mp3",
       "durationSec": 3.55,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-risteys",
-      "cefr": "A1",
-      "text": "No kävele sinne päin ja käänny ekasta risteyksestä oikealle Puistotielle.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-risteys.mp3",
-      "durationSec": 5.86,
       "status": "pending"
     },
     {
@@ -13270,16 +12590,6 @@
     },
     {
       "kind": "example",
-      "id": "xw-me",
-      "cefr": "A1",
-      "text": "Brasiliassa me puhumme portugalia.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-me.mp3",
-      "durationSec": 3.55,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-te",
       "cefr": "A1",
       "text": "Mikä teitä vaivaa?",
@@ -13290,32 +12600,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-he",
-      "cefr": "A1",
-      "text": "He ovat Mäkelän perheen naapurit.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-he.mp3",
-      "durationSec": 3.14,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-tama",
       "cefr": "A1",
       "text": "Mitä tämä tarkoittaa?",
       "ssml": true,
       "path": "assets/audio/examples/xw-tama.mp3",
       "durationSec": 2.45,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tuo",
-      "cefr": "A1",
-      "text": "No, ota tuo pieni laatikko ja vie se keittiöön.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tuo.mp3",
-      "durationSec": 4.8,
       "status": "pending"
     },
     {
@@ -13336,16 +12626,6 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-mika.mp3",
       "durationSec": 2.45,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-kuka",
-      "cefr": "A1",
-      "text": "Hei, kuka sinä olet?",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kuka.mp3",
-      "durationSec": 2.76,
       "status": "pending"
     },
     {
@@ -13420,92 +12700,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-kylla",
-      "cefr": "A1",
-      "text": "Kyllä on.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kylla.mp3",
-      "durationSec": 1.8,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-joo",
-      "cefr": "A1",
-      "text": "Joo, mutta me muutamme syyskuussa.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-joo.mp3",
-      "durationSec": 4.2,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-myos",
-      "cefr": "A1",
-      "text": "Samalla kurssilla ovat myös Olga ja Alex.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-myos.mp3",
-      "durationSec": 4.06,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-taalla",
-      "cefr": "A1",
-      "text": "Anteeksi, onko täällä suomen kurssi?",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-taalla.mp3",
-      "durationSec": 3.82,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tuolla",
-      "cefr": "A1",
-      "text": "Tuolla on meidän it-osasto.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tuolla.mp3",
-      "durationSec": 3.22,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-siella",
-      "cefr": "A1",
-      "text": "Milloin siellä on näyttö?",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-siella.mp3",
-      "durationSec": 2.54,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-ylos",
-      "cefr": "A1",
-      "text": "Me menemme jo ylös.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-ylos.mp3",
-      "durationSec": 2.11,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-alas",
       "cefr": "A1",
       "text": "Laita laukku alas, niin voit levätä.",
       "ssml": true,
       "path": "assets/audio/examples/xw-alas.mp3",
       "durationSec": 4.42,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-sisaan",
-      "cefr": "A1",
-      "text": "Nainen kantaa laatikot kadulta sisään taloon.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-sisaan.mp3",
-      "durationSec": 4.15,
       "status": "pending"
     },
     {
@@ -13540,32 +12740,12 @@
     },
     {
       "kind": "example",
-      "id": "xw-kanssa",
-      "cefr": "A1",
-      "text": "Hän on naimisissa Veijon kanssa.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-kanssa.mp3",
-      "durationSec": 3.14,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
       "id": "xw-ja",
       "cefr": "A1",
       "text": "Ostan leipää ja maitoa.",
       "ssml": true,
       "path": "assets/audio/examples/xw-ja.mp3",
       "durationSec": 2.9,
-      "status": "pending"
-    },
-    {
-      "kind": "example",
-      "id": "xw-tai",
-      "cefr": "A1",
-      "text": "Ja jos jaksamme, käymme ehkä myös Muurimuseossa tai Särkänniemen huvipuistossa.",
-      "ssml": true,
-      "path": "assets/audio/examples/xw-tai.mp3",
-      "durationSec": 7.15,
       "status": "pending"
     },
     {

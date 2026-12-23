@@ -61,7 +61,7 @@ try {
   Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true,
     value: class { constructor(text) { this.text = text; this.lang = ''; this.rate = 1; this.pitch = 1 } } })
   Object.defineProperty(window, 'speechSynthesis', { configurable: true,
-    value: { cancel() {}, speak() {}, getVoices() { return [] } } })
+    value: { cancel() {}, speak(u) { window.lastSpeech = u.text; u.onstart?.() }, getVoices() { return [] } } })
 } catch (e) { /* built-ins may be non-configurable */ }
 window.Audio = class {
   constructor() { this._src = '' }
@@ -104,6 +104,11 @@ window.Audio = class {
   const click = (s) => { const el = $(s); if (!el) { ok(`missing ${s}`, false); return false } el.click(); return true }
 
   const wait = () => new Promise(resolve => setTimeout(resolve, 120))
+  // History traversal and the next-frame scroll correction are asynchronous.
+  async function waitForFocus(id) {
+    for (let i = 0; i < 20 && document.activeElement?.dataset.id !== id; i++) await wait()
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  }
   if (MODE === 'connections') {
     const fits = () => document.documentElement.scrollWidth <= innerWidth + 1
     click('.shell-tabs [data-tab="articles"]')
@@ -111,11 +116,11 @@ window.Audio = class {
     ok('reading: book recommendation uses completed words only',
       !!$('.lib-recommend') && $('.lib-recommend div').textContent.split(' · ').every(word => known.includes(word)) && fits())
     click('[data-act="lib-open"]')
-    click('[data-act="lib-vocab"][data-id="ch1"]')
-    const row = $$('.lib-vocab li').find(li => li.querySelector('.context-play') && !li.querySelector('[data-act="lib-card"]'))
-    row?.querySelector('[data-act="lib-say"]').click()
-    ok('reading: original recording replaces missing Finnish voice', !!row &&
-      window.lastClip?.includes(row.querySelector('.context-play').dataset.id) && fits())
+    const first = FI_LIBRARY.chapters[0]
+    click('[data-act="lib-vocab"][data-id="arki-koti"]')
+    click('.lib-vocab .context-play')
+    ok('reading: original lines use device speech without a bundled clip',
+      first.texts[0].lines.some(l => !l.audio && l.text === window.lastSpeech) && fits())
     click('.shell-tabs [data-tab="codex"]')
     click('.ccard[data-id="talo"]')
     click('.word-examples summary')
@@ -123,17 +128,17 @@ window.Audio = class {
     ok('reading: course card links to text with translation and highlighted surface form',
       !!$('.source-lines strong') && !!$('.source-lines .lib-vocab-zh') && !!$('.source-lines .lib-vocab-en') && fits())
     click('.source-lines [data-act="lib-example"]')
-    ok('reading: replay uses the matching recording', window.lastClip?.includes(link.dataset.id))
+    ok('reading: replay uses the matching line', first.texts[0].lines.some(l => l.id === link.dataset.id && l.text === window.lastSpeech))
     const saved = FI.Store.load().library.position?.lineId
     link.click()
     ok('reading: opens precisely at the quoted line', $('.lib-line[aria-current="true"] [data-act="lib-translation-line"]')?.dataset.id === link.dataset.id && fits())
     click('[data-act="lib-back"]')
-    await wait()
+    await waitForFocus(link.dataset.id)
     ok('reading: return restores the card, disclosure, selection and independent reading position',
       !!$('.word-examples[open]') && document.activeElement?.dataset.id === link.dataset.id &&
       FI.Store.load().library.position?.lineId === saved)
     click('[data-act="codex-detail-back"]')
-    await wait()
+    await waitForFocus('talo')
     ok('reading: original dictionary anchor survives a round trip', document.activeElement?.dataset.id === 'talo')
     finish([])
     return
@@ -238,7 +243,7 @@ window.Audio = class {
     const top = box(card).t
     card.click()
     click('[data-act="codex-detail-back"]')
-    await wait()
+    await waitForFocus(card.dataset.id)
     ok('codex: return restores the 41st card and its focus', document.activeElement?.dataset.id === card.dataset.id &&
       Math.abs(box($$('.ccard')[40]).t - top) < 2)
     finish([])

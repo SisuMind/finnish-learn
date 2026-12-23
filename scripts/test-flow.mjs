@@ -37,24 +37,24 @@ const g = (id) => groups.groups.find((x) => x.id === id)
 
 console.log('Course and reading links')
 {
-  const { chapters, wordForms } = JSON.parse(readFileSync(join(root, 'data/library/mastari1.json'), 'utf8'))
+  vm.runInContext(readFileSync(join(root, 'app/library.js'), 'utf8'), sandbox)
+  const { chapters, wordForms } = sandbox.window.FI_LIBRARY
   const vocab = chapters.flatMap(c => c.vocab)
-  const entry = key => vocab.find(e => e.id === 'lib:mastari1:' + key)
+  const texts = chapters.flatMap(c => c.texts)
   const byId = new Map(pack.words.map(w => [w.id, w.lemma]))
   ok('sample badges cover only the three introductory high-level packs',
     FI.CEFR.filter(FI.isSampleLevel).join() === 'B2,C1,C2')
   ok('every library entry has bilingual glosses without dictionary fallback',
     vocab.length > 0 && vocab.every(e => e.en?.trim() && e.zh?.trim() && e.enReviewStatus !== 'auto-derived'))
-  ok('telling the time and measuring a duration use different explanations of puoli',
-    ['en', 'zh'].every(lang => entry('ch3:puoli')[lang] !== entry('ch7:puoli')[lang]))
-  ok('attested forms resolve to course words, including voi as a form of voida',
-    Object.values(wordForms).every(id => byId.has(id)) && byId.get(wordForms.voi) === 'voida' &&
-    byId.get(entry('ch8:voi').wordId) === 'voi')
-  ok('different dictionary senses may share a clip without sending readers to the wrong card',
-    ['ch3:toinen', 'ch4:sillä', 'ch6:näyttö'].every(key => {
-      const e = entry(key)
-      return !e.wordId && byId.get(e.audioWordId) === e.fi
-    }))
+  ok('original stories use an independent namespace and device speech',
+    texts.length === 12 && texts.every(t => t.id.startsWith('arki-') &&
+      t.lines.every(l => l.translation.zh && l.translation.en && !l.audio)) &&
+      vocab.every(v => v.id.startsWith('lib:arki:')))
+  ok('attested forms resolve to course words', wordForms.talo === 'talo' &&
+    Object.values(wordForms).every(id => byId.has(id)))
+  ok('reading questions have evidence and unique options', texts.every(t => t.questions.length === 2 &&
+    t.questions.every(q => t.lines.some(l => l.id === q.lineId) && q.options.includes(q.answer) &&
+      new Set(q.options).size === 3)))
 }
 
 console.log('Grouping')
@@ -86,8 +86,16 @@ ok('all example sources are accounted for',
   ['workbook', 'sentence', 'manual'].every((s) => exBySource(s) > 0) &&
   pack.words.every((w) => ['workbook', 'sentence', 'template', 'manual'].includes(w.example.source)))
 ok('workbook and sentence examples are marked human-reviewed', pack.words
-  .filter((w) => w.example.source !== 'template')
+  .filter((w) => ['workbook', 'sentence'].includes(w.example.source))
   .every((w) => w.example.reviewStatus === 'human-reviewed'))
+const clipsByPath = new Map(JSON.parse(readFileSync(join(root, 'assets/audio/manifest.json'), 'utf8'))
+  .clips.filter(c => c.kind === 'example').map(c => [c.path, c.text]))
+ok('manual examples distinguish drafts from reviewed content', pack.words
+  .filter(w => w.example.source === 'manual')
+  .every(w => ['human-reviewed', 'auto-derived'].includes(w.example.reviewStatus)))
+ok('example clips correspond to current sentences without retired recordings',
+  clipsByPath.size === pack.words.filter(w => w.example.audio?.path).length &&
+  pack.words.every(w => !w.example.audio?.path || clipsByPath.get(w.example.audio.path) === w.example.fi))
 ok('template examples are marked auto-derived', pack.words
   .filter((w) => w.example.source === 'template')
   .every((w) => w.example.reviewStatus === 'auto-derived'))
@@ -1246,9 +1254,9 @@ console.log('Learning badges and memory by scheduled interval')
 
 console.log('Library position and contextual reviews')
 const reading = FI.Store.load()
-const readingId = 'lib:mastari1:ch1:onko'
-const lineId = 'ch1-hei-ja-tervetuloa-03'
-reading.library.position = { textId: 'ch1-hei-ja-tervetuloa', lineId, updatedAt: '2026-01-02T00:00:00Z' }
+const readingId = 'lib:retired:sample'
+const lineId = 'retired-sample-03'
+reading.library.position = { textId: 'retired-sample', lineId, updatedAt: '2026-01-02T00:00:00Z' }
 ok('a saved reading card is due immediately and keeps its first context',
   FI.Store.addReadingCard(reading, readingId, lineId) &&
   !FI.Store.addReadingCard(reading, readingId, null) &&

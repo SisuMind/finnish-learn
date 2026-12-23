@@ -37,7 +37,10 @@ jobs:
       - name: Check bilingual library and reading questions
         run: |
           python3 scripts/build-library.py
-          git diff --exit-code --stat -- data/library/mastari1.json app/library.js
+          git diff --exit-code --stat -- app/library.js
+          test ! -e assets/audio/library
+          test -z "$(git ls-files 'data/library/*' | grep -v '^data/library/arki.txt$')"
+          ! grep -Ei 'mastari1|suomen m[ae]stari|assets/audio/library/' app/library.js
       - name: Check learning flow and progress store
         run: node scripts/test-flow.mjs
       - name: Check startup recovery and critical browser flows
