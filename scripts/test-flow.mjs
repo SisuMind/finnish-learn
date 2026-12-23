@@ -1277,13 +1277,22 @@ ok('the first correct reading review starts at one day', reading.reviews[reading
 FI.Store.rateReadingCard(reading, readingId, false)
 ok('a missed reading card keeps its context and is due again',
   FI.Store.dueReviewIds(reading).includes(readingId) && reading.reviews[readingId].lineId === lineId)
+reading.library.scores = { 'kuppi-ovi': 2, 'kuppi-laatikko': 3 }
+reading.library.positions = { 'kuppi-ovi': 'kuppi-ovi-06' }
 const readingExport = await FI.Store.buildExport(reading)
 const imported = FI.Store.parseImport(readingExport.text)
 const mergedReading = FI.Store.load()
+mergedReading.library.scores = { 'kuppi-ovi': 3 }
 mergedReading.library.position = { ...reading.library.position, lineId: 'older', updatedAt: '2026-01-01T00:00:00Z' }
 FI.Store.merge(mergedReading, readingExport.file)
 ok('backup and merge retain the newer position and original example',
   imported.ok && mergedReading.library.position.lineId === lineId && mergedReading.reviews[readingId].lineId === lineId)
+FI.Store.merge(mergedReading, readingExport.file)
+ok('reading merge retains per-chapter positions and never doubles credit',
+  mergedReading.library.positions['kuppi-ovi'] === 'kuppi-ovi-06' && FI.Study.readingStars(mergedReading) === 6)
+const badScore = JSON.parse(readingExport.text)
+badScore.data.library.scores['kuppi-ovi'] = 3.5
+ok('invalid chapter rewards cannot enter a backup', !FI.Store.parseImport(JSON.stringify(badScore)).ok)
 mergedReading.mistakes.talo = { count: 1 }
 FI.Store.clearMistakes(mergedReading, new Set([readingId]))
 ok('clearing only the library filter preserves other mistakes',

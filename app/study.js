@@ -260,8 +260,15 @@
     group.stars[mode] = Math.max(best, round.score)
     round.gained += result.starGain
   }
+  function readingStars(state) {
+    const best = state.library?.scores ?? {}
+    return (window.FI_LIBRARY?.chapters ?? []).flatMap(ch => ch.texts).reduce((sum, text) => {
+      const score = best[text.id]
+      return sum + (Number.isInteger(score) && score >= 0 && score <= 3 ? score : 0)
+    }, 0)
+  }
   function totalStars(state) {
-    return groups.reduce((sum, g) => sum + groupStars(state.groups[g.id]), 0)
+    return groups.reduce((sum, g) => sum + groupStars(state.groups[g.id]), readingStars(state))
   }
   function groupStars(group) {
     return FI.PRACTICE_MODES.reduce((sum, mode) => sum + (group?.stars?.[mode] ?? 0), 0)
@@ -273,5 +280,5 @@
     }
     return merged
   }
-  FI.Study = { recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, totalStars, groupStars, mergeStars }
+  FI.Study = { recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, groupStars, mergeStars }
 })()

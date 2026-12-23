@@ -159,6 +159,14 @@
   }
 
   /* ── display preferences ──────────────────────────────────── */
+  FI.READER_OPTIONS = {
+    typeSize: ['18', '16', '20', '22'],
+    leading: ['normal', 'tight', 'airy'],
+    paper: ['auto', 'light', 'cream', 'night'],
+    translations: ['tap', 'all', 'off'],
+    vocabulary: ['on', 'off'],
+    pictures: ['on', 'off'],
+  }
   FI.READING_MODES = ['standard', 'parallel', 'spoken']
   FI.MEANING_LANGS = ['both', 'zh', 'en']
   FI.MEANING_LABEL = { both: '中英文都显示', zh: '只显示中文', en: '只显示英文' }
@@ -185,6 +193,8 @@
       dailyGoal: FI.DAILY_GOALS.includes(p.dailyGoal) ? p.dailyGoal : 1,
       targetGroupId: typeof p.targetGroupId === 'string' ? p.targetGroupId : null,
       enabledModes: FI.sanitizeModes(p.enabledModes),
+      reader: Object.fromEntries(Object.entries(FI.READER_OPTIONS).map(([key, choices]) =>
+        [key, choices.includes(p.reader?.[key]) ? p.reader[key] : choices[0]])),
       readingMode: FI.READING_MODES.includes(p.readingMode) ? p.readingMode : 'standard',
       meaningLang: FI.MEANING_LANGS.includes(p.meaningLang) ? p.meaningLang : 'both',
       uiLang: uiLangs.includes(p.uiLang) ? p.uiLang : 'zh',

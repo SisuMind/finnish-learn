@@ -814,6 +814,21 @@
         !Array.isArray(log.groups) || log.groups.length > 10000 || log.groups.some(id => typeof id !== 'string'))) {
       return fail('import.err.invalid', '每日学习记录格式无效')
     }
+    const days = data.library?.days
+    if (days != null && (!isRecord(days) ||
+        Object.entries(days).some(([day, value]) => !/^\d{4}-\d{2}-\d{2}$/.test(day) || value !== true))) {
+      return fail('import.err.invalid', '阅读日期格式无效')
+    }
+    const scores = data.library?.scores
+    const positions = data.library?.positions
+    if (scores != null && (!isRecord(scores) || unsafeKey(scores) ||
+        Object.values(scores).some(n => !Number.isInteger(n) || n < 0 || n > 3))) {
+      return fail('import.err.invalid', '阅读星星格式无效')
+    }
+    if (positions != null && (!isRecord(positions) || unsafeKey(positions) ||
+        Object.values(positions).some(id => typeof id !== 'string'))) {
+      return fail('import.err.invalid', '章节位置格式无效')
+    }
     const saved = data.library?.saved
     if (saved != null && (!isRecord(saved) || Object.keys(saved).length > 10000 ||
         Object.entries(saved).some(([id, line]) => !id.startsWith('lib:') || (line !== null && typeof line !== 'string')))) {
@@ -924,10 +939,17 @@
       if (!state.library.read[id]) state.library.read[id] = data.library.read[id]
     }
     state.todayLog = importedToday(data, state)
+    state.library.days = { ...data.library?.days, ...state.library.days }
+    state.library.scores ??= {}
+    for (const [id, score] of Object.entries(data.library?.scores ?? {})) {
+      state.library.scores[id] = Math.max(state.library.scores[id] ?? 0, score)
+    }
+    state.library.positions = { ...data.library?.positions, ...state.library.positions }
     state.library.saved = { ...savedExpressions(data), ...state.library.saved }
     const position = data.library?.position
     if (position && (!state.library.position || Date.parse(position.updatedAt) > Date.parse(state.library.position.updatedAt))) {
       state.library.position = { ...position }
+      state.library.positions[position.textId] = position.lineId
     }
     if (data.streak) mergeStreak(state, data.streak)
     state.badgeDates ??= {}

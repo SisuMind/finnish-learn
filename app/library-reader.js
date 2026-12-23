@@ -160,7 +160,26 @@
     }
     const secondaryButton = () => playback ? FI.icon('stop') + th('lib.stop') : th('lib.audio.from')
     const lineNode = i => app.querySelector(`.lib-line[data-i="${i}"]`)
-    const tag = kind => `<span class="pill ${kind === 'dialogue' ? 'amber' : 'teal'}">${th(`lib.kind.${kind}`)}</span>`
+    const readerPrefs = () => prefs().reader ?? FI.sanitizePrefs().reader
+    function settings(all) {
+      const options = Object.entries(FI.READER_OPTIONS).map(([key, choices]) => {
+        const values = key === 'typeSize' ? [...choices].sort() : choices
+        return `<div class="lib-set"><span>${th('lib.' + key)}</span><div class="seg">
+          ${values.map(value => `<button class="segbtn" data-act="lib-setting" data-key="${key}" data-value="${value}"
+            aria-pressed="${readerPrefs()[key] === value}">${key === 'typeSize' ? value : th('lib.option.' + value)}</button>`).join('')}
+        </div></div>`
+      }).join('')
+      return `<details class="lib-settings"><summary aria-label="${th('lib.settings')}">Aa</summary>
+        <div class="lib-options">
+          <div class="actions"><b>${th('lib.settings')}</b><span class="spacer"></span><button class="btn sm" data-act="lib-close-settings">${th('common.close')}</button></div>
+          ${options}
+          <div class="lib-set"><span>${th('lib.translation.title')}</span>${languageSwitch()}</div>
+          ${!view.listen && readerPrefs().translations !== 'off' ? `<button class="btn sm" data-act="lib-translation-all" aria-expanded="${all}" aria-controls="lib-lines">
+            ${th(all ? 'lib.translation.hideAll' : 'lib.translation.showAll')}</button>` : ''}
+          <p class="tip">${th('lib.mode.' + readingMode() + '.tip')}</p>
+          <p class="tip">${th('lib.translation.draft')} · ${th('lib.device')}</p>
+        </div></details>`
+    }
     const back = label => `<button class="btn sm" data-act="lib-back">${FI.icon('arrowLeft')}${th(label)}</button>`
     const close = () => `<button class="info-close" data-modal="cancel" aria-label="${th('common.close')}">${FI.icon('close')}</button>`
 
@@ -203,7 +222,7 @@
           ${FI.READING_MODES.map(key => `<button class="segbtn${mode === key ? ' on' : ''}" data-act="lib-mode" data-value="${key}"
             aria-pressed="${mode === key}">${th('lib.mode.' + key)}</button>`).join('')}
         </div>
-        <small>${th('lib.mode.' + mode + '.tip')}</small>
+
       </div>`
     }
     function dialogue(line) {
@@ -214,13 +233,19 @@
     }
     function highlight(line, spoken = false) {
       const source = spoken ? line.spoken : line.text
+      const compare = readingMode() === 'parallel' && line.spoken
+      const other = compare ? new Set((spoken ? line.text : line.spoken).toLowerCase().match(/[\p{L}]+/gu)) : null
+      const format = s => !other ? esc(s) : esc(s).replace(/[\p{L}]+/gu, word =>
+        other.has(word.toLowerCase()) ? word : `<strong>${word}</strong>`)
+      if (readerPrefs().vocabulary === 'off') return format(source)
       let out = '', cursor = 0
-      lines.get(line.id)[spoken ? 'spokenHits' : 'hits'].forEach(({ i, end }, idx) => {
-        out += esc(source.slice(cursor, i))
-        out += `<button class="lib-w" data-act="lib-word" data-id="${esc(line.id)}" ${spoken ? 'data-spoken="1"' : ''} data-idx="${idx}">${esc(source.slice(i, end))}</button>`
+      lines.get(line.id)[spoken ? 'spokenHits' : 'hits'].forEach(({ i, end, entry }, idx) => {
+        out += format(source.slice(cursor, i))
+        const saved = Object.hasOwn(state().library.saved, entry.id)
+        out += `<button class="lib-w${saved ? ' saved' : ''}" data-act="lib-word" data-id="${esc(line.id)}" ${spoken ? 'data-spoken="1"' : ''} data-idx="${idx}">${format(source.slice(i, end))}</button>`
         cursor = end
       })
-      return out + esc(source.slice(cursor))
+      return out + format(source.slice(cursor))
     }
     function addButton(entry, lineId, modal = false) {
       const scheduled = !!state().reviews[entry.id]
@@ -407,6 +432,13 @@
         </div>
       </div>`, 'info-modal')
     }
+    function chapterProgress(text) {
+      const lib = state().library
+      const pos = lib.positions?.[text.id] ?? (lib.position?.textId === text.id ? lib.position.lineId : null)
+      const index = text.lines.findIndex(l => l.id === pos)
+      const done = !!lib.read[text.id]
+      return { index, done, percent: done ? 100 : Math.max(0, Math.round((index + 1) * 100 / text.lines.length)) }
+    }
     function shelf() {
       if (!book) return ''
       const read = readCount()
@@ -415,25 +447,24 @@
       const last = lines.get(state().library.position?.lineId)
       return `<div class="wrap">
         <div class="page-head"><h2>${th('articles.title')}</h2></div>
-        <aside class="lib-rights" aria-labelledby="lib-rights-title">
-          <h3 id="lib-rights-title">${FI.icon('info')}${th('lib.rights.title')}</h3>
-          <p>${th('lib.rights.notice')}</p>
-        </aside>
-        <button class="lib-book" data-act="lib-open">
-          <span class="lib-cover" aria-hidden="true"><b lang="fi">${esc(book.title)}</b></span>
-          <span class="lib-book-meta">
-            <b lang="fi">${esc(book.title)}</b>
-            <small>${th('lib.book.kind')} · ${th('lib.texts', { n: texts.length })}</small>
-            <span class="lib-bar"><i style="width:${Math.round(read * 100 / texts.length)}%"></i></span>
-            <small>${th('lib.shelf.read', { n: read, total: texts.length })}</small>
-          </span>
-          <span class="btn sm${last ? '' : ' primary'}">${th(last ? 'lib.toc' : 'lib.shelf.start')}</span>
-        </button>
-        ${last ? `<button class="lib-item lib-continue" data-act="lib-resume">
-          <span class="lib-title-group"><b lang="fi">${esc(last.text.title)}</b>
-          <small>${th('lib.position', { n: last.i + 1, total: last.text.lines.length })}</small></span>
-          <span class="btn primary sm">${th('lib.shelf.continue')}</span>
-        </button>` : ''}
+        <section class="lib-feature">
+          <button class="lib-book" data-act="lib-open">
+            <span class="lib-cover" aria-hidden="true"></span>
+            <span class="lib-book-meta">
+              <small>${th('lib.book.kind')} · ${th('lib.texts', { n: texts.length })}</small>
+              <b lang="fi">${esc(book.title)}</b>
+              <span>${th('lib.subtitle')}</span>
+              <span class="lib-bar"><i style="width:${Math.round(read * 100 / texts.length)}%"></i></span>
+              <small>${th('lib.shelf.read', { n: read, total: texts.length })}</small>
+            </span>
+          </button>
+          ${last ? `<p>${esc(chapterName(chapterOf(last.text.id)))} · <b lang="fi">${esc(last.text.title)}</b><br>
+            <small>${esc(last.text.titleTranslation[prefs().uiLang])} · ${th('lib.position', { n: last.i + 1, total: last.text.lines.length })}</small></p>` : ''}
+          <div class="lib-actions">
+            <button class="btn primary" data-act="${last ? 'lib-resume' : 'lib-start'}">${th(last ? 'lib.shelf.continue' : 'lib.shelf.start')}</button>
+            <button class="btn" data-act="lib-open">${th('lib.toc')}</button>
+          </div>
+        </section>
         ${archived ? `<p class="tip">${th('lib.archived', { n: archived })}</p>` : ''}
         ${suggestion(last?.text)}
         <div class="saved-shelf">
@@ -445,6 +476,11 @@
           </button>
           ${hasDueCards() ? `<button class="btn sm" data-act="lib-queue">${th('lib.review.open')}</button>` : ''}
         </div>
+        ${report()}
+        <details class="lib-rights">
+          <summary>${FI.icon('info')}${th('lib.rights.title')}</summary>
+          <p>${th('lib.rights.notice')}</p>
+        </details>
       </div>`
     }
     // The nine panels share one 3 × 3 sheet. Keep the association stable across reordering.
@@ -469,25 +505,62 @@
       const picture = `<span class="lib-art" style="background-position:${pos}" ${attrs}></span>`
       return thumbnail ? picture : `<figure class="lib-picture" lang="fi">${picture}<figcaption>${esc(question)}</figcaption></figure>`
     }
+    function report() {
+      const due = FI.Store.dueReviewIds(state()).filter(id => entries.has(id)).length
+      const day = FI.Streak.localDay()
+      const recent = [day]
+      while (recent.length < 7) recent.unshift(FI.Streak.dayBefore(recent[0]))
+      const days = new Set(Object.keys(state().library.days ?? {}))
+      for (const time of Object.values(state().library.read)) {
+        if (typeof time === 'string' && Number.isFinite(Date.parse(time))) days.add(FI.Streak.localDay(new Date(time)))
+      }
+      return `<div class="lib-stats">
+        <span><b>${readCount()} / ${texts.length}</b>${th('lib.finished')}</span>
+        <span><b>${days.size}</b>${th('lib.readDays')}</span>
+        <span><b>${due}</b>${th('lib.todayDue')}</span>
+      </div>
+      <details class="lib-report">
+        <summary>${th('lib.report')} · ${th('lib.score')} ${FI.Study.readingStars(state())} / ${texts.length * 3} ★</summary>
+        <h3>${th('lib.week')} · ${recent.filter(d => days.has(d)).length} / 7</h3>
+        <div class="lib-week">${recent.map(d => `<time datetime="${d}" class="${days.has(d) ? 'active' : ''}">${d.slice(5).replace('-', '/')}<br>${days.has(d) ? '✓' : '–'}</time>`).join('')}</div>
+        <h3>${th('lib.medals')}</h3>
+        <div class="lib-stats">${FI.Progress.badges(state()).filter(b => ['read','read10','read20'].includes(b.id)).map(b =>
+          `<span><b>${b.earned ? '✓' : b.value + ' / ' + b.goal}</b>${th('badge.' + b.id)}</span>`).join('')}</div>
+        ${texts.map(text => `<button class="lib-item" data-act="lib-text" data-id="${esc(text.id)}">
+          <b lang="fi">${esc(text.title)}</b>${rating(text)}</button>`).join('')}
+        <small>${th('lib.starInfo')}</small>
+      </details>`
+    }
+    function rating(text) {
+      const best = state().library.scores?.[text.id]
+      return best == null ? '—' : `<span class="lib-rating" aria-label="${th('lib.best')} ${best} / 3">${'★'.repeat(best)}${'☆'.repeat(3 - best)}</span>`
+    }
     function contents() {
-      return `<div class="wrap">
+      return `<div class="wrap lib-toc">
         <div class="page-head"><h2 lang="fi">${esc(book.title)}</h2>
           <span class="pill">${readCount()} / ${texts.length}</span>
-          <span class="spacer"></span>${languageSwitch()}${back('lib.back.shelf')}
+          <span class="spacer"></span>${back('lib.back.shelf')}
         </div>
-        ${chapters.map(ch => `<section class="lib-chapter">
-          <h3>${esc(chapterName(ch))}</h3>
-          ${ch.texts.map(text => {
-            const read = state().library.read[text.id]
-            return `<button class="lib-item${read ? ' read' : ''}" data-act="lib-text" data-id="${esc(text.id)}">
-              ${illustration(text, true)}
-              <span class="lib-title-group"><b lang="fi">${esc(text.title)}</b>
-              ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}</span>
-              ${tag(text.kind)}<span class="lib-tick">${read ? FI.icon('check') + `<span class="sr-only">${th('lib.done')}</span>` : ''}</span>
-            </button>`
-          }).join('')}
-          ${vocab(ch)}
-        </section>`).join('')}
+        ${[0, 3, 6].map((start, phase) => `<h3 class="lib-phase">0${phase + 1} · ${th('lib.phase.' + phase)}</h3>
+          <div class="lib-grid">${chapters.slice(start, start + 3).map(ch => {
+            const text = ch.texts[0]
+            const { index, done, percent } = chapterProgress(text)
+            const active = !done && index >= 0
+            return `<section class="lib-chapter${active ? ' ongoing' : ''}">
+              <button class="lib-item" data-act="lib-text" data-id="${esc(text.id)}">
+                ${illustration(text, true)}
+                <span class="lib-title-group">
+                  <small>${esc(chapterName(ch))} · ${th(done ? 'lib.done' : active ? 'lib.shelf.continue' : 'lib.new')}
+                    ${active ? percent + '%' : ''} ${state().library.scores?.[text.id] != null ? rating(text) : ''} ${done ? FI.icon('check') : ''}</small>
+                  <b lang="fi">${esc(text.title)}</b>
+                  <span>${esc(text.titleTranslation[prefs().uiLang])}</span>
+                </span>
+              </button>
+              <p>${esc(text.study.goal[prefs().uiLang])}</p>
+              ${active ? `<span class="lib-bar"><i style="width:${percent}%"></i></span>` : ''}
+              ${vocab(ch)}
+            </section>`
+          }).join('')}</div>`).join('')}
       </div>`
     }
 
@@ -502,6 +575,20 @@
       </details>`
     }
 
+    function chapterCards() {
+      return chapterOf(view.text.id).vocab.map(e => e.id)
+        .filter(id => Object.hasOwn(state().library.saved, id) && state().reviews[id])
+    }
+    function outcome() {
+      const text = view.text
+      const count = chapterCards().length
+      return `<section class="lib-outcome" tabindex="-1" role="status">
+        <strong>${th('lib.chapterEnd')} · ${esc(text.title)}</strong>
+        <p>${th('lib.finished')} ${readCount()} / ${texts.length} · ${th('lib.saved.title')} ${count}</p>
+        ${state().library.scores?.[text.id] != null ? `<p>${th('lib.best')} ${rating(text)} · ${th('lib.gain')} +${view.gain ?? 0} ★</p>` : ''}
+        ${count ? `<button class="btn sm" data-act="lib-review-chapter">${th('lib.reviewChapter')}</button>` : ''}
+      </section>`
+    }
     function quiz() {
       const { questions } = view.text
       const count = view.answers.filter((x, i) => x === questions[i].answer).length
@@ -525,21 +612,64 @@
         ${view.quizOpen && done ? `<button class="btn sm" data-act="lib-retry">${th('lib.quiz.retry')}</button>` : ''}
       </section>`
     }
+    function avatar(name) {
+      const i = ['Nora', 'Sami', 'Elli', 'Leena', 'Olli', 'Eetu'].indexOf(name)
+      if (i < 0) return ''
+      return `<span class="lib-face" aria-hidden="true" style="background-position:${i % 2 ? 92.5 : 50}% ${[0, 50, 100][Math.floor(i / 2)]}%"></span>`
+    }
     function lineHTML(line, i) {
       const expanded = view.expanded.has(line.id)
       const current = view.current === i
       const heading = line.scene ? `<h3 class="lib-scene"><span lang="fi">${esc(line.scene.fi)}</span>
         <small>${esc(line.scene[prefs().uiLang])}</small></h3>` : ''
       return `${heading}<div class="lib-line${line.speaker ? '' : ' prose'}${current && playback && !playback.paused ? ' playing' : ''}" data-act="lib-line" data-i="${i}" tabindex="-1" aria-current="${current}">
-        ${line.speaker ? `<b class="lib-who" lang="fi">${esc(line.speaker)}</b>` : ''}
+        ${line.speaker ? `<b class="lib-who" lang="fi">${view.text.lines[i - 1]?.speaker === line.speaker ? '' : avatar(line.speaker)}${esc(line.speaker)}</b>` : ''}
         <span class="lib-say" lang="fi">${dialogue(line)}</span>
         <span class="lib-line-tools">
           <button class="btn sm only-ico" data-act="lib-line-play" data-i="${i}" aria-label="${th('lib.line.play')} · ${i + 1}">${FI.icon('speaker')}</button>
-          <button class="btn sm lib-line-translation" data-act="lib-translation-line" data-id="${line.id}"
+          <button ${readerPrefs().translations === 'off' ? 'hidden' : ''} class="btn sm lib-line-translation" data-act="lib-translation-line" data-id="${line.id}"
             aria-expanded="${expanded}" aria-controls="translation-${i}">${th(expanded ? 'lib.translation.hideLine' : 'lib.translation.showLine')}</button>
         </span>
         <div class="lib-translation" id="translation-${i}" ${expanded ? '' : 'hidden'}>${gloss(line.translation)}</div>
       </div>`
+    }
+    app.addEventListener('keydown', e => {
+      const details = app.querySelector('.lib-settings[open]')
+      if (e.key === 'Escape' && details) {
+        e.stopPropagation()
+        details.open = false
+        details.querySelector('summary').focus()
+      }
+    })
+    app.addEventListener('change', e => {
+      if (e.target.matches('[data-seek]')) {
+        const index = Number(e.target.value)
+        if (playback) startAudio(index, playback.sequence, false, playback.paused)
+        else { selectLine(index); reveal(index) }
+      }
+    })
+    app.addEventListener('click', e => {
+      if (e.target.closest('.lib-read') && !e.target.closest('button, summary, input, details, [data-act]')) {
+        app.querySelector('.lib-head')?.classList.remove('retracted')
+      }
+      const details = app.querySelector('.lib-settings[open]')
+      if (details && !details.contains(e.target)) details.open = false
+    })
+    function listening() {
+      const line = activeLine()
+      const blind = view.blind
+      const current = readingMode() === 'spoken' && line.spoken ? line.spoken : line.text
+      return `<section class="lib-listening">
+        ${!blind && readerPrefs().pictures !== 'off' ? illustration(view.text, true) : ''}
+        ${!blind && line.speaker ? `<h3>${avatar(line.speaker)} ${esc(line.speaker)}</h3>` : ''}
+        <p>${esc(positionLabel())}</p>
+        <div class="lib-actions">${['blind','shadow'].map(key => `<button class="btn sm" aria-pressed="${!!view[key]}" data-act="lib-${key}">${th('lib.' + key)}</button>`).join('')}</div>
+        <details><summary>${th('lib.peek')}</summary>
+          <p lang="fi">${esc(current)}</p>
+          ${readingMode() === 'parallel' && line.spoken ? `<p lang="fi">${esc(line.spoken)}</p>` : ''}
+          <details><summary>${th('lib.translation.showLine')}</summary>${gloss(line.translation)}</details>
+        </details>
+      </section>`
     }
     function player() {
       const listenLabel = th(view.listen ? 'lib.audio.read' : 'lib.audio.listen')
@@ -552,6 +682,7 @@
         <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}" title="${th('lib.audio.repeat')}" aria-label="${th('lib.audio.repeat')}">${FI.icon('repeatOne')}<span>${th('lib.audio.repeat')}</span></button>
         <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}" aria-label="${listenLabel}" title="${listenLabel}">${FI.icon(view.listen ? 'articles' : 'headphones')}<span>${listenLabel}</span></button>
         <div class="lib-track">
+          <input type="range" data-seek min="0" max="${view.text.lines.length - 1}" value="${view.current}" aria-label="${th('lib.seek')}">
           <button class="lib-card-link" data-act="lib-prev-line" aria-label="${th('lib.audio.prev')}" ${view.current === 0 ? 'disabled' : ''}>${FI.icon('left')}</button>
           <button class="lib-card-link" data-act="lib-current" aria-label="${th('lib.audio.current')} · ${esc(positionLabel())}">${FI.icon('speaker')}<span>${view.current + 1} / ${view.text.lines.length}</span></button>
           <button class="lib-card-link" data-act="lib-next-line" aria-label="${th('lib.audio.next')}" ${view.current === view.text.lines.length - 1 ? 'disabled' : ''}>${FI.icon('right')}</button>
@@ -566,27 +697,23 @@
       const at = texts.indexOf(text)
       const prev = texts[at - 1], next = texts[at + 1]
       const all = view.expanded.size === text.lines.length
-      return `<div class="wrap lib-read">
-        <div class="page-head">
-          <div class="lib-reading-title">
-            <h2 lang="fi">${esc(text.title)}</h2>
-            ${text.titleTranslation.zh !== text.title ? `<small>${gloss(text.titleTranslation)}</small>` : ''}
-          </div>
-          ${tag(text.kind)}<span class="spacer"></span>${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
+      const opt = readerPrefs()
+      return `<div class="wrap lib-read" data-paper="${opt.paper}" style="--reading-size:${opt.typeSize}px;--leading:${({tight:1.55,normal:1.8,airy:2.1})[opt.leading]}">
+        <div class="lib-head">
+          ${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
+          <span>${esc(chapterName(chapter))} / ${chapters.length}</span>
+          ${settings(all)}
         </div>
-        ${view.listen ? '' : illustration(text)}
+        <div class="lib-reading-title"><h2 lang="fi">${esc(text.title)}</h2>
+          <small>${esc(text.titleTranslation[prefs().uiLang])}</small>
+        </div>
+        ${view.listen || opt.pictures === 'off' ? '' : illustration(text)}
         ${!view.listen && text.study ? `<p class="lib-goal">${esc(text.study.goal[prefs().uiLang])}</p>` : ''}
         ${modeSwitch(text)}
         ${player()}
-        ${view.listen ? '' : `<div class="lib-toolbar lib-translation-tools">
-          ${languageSwitch()}
-          <button class="btn sm" data-act="lib-translation-all" aria-expanded="${all}" aria-controls="lib-lines">
-            ${th(all ? 'lib.translation.hideAll' : 'lib.translation.showAll')}</button>
-          ${text.translationStatus === 'draft' ? `<span class="tip">${th('lib.translation.draft')}</span>` : ''}
-        </div>
-        ${!text.lines[0].audio ? `<p class="tip">${th('lib.device')}</p>` : ''}
-        <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
+        ${view.listen ? listening() : `        <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
         ${quiz()}${text.study ? studyNotes(text.study) : ''}`}
+        ${view.finished ? outcome() : ''}
         <div class="lib-foot">
           ${prev ? `<button class="btn sm" data-act="lib-text" data-id="${prev.id}">${FI.icon('arrowLeft')}${th('lib.prev')}</button>` : ''}
           <span class="spacer"></span>
@@ -614,7 +741,12 @@
       const line = activeLine()
       if (!line || view.screen !== 'read') return
       const library = state().library
-      if (library.position?.lineId === line.id) return
+      const day = FI.Streak.localDay()
+      library.days ??= {}
+      if (library.position?.lineId === line.id && library.days[day]) return
+      library.days[day] = true
+      library.positions ??= {}
+      library.positions[view.text.id] = line.id
       library.position = { textId: view.text.id, lineId: line.id, updatedAt: new Date().toISOString() }
       persist()
     }
@@ -626,6 +758,7 @@
       prev?.classList.remove('playing')
       prev?.setAttribute('aria-current', 'false')
       view.current = i
+      ignoredScroll = window.scrollY
       savePosition()
       const node = lineNode(i)
       node?.setAttribute('aria-current', 'true')
@@ -634,6 +767,12 @@
       if (counter) {
         counter.querySelector('span').textContent = `${i + 1} / ${view.text.lines.length}`
         counter.setAttribute('aria-label', t('lib.audio.current') + ' · ' + positionLabel())
+      }
+      const seek = app.querySelector('[data-seek]')
+      if (seek) seek.value = i
+      if (view.listen) {
+        const panel = app.querySelector('.lib-listening')
+        if (panel) panel.outerHTML = listening()
       }
       const before = app.querySelector('[data-act="lib-prev-line"]')
       const after = app.querySelector('[data-act="lib-next-line"]')
@@ -644,8 +783,9 @@
       const node = lineNode(i)
       if (!node) return
       const r = node.getBoundingClientRect()
-      const top = app.querySelector('.lib-player')?.getBoundingClientRect().bottom ?? 120
-      if (focus || r.top < top || r.bottom > innerHeight - 104) {
+      const top = app.querySelector('.lib-head')?.offsetHeight ?? 60
+      const bottom = app.querySelector('.lib-player')?.getBoundingClientRect().top ?? innerHeight
+      if (focus || r.top < top || r.bottom > bottom - 6) {
         node.scrollIntoView({ block: 'center', behavior: 'instant' })
         ignoredScroll = window.scrollY
       }
@@ -657,6 +797,7 @@
       stop()
       view = { ...fresh(), text, screen: 'read', current: i, speed: view.speed,
         fromSaved, fromWord, query: view.query, limit: view.limit }
+      if (readerPrefs().translations === 'all') view.expanded = new Set(text.lines.map(l => l.id))
       if (!fromWord) savePosition()
       render()
       if (i || fromWord) reveal(i, true)
@@ -666,17 +807,27 @@
     // A passive scroll records the first visible line. Ignore scrolls
     // caused by audio, evidence jumps and restoration of a saved position.
     let ignoredScroll = null
+    let scrollAnchor = 0
     function rememberScroll() {
       scrollTimer = null
       if (playback || view.listen || !app.querySelector('.lib-lines')) return
-      const top = app.querySelector('.lib-player').getBoundingClientRect().bottom
+      const top = app.querySelector('.lib-head').offsetHeight
       const rows = [...app.querySelectorAll('.lib-line')]
-      const visible = rows.find(el => el.getBoundingClientRect().bottom > top + 12)
-      if (visible && visible.getBoundingClientRect().top < innerHeight - 96) selectLine(Number(visible.dataset.i))
+      const visible = rows.find(el => {
+        const box = el.getBoundingClientRect()
+        return box.bottom > top + Math.min(40, box.height / 2)
+      })
+      if (visible && visible.getBoundingClientRect().top < app.querySelector('.lib-player').getBoundingClientRect().top) selectLine(Number(visible.dataset.i))
     }
     window.addEventListener('scroll', () => {
       if (view.screen !== 'read' || playback || view.listen || !app.querySelector('.lib-lines')) return
-      if (ignoredScroll === window.scrollY) return
+      const header = app.querySelector('.lib-head')
+      if (window.scrollY < 120 || header.querySelector('details[open]')) header.classList.remove('retracted')
+      if (ignoredScroll === window.scrollY) { scrollAnchor = window.scrollY; return }
+      if (Math.abs(window.scrollY - scrollAnchor) > 28) {
+        header.classList.toggle('retracted', window.scrollY > Math.max(120, scrollAnchor) && !header.querySelector('details[open]'))
+        scrollAnchor = window.scrollY
+      }
       ignoredScroll = null
       clearTimeout(scrollTimer)
       scrollTimer = setTimeout(rememberScroll, 250)
@@ -754,14 +905,14 @@
             else if (!last) step(index + 1)
             else {
               stop()
-              if (run.sequence) { markRead(); render() }
+              if (run.sequence) { markRead(); view.finished = true; render() }
             }
           }
           if (last && !view.repeat && !compare) { advance(); return }
           // Pausing in the gap preserves the next action, including any
           // change to repeat mode made before playback resumes.
           run.pending = advance
-          run.timer = setTimeout(advance, window.FI_FAST_TEST ? 6 : 240)
+          run.timer = setTimeout(advance, window.FI_FAST_TEST ? 6 : view.listen && view.shadow ? Math.min(10000, 1000 + line.text.length * 75) : 240)
         }
         const speaker = run.inline && lineNode(index)?.querySelector('[data-act="lib-line-play"]')
         run.clip = play(spoken ? line.spoken : line.text, view.speed, spoken ? undefined : line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
@@ -794,6 +945,11 @@
           else view.screen = view.screen === 'read' ? (view.fromSaved ? 'saved' : 'toc') : 'shelf'
           render()
           window.scrollTo(0, 0)
+          if (view.screen === 'toc' && act === 'lib-back' && text) {
+            const card = app.querySelector(`.lib-chapter [data-id="${text.id}"]`)
+            card?.scrollIntoView({ block: 'nearest' })
+            card?.focus({ preventScroll: true })
+          }
           if (view.screen === 'saved' && act === 'lib-back') {
             const prior = [...app.querySelectorAll('.saved-detail')].find(button => button.dataset.id === view.fromSaved)
             prior?.scrollIntoView({ block: 'center' })
@@ -828,10 +984,52 @@
           if (last) open(last.text.id, last.i)
           return
         }
-        case 'lib-text': open(id); return
-        case 'lib-next': markRead(); open(id); return
-        case 'lib-finish': markRead(); break
+        case 'lib-start': open(texts[0].id); return
+        case 'lib-next':
+        case 'lib-text': {
+          if (act === 'lib-next') markRead()
+          const target = texts.find(t => t.id === id)
+          if (target) {
+            const { index, done } = chapterProgress(target)
+            open(id, !done && index > 0 ? index : 0)
+          }
+          return
+        }
+        case 'lib-review-chapter': {
+          stop()
+          const ids = chapterCards()
+          if (ids.length) startReview(ids)
+          return
+        }
+        case 'lib-finish':
+          markRead()
+          view.finished = true
+          render()
+          app.querySelector('.lib-outcome')?.scrollIntoView({block:'center'})
+          return
         case 'lib-vocab': toggle(view.vocab, id); break
+        case 'lib-close-settings':
+          app.querySelector('.lib-settings').open = false
+          app.querySelector('.lib-settings summary').focus()
+          return
+        case 'lib-setting': {
+          const { key } = el.dataset
+          if (!FI.READER_OPTIONS[key]?.includes(value)) return
+          const offset = lineNode(view.current)?.getBoundingClientRect().top
+          const settingsScroll = app.querySelector('.lib-options').scrollTop
+          setPref('reader', { ...readerPrefs(), [key]: value })
+          if (key === 'translations') view.expanded = new Set(value === 'all' ? text.lines.map(l => l.id) : [])
+          render()
+          const details = app.querySelector('.lib-settings')
+          details.open = true
+          details.querySelector('.lib-options').scrollTop = settingsScroll
+          if (offset != null && window.scrollY > 0) {
+            window.scrollBy(0, lineNode(view.current).getBoundingClientRect().top - offset)
+            ignoredScroll = window.scrollY
+          }
+          details.querySelector(`[data-key="${key}"][data-value="${value}"]`)?.focus({ preventScroll: true })
+          return
+        }
         case 'lib-mode':
           if (FI.READING_MODES.includes(value) && value !== readingMode()) {
             stop()
@@ -868,10 +1066,15 @@
             startAudio(view.current, playback.sequence, playback.inline)
           }
           break
+        case 'lib-blind': view.blind = !view.blind; break
+        case 'lib-shadow': view.shadow = !view.shadow; break
         case 'lib-listen':
           view.listen = !view.listen
+          clearTimeout(scrollTimer)
+          scrollTimer = null
           render()
-          if (!view.listen) reveal(view.current)
+          if (!view.listen) reveal(view.current, true)
+          else window.scrollTo(0, 0)
           return
         case 'lib-repeat': view.repeat = !view.repeat; break
         case 'lib-word': {
@@ -917,13 +1120,31 @@
           if (view.answers[i]) return
           const answer = q.options[idx]
           view.answers[i] = answer
+          if (text.questions.every((_, n) => view.answers[n] != null)) {
+            const correct = text.questions.filter((q, n) => q.answer === view.answers[n]).length
+            const score = FI.Study.starsFor(correct, text.questions.length)
+            const scores = state().library.scores ??= {}
+            const previous = scores[text.id] ?? 0
+            scores[text.id] = Math.max(previous, score)
+            view.gain = scores[text.id] - previous
+            view.finished = true
+            const wasRead = state().library.read[text.id]
+            markRead()
+            if (wasRead) { readingMilestone(); persist() }
+          }
           announce(answer === q.answer ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })
           render()
-          app.querySelector(`[data-act="lib-evidence"][data-i="${i}"]`)?.focus({ preventScroll: true })
+          if (view.finished && text.questions.every((_, n) => view.answers[n] != null)) {
+            const result = app.querySelector('.lib-outcome')
+            result?.scrollIntoView({ block: 'center' })
+            result?.focus({ preventScroll: true })
+          } else app.querySelector(`[data-act="lib-evidence"][data-i="${i}"]`)?.focus({ preventScroll: true })
           return
         }
         case 'lib-retry':
           view.answers = []
+          view.gain = 0
+          view.finished = false
           view.evidence = null
           render()
           app.querySelector('[data-act="lib-answer"]')?.focus()

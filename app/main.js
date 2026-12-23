@@ -220,7 +220,8 @@
       n + Object.values(g.stars ?? {}).filter(score => score === 3).length, 0)
     showModal(`<h3>${th('stars.label')} · ${FI.Study.totalStars(state)}</h3>
       <p class="pill amber">${th('stars.history', { n: full })}</p>
-      <p>${th('stars.explain')}</p><p class="tip">${th('stars.limit')}</p>
+      <p>${th('stars.explain')}</p>
+      <p>${th('lib.score')} · ${FI.Study.readingStars(state)} ★</p><p class="tip">${th('lib.starInfo')}</p><p class="tip">${th('stars.limit')}</p>
       <div class="actions"><button class="btn primary" data-modal="cancel">${th('common.close')}</button></div>`)
   }
   function stageReward(r) {
@@ -356,7 +357,7 @@
       ${FI.icon('sparkles')}
     </div>`
   }
-  // Reading has no score card. A small banner lets the reader continue.
+  // Keep reading milestones inline so they never interrupt a chapter.
   function readingMilestone(days) {
     const { fresh, arrival } = newAchievements()
     if (!days && !fresh.length && !arrival) return
