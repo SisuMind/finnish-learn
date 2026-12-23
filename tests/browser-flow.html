@@ -411,6 +411,9 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     click('.lib-book')
     ok('library: contents list every chapter with its texts',
       $$('.lib-chapter').length === 9 && $$('.lib-item[data-act="lib-text"]').length === 9)
+    const dialogueTags = $$('.lib-chapter [data-act="lib-text"] .pill')
+    ok('library: the contents label describes dialogue, independent of the Finnish register',
+      dialogueTags.length === 9 && dialogueTags.every(tag => tag.textContent === '对话'))
     ok('library: each chapter has its own illustration', new Set($$('.lib-item .lib-art').map(el => el.style.backgroundPosition)).size === 9)
     click('.lib-item[data-id="kuppi-ovi"]')
     ok('library: chapter art has a description and a speaking prompt', !!$('.lib-picture [aria-label]') && !!$('.lib-picture figcaption'))

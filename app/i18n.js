@@ -763,7 +763,7 @@
     'lib.shelf.continue': '继续阅读',
     'lib.shelf.start': '开始阅读',
     'lib.kind.text': '课文',
-    'lib.kind.dialogue': '口语',
+    'lib.kind.dialogue': '对话',
     'lib.kind.bio': '人物',
     'lib.kind.pattern': '句型',
     'lib.vocab': '本章单词 · {{n}}',
