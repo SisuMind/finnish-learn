@@ -15,9 +15,9 @@ try {
   var choice = (saved.preferences || {}).theme || 'light'
   var systemDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
   var resolved = choice === 'system' ? (systemDark ? 'dark' : 'light') : choice
-  if (['light', 'dark', 'cool', 'warm'].indexOf(resolved) < 0) resolved = 'light'
+  if (['light', 'dark', 'cool', 'warm', 'forest'].indexOf(resolved) < 0) resolved = 'light'
   document.documentElement.dataset.theme = resolved
-  var bar = { light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9' }[resolved]
+  var bar = { forest: '#EAF4EC', light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9' }[resolved]
   document.querySelector('meta[name="theme-color"]').setAttribute('content', bar)
   document.documentElement.lang = ((saved.preferences || {}).uiLang === 'en') ? 'en' : 'zh-CN'
 } catch (e) { document.documentElement.dataset.theme = 'light' }

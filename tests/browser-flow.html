@@ -351,8 +351,8 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('today: data management is not on the homepage',
       !$('[data-act="me-export"]') && !$('[data-act="me-import"]') && !$('[data-act="me-clear"]'))
     click('[data-act="badges"]')
-    ok('progress: the empty collection has 24 goals and no unlocked badges',
-      $$('.prize-item').length === 24 && $$('.prize-section').length === 6 && !$('.prize-item.won') && !!$('.prize-progress'))
+    ok('progress: the empty collection groups evolving goals and no unlocked badges',
+      $$('.prize-item').length === FI.Progress.series(FI.Progress.badges(FI.Store.load())).length && $$('.prize-section').length === 8 && !$('.prize-item.won') && !!$('.prize-progress'))
     click('[data-modal="cancel"]')
     click('[data-act="memory-curve"]')
     ok('progress: no invented accuracy for a new profile',
@@ -707,12 +707,16 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     click('[data-act="me-calendar"]')
     ok('me: the calendar shows the real study day and year', !!$('.month-days .studied[aria-current]') && !!$('#trip-year'))
     click('[data-modal="cancel"]')
+    click('[data-act="growth"]')
+    ok('profile: all ranks visible, animal avatars locked at first level', $$('.growth-levels>div').length === 12 &&
+      $$('.growth-choices button:disabled').length === 4 && !!$('[data-modal="growth-theme"]:disabled'))
+    click('[data-modal="cancel"]')
     click('.me-awards')
     click('[data-modal="prize-filter"][data-category="reading"]')
     click('[data-badge="read"]')
-    ok('me: all 4 reading goals have details', !!$('.prize-detail'))
+    ok('me: reading series shows the three stages', $$('.prize-detail li').length === 3)
     click('[data-modal="prize-back"]')
-    ok('me: badge details restore the chosen category', $$('.prize-section:not([hidden]) .prize-item').length === 4 &&
+    ok('me: badge details restore the chosen category', $$('.prize-section:not([hidden]) .prize-item').length === FI.Progress.series(FI.Progress.badges(FI.Store.load())).filter(b => b.category === 'reading').length &&
       !!$('.prize-section:not([hidden])[data-category="reading"]'))
     click('[data-modal="cancel"]')
     click('[data-act="settings"]')

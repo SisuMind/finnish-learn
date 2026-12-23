@@ -358,13 +358,14 @@
     </div>`
   }
   // Keep reading milestones inline so they never interrupt a chapter.
-  function readingMilestone(days) {
+  function readingMilestone(days, gain = 0) {
+    const promoted = progress.rankReward(state, gain)
     const { fresh, arrival } = newAchievements()
-    if (!days && !fresh.length && !arrival) return
+    if (!promoted && !days && !fresh.length && !arrival) return
     const banner = document.createElement('div')
     banner.className = 'reading-milestone'
     banner.setAttribute('role', 'status')
-    banner.innerHTML = journey.arrival(arrival) + (days ? milestoneBadge(days) : '') + progress.unlock(fresh)
+    banner.innerHTML = promoted + journey.arrival(arrival) + (days ? milestoneBadge(days) : '') + progress.unlock(fresh)
     document.body.append(banner)
     setTimeout(() => banner.remove(), FAST ? 60 : 3000)
   }
@@ -375,6 +376,7 @@
     const tier = group ? 'group' : celebrationTier(result)
     const scored = result?.stars != null
     const gain = result?.starGain ?? 0
+    const promoted = progress.rankReward(state, gain)
     const best = scored ? state.groups[session.groupId].stars[result.mode] : 0
     const steps = session.pipeline.length - 1
     const g = currentGroup()
@@ -407,6 +409,7 @@
         <div class="celebrate-copy">
           <h4>${esc(title)}</h4>
           <p>${[score, detail].filter(Boolean).join(' · ')}</p>
+          ${promoted}
           ${group ? groupReward(false) : ''}
           ${journey.arrival(arrival)}
           ${progress.unlock(fresh)}
@@ -417,13 +420,14 @@
     </div>`
     if (gain) collectStars(gain)
     celebrateShownAt = Date.now()
-    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : fresh.length || arrival ? 3900 : milestone ? 3200 : group ? 2800 : 1900 + gain * 220)
+    celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : promoted || fresh.length || arrival ? 3900 : milestone ? 3200 : group ? 2800 : 1900 + gain * 220)
   }
   const uiName = () => (FI.UI_LANG_NAME ?? {})[uiLang()] ?? uiLang()
   const kindName = (kind) => t(`head.kind.${kind}`)
 
   /* ── display preferences ───────────────────────────────────── */
   function applyTheme() {
+    if (pref().theme === 'forest' && FI.Progress.growth(state).current.level < 5) pref().theme = 'light'
     if (pref().theme === 'aurora' && FI.Progress.journey(state).next) pref().theme = 'light'
     const choice = pref().theme
     const resolved = choice === 'system'
@@ -434,7 +438,7 @@
     if (meta) meta.setAttribute('content', THEME_COLOR[resolved] ?? THEME_COLOR.light)
   }
   // Browser chrome colour per palette, so a phone status bar matches the page.
-  const THEME_COLOR = { light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9', aurora: '#0B2031' }
+  const THEME_COLOR = { forest: '#EAF4EC', light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9', aurora: '#0B2031' }
   function applyBgm() {
     if (!FI.Bgm) return
     FI.Bgm.setVolume(pref().bgmVolume)
@@ -2998,6 +3002,31 @@
     </div>`
   }
 
+  let courseCheck = null
+  function startCourseCheck(level) {
+    const questions = FI.Progress.exam(state, level, Date.now() >>> 0)
+    if (!questions.length) return
+    courseCheck = { level, questions, index: 0, score: 0, answer: null }
+    renderCourseCheck()
+  }
+  function renderCourseCheck() {
+    const { level, questions, index, score, answer } = courseCheck
+    const q = questions[index]
+    const head = progress.header('course.check')
+    const last = index === questions.length - 1
+    const content = !q ? `<h3>${level} · ${th('course.total',{n:score})}</h3>
+      <p>${th('course.rule')}</p><div class="actions">
+      <button class="btn" data-modal="course-retry">${th('course.retry')}</button>
+      <button class="btn primary" data-modal="course-exit">${th('course.return')}</button></div>` :
+      `<b>${level} · ${index + 1} / ${questions.length}</b>
+        <h4>${esc(uiLang() === 'zh' ? q.promptZh : q.promptEn)}</h4>
+        ${q.options.map((option,i) => `<button class="btn" lang="fi" data-modal="course-option" data-i="${i}" ${answer !== null ? 'disabled' : ''}>
+          ${answer !== null && option.id === q.itemId ? '✓ ' : answer === i ? '✕ ' : ''}${esc(option.label)}</button>`).join('')}
+        ${answer === null ? '' : `<p role="status">${th('course.correct')} · <span lang="fi">${esc(q.label)}</span></p>
+          <button class="btn primary" data-modal="course-next">${th(last ? 'course.result' : 'course.next')}</button>`}`
+    const panel = showModal(head + content, 'course-check')
+    panel.querySelector('button:not(:disabled):not(.info-close)')?.focus()
+  }
   function progressByLevel() {
     return `<div class="progress-levels">${FI.Study.levelProgress(state).filter(row => row.total).map(({ level, done, total }) =>
       `<button data-act="progress-level" data-level="${level}" aria-label="${th('me.progress.open', { level, done, total })}${FI.isSampleLevel(level) ? ' ' + th('course.preview') : ''}">
@@ -3060,6 +3089,7 @@
       <div class="me-grid">
         <section class="card me-summary">
           <div class="card-title">${FI.icon('chart')}<h3>${th('me.status.title')}</h3>${starBalance()}</div>
+          ${progress.growth(state)}
           ${journey.hero(trip)}
           <div class="me-stats">
             <button data-act="streak"><b>${FI.icon('flame')}<span class="day-number">${info.current}</span></b><span>${th('profile.streak')}</span></button>
@@ -3068,7 +3098,7 @@
           </div>
           ${!info.total && !counts.completed ? `<button class="me-first" data-act="go-today">${th('today.task.start')}${FI.icon('right')}</button>` : ''}
         </section>
-        ${progress.showcase(FI.Progress.badges(state, counts))}
+        ${progress.showcase(FI.Progress.badges(state, counts), pref().featured)}
         <div class="me-links">
           ${row('week-report', 'calendar', 'week.title', th('week.activity', { n: FI.Study.weekReport(state).days }))}
           ${row('memory-curve', 'chart', 'memory.title', th('memory.preview', { n: memory.longer }))}
@@ -3734,9 +3764,9 @@
     }
     if (log.stop === stop.index) return { title: t('recap.visit', { city: stop.name }) }
     const badges = FI.Progress.badges(state).filter(b => b.earned && log.badges?.includes(b.id))
-    const vocab = badges.filter(b => b.category === 'vocab').at(-1)
+    const vocab = badges.filter(b => b.id.startsWith('words')).at(-1)
     if (vocab) return { title: t('recap.wordsReached', { n: vocab.goal }) }
-    if (badges.length) return { title: t('share.badge') + ' · ' + t('badge.' + badges.at(-1).id) }
+    if (badges.length) return { title: t('share.badge') + ' · ' + t(badges.at(-1).label ? 'badge.series.' + badges.at(-1).label : 'badge.' + badges.at(-1).id) }
     return null
   }
 
@@ -3756,6 +3786,7 @@
     const { current } = FI.Progress.journey(state)
     const { accuracy, stars, max } = FI.Study.summary(session)
     FI.SharePreview.open({
+      auroraCard: pref().auroraCard && FI.Progress.growth(state).current.level >= 3,
       groupId: session.groupId, level: session.level, kind: session.kind,
       title: groupCaption(g), date: today(), items, accuracy, stars, max,
       streak: streak.current, stop: current, scene: () => journey.sceneImage(current),
@@ -3973,7 +4004,7 @@
     else if (view === 'settings') renderSettings()
     else if (view === 'report') app.innerHTML = `<div class="wrap profile-report">${profileHeading('week.title')}${weekPanel()}</div>`
     else if (view === 'courses') app.innerHTML = `<div class="wrap profile-report">${profileHeading('profile.course')}
-      <section class="card"><div class="card-title"><h3>${th('me.progress.title')}</h3></div>${progressByLevel()}</section></div>`
+      <section class="card"><div class="card-title"><h3>${th('me.progress.title')}</h3></div>${progressByLevel()}</section>${progress.path(state)}</div>`
     else renderLearn()
     tagFinnish(app)
     syncVoice()
@@ -4049,6 +4080,7 @@
     return dialog
   }
   function closeModal() {
+    courseCheck = null
     if (modalRoot.querySelector('.trip-card')) stopSound()
     if (modalRoot.querySelector('.lib-pop')) reader.stop()
     FI.Bgm?.endPreview?.()
@@ -4257,6 +4289,8 @@
         render()
         if (!el.dataset.id) document.getElementById('week-title')?.focus({ preventScroll: true })
         break
+      case 'course-check': startCourseCheck(el.dataset.level); break
+      case 'growth': showModal(progress.growth(state, true), 'progress-modal'); break
       case 'badges': showModal(progress.badges(FI.Progress.badges(state)), 'progress-modal badge-modal'); break
       case 'memory-curve': showModal(progress.memory(state), 'progress-modal memory-modal'); break
       case 'week-report': ui.weekDay = null; navigate('report'); break
@@ -4491,15 +4525,61 @@
       openCalendar(new Date(ui.month.getFullYear(), ui.month.getMonth() + delta, 1, 12), `[data-modal="${act}"]:enabled`)
       return
     }
+    if (['growth-avatar','growth-theme','growth-card'].includes(act)) {
+      const level = FI.Progress.growth(state).current.level
+      const avatar = Number(el.dataset.value)
+      if (act === 'growth-avatar' && progress.avatarAllowed(avatar, level)) setPref('avatar', avatar)
+      if (act === 'growth-theme' && level >= 5) setPref('theme', pref().theme === 'forest' ? 'light' : 'forest')
+      if (act === 'growth-card' && level >= 3) setPref('auroraCard', !pref().auroraCard)
+      render()
+      showModal(progress.growth(state, true), 'progress-modal')
+      modalRoot.querySelector(act === 'growth-avatar' ? `[data-modal="growth-avatar"][data-value="${avatar}"]` : `[data-modal="${act}"]`)?.focus()
+      return
+    }
+    if (act === 'prize-pin') {
+      const list = FI.Progress.series(FI.Progress.badges(state))
+      const b = list.find(b => b.id === ui.prizeReturn?.id)
+      if (!b?.earned) return
+      const pins = (pref().featured ?? []).filter(id => list.some(x => x.id === id && x.earned))
+      if (pins.includes(b.id)) pins.splice(pins.indexOf(b.id), 1)
+      else if (pins.length < 3) pins.push(b.id)
+      else { toast(t('badge.limit')); return }
+      setPref('featured', pins)
+      render()
+      showModal(progress.badgeDetail(b, pins), 'progress-modal badge-modal')
+      modalRoot.querySelector('[data-modal="prize-pin"]')?.focus()
+      return
+    }
+    if (act.startsWith('course-') && courseCheck) {
+      const run = courseCheck
+      const question = run.questions[run.index]
+      if (act === 'course-exit') { closeModal(); render(); return }
+      if (act === 'course-retry') { startCourseCheck(run.level); return }
+      if (act === 'course-option' && run.answer === null && question) {
+        run.answer = Number(el.dataset.i)
+        if (question.options[run.answer].id === question.itemId) run.score++
+        if (run.index === run.questions.length - 1) {
+          state.courseChecks[run.level] = Math.max(run.score, state.courseChecks[run.level] || 0)
+          readingMilestone()
+          persist()
+          render()
+        }
+      } else if (act === 'course-next' && run.answer !== null) {
+        run.index++
+        run.answer = null
+      } else return
+      renderCourseCheck()
+      return
+    }
     if (act === 'prize-filter') { filterBadges(el.dataset.category); return }
     if (act === 'prize') {
-      const b = FI.Progress.badges(state).find(b => b.id === el.dataset.badge)
+      const b = FI.Progress.series(FI.Progress.badges(state)).find(b => b.id === el.dataset.badge)
       if (!b) return
       ui.prizeReturn = {
         id: b.id, category: modalRoot.querySelector('[data-modal="prize-filter"][aria-pressed="true"]').dataset.category,
         top: modalRoot.querySelector('.badge-modal').scrollTop,
       }
-      showModal(progress.badgeDetail(b), 'progress-modal badge-modal')
+      showModal(progress.badgeDetail(b, pref().featured), 'progress-modal badge-modal')
       return
     }
     if (act === 'prize-back') {

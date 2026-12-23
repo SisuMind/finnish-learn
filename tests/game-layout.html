@@ -24,7 +24,14 @@ window.FI_FAST_TEST = true
 window.FI_TEST_FIXED_ITEMS = true
 localStorage.removeItem('finnish-learn:v1')
 const fixture = new URLSearchParams(location.search).get('mode')
-if (fixture === 'quick') {
+if (fixture === 'rewards') {
+  const groups = FI_DATA.groups.groups.filter(g => g.level === 'A1')
+  localStorage.setItem('finnish-learn:v1', JSON.stringify({
+    schema: 1, anonId: 'rewards-probe', clientSeq: 0,
+    groups: Object.fromEntries(groups.map(g => [g.id, { status:'completed', stars:{ choice:300, listen:300 } }])),
+    unaided: { 7: Object.fromEntries(groups.flatMap(g => g.itemIds).slice(0,20).map(id => [id,[100,true]])) },
+  }))
+} else if (fixture === 'quick') {
   localStorage.setItem('finnish-learn:v1', JSON.stringify({
     schema: 1, anonId: 'quick-review-probe', clientSeq: 0,
     groups: { 'A1-W-02': { status: 'completed' }, 'A1-W-03': { status: 'completed' } },
@@ -108,6 +115,48 @@ window.Audio = class {
   async function waitForFocus(id) {
     for (let i = 0; i < 20 && document.activeElement?.dataset.id !== id; i++) await wait()
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  }
+  if (MODE === 'rewards') {
+    click('.shell-tabs [data-tab="me"]')
+    click('[data-act="growth"]')
+    const artwork = new Image()
+    artwork.src = getComputedStyle($('.growth-art')).backgroundImage.slice(5, -2)
+    await artwork.decode()
+    ok('rank artwork loads from the deployed asset tree', artwork.naturalWidth > 0 && artwork.naturalWidth === artwork.naturalHeight)
+    ok('growth grid fits', $$('.growth-levels>div').length === 12 && $('.modal').scrollWidth <= $('.modal').clientWidth + 1)
+    click('[data-modal="growth-avatar"][data-value="2"]')
+    click('[data-modal="growth-card"]')
+    click('[data-modal="growth-theme"]')
+    const p = FI.Store.load().preferences
+    ok('unlocked appearance persists', p.theme === 'forest' && p.avatar === 2 && p.auroraCard)
+    click('[data-modal="cancel"]')
+    click('.me-awards')
+    click('[data-badge="words"]')
+    click('[data-modal="prize-pin"]')
+    ok('a series can be featured', FI.Store.load().preferences.featured.includes('words'))
+    click('[data-modal="cancel"]')
+    click('[data-act="me-progress"]')
+    ok('only completed courses offer a quiz', $$('[data-act="course-check"]:enabled').length === 1 &&
+      !document.querySelector('[data-act="course-check"][data-level="B2"]'))
+    click('[data-act="course-check"][data-level="A1"]')
+    for (let i=0; i<10; i++) {
+      const choices = $$('[data-modal="course-option"]')
+      const correct = choices.find(el => {
+        const item = [...FI_DATA.pack.words, ...FI_DATA.pack.sentences].find(it =>
+          (it.lemma || it.fiText) === el.textContent.trim() && FI.itemMeaning(it, it.lemma ? 'word' : 'sentence').zh === $('.course-check h4').textContent)
+        return !!item
+      })
+      if (!correct) throw new Error('Test answer missing')
+      correct.click()
+      click('[data-modal="course-next"]')
+    }
+    const state = FI.Store.load()
+    ok('quiz and delayed recall earn consolidation, keeping practice stars', state.courseChecks.A1 === 10 &&
+      !!state.badgeDates.courseA1At3 && FI.Study.totalStars(state) === FI_DATA.groups.groups.filter(g => g.level === 'A1').length * 6)
+    click('[data-modal="course-exit"]')
+    ok('returns to course path', !!$('.course-path') && !$('.course-check'))
+    finish([])
+    return
   }
   if (MODE === 'connections') {
     const fits = () => document.documentElement.scrollWidth <= innerWidth + 1
@@ -393,13 +442,13 @@ window.Audio = class {
     click('[data-act="back-me"]')
     click('[data-act="badges"]')
     const wall = $('.badge-modal')
-    ok('badges: all 24 fit horizontally', $$('.prize-item').length === 24 && wall.scrollWidth <= wall.clientWidth + 1)
+    ok('badges: all series fit horizontally', $$('.prize-item').length === FI.Progress.series(FI.Progress.badges(FI.Store.load())).length && wall.scrollWidth <= wall.clientWidth + 1)
     click('[data-modal="cancel"]')
     click('[data-act="memory-curve"]')
     const curve = $('.memory-modal')
     const points = $$('.curve-plot button')
     ok('curve: no overflow and touch-friendly points', curve.scrollWidth <= curve.clientWidth + 1 &&
-      points.length === 5 && points.every(el => box(el).w >= 44 && box(el).h >= 44),
+      points.length === 7 && points.every(el => box(el).w >= 44 && box(el).h >= 44),
       JSON.stringify({ panel: [curve.scrollWidth, curve.clientWidth], points: points.map(el => [box(el).w, box(el).h]) }))
     ok('curve: only adjacent observations have connecting lines', $$('.curve-plot line').length === 1)
     points[1]?.click()

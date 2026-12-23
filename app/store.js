@@ -7,7 +7,7 @@
   // A rolling 400-day window would change arrival dates and erase earlier
   // calendar years. Even a century of ISO day keys fits in under 0.5 MB.
   const MAX_STREAK_DAYS = 36600
-  const REVIEW_INTERVALS = [1, 3, 7, 14, 30]
+  const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 90, 180]
 
   let memoryFallback = null
   // Track the exact snapshot read by each live state, including a missing
@@ -137,6 +137,7 @@
       unaided: {},
       scenes: {},
       badgeDates: {},
+      courseChecks: {},
       streak: { days: [], longest: 0, lastDay: null },
       eventLog: [],
       clientSeq: 0,
@@ -177,10 +178,16 @@
     upgradeSessionStars(session.returnSession)
   }
 
+  function validChecks(data) {
+    return data && typeof data === 'object' && !Array.isArray(data) &&
+      Object.entries(data).every(([level, score]) => FI.CEFR.includes(level) &&
+        !FI.isSampleLevel(level) && Number.isInteger(score) && score >= 0 && score <= 10)
+  }
+
   function validBadgeDates(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return false
     const entries = Object.entries(data)
-    return entries.length <= 100 && entries.every(([id, date]) =>
+    return entries.length <= 512 && entries.every(([id, date]) =>
       /^[a-z][a-zA-Z0-9]{0,31}$/.test(id) && !Object.hasOwn(Object.prototype, id) &&
       (date === true || validDay(date)))
   }
@@ -218,6 +225,7 @@
         group.lastScoreAt = e.createdAt
       }
     }
+    if (!validChecks(state.courseChecks)) state.courseChecks = {}
     if (!validBadgeDates(state.badgeDates)) state.badgeDates = {}
     state.streak = normalizeStreak(state.streak)
     if (!state.anonId) state.anonId = base.anonId
@@ -585,7 +593,10 @@
       const prior = state.reviews[id]
       const repetitions = prior && !prior.relearning && Number(prior.intervalDays) > 0
         ? Number(prior.repetitions) + 1 : 0
-      const intervalDays = REVIEW_INTERVALS[Math.min(repetitions, REVIEW_INTERVALS.length - 1)]
+      // Legacy cards can have many repetitions while capped at 30 days.
+      // Advance from the observed interval, never skip the first 90-day review.
+      const step = repetitions ? REVIEW_INTERVALS.indexOf(Number(prior.intervalDays)) + 1 : 0
+      const intervalDays = REVIEW_INTERVALS[Math.min(step, REVIEW_INTERVALS.length - 1)]
       const at = now.toISOString()
       state.reviews[id] = {
         ...(prior?.lineId ? { lineId: prior.lineId } : {}),
@@ -693,6 +704,7 @@
       unaided: state.unaided ?? {},
       scenes: state.scenes ?? {},
       badgeDates: state.badgeDates ?? {},
+      courseChecks: state.courseChecks ?? {},
       streak: normalizeStreak(state.streak),
       eventLog: state.eventLog,
       clientSeq: state.clientSeq,
@@ -749,6 +761,7 @@
     if (data.reviews != null && (!isRecord(data.reviews) || Object.keys(data.reviews).length > 10000 || unsafeKey(data.reviews))) {
       return fail('import.err.invalid', '间隔复习记录格式无效')
     }
+    if (data.courseChecks != null && !validChecks(data.courseChecks)) return fail('import.err.invalid', '课程测验数据无效')
     if (data.badgeDates != null && !validBadgeDates(data.badgeDates)) return fail('import.err.invalid', '勋章记录格式无效')
     if (data.scenes != null && (!isRecord(data.scenes) || unsafeKey(data.scenes) ||
         Object.entries(data.scenes).some(([key, value]) => !FI.scenes.some(scene => scene.id === key) ||
@@ -952,6 +965,10 @@
       state.library.positions[position.textId] = position.lineId
     }
     if (data.streak) mergeStreak(state, data.streak)
+    state.courseChecks ??= {}
+    for (const [level, score] of Object.entries(data.courseChecks ?? {})) {
+      state.courseChecks[level] = Math.max(state.courseChecks[level] ?? 0, score)
+    }
     state.badgeDates ??= {}
     for (const [id, date] of Object.entries(data.badgeDates ?? {})) {
       const local = state.badgeDates[id]
@@ -977,6 +994,7 @@
     state.recall = JSON.parse(JSON.stringify(data.recall ?? {}))
     state.unaided = JSON.parse(JSON.stringify(data.unaided ?? {}))
     state.scenes = { ...data.scenes }
+    state.courseChecks = { ...data.courseChecks }
     state.badgeDates = { ...data.badgeDates }
     state.streak = normalizeStreak(data.streak)
     state.eventLog = JSON.parse(JSON.stringify(Array.isArray(data.eventLog) ? data.eventLog : []))

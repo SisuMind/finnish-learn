@@ -1128,12 +1128,29 @@ console.log('Journey, achievement history and calendar')
   const travel = () => FI.Progress.journey(state)
   const day = n => FI.Streak.localDay(new Date(2024, 0, n, 12))
   const all = FI.Progress.badges(state)
-  ok('six badge categories, four goals each, with translated labels and valid icons',
-    new Set(all.map(b => b.id)).size === 24 && FI.Progress.categories.every(c => all.filter(b => b.category === c).length === 4) &&
-    all.every(b => FI.ICON_NAMES.includes(b.icon) && ['en','zh'].every(lang => ['','.goal'].every(end => {
-      const key = 'badge.' + b.id + end
-      return FI.tr(lang, key) && FI.tr(lang, key) !== key
-    }))))
+  const legacyIds = ['start','stars','groups30','groups100','words','words100','words300','words500','week','days14','days60','days180','read','read10','read20','saved10','firstDue','weekRecall','longRecall','month','play','variety','perfect','drill']
+  ok('retain all legacy badges, add distinct stages and bilingual names',
+    legacyIds.every(id => all.some(b => b.id === id)) && new Set(all.map(b => b.id)).size === all.length &&
+    FI.Progress.categories.every(c => all.some(b => b.category === c)) &&
+    all.every(b => FI.ICON_NAMES.includes(b.icon) && ['en','zh'].every(lang =>
+      (b.label ? ['badge.series.' + b.label, b.step ? 'course.' + b.step : 'badge.stage.' + b.label] : ['badge.' + b.id, 'badge.' + b.id + '.goal'])
+        .every(key => FI.tr(lang,key) && FI.tr(lang,key) !== key))))
+  ok('series group old stages without losing their IDs',
+    FI.Progress.series(all).flatMap(b => b.stages).length === all.length &&
+    FI.Progress.series(all).find(b => b.id === 'words').stages.some(s => s.id === 'words300'))
+  const rankState = FI.Store.reset()
+  const ranks = FI.Progress.ranks
+  let boundary = true
+  for (const g of groups.groups.filter(g => !FI.isSampleLevel(g.level))) {
+    rankState.groups[g.id] = { stars: {} }
+    for (const mode of FI.SLIM_MODES.filter(m => FI.MODE_META[m][g.kind])) {
+      rankState.groups[g.id].stars[mode] = 3
+      const level = FI.Progress.growth(rankState)
+      boundary &&= level.current.min <= level.stars && (!level.next || level.next.min > level.stars)
+    }
+  }
+  ok('all twelve ranks reachable on slim route without sample or reading content',
+    boundary && ranks.length === 12 && FI.Progress.growth(rankState).current.level === 12 && FI.Progress.growth(state).current.level === 1)
   state.streak.longest = 6
   ok('an interrupted streak does not imply that tomorrow earns a weekly badge',
     FI.Progress.badges(state).find(b => b.id === 'week').value === 0)
@@ -1261,6 +1278,63 @@ console.log('Learning badges and memory by scheduled interval')
   delete file.file.data.recall
   FI.Store.overwrite(restored, file.file)
   ok('older backups work without inventing past scores', FI.Progress.memory(restored).points.every(p => p.rate === null))
+}
+
+console.log('Long-term course evidence, level tests and growth')
+{
+  const record = FI.Store.reset()
+  const promotion = FI.Store.reset()
+  for (const g of groups.groups.slice(0,10)) promotion.groups[g.id] = { stars:{choice:3} }
+  ok('promotion appears only on crossing a threshold', FI.Progress.unlockRank(promotion,1)?.level === 2 &&
+    !FI.Progress.unlockRank(promotion,0))
+  promotion.groups[groups.groups[10].id] = {stars:{choice:1}}
+  ok('further gains do not repeat the promotion', !FI.Progress.unlockRank(promotion,1))
+  const steps = level => FI.Progress.courses(record).find(c => c.level === level)
+  const series = FI.Progress.series(FI.Progress.badges(record))
+  ok('the gallery and ladder use unique persistent keys', series.length === 32 &&
+    new Set(series.map(b => b.id)).size === series.length)
+  console.log('Gallery: ' + series.length + ' series, ' + series.flatMap(s => s.stages).length + ' stages')
+  const old = FI.Store.reset()
+  old.reviews.talo = { repetitions: 55, intervalDays: 30, dueAt: new Date().toISOString() }
+  FI.Store.resolveMistakes(old, ['talo'], 'quick')
+  ok('legacy daily repetition counts do not skip the new 90-day interval', old.reviews.talo.intervalDays === 90)
+  FI.Store.resolveMistakes(old, ['talo'], 'quick')
+  ok('90 advances to 180 without giving a scheduled recall award', old.reviews.talo.intervalDays === 180 &&
+    !FI.Progress.badges(old).some(b => b.family === 'memory180' && b.earned))
+  old.streak.days = ['2026-01-01','2026-01-09','2026-01-10','2026-01-11']
+  ok('returning for three days after seven missed days earns a comeback',
+    FI.Progress.badges(old).some(b => b.family === 'rebound' && b.earned))
+  for (const level of FI.CEFR) {
+    const gs = groups.groups.filter(g => g.level === level)
+    ok('incomplete courses do not offer a test: ' + level, !FI.Progress.exam(record,level,1).length)
+    for (const g of gs) record.groups[g.id] = {status:'completed'}
+    const questions = FI.Progress.exam(record, level, 125)
+    if (FI.isSampleLevel(level)) {
+      ok('samples stay samples: ' + level, steps(level).stage === 1 && !questions.length)
+      continue
+    }
+    ok('mixed assessment: ' + level, steps(level).stage === 2 &&
+      questions.length === 10 && questions.filter(q => q.kind === 'sentence').length === 5 &&
+      new Set(questions.map(q => q.itemId)).size === 10 &&
+      questions.every(q => q.options.length === 4 && q.options.filter(o => o.id === q.itemId).length === 1))
+    record.courseChecks[level] = 10
+    const ids = gs.flatMap(g => g.itemIds).slice(0,20)
+    record.unaided[3] = Object.fromEntries(ids.map(id => [id,[100,true]]))
+    ok('short intervals cannot establish consolidation: ' + level, steps(level).stage === 2)
+    record.unaided[90] = { ...record.unaided[90], ...record.unaided[3] }
+    ok('delayed recall plus quiz and coursework: ' + level, steps(level).stage === 3)
+  }
+  const got = FI.Progress.award(record, '2026-01-01').map(b => b.id)
+  ok('extended memory honors rely on actual unaided performance', got.includes('memory90At50') &&
+    !got.includes('memory180At1') && got.includes('courseA1At3') && !got.includes('courseB2At2'))
+  const file = await FI.Store.buildExport(record)
+  const restored = FI.Store.reset()
+  FI.Store.merge(restored,file.file)
+  FI.Store.merge(restored,file.file)
+  ok('course checks round trip with dates and no duplicate awards', FI.Store.parseImport(file.text).ok &&
+    restored.courseChecks.A1 === 10 && restored.badgeDates.courseA1At3 === '2026-01-01' && !FI.Progress.award(restored).length)
+  file.file.data.courseChecks.C2 = 10
+  ok('sample-level assessment imports are refused', !FI.Store.parseImport(JSON.stringify(file.file)).ok)
 }
 
 console.log('Library position and contextual reviews')

@@ -729,12 +729,12 @@
     function paint() {
       app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : view.screen === 'saved' ? savedPage() : shelf()
     }
-    function markRead() {
+    function markRead(gain = 0) {
       const { read } = state().library
       if (read[view.text.id]) return
       read[view.text.id] = new Date().toISOString()
       const { milestone } = FI.Streak.markStudyDay(state())
-      readingMilestone(milestone)
+      readingMilestone(milestone, gain)
       persist()
     }
     function savePosition() {
@@ -1129,8 +1129,8 @@
             view.gain = scores[text.id] - previous
             view.finished = true
             const wasRead = state().library.read[text.id]
-            markRead()
-            if (wasRead) { readingMilestone(); persist() }
+            markRead(view.gain)
+            if (wasRead) { readingMilestone(undefined, view.gain); persist() }
           }
           announce(answer === q.answer ? 'answer.correct' : 'answer.incorrect', { answer: q.answer })
           render()

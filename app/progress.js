@@ -33,7 +33,80 @@
     return { days, total, current, next, percent, remaining: next ? next.day - total : 0 }
   }
 
-  const categories = ['course', 'vocab', 'habit', 'reading', 'recall', 'games']
+  // Stars reflect practice, independent of the level of the course studied.
+  const ranks = [
+    [0, 'Siemen', '种子', 'Seed'], [30, 'Itu', '嫩芽', 'Sprout'],
+    [90, 'Taimi', '幼苗', 'Sapling'], [180, 'Koivu', '白桦', 'Birch'],
+    [300, 'Mänty', '松树', 'Pine'], [480, 'Metsä', '森林', 'Forest'],
+    [720, 'Järvi', '湖泊', 'Lake'], [1000, 'Tunturi', '北境山丘', 'Fell'],
+    [1300, 'Revontulet', '极光', 'Northern lights'], [1650, 'Keskiyön aurinko', '午夜太阳', 'Midnight sun'],
+    [2000, 'Pohjantähti', '北极星', 'North star'], [2400, 'Sisu', '坚韧之心', 'Perseverance'],
+  ].map(([min, fi, zh, en], i) => ({ min, fi, zh, en, level: i + 1 }))
+  function growth(state) {
+    const stars = FI.Study.totalStars(state)
+    const current = ranks.filter(r => r.min <= stars).at(-1)
+    const next = ranks[current.level]
+    return { stars, current, next, remaining: next ? next.min - stars : 0,
+      percent: next ? 100 * (stars - current.min) / (next.min - current.min) : 100 }
+  }
+
+  // Old milestone IDs stay intact, including each original award date.
+  const families = {
+    start: ['start', 'groups30', 'groups100'],
+    words: ['words', 'words100', 'words300', 'words500'],
+    days14: ['days14', 'days60', 'days180'],
+    read: ['read', 'read10', 'read20'],
+    play: ['play', 'variety'],
+  }
+  function series(list) {
+    const buckets = new Map()
+    for (const b of list) {
+      const id = b.family || Object.keys(families).find(k => families[k].includes(b.id)) || b.id
+      if (!buckets.has(id)) buckets.set(id, [])
+      buckets.get(id).push(b)
+    }
+    return [...buckets].map(([id, stages]) => {
+      stages.sort((a, b) => a.goal - b.goal)
+      const earned = stages.filter(b => b.earned)
+      const latest = earned.at(-1)
+      const next = stages.find(b => !b.earned)
+      return { ...(latest || next), id, stages, tier: earned.length, next, latest, earned: !!latest }
+    })
+  }
+
+  const themes = ['Ensiaskeleet', 'Arki', 'Oma ääni', 'Vapaasti', 'Syvyys', 'Huippu']
+  function courses(state) {
+    return FI.Study.levelProgress(state).map(({ level, done, total }, index) => {
+      const sample = FI.isSampleLevel(level)
+      const known = new Set()
+      for (const group of groups) {
+        if (group.level === level && state.groups[group.id]?.status === 'completed') {
+          for (const id of group.itemIds) known.add(id)
+        }
+      }
+      const delayed = [...known].filter(id => FI.Store.reviewIntervals.some(days =>
+        days >= 7 && state.unaided?.[days]?.[id]?.[1] === true)).length
+      const score = state.courseChecks?.[level] ?? 0
+      const finished = done === total && total > 0
+      const consolidated = !sample && finished && delayed >= 20 && score >= 8
+      const stage = sample ? Number(finished) : consolidated ? 3 : finished ? 2 : Number(done > 0)
+      return { level, done, total, title: themes[index], sample, score, delayed, stage }
+    })
+  }
+
+  function exam(state, level, seed) {
+    if (!courses(state).some(c => c.level === level && !c.sample && c.stage >= 2)) return []
+    const questions = ['word', 'sentence'].flatMap((kind, i) => {
+      const itemIds = groups.filter(g => g.level === level && g.kind === kind).flatMap(g => g.itemIds)
+      const scopeIds = FI.shuffle(itemIds, seed + i).slice(0, 5)
+      return FI.buildChoiceQuestions({ kind, level, itemIds, id:level }, window.FI_DATA.pack, {
+        seed: seed + i, scopeIds, optionCount: 4, meaningLang: 'both',
+      }).map(q => ({ ...q, kind }))
+    })
+    return questions.length === 10 ? FI.shuffle(questions, seed + 2) : []
+  }
+
+  const categories = ['course', 'vocab', 'habit', 'reading', 'recall', 'games', 'listening', 'culture']
   function badges(state, { completed, words } = counts(state)) {
     const played = new Set()
     let perfect = false
@@ -46,7 +119,7 @@
         if (game !== 'flashcard' && record.best === 100) perfect = true
       }
     }
-    const { current, longest, total } = FI.Streak.streakStats(state)
+    const { current, longest, total, days } = FI.Streak.streakStats(state)
     const read = Object.values(state.library.read).filter(Boolean).length
     const saved = Object.keys(state.library.saved ?? {}).length
     // A badge counts each card once per interval, using its newer observation.
@@ -65,7 +138,7 @@
       const earned = Boolean(date) || value >= goal
       return { id, icon, category, date, earned, value: earned ? goal : value, goal }
     }
-    return [
+    const list = [
       badge('course', 'start', 'sparkles', completed, 1),
       badge('course', 'stars', 'star', FI.Study.totalStars(state), 30),
       badge('course', 'groups30', 'layers', completed, 30),
@@ -92,6 +165,58 @@
       badge('games', 'perfect', 'trophy', Number(perfect), 1),
       badge('games', 'drill', 'zap', state.games[FI.gameKey('weak')]?.plays ?? 0, 10),
     ]
+
+    const complete = groups.filter(g => state.groups[g.id]?.status === 'completed')
+    const sentences = new Set(complete.filter(g => g.kind === 'sentence').flatMap(g => g.itemIds)).size
+    const mastered = mode => complete.filter(g => state.groups[g.id].stars?.[mode] === 3).length
+    const extend = (category, family, icon, value, thresholds) => {
+      for (const goal of thresholds) {
+        const id = family + 'At' + goal
+        list.push({ ...badge(category, id, icon, value, goal), family, label: family })
+      }
+    }
+    let weeks = 0, returns = 0
+    const dates = days.map(day => Date.parse(day + 'T00:00:00Z') / 86400000)
+    dates.forEach((d, i) => {
+      if (new Date(d * 86400000).getUTCDay() === 0 && d - dates[i - 6] === 6) weeks++
+      if (d - dates[i - 1] >= 8 && dates[i + 2] - d === 2) returns++
+    })
+    const double = complete.filter(g => FI.PRACTICE_MODES.filter(m => state.groups[g.id].stars?.[m] === 3).length >= 2).length
+    extend('habit', 'fullWeeks', 'calendar', weeks, [1, 4, 12, 24, 52, 100])
+    extend('habit', 'rebound', 'refresh', returns, [1])
+    extend('course', 'precise', 'target', double, [1, 5, 10, 25, 50, 100, 150, 200])
+    extend('recall', 'weekRecall', 'check', correct(7), [25, 50, 100, 200, 500])
+    extend('recall', 'longRecall', 'clock', correct(14), [50, 100, 200, 500])
+    extend('course', 'start', 'layers', completed, [10, 60, 150, 200])
+    extend('course', 'stars', 'star', FI.Study.totalStars(state), [100, 500, 1000, 2000])
+    extend('vocab', 'words', 'codex', words, [200, 750, 900])
+    extend('vocab', 'sentences', 'book', sentences, [10, 30, 60, 100, 130])
+    extend('habit', 'week', 'flame', Math.max(current, longest), [14, 30, 60, 100, 365])
+    extend('habit', 'days14', 'today', total, [30, 100, 365, 730, 1000])
+    extend('reading', 'saved10', 'bookmark', saved, [25, 50, 100])
+    extend('games', 'drill', 'zap', state.games[FI.gameKey('weak')]?.plays ?? 0, [25, 50, 100])
+    for (const mode of ['listen', 'dictation']) extend('listening', mode, 'headphones', mastered(mode), [1, 10, 30, 60, 100, 180])
+    extend('culture', 'cities', 'globe', stops.filter(stop => stop.day && total >= stop.day).length, [1, 2, 3, 4, 5])
+    for (const days of [30, 90, 180]) {
+      const n = Object.entries(state.unaided?.[days] ?? {}).filter(([id, s]) => courseIds.has(id) && s[1] === true).length
+      extend('recall', 'memory' + days, 'clock', n, [1, 10, 50, 100, 300, 500])
+    }
+    const book = window.FI_LIBRARY
+    const chapters = book?.id === 'kuppi' ? book.chapters.flatMap(c => c.texts) : []
+    if (chapters.length === 9) {
+      const finished = chapters.filter(t => state.library.read[t.id]).length
+      list.push(badge('reading', 'kuppi', 'book', finished, 9))
+      extend('reading', 'readerStars', 'star', FI.Study.readingStars(state), [3, 9, 18, 27])
+    }
+    for (const c of courses(state)) {
+      const family = 'course' + c.level
+      const steps = c.sample ? ['sample'] : ['explore', 'finish', 'consolidate']
+      steps.forEach((step, i) => {
+        const record = badge('course', family + 'At' + (i+1), 'medal', c.stage, i + 1)
+        list.push({ ...record, family, label:family, step, level:c.level })
+      })
+    }
+    return list
   }
 
   // A boolean records an achievement from an older backup without inventing a date.
@@ -126,5 +251,11 @@
     return { points, unaided, longer, relearning, dueIds, next }
   }
 
-  FI.Progress = { counts, badges, memory, categories, award, journey, stops }
+  function unlockRank(state, gain) {
+    if (!(gain > 0)) return null
+    const { current, stars } = growth(state)
+    return current.level > 1 && stars - gain < current.min ? current : null
+  }
+
+  FI.Progress = { unlockRank, courses, exam, ranks, growth, series, counts, badges, memory, categories, award, journey, stops }
 })()

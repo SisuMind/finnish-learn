@@ -2055,3 +2055,56 @@ body .wrap.lib-read{max-width:744px;padding:0 14px calc(182px + env(safe-area-in
   .lib-outcome{animation:reader-in .25s ease-out}
   @keyframes reader-in{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
 }
+
+/* Growth and the achievement gallery */
+:root[data-theme="forest"]{--bg:#eaf4ec;--surface:#fcfffa;--text:#173d35;--blue:#186044;--blue-soft:#d7ecdf;--muted:#48695f;--line:#c5ddce;--teal:#12614c;--teal-soft:#def2e8;--teal-line:#b5d3be}
+.themecard[data-value="forest"]{background:#eaf4ec;color:#186044}
+.growth-link,.growth-main,.growth-options,.prize-steps li{display:flex;align-items:center;gap:10px}
+.growth-link{border:0;color:inherit;text-align:left;cursor:pointer;background:var(--teal-soft);padding:14px 12px;border-radius:16px;width:100%;margin:12px 0}
+.growth-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.growth-main>span:last-child{display:grid;gap:4px;flex:1;min-width:0}
+.growth-main small,.growth-next small,.growth-levels small,.prize-steps small{color:var(--muted);font-size:12px}
+.growth-art{display:inline-block;background:url(../assets/ui/growth.jpg) no-repeat;background-size:400% 400%;width:66px;aspect-ratio:1;flex:none;clip-path:circle(46%)}
+.growth-main .level-track,.growth-next .level-track{display:block;height:6px;background:var(--line);border-radius:20px;overflow:hidden}
+.growth-main .level-track i,.growth-next .level-track i{display:block;height:100%;border-radius:inherit;background:var(--teal)}
+.growth-levels,.growth-choices,.featured-pins{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.growth-choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.growth-choices button{font-size:12px;line-height:1.25}
+.growth-choices .growth-art{max-width:94%}
+.growth-levels>div,.growth-choices button,.featured-pins>span{display:grid;min-width:0;justify-items:center;text-align:center;align-content:start;gap:5px;border-radius:12px;padding:8px 3px;overflow-wrap:anywhere;font-size:13px;color:var(--text)}
+.growth-levels>div,.growth-choices button{background:var(--bg);border:1px solid var(--line)}
+.growth-levels .locked .growth-art,.growth-choices button:disabled .growth-art{filter:grayscale(1);opacity:.55}
+.growth-choices .growth-art{width:48px}
+.growth-choices button[aria-pressed=true],.growth-options button[aria-pressed=true],.growth-levels div[aria-current=true]{background:var(--teal-soft);border-color:var(--teal)}
+.growth-options{flex-wrap:wrap}
+.growth-options .btn{white-space:normal;min-height:44px}
+.growth-next{display:grid;margin-top:10px;gap:4px}
+.prize-steps{margin:8px 0 14px;padding:0;width:100%}
+.prize-steps li{justify-content:space-between;padding:12px 4px;border-top:1px solid var(--line);font-size:13px;text-align:start}
+.prize-steps .earned{color:var(--teal);font-weight:600}
+.prize-steps small{text-align:end}
+.prize[data-tier="1"].earned{--deep:#884427;--shine:#f7bb77}
+.prize[data-tier="2"].earned{--deep:#465b73;--shine:#d5e6f6}
+.prize[data-tier="3"].earned{--deep:#a15804;--shine:#ffde6a}
+.prize[data-tier="4"].earned{--deep:#376987;--shine:#aaf4ed}
+.prize[data-tier="5"].earned{--deep:#143d99;--shine:#70c2ff}
+.prize[data-tier="6"].earned{--deep:#683897;--shine:#cda9ff}
+.prize[data-tier="7"].earned{--deep:#145568;--shine:#cfffff}
+.prize[data-tier="8"].earned{--deep:#483184;--shine:#51efb4}
+@media(max-width:420px){.growth-levels .growth-art,.growth-main .growth-art{width:54px}.featured-pins .prize{font-size:38px}.growth-main b{font-size:14px}}
+.curve-scroll{overflow-x:auto;overscroll-behavior-inline:contain}
+.curve-scroll .curve-plot{min-width:308px;grid-template-columns:repeat(7,1fr)}
+.interval-bars{grid-template-columns:repeat(7,minmax(0,1fr))}
+.interval-bars small{overflow-wrap:anywhere}
+.course-path>section{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.course-path h4,.course-steps{width:100%;margin:0;display:flex;gap:6px;align-items:center}
+.course-path small{color:var(--muted);flex:1;font-size:13px}
+.course-path h4 small{text-align:end}
+.course-steps span{flex:1;text-align:center;padding:8px 2px;border-radius:10px;background:var(--bg);font-size:13px;overflow-wrap:anywhere}
+.course-steps .passed{color:var(--teal);background:var(--teal-soft);font-weight:600}
+.course-check .btn{display:block;width:100%;margin:8px 0;white-space:normal;height:auto;min-height:46px;overflow-wrap:anywhere}
+.course-check h4{font-size:18px;margin:12px 0;line-height:1.5}
+.course-check .btn:disabled{opacity:.8}
+.rank-reward { display:flex; align-items:center; justify-content:center; gap:8px; margin:6px auto; font-weight:700; font-size:14px }
+.rank-reward .growth-art { width:40px; height:40px; flex:none }
+.rank-reward small { display:block; font-weight:500 }
