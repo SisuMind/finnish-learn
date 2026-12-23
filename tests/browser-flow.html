@@ -42,11 +42,6 @@
 </script>
 <script src="../app/data.js"></script>
 <script src="../app/library.js"></script>
-<script>
-// Only the mock Audio player needs artificial clip URLs to test seeking,
-// fallback, pause and resume. The shipped stories use device speech.
-for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: 'mock/' + line.id }
-</script>
 <script src="../app/grouping.js"></script>
 <script src="../app/curriculum.js"></script>
 <script src="../app/i18n.js"></script>
@@ -442,18 +437,20 @@ for (const line of FI_LIBRARY.chapters[0].texts[0].lines) line.audio = { path: '
     ok('library: compare preserves the selected translation and avoids duplicate narration',
       $(intro).matches('[aria-current="true"]') && !$(intro + ' .lib-translation').hidden &&
       $(intro + ' .lib-variant').textContent.includes('Mä oon Nora') && !$('.prose .lib-variant'))
+    const introLine = FI_LIBRARY.chapters[0].texts[0].lines[6]
     click(intro + ' [data-act="lib-line-play"]')
+    ok('library: play the standard recording first', window.__clip.src === introLine.audio.path)
     window.__clip.onended()
     await wait(45)
-    ok('library: parallel playback follows the standard clip with spoken Finnish', window.__ttsCalls.at(-1)?.includes('Mä oon Nora'))
+    ok('library: parallel playback follows the standard clip with spoken Finnish', window.__clip.src === introLine.spokenAudio.path && introLine.spokenAudio.path !== introLine.audio.path)
     click(modeButton('spoken'))
     ok('library: switching stops playback and selects only the spoken dialogue',
       !$('.lib-line.playing') && !$(intro).textContent.includes('Minä olen Nora') && $(intro).textContent.includes('Mä oon Nora'))
-    const beforeSpoken = window.__ttsCalls.length
+    const beforeSpoken = window.__audioCalls.length
     click('[data-act="lib-listen"]')
     click('[data-act="lib-current"]')
-    ok('library: listening uses the chosen variant', window.__ttsCalls.length === beforeSpoken + 1 &&
-      window.__ttsCalls.at(-1).includes('Mä oon Nora'))
+    ok('library: listening uses the chosen variant', window.__audioCalls.length === beforeSpoken + 1 &&
+      window.__clip.src === introLine.spokenAudio.path)
     click(modeButton('standard'))
     click('[data-act="lib-listen"]')
     click(intro + ' [data-act="lib-translation-line"]')

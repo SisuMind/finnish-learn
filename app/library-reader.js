@@ -208,7 +208,8 @@
         const line = lines.get(lineId)?.line
         if (!line?.audio?.path) { toast(t('lib.context.silent')); return }
         toast(t('lib.context.fallback'))
-        play(line.text, view.speed, line.audio.path, null, button)
+        const spoken = readingMode() === 'spoken' && line.spoken
+        play(spoken || line.text, view.speed, spoken ? line.spokenAudio?.path : line.audio.path, null, button)
         return
       }
       play(spokenTerm(entry), 'normal', clip, null, button)
@@ -935,7 +936,7 @@
           run.timer = setTimeout(advance, window.FI_FAST_TEST ? 6 : view.listen && view.shadow ? Math.min(10000, 1000 + line.text.length * 75) : 240)
         }
         const speaker = run.inline && lineNode(index)?.querySelector('[data-act="lib-line-play"]')
-        run.clip = play(spoken ? line.spoken : line.text, view.speed, spoken ? undefined : line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
+        run.clip = play(spoken ? line.spoken : line.text, view.speed, spoken ? line.spokenAudio?.path : line.audio?.path, done, speaker || app.querySelector('[data-act="lib-current"]'))
       }
       step(i)
     }
@@ -1116,7 +1117,7 @@
         case 'lib-example': {
           stop()
           const { line } = lines.get(id)
-          if (el.dataset.spoken) play(line.spoken, view.speed, undefined, null, el)
+          if (el.dataset.spoken) play(line.spoken, view.speed, line.spokenAudio?.path, null, el)
           else play(line.text, view.speed, line.audio?.path, null, el)
           return
         }

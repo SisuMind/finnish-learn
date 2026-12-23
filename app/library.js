@@ -31,6 +31,13 @@ window.FI_LIBRARY = {
                 "fi": "Pihalla",
                 "zh": "在院子里",
                 "en": "In the courtyard"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-01-3e6d694f1404.mp3",
+                "durationSec": 3.5,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -40,6 +47,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉站在院子里，手里提着两个大袋子。",
                 "en": "Nora is in the courtyard with two big bags."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-02-1cff10b6dc28.mp3",
+                "durationSec": 4.85,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -50,7 +64,21 @@ window.FI_LIBRARY = {
                 "zh": "你好！打扰了，这里是白桦街八号吗？",
                 "en": "Hi! Excuse me, is this 8 Koivukatu?"
               },
-              "spoken": "Hei! Anteeks, onks tää Koivukatu kaheksan?"
+              "spoken": "Hei! Anteeks, onks tää Koivukatu kaheksan?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-03-70e19b056050.mp3",
+                "durationSec": 5.86,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-03-spoken-3db3b884d63a.mp3",
+                "durationSec": 4.3,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-04",
@@ -60,7 +88,21 @@ window.FI_LIBRARY = {
                 "zh": "是的，就是这栋楼。这里是 A 单元。",
                 "en": "Yes, this is the right building. This is entrance A."
               },
-              "spoken": "On. Tää on oikee talo. Tässä on A-rappu."
+              "spoken": "On. Tää on oikee talo. Tässä on A-rappu.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-04-f5a83c520b84.mp3",
+                "durationSec": 4.61,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-04-spoken-7f818c043182.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-05",
@@ -69,6 +111,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那 B 单元呢？在哪儿？",
                 "en": "And entrance B? Where is it?"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-05-0740c7ae8949.mp3",
+                "durationSec": 3.96,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -79,7 +128,21 @@ window.FI_LIBRARY = {
                 "zh": "那边，在那棵大树后面。我也住在那个单元。",
                 "en": "Over there, behind that big tree. I live in that part of the building too."
               },
-              "spoken": "Tuolla, ton ison puun takana. Mäkin asun siellä."
+              "spoken": "Tuolla, ton ison puun takana. Mäkin asun siellä.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-06-02ea09891550.mp3",
+                "durationSec": 4.75,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-06-spoken-4ae38b0272f2.mp3",
+                "durationSec": 4.15,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-07",
@@ -89,7 +152,21 @@ window.FI_LIBRARY = {
                 "zh": "啊！我叫诺拉，是新搬来的邻居。",
                 "en": "Oh! I'm Nora, your new neighbour."
               },
-              "spoken": "Ai! Mä oon Nora, uus naapuri."
+              "spoken": "Ai! Mä oon Nora, uus naapuri.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-07-830d6a8b5f4a.mp3",
+                "durationSec": 4.94,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-07-spoken-3a920552a78b.mp3",
+                "durationSec": 4.2,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-08",
@@ -99,7 +176,21 @@ window.FI_LIBRARY = {
                 "zh": "嗨，我叫萨米。要我搭把手吗？",
                 "en": "Hi, I'm Sami. Shall I give you a hand?"
               },
-              "spoken": "Moi, mä oon Sami. Autanks mä vähän?"
+              "spoken": "Moi, mä oon Sami. Autanks mä vähän?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-08-71cfd5b681b3.mp3",
+                "durationSec": 2.95,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-08-spoken-4816649c29c6.mp3",
+                "durationSec": 3.6,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-09",
@@ -109,7 +200,21 @@ window.FI_LIBRARY = {
                 "zh": "谢谢！这个袋子轻。",
                 "en": "Thanks! This bag is light."
               },
-              "spoken": "Kiitos! Tää kassi on kevyt."
+              "spoken": "Kiitos! Tää kassi on kevyt.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-09-f899509f938b.mp3",
+                "durationSec": 2.76,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-09-spoken-459256b7d6ce.mp3",
+                "durationSec": 3.82,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-10",
@@ -119,7 +224,21 @@ window.FI_LIBRARY = {
                 "zh": "好，那我拿另一个。",
                 "en": "Right. I'll take the other one."
               },
-              "spoken": "Selvä. Mä otan sen toisen."
+              "spoken": "Selvä. Mä otan sen toisen.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-10-88a4350e6d2c.mp3",
+                "durationSec": 3.46,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-10-spoken-4b80ecbacba3.mp3",
+                "durationSec": 2.86,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-11",
@@ -133,6 +252,13 @@ window.FI_LIBRARY = {
                 "fi": "B-rapussa",
                 "zh": "在 B 单元里",
                 "en": "Inside entrance B"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-11-9f9d7a78d15a.mp3",
+                "durationSec": 3.96,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -142,6 +268,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "书。好多书。",
                 "en": "Books. Lots of books."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-12-da5cb7299160.mp3",
+                "durationSec": 3.41,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -151,6 +284,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "那轻的那个袋子呢？",
                 "en": "And in the light bag?"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-13-d3f090816dfb.mp3",
+                "durationSec": 1.94,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -161,7 +301,21 @@ window.FI_LIBRARY = {
                 "zh": "一个枕头。",
                 "en": "One pillow."
               },
-              "spoken": "Yks tyyny."
+              "spoken": "Yks tyyny.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-14-52fb5bdac069.mp3",
+                "durationSec": 1.85,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-14-spoken-20903d48a4cc.mp3",
+                "durationSec": 1.25,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-15",
@@ -170,6 +324,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "门上有张小纸条。诺拉读了读。",
                 "en": "There is a small note on the door. Nora reads it."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-15-7eadcd655f82.mp3",
+                "durationSec": 4.51,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -184,6 +345,13 @@ window.FI_LIBRARY = {
                 "fi": "Lappu ovessa",
                 "zh": "门上的通知",
                 "en": "The notice on the door"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-16-d7cd8500298a.mp3",
+                "durationSec": 2.26,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -193,6 +361,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "你有这栋楼的老照片吗？请在星期天带到院子里来！",
                 "en": "Do you have an old photo of this building? Bring it to the courtyard on Sunday!"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-17-aced0f743635.mp3",
+                "durationSec": 5.3,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -203,7 +378,21 @@ window.FI_LIBRARY = {
                 "zh": "我没有老照片。",
                 "en": "I don't have an old photo."
               },
-              "spoken": "Mulla ei oo vanhaa kuvaa."
+              "spoken": "Mulla ei oo vanhaa kuvaa.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-18-bfc4913e1b82.mp3",
+                "durationSec": 2.81,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-18-spoken-21804d1aefdc.mp3",
+                "durationSec": 2.66,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-19",
@@ -213,7 +402,21 @@ window.FI_LIBRARY = {
                 "zh": "没关系。你有相机吗？",
                 "en": "That's all right. Do you have a camera?"
               },
-              "spoken": "Ei se mitään. Onks sulla kamera?"
+              "spoken": "Ei se mitään. Onks sulla kamera?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-19-60ef61aa81d5.mp3",
+                "durationSec": 3.05,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-19-spoken-5d4d1bbf0ab0.mp3",
+                "durationSec": 2.26,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ovi-20",
@@ -222,6 +425,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "有啊。在手机里！",
                 "en": "Yes. On my phone!"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ovi/kuppi-ovi-20-8984d632eb6f.mp3",
+                "durationSec": 2.81,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             }
           ],
@@ -492,6 +702,13 @@ window.FI_LIBRARY = {
                 "fi": "Sunnuntaina pihalla",
                 "zh": "星期天的院子",
                 "en": "Sunday in the courtyard"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-01-7b00f31987ac.mp3",
+                "durationSec": 6.6,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -501,6 +718,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "桌子旁坐着一位女士。她正在整理照片。",
                 "en": "A woman is sitting next to the table, sorting the pictures."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-02-50be78e68c98.mp3",
+                "durationSec": 4.61,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -511,7 +735,21 @@ window.FI_LIBRARY = {
                 "zh": "早上好！我叫埃莉。你就是新来的邻居吗？",
                 "en": "Morning! I'm Elli. Are you the new neighbour?"
               },
-              "spoken": "Huomenta! Mä oon Elli. Ootko sä se uus naapuri?"
+              "spoken": "Huomenta! Mä oon Elli. Ootko sä se uus naapuri?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-03-841a84e48ea1.mp3",
+                "durationSec": 4.85,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-03-spoken-4782f84b1a39.mp3",
+                "durationSec": 5.45,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-04",
@@ -521,7 +759,21 @@ window.FI_LIBRARY = {
                 "zh": "是的。我叫诺拉·鲁伊斯。",
                 "en": "Yes. My name is Nora Ruiz."
               },
-              "spoken": "Oon. Mun nimi on Nora Ruiz."
+              "spoken": "Oon. Mun nimi on Nora Ruiz.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-04-ab921bda50fe.mp3",
+                "durationSec": 2.95,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-04-spoken-6a933a7082c8.mp3",
+                "durationSec": 2.76,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-05",
@@ -531,7 +783,21 @@ window.FI_LIBRARY = {
                 "zh": "你的姓怎么拼？",
                 "en": "How do you spell your surname?"
               },
-              "spoken": "Miten sun sukunimi kirjotetaan?"
+              "spoken": "Miten sun sukunimi kirjotetaan?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-05-3af57b830549.mp3",
+                "durationSec": 2.86,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-05-spoken-3a6188ecd3c5.mp3",
+                "durationSec": 3.26,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-06",
@@ -541,7 +807,21 @@ window.FI_LIBRARY = {
                 "zh": "R、U、I、Z。我来自西班牙的瓦伦西亚。",
                 "en": "R, U, I, Z. I'm from Valencia in Spain."
               },
-              "spoken": "R, U, I, Z. Mä oon kotosin Espanjasta, Valenciasta."
+              "spoken": "R, U, I, Z. Mä oon kotosin Espanjasta, Valenciasta.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-06-82e143fd193a.mp3",
+                "durationSec": 8.66,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-06-spoken-5192cfb50246.mp3",
+                "durationSec": 6.41,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-07",
@@ -551,7 +831,21 @@ window.FI_LIBRARY = {
                 "zh": "你在家说西班牙语吗？",
                 "en": "Do you speak Spanish at home?"
               },
-              "spoken": "Puhutko sä kotona espanjaa?"
+              "spoken": "Puhutko sä kotona espanjaa?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-07-049d97028666.mp3",
+                "durationSec": 2.95,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-07-spoken-a3558db6b0d7.mp3",
+                "durationSec": 3.0,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-08",
@@ -561,7 +855,21 @@ window.FI_LIBRARY = {
                 "zh": "对。在这院子里我说芬兰语。说得很慢！",
                 "en": "Yes. And here in the courtyard I speak Finnish. Slowly!"
               },
-              "spoken": "Puhun. Ja täällä pihalla mä puhun suomee. Hitaasti!"
+              "spoken": "Puhun. Ja täällä pihalla mä puhun suomee. Hitaasti!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-08-22573c32d99b.mp3",
+                "durationSec": 5.45,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-08-spoken-aec245212733.mp3",
+                "durationSec": 6.22,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-09",
@@ -571,7 +879,21 @@ window.FI_LIBRARY = {
                 "zh": "好，那咱们俩都说慢点儿！",
                 "en": "All right, let's both speak slowly then!"
               },
-              "spoken": "Hyvä. Puhutaan sit molemmat hitaasti!"
+              "spoken": "Hyvä. Puhutaan sit molemmat hitaasti!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-09-4cba6f287d6d.mp3",
+                "durationSec": 4.15,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-09-spoken-bdf5cee9801c.mp3",
+                "durationSec": 3.55,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-10",
@@ -586,6 +908,20 @@ window.FI_LIBRARY = {
                 "fi": "Vanhat kuvat",
                 "zh": "老照片",
                 "en": "Old photographs"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-10-08f30e2510a7.mp3",
+                "durationSec": 7.34,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-10-spoken-7aae814f5a0b.mp3",
+                "durationSec": 7.8,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -596,7 +932,21 @@ window.FI_LIBRARY = {
                 "zh": "那棵小树就是现在 B 单元前面的大树吗？",
                 "en": "Is that little tree the big one in front of entrance B now?"
               },
-              "spoken": "Onks toi pieni puu nyt se iso puu B-rapun edessä?"
+              "spoken": "Onks toi pieni puu nyt se iso puu B-rapun edessä?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-11-20473079d180.mp3",
+                "durationSec": 4.61,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-11-spoken-79cb6c7fe9d6.mp3",
+                "durationSec": 4.9,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-12",
@@ -606,7 +956,21 @@ window.FI_LIBRARY = {
                 "zh": "对！你能从同一个位置拍张新照片吗？",
                 "en": "Yes! Will you take a new photo from the same spot?"
               },
-              "spoken": "On! Otatko sä uuden kuvan samasta paikasta?"
+              "spoken": "On! Otatko sä uuden kuvan samasta paikasta?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-12-886c68f0980b.mp3",
+                "durationSec": 4.66,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-12-spoken-ea630130f78d.mp3",
+                "durationSec": 4.61,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-13",
@@ -616,7 +980,21 @@ window.FI_LIBRARY = {
                 "zh": "当然。这张照片是几号？",
                 "en": "Of course. What number is this photo?"
               },
-              "spoken": "Totta kai. Mikä tän kuvan numero on?"
+              "spoken": "Totta kai. Mikä tän kuvan numero on?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-13-b21f8277adb5.mp3",
+                "durationSec": 4.3,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-13-spoken-5cf320a5f132.mp3",
+                "durationSec": 4.06,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-14",
@@ -626,7 +1004,21 @@ window.FI_LIBRARY = {
                 "zh": "四号。把号码写在这儿。",
                 "en": "Four. Write the number here."
               },
-              "spoken": "Neljä. Kirjota numero tähän."
+              "spoken": "Neljä. Kirjota numero tähän.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-14-05cbed272455.mp3",
+                "durationSec": 3.46,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-14-spoken-382c59456533.mp3",
+                "durationSec": 4.15,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-15",
@@ -635,6 +1027,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉仔细看照片。桌边坐着三个人。",
                 "en": "Nora looks closely at the photo. Three people are sitting at the table."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-15-9a3b63112fd3.mp3",
+                "durationSec": 7.06,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -645,7 +1044,21 @@ window.FI_LIBRARY = {
                 "zh": "一、二、三……四。为什么桌上有四只杯子？",
                 "en": "One, two, three… four. Why are there four cups on the table?"
               },
-              "spoken": "Yks, kaks, kolme… neljä. Miks pöydällä on neljä kuppia?"
+              "spoken": "Yks, kaks, kolme… neljä. Miks pöydällä on neljä kuppia?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-16-103586bb1fb8.mp3",
+                "durationSec": 7.15,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-16-spoken-cee3fb2ba641.mp3",
+                "durationSec": 6.22,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-17",
@@ -655,7 +1068,21 @@ window.FI_LIBRARY = {
                 "zh": "好问题。看看照片背面写了什么吧。",
                 "en": "Good question. Let's see what it says on the back."
               },
-              "spoken": "Hyvä kysymys. Katotaan, mitä kuvan takana lukee."
+              "spoken": "Hyvä kysymys. Katotaan, mitä kuvan takana lukee.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-17-a644b01593c3.mp3",
+                "durationSec": 5.16,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-17-spoken-c703f330e922.mp3",
+                "durationSec": 5.62,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-laatikko-18",
@@ -669,6 +1096,13 @@ window.FI_LIBRARY = {
                 "fi": "Kuvan takana",
                 "zh": "照片背面",
                 "en": "On the back of the photo"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-18-61f46529b9b1.mp3",
+                "durationSec": 6.96,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -678,6 +1112,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "L 是谁？",
                 "en": "Who is L?"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-19-fc3c1db612b9.mp3",
+                "durationSec": 2.21,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -688,7 +1129,21 @@ window.FI_LIBRARY = {
                 "zh": "我不知道。不过我知道那张桌子在哪儿。",
                 "en": "I don't know. But I do know where that table is."
               },
-              "spoken": "En tiiä. Mut mä tiedän, missä toi pöytä on."
+              "spoken": "En tiiä. Mut mä tiedän, missä toi pöytä on.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-20-b9e3f5b2bce7.mp3",
+                "durationSec": 5.21,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-laatikko/kuppi-laatikko-20-spoken-9626d3f30fad.mp3",
+                "durationSec": 4.56,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             }
           ],
           "study": {
@@ -957,6 +1412,13 @@ window.FI_LIBRARY = {
                 "fi": "Maanantaiaamu",
                 "zh": "星期一早晨",
                 "en": "Monday morning"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-01-24183f251503.mp3",
+                "durationSec": 5.66,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -966,6 +1428,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "早上好！那张老桌子现在放在一家叫 Paju 的咖啡馆里。",
                 "en": "Morning! The old table is now in a café called Paju."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-02-73b70989f2a1.mp3",
+                "durationSec": 6.82,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -976,7 +1445,21 @@ window.FI_LIBRARY = {
                 "zh": "萨米在那里工作。去问问他吧！",
                 "en": "Sami works there. Ask him about it!"
               },
-              "spoken": "Sami on siellä töissä. Kysy siltä lisää!"
+              "spoken": "Sami on siellä töissä. Kysy siltä lisää!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-03-8efc0d00db2f.mp3",
+                "durationSec": 4.42,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-03-spoken-9ceb95fb3bbf.mp3",
+                "durationSec": 4.15,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-04",
@@ -985,6 +1468,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉坐公交去上学。她今天的芬兰语课从九点上到十一点。",
                 "en": "Nora takes the bus to school. Today she has Finnish class from nine to eleven."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-04-6ea1744469c4.mp3",
+                "durationSec": 6.65,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -994,6 +1484,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "下课后，她给萨米打电话。",
                 "en": "After class she calls Sami."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-05-fb86a8ffa776.mp3",
+                "durationSec": 3.46,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1008,6 +1505,13 @@ window.FI_LIBRARY = {
                 "fi": "Puhelimessa",
                 "zh": "打电话",
                 "en": "On the phone"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-06-b9b3ab1e4f56.mp3",
+                "durationSec": 2.86,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1018,7 +1522,21 @@ window.FI_LIBRARY = {
                 "zh": "嗨，我是诺拉。你今天有空吗？我想看看那张桌子。",
                 "en": "Hi, it's Nora. Do you have time today? I'd like to see that table."
               },
-              "spoken": "Hei, Nora täällä. Onks sulla tänään aikaa? Mä haluisin nähdä sen pöydän."
+              "spoken": "Hei, Nora täällä. Onks sulla tänään aikaa? Mä haluisin nähdä sen pöydän.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-07-3888824e8013.mp3",
+                "durationSec": 7.85,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-07-spoken-d957bc80318b.mp3",
+                "durationSec": 6.22,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-08",
@@ -1028,7 +1546,21 @@ window.FI_LIBRARY = {
                 "zh": "今天很忙。明天怎么样？",
                 "en": "It's busy today. How about tomorrow?"
               },
-              "spoken": "Tänään on kiire. Miten ois huomenna?"
+              "spoken": "Tänään on kiire. Miten ois huomenna?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-08-e458db3987bb.mp3",
+                "durationSec": 4.42,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-08-spoken-e82003303e81.mp3",
+                "durationSec": 4.9,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-09",
@@ -1038,7 +1570,21 @@ window.FI_LIBRARY = {
                 "zh": "星期二吗？我工作到四点。四点半行吗？",
                 "en": "Tuesday? I work until four. Is half past four good?"
               },
-              "spoken": "Tiistaina? Mulla on töitä neljään asti. Käyks puoli viis?"
+              "spoken": "Tiistaina? Mulla on töitä neljään asti. Käyks puoli viis?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-09-863f7d47af5e.mp3",
+                "durationSec": 6.1,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-09-spoken-d33459e0c166.mp3",
+                "durationSec": 5.9,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-10",
@@ -1048,7 +1594,21 @@ window.FI_LIBRARY = {
                 "zh": "不太行。我五点才下班。五点半见吧。",
                 "en": "Not quite. I don't finish until five. Let's meet at half past five."
               },
-              "spoken": "Ei ihan. Mä lopetan vasta viideltä. Nähdään puoli kuus."
+              "spoken": "Ei ihan. Mä lopetan vasta viideltä. Nähdään puoli kuus.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-10-e2fbf444ad87.mp3",
+                "durationSec": 7.8,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-10-spoken-5422dbe7f899.mp3",
+                "durationSec": 5.86,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-11",
@@ -1058,7 +1618,21 @@ window.FI_LIBRARY = {
                 "zh": "不好意思，时间能再说一遍吗？",
                 "en": "Sorry, could you say the time again?"
               },
-              "spoken": "Anteeks, voitko sä sanoa ajan vielä kerran?"
+              "spoken": "Anteeks, voitko sä sanoa ajan vielä kerran?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-11-ac174ec72684.mp3",
+                "durationSec": 3.91,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-11-spoken-f9937212a67c.mp3",
+                "durationSec": 3.65,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-12",
@@ -1068,7 +1642,21 @@ window.FI_LIBRARY = {
                 "zh": "好。下午五点三十分。",
                 "en": "Sure. Five thirty in the afternoon."
               },
-              "spoken": "Joo. Iltapäivällä kello viis kolkyt."
+              "spoken": "Joo. Iltapäivällä kello viis kolkyt.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-12-82f0c0a1e3d0.mp3",
+                "durationSec": 5.3,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-12-spoken-aa0e9d3476ee.mp3",
+                "durationSec": 4.9,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-13",
@@ -1078,7 +1666,21 @@ window.FI_LIBRARY = {
                 "zh": "这下我明白了。在哪里碰面？",
                 "en": "Now I understand. Where shall we meet?"
               },
-              "spoken": "Nyt mä ymmärrän. Missä tavataan?"
+              "spoken": "Nyt mä ymmärrän. Missä tavataan?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-13-c5c9b0719d5c.mp3",
+                "durationSec": 3.6,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-13-spoken-052089c4d43c.mp3",
+                "durationSec": 3.55,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-14",
@@ -1088,7 +1690,21 @@ window.FI_LIBRARY = {
                 "zh": "直接来咖啡馆吧，就在图书馆对面。",
                 "en": "Come straight to the café. It's opposite the library."
               },
-              "spoken": "Tuu suoraan kahvilaan. Se on kirjastoo vastapäätä."
+              "spoken": "Tuu suoraan kahvilaan. Se on kirjastoo vastapäätä.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-14-09241e1d51d3.mp3",
+                "durationSec": 4.46,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-14-spoken-4def75f1948b.mp3",
+                "durationSec": 4.3,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-15",
@@ -1098,7 +1714,21 @@ window.FI_LIBRARY = {
                 "zh": "好。我把照片带上。",
                 "en": "All right. I'll bring the photo."
               },
-              "spoken": "Selvä. Mä otan kuvan mukaan."
+              "spoken": "Selvä. Mä otan kuvan mukaan.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-15-811d889e1852.mp3",
+                "durationSec": 3.86,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-15-spoken-13d5bb05b074.mp3",
+                "durationSec": 5.06,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-aika-16",
@@ -1112,6 +1742,13 @@ window.FI_LIBRARY = {
                 "fi": "Kalenterissa",
                 "zh": "日历上的约定",
                 "en": "In the calendar"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-16-52969a95949c.mp3",
+                "durationSec": 7.46,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1121,6 +1758,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉把照片夹进书里，再把书放进袋子里。",
                 "en": "Nora slips the photo between the pages of a book and puts the book in her bag."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-17-305a3f126c16.mp3",
+                "durationSec": 4.56,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1130,6 +1774,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "这回袋子里只有一本书。",
                 "en": "This time there is just one book in the bag."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-aika/kuppi-aika-18-599190055fb9.mp3",
+                "durationSec": 3.1,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             }
           ],
@@ -1394,6 +2045,13 @@ window.FI_LIBRARY = {
                 "fi": "Kahvila Pajussa",
                 "zh": "在 Paju 咖啡馆",
                 "en": "At Café Paju"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-01-909da3e30fa6.mp3",
+                "durationSec": 6.65,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1404,7 +2062,21 @@ window.FI_LIBRARY = {
                 "zh": "我早到了一点。没关系吧？",
                 "en": "I'm a bit early. Is that all right?"
               },
-              "spoken": "Mä oon vähän etuajassa. Haittaaks se?"
+              "spoken": "Mä oon vähän etuajassa. Haittaaks se?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-02-1c9af40f370d.mp3",
+                "durationSec": 4.46,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-02-spoken-c46cb64d8002.mp3",
+                "durationSec": 3.46,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-03",
@@ -1414,7 +2086,21 @@ window.FI_LIBRARY = {
                 "zh": "没关系。我也已经下班了。你先去买点吃的吧。",
                 "en": "That's fine. I'm off work already. Go and get something to eat first."
               },
-              "spoken": "Ei haittaa. Mäkin oon jo vapaa. Hae ensin jotain syötävää."
+              "spoken": "Ei haittaa. Mäkin oon jo vapaa. Hae ensin jotain syötävää.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-03-89b70c5e64fc.mp3",
+                "durationSec": 7.3,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-03-spoken-1a7b4ae312b5.mp3",
+                "durationSec": 6.36,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-04",
@@ -1429,6 +2115,20 @@ window.FI_LIBRARY = {
                 "fi": "Tiskillä",
                 "zh": "在柜台",
                 "en": "At the counter"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-04-602373fe3f98.mp3",
+                "durationSec": 3.55,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-04-spoken-5aee0f005e4f.mp3",
+                "durationSec": 2.71,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1439,7 +2139,21 @@ window.FI_LIBRARY = {
                 "zh": "一杯茶，谢谢。那个三明治里有什么？",
                 "en": "One tea, please. What's in that sandwich?"
               },
-              "spoken": "Yks tee, kiitos. Mitä tossa leivässä on?"
+              "spoken": "Yks tee, kiitos. Mitä tossa leivässä on?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-05-75a45ce33558.mp3",
+                "durationSec": 4.42,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-05-spoken-4ca9b1c350ca.mp3",
+                "durationSec": 4.42,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-06",
@@ -1449,7 +2163,21 @@ window.FI_LIBRARY = {
                 "zh": "里面有奶酪、黄瓜和番茄。茶和三明治一起六欧元。",
                 "en": "It has cheese, cucumber and tomato. Tea and a sandwich cost six euros together."
               },
-              "spoken": "Siinä on juustoo, kurkkua ja tomaattia. Tee ja leipä maksaa yhteensä kuus euroo."
+              "spoken": "Siinä on juustoo, kurkkua ja tomaattia. Tee ja leipä maksaa yhteensä kuus euroo.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-06-87fd42adbdaa.mp3",
+                "durationSec": 7.3,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-06-spoken-17be80f490fe.mp3",
+                "durationSec": 8.11,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-07",
@@ -1459,7 +2187,21 @@ window.FI_LIBRARY = {
                 "zh": "那就要这两样。还可以给我一杯水吗？",
                 "en": "I'll have those. Could I also have a glass of water?"
               },
-              "spoken": "Mä otan ne. Saanks mä myös lasin vettä?"
+              "spoken": "Mä otan ne. Saanks mä myös lasin vettä?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-07-adb4a6f96d62.mp3",
+                "durationSec": 3.74,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-07-spoken-a376880c1537.mp3",
+                "durationSec": 3.36,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-08",
@@ -1469,7 +2211,21 @@ window.FI_LIBRARY = {
                 "zh": "当然，水是免费的。刷卡吗？",
                 "en": "Of course. Water is free. Are you paying by card?"
               },
-              "spoken": "Totta kai. Vesi on ilmasta. Maksatko kortilla?"
+              "spoken": "Totta kai. Vesi on ilmasta. Maksatko kortilla?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-08-7834271b17d1.mp3",
+                "durationSec": 5.9,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-08-spoken-d00350e75cd8.mp3",
+                "durationSec": 5.62,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-09",
@@ -1479,7 +2235,21 @@ window.FI_LIBRARY = {
                 "zh": "嗯。哎呀，卡落在家里了！能用现金吗？",
                 "en": "Yes. Oh, my card is at home! Can I pay cash?"
               },
-              "spoken": "Joo. Ai, kortti on kotona! Käyks käteinen?"
+              "spoken": "Joo. Ai, kortti on kotona! Käyks käteinen?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-09-387fe43afd32.mp3",
+                "durationSec": 6.65,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-09-spoken-9ef8e1dd6e0e.mp3",
+                "durationSec": 6.26,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-10",
@@ -1489,7 +2259,21 @@ window.FI_LIBRARY = {
                 "zh": "可以。收您十欧元。找您四欧元，请收好。",
                 "en": "Yes. Out of ten, that's four euros back. Here you go."
               },
-              "spoken": "Käy. Sain kympin. Tässä neljä euroo takas, ole hyvä."
+              "spoken": "Käy. Sain kympin. Tässä neljä euroo takas, ole hyvä.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-10-a6e9fcabf19c.mp3",
+                "durationSec": 6.36,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-10-spoken-a5e520f4d694.mp3",
+                "durationSec": 7.06,
+                "voice": "fi-FI-Chirp3-HD-Zephyr",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-11",
@@ -1503,6 +2287,13 @@ window.FI_LIBRARY = {
                 "fi": "Pöydän alla",
                 "zh": "桌子底下",
                 "en": "Under the table"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-11-eb3bbaa4348d.mp3",
+                "durationSec": 4.75,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1513,7 +2304,21 @@ window.FI_LIBRARY = {
                 "zh": "你在那儿做什么呢？",
                 "en": "What are you doing down there?"
               },
-              "spoken": "Mitä sä siellä teet?"
+              "spoken": "Mitä sä siellä teet?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-12-2359a6b80104.mp3",
+                "durationSec": 2.62,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-12-spoken-5479439f9e51.mp3",
+                "durationSec": 2.45,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-13",
@@ -1523,7 +2328,21 @@ window.FI_LIBRARY = {
                 "zh": "我在找一个名字。看这里！",
                 "en": "I'm looking for a name. Look here!"
               },
-              "spoken": "Mä etin nimee. Kato tänne!"
+              "spoken": "Mä etin nimee. Kato tänne!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-13-912710db7000.mp3",
+                "durationSec": 2.5,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-13-spoken-f1ffb2c5d6a7.mp3",
+                "durationSec": 3.05,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-14",
@@ -1532,6 +2351,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "桌面底下有一行铅笔字：“Olli Lehto 1995”。",
                 "en": "Under the tabletop, written in pencil, are the words “Olli Lehto 1995”."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-14-1935e1130ce1.mp3",
+                "durationSec": 6.31,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1542,7 +2368,21 @@ window.FI_LIBRARY = {
                 "zh": "Lehto！也许 L 指的就是 Lehto。你认识他吗？",
                 "en": "Lehto! Maybe L stands for Lehto. Do you know him?"
               },
-              "spoken": "Lehto! Ehkä L tarkottaa Lehtoa. Tunnetko sä sen?"
+              "spoken": "Lehto! Ehkä L tarkottaa Lehtoa. Tunnetko sä sen?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-15-8fbfded4b7b0.mp3",
+                "durationSec": 6.1,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-15-spoken-c57278aae5e0.mp3",
+                "durationSec": 8.26,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-16",
@@ -1552,7 +2392,21 @@ window.FI_LIBRARY = {
                 "zh": "不认识，不过埃莉谁都认识。咱们问问她。",
                 "en": "No, but Elli knows everyone. Let's ask her."
               },
-              "spoken": "En tunne, mut Elli tuntee kaikki. Kysytään siltä."
+              "spoken": "En tunne, mut Elli tuntee kaikki. Kysytään siltä.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-16-c044d707d649.mp3",
+                "durationSec": 4.34,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-16-spoken-fd8392fa5b1a.mp3",
+                "durationSec": 4.7,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-paju-17",
@@ -1561,6 +2415,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉掏出手机。正好这时来了一条消息。",
                 "en": "Nora takes out her phone. Just then a message comes in."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-17-e9fa1517bc24.mp3",
+                "durationSec": 4.85,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1571,7 +2432,21 @@ window.FI_LIBRARY = {
                 "zh": "你们找到桌子了吗？那是我哥哥奥利亲手做的。",
                 "en": "Did you find the table? My brother Olli made it himself."
               },
-              "spoken": "Löysittekö pöydän? Mun veli Olli teki sen ite."
+              "spoken": "Löysittekö pöydän? Mun veli Olli teki sen ite.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-18-5e4a067809ec.mp3",
+                "durationSec": 5.02,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-paju/kuppi-paju-18-spoken-2274835f21db.mp3",
+                "durationSec": 4.3,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             }
           ],
           "study": {
@@ -1843,6 +2718,13 @@ window.FI_LIBRARY = {
                 "fi": "Ellin keittiössä",
                 "zh": "在埃莉的厨房",
                 "en": "In Elli’s kitchen"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-01-488776a39c98.mp3",
+                "durationSec": 5.81,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1853,7 +2735,21 @@ window.FI_LIBRARY = {
                 "zh": "今天就咱俩。两个人，两只杯子！",
                 "en": "There are just two of us today. Two people and two cups!"
               },
-              "spoken": "Tänään meitä on vaan kaks. Kaks ihmistä ja kaks kuppia!"
+              "spoken": "Tänään meitä on vaan kaks. Kaks ihmistä ja kaks kuppia!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-02-7ec935d16439.mp3",
+                "durationSec": 6.86,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-02-spoken-2ad102e1396d.mp3",
+                "durationSec": 4.85,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-03",
@@ -1863,7 +2759,21 @@ window.FI_LIBRARY = {
                 "zh": "那这张照片里呢？那个男人是你哥哥吗？",
                 "en": "What about this photo? Is that man your brother?"
               },
-              "spoken": "Entä tässä kuvassa? Onks toi mies sun veli?"
+              "spoken": "Entä tässä kuvassa? Onks toi mies sun veli?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-03-779fead5e7c6.mp3",
+                "durationSec": 4.66,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-03-spoken-9c9e61087c6c.mp3",
+                "durationSec": 4.01,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-04",
@@ -1873,7 +2783,21 @@ window.FI_LIBRARY = {
                 "zh": "对。那时他的头发还是黑的。现在全白了。",
                 "en": "Yes. His hair is still black there. Now it's completely white."
               },
-              "spoken": "On. Sillä on vielä musta tukka. Nyt se on ihan valkonen."
+              "spoken": "On. Sillä on vielä musta tukka. Nyt se on ihan valkonen.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-04-09d53a9cb337.mp3",
+                "durationSec": 6.22,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-04-spoken-170394c1b568.mp3",
+                "durationSec": 6.0,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-05",
@@ -1883,7 +2807,21 @@ window.FI_LIBRARY = {
                 "zh": "左边的女士呢？她看起来有点像你。",
                 "en": "And the woman on the left? She looks a little like you."
               },
-              "spoken": "Entä nainen vasemmalla? Se näyttää vähän sulta."
+              "spoken": "Entä nainen vasemmalla? Se näyttää vähän sulta.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-05-0c5b13910e4d.mp3",
+                "durationSec": 5.02,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-05-spoken-ed07a2340990.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-06",
@@ -1893,7 +2831,21 @@ window.FI_LIBRARY = {
                 "zh": "她是我们的妈妈。右边是爸爸。我们以前常在星期天去院子里喝咖啡。",
                 "en": "That's our mum. And on the right is Dad. We used to have coffee in the courtyard on Sundays."
               },
-              "spoken": "Se on meidän äiti. Ja oikeella on isä. Me juotiin ennen kahvia pihalla sunnuntaisin."
+              "spoken": "Se on meidän äiti. Ja oikeella on isä. Me juotiin ennen kahvia pihalla sunnuntaisin.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-06-40df4c36cfc3.mp3",
+                "durationSec": 7.51,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-06-spoken-e9fbdb428770.mp3",
+                "durationSec": 8.11,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-07",
@@ -1903,7 +2855,21 @@ window.FI_LIBRARY = {
                 "zh": "那你是在相机后面吗？",
                 "en": "So are you behind the camera?"
               },
-              "spoken": "Ootko sä siis kameran takana?"
+              "spoken": "Ootko sä siis kameran takana?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-07-93234af2945b.mp3",
+                "durationSec": 3.0,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-07-spoken-9b634dd70b8a.mp3",
+                "durationSec": 2.95,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-08",
@@ -1913,7 +2879,21 @@ window.FI_LIBRARY = {
                 "zh": "不是。那时我住在奥卢。给奥利打个电话好吗？",
                 "en": "No. I lived in Oulu at the time. Shall we call Olli?"
               },
-              "spoken": "En. Siihen aikaan mä asuin Oulussa. Soitetaanko Ollille?"
+              "spoken": "En. Siihen aikaan mä asuin Oulussa. Soitetaanko Ollille?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-08-b2c9fb4f6b1b.mp3",
+                "durationSec": 7.06,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-08-spoken-92ba7b20d4b6.mp3",
+                "durationSec": 6.6,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-09",
@@ -1927,6 +2907,13 @@ window.FI_LIBRARY = {
                 "fi": "Puhelu Ollille",
                 "zh": "给奥利打电话",
                 "en": "A call to Olli"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-09-8e21f02f6514.mp3",
+                "durationSec": 2.9,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -1937,7 +2924,21 @@ window.FI_LIBRARY = {
                 "zh": "挺好的，谢谢。哎，你还记得那张旧桌子和那些蓝杯子吗？",
                 "en": "Fine, thanks. Listen, do you remember the old table and the blue cups?"
               },
-              "spoken": "Hyvää, kiitos. Kuule, muistatko sä sen vanhan pöydän ja ne siniset kupit?"
+              "spoken": "Hyvää, kiitos. Kuule, muistatko sä sen vanhan pöydän ja ne siniset kupit?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-10-683c97a7b551.mp3",
+                "durationSec": 7.75,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-10-spoken-c1cc8817ad33.mp3",
+                "durationSec": 7.1,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-11",
@@ -1947,7 +2948,21 @@ window.FI_LIBRARY = {
                 "zh": "当然。我还留着一只那样的杯子。",
                 "en": "Of course. I still have one of those cups."
               },
-              "spoken": "Totta kai. Mulla on vielä yks sellanen kuppi."
+              "spoken": "Totta kai. Mulla on vielä yks sellanen kuppi.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-11-487a9c735ba5.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-11-spoken-2606c4f3593a.mp3",
+                "durationSec": 4.46,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-12",
@@ -1957,7 +2972,21 @@ window.FI_LIBRARY = {
                 "zh": "你好，我是埃莉的邻居诺拉。我们有张老照片，上面有三只蓝杯子和一只黄色的小杯子。",
                 "en": "Hi, this is Nora, Elli's neighbour. We've got an old photo. There are three blue cups and one little yellow cup in it."
               },
-              "spoken": "Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yks pieni keltanen kuppi."
+              "spoken": "Hei, tässä on Nora, Ellin naapuri. Meillä on vanha valokuva. Siinä on kolme sinistä kuppia ja yks pieni keltanen kuppi.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-12-e4586458f382.mp3",
+                "durationSec": 9.41,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-12-spoken-71d87c766e31.mp3",
+                "durationSec": 9.7,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-13",
@@ -1967,7 +2996,21 @@ window.FI_LIBRARY = {
                 "zh": "哦，那只呀！那是我女儿莱娜的杯子。莱娜以前总用它喝苹果汁。",
                 "en": "Oh, that one! It's my daughter Leena's cup. Leena always drank apple juice from it."
               },
-              "spoken": "Ai se! Se on mun tyttären Leenan kuppi. Leena joi siitä aina omenamehua."
+              "spoken": "Ai se! Se on mun tyttären Leenan kuppi. Leena joi siitä aina omenamehua.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-13-e29c1eb232a6.mp3",
+                "durationSec": 7.1,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-13-spoken-5a7b751cfe92.mp3",
+                "durationSec": 8.21,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-14",
@@ -1977,7 +3020,21 @@ window.FI_LIBRARY = {
                 "zh": "莱娜！这下知道 L 是谁了！可她在哪儿呢？",
                 "en": "Leena! There's our L! But where is she?"
               },
-              "spoken": "Leena! Siinä meillä on L! Mut missä se on?"
+              "spoken": "Leena! Siinä meillä on L! Mut missä se on?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-14-bca563e81024.mp3",
+                "durationSec": 5.06,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-14-spoken-c67be4196f3c.mp3",
+                "durationSec": 5.11,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-15",
@@ -1987,7 +3044,21 @@ window.FI_LIBRARY = {
                 "zh": "稍等。我把她的号码发给你。你可以自己问问她。",
                 "en": "Just a moment. I'll send you her number. You can ask her yourself."
               },
-              "spoken": "Oota vähän. Mä lähetän sulle sen numeron. Saat kysyä ite."
+              "spoken": "Oota vähän. Mä lähetän sulle sen numeron. Saat kysyä ite.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-15-53ad52ae5de3.mp3",
+                "durationSec": 6.65,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-15-spoken-946ca52b7944.mp3",
+                "durationSec": 4.06,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-perhe-16",
@@ -2001,6 +3072,13 @@ window.FI_LIBRARY = {
                 "fi": "Viesti Leenalta",
                 "zh": "莱娜的回复",
                 "en": "A message from Leena"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-16-61197095928b.mp3",
+                "durationSec": 7.66,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2010,6 +3088,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "带上照片。我们还得有一盏亮一点的灯！",
                 "en": "Bring the picture. We'll need a good lamp too!"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-perhe/kuppi-perhe-17-450767afbf8f.mp3",
+                "durationSec": 4.46,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             }
           ],
@@ -2278,6 +3363,13 @@ window.FI_LIBRARY = {
                 "fi": "Perjantaina matkalla kirjastoon",
                 "zh": "星期五去图书馆的路上",
                 "en": "On the way to the library on Friday"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-01-166e340627b3.mp3",
+                "durationSec": 5.11,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2287,6 +3379,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "平时她走路去市中心，今天她坐公交车。",
                 "en": "She usually walks to the centre, but today she takes the bus."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-02-9baa42cf678c.mp3",
+                "durationSec": 4.7,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2296,6 +3395,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "在车站她发现手机快没电了。",
                 "en": "At the stop she notices that her phone is low on battery."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-03-cfecd89d5583.mp3",
+                "durationSec": 4.46,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2306,7 +3412,21 @@ window.FI_LIBRARY = {
                 "zh": "不好意思，这辆车到图书馆附近吗？",
                 "en": "Excuse me, does this bus go near the library?"
               },
-              "spoken": "Anteeks, meneeks tää bussi kirjaston lähelle?"
+              "spoken": "Anteeks, meneeks tää bussi kirjaston lähelle?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-04-685fab5c8cd9.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-04-spoken-b63712d23226.mp3",
+                "durationSec": 3.22,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-05",
@@ -2315,6 +3435,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "到。在市场广场下车。从这里数第三站。",
                 "en": "Yes. Get off at the market square. It's the third stop from here."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-05-5ed0527004c5.mp3",
+                "durationSec": 6.26,
+                "voice": "fi-FI-Chirp3-HD-Iapetus",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2325,7 +3452,21 @@ window.FI_LIBRARY = {
                 "zh": "谢谢。到了能告诉我一声吗？",
                 "en": "Thank you. Could you let me know when we get there?"
               },
-              "spoken": "Kiitos. Voitteko sanoa, kun me ollaan perillä?"
+              "spoken": "Kiitos. Voitteko sanoa, kun me ollaan perillä?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-06-f708c65b5108.mp3",
+                "durationSec": 4.66,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-06-spoken-ddae52a67892.mp3",
+                "durationSec": 3.5,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-07",
@@ -2334,6 +3475,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "当然可以。坐到前面这儿来吧。",
                 "en": "Of course. Take a seat up here at the front."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-07-81b793aa1bd7.mp3",
+                "durationSec": 4.2,
+                "voice": "fi-FI-Chirp3-HD-Iapetus",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2348,6 +3496,13 @@ window.FI_LIBRARY = {
                 "fi": "Torilta kirjastoon",
                 "zh": "从广场到图书馆",
                 "en": "From the square to the library"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-08-66fe48b12ea1.mp3",
+                "durationSec": 7.85,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2357,6 +3512,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "图书馆就在她背后。诺拉转过身，试着开门。门锁着。",
                 "en": "The library is right behind her. Nora turns and tries the door. It's locked."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-09-39034fee58d4.mp3",
+                "durationSec": 7.85,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2366,6 +3528,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "门上写着“请从院子一侧进入”。",
                 "en": "A sign on the door says “Entrance on the courtyard side”."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-10-1bfccfeae9f2.mp3",
+                "durationSec": 3.26,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2376,7 +3545,21 @@ window.FI_LIBRARY = {
                 "zh": "打扰一下，从这里怎么去图书馆的院子？",
                 "en": "Excuse me, how do I get to the library courtyard from here?"
               },
-              "spoken": "Anteeks, miten mä pääsen tästä kirjaston pihalle?"
+              "spoken": "Anteeks, miten mä pääsen tästä kirjaston pihalle?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-11-f98033005b59.mp3",
+                "durationSec": 3.82,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-11-spoken-6ea9da67d228.mp3",
+                "durationSec": 3.31,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-12",
@@ -2386,7 +3569,21 @@ window.FI_LIBRARY = {
                 "zh": "一直往前走，到拐角右转。别过马路。",
                 "en": "Go straight ahead and turn right at the corner. Don't cross the street."
               },
-              "spoken": "Kävele suoraan eteenpäin ja käänny kulmasta oikeelle. Älä mee kadun yli."
+              "spoken": "Kävele suoraan eteenpäin ja käänny kulmasta oikeelle. Älä mee kadun yli.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-12-4b2983d9ca6e.mp3",
+                "durationSec": 6.86,
+                "voice": "fi-FI-Chirp3-HD-Orus",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-12-spoken-34d0b4f1450b.mp3",
+                "durationSec": 6.1,
+                "voice": "fi-FI-Chirp3-HD-Orus",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-13",
@@ -2396,7 +3593,21 @@ window.FI_LIBRARY = {
                 "zh": "很快你就会看到一扇绿色的大门。穿过去，入口在左边。",
                 "en": "You'll soon see a green gate. Go through it. The door is on the left."
               },
-              "spoken": "Sä näät kohta vihreen portin. Mee siitä sisään. Ovi on vasemmalla."
+              "spoken": "Sä näät kohta vihreen portin. Mee siitä sisään. Ovi on vasemmalla.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-13-7c76cc35ba22.mp3",
+                "durationSec": 7.34,
+                "voice": "fi-FI-Chirp3-HD-Orus",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-13-spoken-527faaff5c11.mp3",
+                "durationSec": 6.14,
+                "voice": "fi-FI-Chirp3-HD-Orus",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-14",
@@ -2406,7 +3617,21 @@ window.FI_LIBRARY = {
                 "zh": "也就是到拐角右转，然后穿过大门？",
                 "en": "So, right at the corner and in through the gate?"
               },
-              "spoken": "Siis kulmasta oikeelle ja portista sisään?"
+              "spoken": "Siis kulmasta oikeelle ja portista sisään?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-14-f50e81b59ce3.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-14-spoken-662c4939967c.mp3",
+                "durationSec": 4.8,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-15",
@@ -2416,7 +3641,21 @@ window.FI_LIBRARY = {
                 "zh": "没错。我也要去图书馆，不过要先去买杯咖啡。",
                 "en": "Exactly. I'm going to the library too, but first I'm getting a coffee."
               },
-              "spoken": "Just niin. Mäkin meen kirjastoon, mut ensin mä haen kahvin."
+              "spoken": "Just niin. Mäkin meen kirjastoon, mut ensin mä haen kahvin.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-15-2c89ebe05c38.mp3",
+                "durationSec": 6.26,
+                "voice": "fi-FI-Chirp3-HD-Orus",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-15-spoken-097e5883cb22.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Orus",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-reitti-16",
@@ -2430,6 +3669,13 @@ window.FI_LIBRARY = {
                 "fi": "Kirjastossa",
                 "zh": "图书馆里",
                 "en": "Inside the library"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-16-6432607de4be.mp3",
+                "durationSec": 6.22,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2439,6 +3685,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "这下她怎么找莱娜呢？她连莱娜长什么样都不知道。",
                 "en": "How will she find Leena now? She doesn't even know what Leena looks like."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-17-7dfac72d1406.mp3",
+                "durationSec": 5.54,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2448,6 +3701,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "这时诺拉看到服务台上有只黄色的小杯子。杯里插着笔。",
                 "en": "Then Nora sees a little yellow cup on the counter. There are pens in it."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-reitti/kuppi-reitti-18-81b22e113209.mp3",
+                "durationSec": 6.31,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             }
           ],
@@ -2716,6 +3976,20 @@ window.FI_LIBRARY = {
                 "fi": "Palvelutiskillä",
                 "zh": "在服务台",
                 "en": "At the service desk"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-01-085df70d8c46.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-01-spoken-42a7657fdf0b.mp3",
+                "durationSec": 4.01,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2726,7 +4000,21 @@ window.FI_LIBRARY = {
                 "zh": "嗨，诺拉！你怎么知道是我？",
                 "en": "Hi Nora! How did you know it was me?"
               },
-              "spoken": "Hei Nora! Mistä sä tiesit, että se oon mä?"
+              "spoken": "Hei Nora! Mistä sä tiesit, että se oon mä?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-02-39b6f42fa09b.mp3",
+                "durationSec": 4.01,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-02-spoken-8e6742ee603a.mp3",
+                "durationSec": 3.82,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-03",
@@ -2736,7 +4024,21 @@ window.FI_LIBRARY = {
                 "zh": "我认出了那只杯子。你爸爸在电话里跟我说过。",
                 "en": "I recognised the cup. Your dad told me about it on the phone."
               },
-              "spoken": "Mä tunnistin kupin. Sun isä kerto siitä puhelimessa."
+              "spoken": "Mä tunnistin kupin. Sun isä kerto siitä puhelimessa.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-03-14785ab96e57.mp3",
+                "durationSec": 5.81,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-03-spoken-b4baf24250d8.mp3",
+                "durationSec": 5.45,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-04",
@@ -2746,7 +4048,21 @@ window.FI_LIBRARY = {
                 "zh": "我已经不用它喝东西了。看，这儿有条小裂缝。",
                 "en": "I don't drink from it any more. Look, there's a little crack here."
               },
-              "spoken": "Mä en juo siitä enää. Kato, tässä on pieni halkeama."
+              "spoken": "Mä en juo siitä enää. Kato, tässä on pieni halkeama.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-04-04c40ef4a253.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-04-spoken-a3cfb7629d6f.mp3",
+                "durationSec": 4.56,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-05",
@@ -2755,6 +4071,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "莱娜从杯子里取出一支笔，在纸上写下“1996”。",
                 "en": "Leena takes a pen from the cup and writes “1996” on a piece of paper."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-05-130a0c3a561f.mp3",
+                "durationSec": 6.65,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2765,7 +4088,21 @@ window.FI_LIBRARY = {
                 "zh": "那时我八岁。我和爸爸跟爷爷奶奶住在同一栋楼里。",
                 "en": "I was eight then. Dad and I lived in the same building as Grandma and Grandpa."
               },
-              "spoken": "Mä olin sillon kaheksanvuotias. Mä asuin isän kanssa samassa talossa ku mummo ja vaari."
+              "spoken": "Mä olin sillon kaheksanvuotias. Mä asuin isän kanssa samassa talossa ku mummo ja vaari.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-06-8ff9aeadd1b9.mp3",
+                "durationSec": 6.7,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-06-spoken-1f6eb6d71ac2.mp3",
+                "durationSec": 6.05,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-07",
@@ -2775,7 +4112,21 @@ window.FI_LIBRARY = {
                 "zh": "你还记得那个星期天吗？",
                 "en": "Do you remember that Sunday?"
               },
-              "spoken": "Muistatko sä tän sunnuntain?"
+              "spoken": "Muistatko sä tän sunnuntain?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-07-3384e5b00fde.mp3",
+                "durationSec": 2.62,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-07-spoken-661362087351.mp3",
+                "durationSec": 3.05,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-08",
@@ -2785,7 +4136,21 @@ window.FI_LIBRARY = {
                 "zh": "记得。那天很热。爷爷在看报纸，奶奶把咖啡端到了外面。",
                 "en": "I do. It was a hot day. Grandpa was reading the paper and Grandma brought coffee outside."
               },
-              "spoken": "Muistan. Oli kuuma päivä. Vaari luki lehtee ja mummo toi kahvia ulos."
+              "spoken": "Muistan. Oli kuuma päivä. Vaari luki lehtee ja mummo toi kahvia ulos.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-08-613566246828.mp3",
+                "durationSec": 7.75,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-08-spoken-d24a281072a3.mp3",
+                "durationSec": 7.9,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-09",
@@ -2795,7 +4160,21 @@ window.FI_LIBRARY = {
                 "zh": "我那时有一台新相机，是生日礼物。",
                 "en": "I had a new camera. It was a birthday present."
               },
-              "spoken": "Mulla oli uus kamera. Se oli synttärilahja."
+              "spoken": "Mulla oli uus kamera. Se oli synttärilahja.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-09-6b13bfb9aea2.mp3",
+                "durationSec": 5.81,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-09-spoken-a9edd31db100.mp3",
+                "durationSec": 4.2,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-10",
@@ -2805,7 +4184,21 @@ window.FI_LIBRARY = {
                 "zh": "我懂了！照片是你拍的。所以你不在照片里。",
                 "en": "Now I get it! You took the photo. That's why you're not in it."
               },
-              "spoken": "Nyt mä ymmärrän! Sä otit kuvan. Siks sä et oo siinä."
+              "spoken": "Nyt mä ymmärrän! Sä otit kuvan. Siks sä et oo siinä.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-10-df79b69d7f36.mp3",
+                "durationSec": 5.71,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-10-spoken-4c41250286a1.mp3",
+                "durationSec": 5.9,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-11",
@@ -2815,7 +4208,21 @@ window.FI_LIBRARY = {
                 "zh": "我在呀！来，咱们到那盏灯下面去。",
                 "en": "I am, though! Come on, let's go over there under the lamp."
               },
-              "spoken": "Oonpas! Tuu, mennään tonne lampun alle."
+              "spoken": "Oonpas! Tuu, mennään tonne lampun alle.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-11-bd3aa790d3cd.mp3",
+                "durationSec": 4.1,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-11-spoken-70b35536c52d.mp3",
+                "durationSec": 3.31,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-12",
@@ -2829,6 +4236,13 @@ window.FI_LIBRARY = {
                 "fi": "Suurennuslasi",
                 "zh": "放大镜",
                 "en": "The magnifying glass"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-12-d69b032a7d4d.mp3",
+                "durationSec": 6.26,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2839,7 +4253,21 @@ window.FI_LIBRARY = {
                 "zh": "我哪儿都找不到你。",
                 "en": "I can't see you anywhere."
               },
-              "spoken": "Mä en löydä sua mistään."
+              "spoken": "Mä en löydä sua mistään.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-13-4fae48c99eb1.mp3",
+                "durationSec": 3.05,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-13-spoken-eb2bedc0f932.mp3",
+                "durationSec": 2.76,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-14",
@@ -2849,7 +4277,21 @@ window.FI_LIBRARY = {
                 "zh": "看看爸爸身后的窗户。你在玻璃上看到了什么？",
                 "en": "Look at the window behind Dad. What can you see in the glass?"
               },
-              "spoken": "Kato ikkunaa isän takana. Mitä sä näät lasissa?"
+              "spoken": "Kato ikkunaa isän takana. Mitä sä näät lasissa?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-14-576366b0e770.mp3",
+                "durationSec": 4.46,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-14-spoken-c3b9578ecb55.mp3",
+                "durationSec": 4.56,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-15",
@@ -2859,7 +4301,21 @@ window.FI_LIBRARY = {
                 "zh": "有个红色的东西。等等……一件红上衣，还有两只手！",
                 "en": "Something red. Wait… a red shirt and two hands!"
               },
-              "spoken": "Jotain punasta. Hetkinen… punanen paita ja kaks kättä!"
+              "spoken": "Jotain punasta. Hetkinen… punanen paita ja kaks kättä!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-15-583307e48de4.mp3",
+                "durationSec": 4.66,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-15-spoken-da3828494736.mp3",
+                "durationSec": 4.9,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-16",
@@ -2869,7 +4325,21 @@ window.FI_LIBRARY = {
                 "zh": "对。手里拿着相机。那扇窗户就像一面镜子。",
                 "en": "Yes. And there's a camera in my hands. The window is like a mirror."
               },
-              "spoken": "Niin. Ja käsissä on kamera. Ikkuna on ku peili."
+              "spoken": "Niin. Ja käsissä on kamera. Ikkuna on ku peili.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-16-f282e987ab6b.mp3",
+                "durationSec": 7.46,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-16-spoken-636f456b7df7.mp3",
+                "durationSec": 6.26,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-17",
@@ -2879,7 +4349,21 @@ window.FI_LIBRARY = {
                 "zh": "原来照片里有两处都能找到你。这是你，这儿是你的杯子。",
                 "en": "So you're in the picture twice. Here you are, and here's your cup."
               },
-              "spoken": "Sä oot siis kuvassa kahdella tavalla. Tässä oot sä, ja tässä on sun kuppi."
+              "spoken": "Sä oot siis kuvassa kahdella tavalla. Tässä oot sä, ja tässä on sun kuppi.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-17-d4ffc06b304e.mp3",
+                "durationSec": 6.86,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-17-spoken-9fc573a1f1af.mp3",
+                "durationSec": 5.81,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-18",
@@ -2889,7 +4373,21 @@ window.FI_LIBRARY = {
                 "zh": "可不是嘛。我在照片背面只写了一个字母。全名写不下。那时我的字写得可大了。",
                 "en": "Exactly. I wrote just one letter on the back. My whole name wouldn't fit. I used to write in very big letters."
               },
-              "spoken": "Niinpä. Mä kirjotin kuvan taakse vaan yhden kirjaimen. Koko nimi ei mahtunu. Mä kirjotin sillon aika isosti."
+              "spoken": "Niinpä. Mä kirjotin kuvan taakse vaan yhden kirjaimen. Koko nimi ei mahtunu. Mä kirjotin sillon aika isosti.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-18-54acb623f548.mp3",
+                "durationSec": 10.2,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-18-spoken-a5abf055128d.mp3",
+                "durationSec": 10.94,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-19",
@@ -2904,6 +4402,20 @@ window.FI_LIBRARY = {
                 "fi": "Uusi idea",
                 "zh": "一个新主意",
                 "en": "A new idea"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-19-4e1d53c22a38.mp3",
+                "durationSec": 6.5,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-19-spoken-669abeae4ce8.mp3",
+                "durationSec": 6.65,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -2914,7 +4426,21 @@ window.FI_LIBRARY = {
                 "zh": "可以呀。我也能来吗？",
                 "en": "Of course. May I come too?"
               },
-              "spoken": "Saatte. Saanks mäkin tulla?"
+              "spoken": "Saatte. Saanks mäkin tulla?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-20-c621a8ba3f94.mp3",
+                "durationSec": 3.36,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-20-spoken-9a062a261f2f.mp3",
+                "durationSec": 3.65,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-ikkuna-21",
@@ -2923,6 +4449,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "当然！记得带上杯子。",
                 "en": "Of course! And bring the cup."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-ikkuna/kuppi-ikkuna-21-ff496206768e.mp3",
+                "durationSec": 3.5,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             }
           ],
@@ -3189,6 +4722,13 @@ window.FI_LIBRARY = {
                 "fi": "Keskiviikkona töiden jälkeen",
                 "zh": "星期三下班后",
                 "en": "After work on Wednesday"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-01-8a33194ecd82.mp3",
+                "durationSec": 8.02,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3199,7 +4739,21 @@ window.FI_LIBRARY = {
                 "zh": "我们现在有十二个人。需要多少咖啡？",
                 "en": "There are twelve of us now. How much coffee do we need?"
               },
-              "spoken": "Meitä on nyt kakstoista. Paljonko kahvia tarvitaan?"
+              "spoken": "Meitä on nyt kakstoista. Paljonko kahvia tarvitaan?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-02-2c8b259f001b.mp3",
+                "durationSec": 5.3,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-02-spoken-46564b82cc99.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-03",
@@ -3209,7 +4763,21 @@ window.FI_LIBRARY = {
                 "zh": "一包就够了。有牛奶吗？",
                 "en": "One packet is enough. Do we have milk?"
               },
-              "spoken": "Yks paketti riittää. Onks meillä maitoo?"
+              "spoken": "Yks paketti riittää. Onks meillä maitoo?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-03-1cb1d5c0ed3d.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-03-spoken-a7debd6092d7.mp3",
+                "durationSec": 3.82,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-04",
@@ -3219,7 +4787,21 @@ window.FI_LIBRARY = {
                 "zh": "还没有。买一升牛奶和一升燕麦奶吧。",
                 "en": "Not yet. Let's buy a litre of milk and a litre of oat drink."
               },
-              "spoken": "Ei vielä. Ostetaan litra maitoo ja litra kaurajuomaa."
+              "spoken": "Ei vielä. Ostetaan litra maitoo ja litra kaurajuomaa.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-04-c12dd27688b1.mp3",
+                "durationSec": 5.62,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-04-spoken-b0ff5f2ad54d.mp3",
+                "durationSec": 5.54,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-05",
@@ -3229,7 +4811,21 @@ window.FI_LIBRARY = {
                 "zh": "孩子们呢？他们也喝咖啡吗？",
                 "en": "What about the children? Do they drink coffee too?"
               },
-              "spoken": "Entä lapset? Juoks nekin kahvia?"
+              "spoken": "Entä lapset? Juoks nekin kahvia?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-05-b4c922c68197.mp3",
+                "durationSec": 4.7,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-05-spoken-200105cb1ab7.mp3",
+                "durationSec": 3.74,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-06",
@@ -3239,7 +4835,21 @@ window.FI_LIBRARY = {
                 "zh": "不喝。还好你想起来了！两升苹果汁。",
                 "en": "No. Good thing you remembered! Two litres of apple juice."
               },
-              "spoken": "Ei. Hyvä kun muistit! Kaks litraa omenamehua."
+              "spoken": "Ei. Hyvä kun muistit! Kaks litraa omenamehua.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-06-219340b47104.mp3",
+                "durationSec": 4.94,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-06-spoken-0e4e46931739.mp3",
+                "durationSec": 4.42,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-07",
@@ -3249,7 +4859,21 @@ window.FI_LIBRARY = {
                 "zh": "我来烤苹果派。你能去咖啡馆把桌子取来吗？",
                 "en": "I'll bake an apple pie. Can you pick up the table from the café?"
               },
-              "spoken": "Mä leivon omenapiirakan. Voitko sä hakea pöydän kahvilasta?"
+              "spoken": "Mä leivon omenapiirakan. Voitko sä hakea pöydän kahvilasta?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-07-129b95569a25.mp3",
+                "durationSec": 5.66,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-07-spoken-41e0fa739d5a.mp3",
+                "durationSec": 5.4,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-08",
@@ -3259,7 +4883,21 @@ window.FI_LIBRARY = {
                 "zh": "可以。奥利会开面包车来。他帮我搬。",
                 "en": "Yes. Olli is coming in his van. He'll help me."
               },
-              "spoken": "Voin. Olli tulee pakettiautolla. Se auttaa mua."
+              "spoken": "Voin. Olli tulee pakettiautolla. Se auttaa mua.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-08-865ec894600b.mp3",
+                "durationSec": 6.0,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-08-spoken-79cad77d5871.mp3",
+                "durationSec": 6.6,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-09",
@@ -3273,6 +4911,13 @@ window.FI_LIBRARY = {
                 "fi": "Perjantai-iltana",
                 "zh": "星期五晚上",
                 "en": "Friday evening"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-09-a6522c622d81.mp3",
+                "durationSec": 6.86,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3283,7 +4928,21 @@ window.FI_LIBRARY = {
                 "zh": "糟了！现在怎么办？没法在室外办聚会了。",
                 "en": "Oh no! What do we do now? We can't have the party outside."
               },
-              "spoken": "Voi ei! Mitä me nyt tehdään? Ulkona ei voi pitää juhlia."
+              "spoken": "Voi ei! Mitä me nyt tehdään? Ulkona ei voi pitää juhlia.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-10-8fcb85016e01.mp3",
+                "durationSec": 5.86,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-10-spoken-1af4cdf061a1.mp3",
+                "durationSec": 7.3,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-11",
@@ -3293,7 +4952,21 @@ window.FI_LIBRARY = {
                 "zh": "别急。楼下有间公共活动室。我马上看看有没有人用。",
                 "en": "Don't worry. There's a common room downstairs. I'll check if it's free."
               },
-              "spoken": "Ei hätää. Alakerrassa on kerhohuone. Mä katon heti, onks se vapaa."
+              "spoken": "Ei hätää. Alakerrassa on kerhohuone. Mä katon heti, onks se vapaa.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-11-2fc531ae8df7.mp3",
+                "durationSec": 5.54,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-11-spoken-eb58e2240f08.mp3",
+                "durationSec": 7.7,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-12",
@@ -3302,6 +4975,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "过了一会儿，埃莉回了电话。",
                 "en": "A little later Elli calls back."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-12-b64040712520.mp3",
+                "durationSec": 3.1,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3312,7 +4992,21 @@ window.FI_LIBRARY = {
                 "zh": "我订到了三点到六点的时段。我们只要最后打扫一下就好。",
                 "en": "I got the room from three to six. We just have to clean up at the end."
               },
-              "spoken": "Mä sain huoneen kolmesta kuuteen. Meidän täytyy vaan siivota lopuks."
+              "spoken": "Mä sain huoneen kolmesta kuuteen. Meidän täytyy vaan siivota lopuks.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-13-81b5964e8acf.mp3",
+                "durationSec": 6.14,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-13-spoken-99f79108b2fe.mp3",
+                "durationSec": 5.16,
+                "voice": "fi-FI-Chirp3-HD-Aoede",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-14",
@@ -3322,7 +5016,21 @@ window.FI_LIBRARY = {
                 "zh": "太好了！我来写新通知。你能把它贴到 A 单元门上吗？",
                 "en": "Great! I'll write a new invitation. Can you put it on the door of entrance A?"
               },
-              "spoken": "Hyvä! Mä kirjotan uuden kutsun. Voitko sä viedä sen A-rapun oveen?"
+              "spoken": "Hyvä! Mä kirjotan uuden kutsun. Voitko sä viedä sen A-rapun oveen?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-14-d416b394ac59.mp3",
+                "durationSec": 6.91,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-14-spoken-b7f06a47041e.mp3",
+                "durationSec": 5.62,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-kutsu-15",
@@ -3336,6 +5044,13 @@ window.FI_LIBRARY = {
                 "fi": "Uusi kutsu",
                 "zh": "更新后的邀请",
                 "en": "The new invitation"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-15-1514225781d6.mp3",
+                "durationSec": 4.85,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3345,6 +5060,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "因为下雨，我们改在 B 单元的公共活动室见。从院子一侧进。",
                 "en": "Because of the rain we'll meet in the common room in entrance B. Enter from the courtyard."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-16-5968cea5fb75.mp3",
+                "durationSec": 6.31,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3354,6 +5076,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "有咖啡、果汁和苹果派。请自带杯子！",
                 "en": "There will be coffee, juice and apple pie. Bring your own cup!"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-17-15326e5fbd77.mp3",
+                "durationSec": 6.1,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3363,6 +5092,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "现场还有一个小型摄影展。诺拉和萨米敬上。",
                 "en": "There will also be a small photo exhibition. Best wishes, Nora and Sami."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-kutsu/kuppi-kutsu-18-89e370af3087.mp3",
+                "durationSec": 7.34,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             }
           ],
@@ -3625,6 +5361,13 @@ window.FI_LIBRARY = {
                 "fi": "Lauantaina kello kolme",
                 "zh": "星期六下午三点",
                 "en": "Saturday at three"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-01-95e3a6a7f75c.mp3",
+                "durationSec": 8.11,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3634,6 +5377,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "萨米和奥利抬着旧桌子往里走。桌子过不了门。",
                 "en": "Sami and Olli try to carry the old table inside. It won't fit through the door."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-02-9cd3946abf60.mp3",
+                "durationSec": 5.45,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3643,6 +5393,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "转一下！现在把你那头抬起来。对，好！",
                 "en": "Turn it a bit! Now lift your end. That's it, good!"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-03-749b98eb098b.mp3",
+                "durationSec": 4.9,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3652,6 +5409,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉把照片挂到墙上。第四张照片旁留了一块空位。",
                 "en": "Nora hangs the photos on the wall. There is an empty space next to the fourth one."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-04-97a8fca50e1b.mp3",
+                "durationSec": 5.66,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3662,7 +5426,21 @@ window.FI_LIBRARY = {
                 "zh": "那里原本不是要放一张院子的新照片吗？",
                 "en": "Wasn't there supposed to be a new picture of the courtyard there?"
               },
-              "spoken": "Eiks siinä pitäny olla uus kuva pihasta?"
+              "spoken": "Eiks siinä pitäny olla uus kuva pihasta?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-05-b3a81f2750e8.mp3",
+                "durationSec": 3.41,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-05-spoken-511db0d8d3e7.mp3",
+                "durationSec": 2.86,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-06",
@@ -3672,7 +5450,21 @@ window.FI_LIBRARY = {
                 "zh": "对。不过我现在有了另一个主意。",
                 "en": "Yes. But now I've got another idea."
               },
-              "spoken": "Piti. Mut mulla on nyt toinen idea."
+              "spoken": "Piti. Mut mulla on nyt toinen idea.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-06-65ad9590aaed.mp3",
+                "durationSec": 3.65,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-06-spoken-6be833bfa53e.mp3",
+                "durationSec": 4.1,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-07",
@@ -3686,6 +5478,13 @@ window.FI_LIBRARY = {
                 "fi": "Kahvipöydässä",
                 "zh": "咖啡桌旁",
                 "en": "Over coffee"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-07-20204755c106.mp3",
+                "durationSec": 6.14,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3696,7 +5495,21 @@ window.FI_LIBRARY = {
                 "zh": "这是我儿子埃图。埃图，你看到那面墙上的外公了吗？",
                 "en": "This is my son Eetu. Eetu, can you see Grandpa on that wall?"
               },
-              "spoken": "Tässä on mun poika Eetu. Eetu, näätkö sä vaarin tuolla seinällä?"
+              "spoken": "Tässä on mun poika Eetu. Eetu, näätkö sä vaarin tuolla seinällä?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-08-6640451aa4d0.mp3",
+                "durationSec": 5.9,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-08-spoken-aec9be797f97.mp3",
+                "durationSec": 6.26,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-09",
@@ -3706,7 +5519,21 @@ window.FI_LIBRARY = {
                 "zh": "外公才不在墙上呢。他在那边吃派！",
                 "en": "Grandpa isn't on the wall. He's over there eating pie!"
               },
-              "spoken": "Ei vaari oo seinällä. Se syö tuolla piirakkaa!"
+              "spoken": "Ei vaari oo seinällä. Se syö tuolla piirakkaa!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-09-97d635db6c70.mp3",
+                "durationSec": 5.02,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-09-spoken-edd61e7653ea.mp3",
+                "durationSec": 5.5,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-10",
@@ -3715,6 +5542,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "奥利笑着走到埃图身边。他们一起看那张老照片。",
                 "en": "Olli laughs and comes over to Eetu. They look at the old photo together."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-10-1e4f9c8dbf7d.mp3",
+                "durationSec": 6.05,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3725,7 +5559,21 @@ window.FI_LIBRARY = {
                 "zh": "外公，你在这上面怎么是黑头发？",
                 "en": "Grandpa, why is your hair black in that picture?"
               },
-              "spoken": "Vaari, miks sulla on tossa musta tukka?"
+              "spoken": "Vaari, miks sulla on tossa musta tukka?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-11-345c07608fd1.mp3",
+                "durationSec": 3.82,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-11-spoken-c866832e4434.mp3",
+                "durationSec": 3.55,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-12",
@@ -3735,7 +5583,21 @@ window.FI_LIBRARY = {
                 "zh": "因为这张照片里的我还年轻。你找得到妈妈吗？",
                 "en": "Because I'm still young in this photo. Can you find Mum?"
               },
-              "spoken": "Koska tässä kuvassa mä oon vielä nuori. Löydätkö sä äidin?"
+              "spoken": "Koska tässä kuvassa mä oon vielä nuori. Löydätkö sä äidin?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-12-c74a35c0870c.mp3",
+                "durationSec": 5.45,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-12-spoken-7ecd605fbf5d.mp3",
+                "durationSec": 4.51,
+                "voice": "fi-FI-Chirp3-HD-Charon",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-13",
@@ -3745,7 +5607,21 @@ window.FI_LIBRARY = {
                 "zh": "那儿！在窗户里！她穿着我的上衣！",
                 "en": "There! In the window! She's wearing my shirt!"
               },
-              "spoken": "Tuolla! Ikkunassa! Sillä on mun paita päällä!"
+              "spoken": "Tuolla! Ikkunassa! Sillä on mun paita päällä!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-13-f8e216cdafac.mp3",
+                "durationSec": 5.16,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-13-spoken-b51fe912b6b0.mp3",
+                "durationSec": 6.14,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-14",
@@ -3755,7 +5631,21 @@ window.FI_LIBRARY = {
                 "zh": "那件衣服原来是我的。现在归你了。",
                 "en": "It was my shirt first. Now it's yours."
               },
-              "spoken": "Se oli ensin mun paita. Nyt se on sun."
+              "spoken": "Se oli ensin mun paita. Nyt se on sun.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-14-8f403b9bf36f.mp3",
+                "durationSec": 3.86,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-14-spoken-fd199ee8942d.mp3",
+                "durationSec": 3.96,
+                "voice": "fi-FI-Chirp3-HD-Sulafat",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-15",
@@ -3769,6 +5659,13 @@ window.FI_LIBRARY = {
                 "fi": "Uusi kuva",
                 "zh": "新照片",
                 "en": "The new picture"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-15-7fc564f39e05.mp3",
+                "durationSec": 8.54,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3778,6 +5675,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "现在又是三个人、四只杯子了。咱们拍照吧！",
                 "en": "Now we have three people and four cups again. Let's take a picture!"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-16-e857a0627ba3.mp3",
+                "durationSec": 6.5,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3788,7 +5692,21 @@ window.FI_LIBRARY = {
                 "zh": "可是你呢？我们身后没有窗户呀。",
                 "en": "But what about you? There's no window behind us."
               },
-              "spoken": "Mut entä sä? Meidän takana ei oo ikkunaa."
+              "spoken": "Mut entä sä? Meidän takana ei oo ikkunaa.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-17-0cee98235971.mp3",
+                "durationSec": 6.22,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-17-spoken-667ec46b1d5e.mp3",
+                "durationSec": 4.25,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-18",
@@ -3798,7 +5716,21 @@ window.FI_LIBRARY = {
                 "zh": "你观察得真仔细！咱们挪一挪。我也坐得下吗？",
                 "en": "Good point! Let's move over a little. Is there room for me too?"
               },
-              "spoken": "Hyvä huomio! Siirrytään vähän. Mahdunks mäkin sinne?"
+              "spoken": "Hyvä huomio! Siirrytään vähän. Mahdunks mäkin sinne?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-18-7e5f20bcffcb.mp3",
+                "durationSec": 5.54,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-18-spoken-e90985b5f815.mp3",
+                "durationSec": 5.5,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-19",
@@ -3807,6 +5739,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "诺拉把手机放在架子上，启动定时拍摄。她有十秒钟。",
                 "en": "Nora puts her phone on a shelf and starts the timer. She has ten seconds."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-19-2f6a7849674f.mp3",
+                "durationSec": 7.25,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3817,7 +5756,21 @@ window.FI_LIBRARY = {
                 "zh": "十、九、八……快跑，诺拉！",
                 "en": "Ten, nine, eight… Run, Nora!"
               },
-              "spoken": "Kymmenen, yheksän, kaheksan… Juokse, Nora!"
+              "spoken": "Kymmenen, yheksän, kaheksan… Juokse, Nora!",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-20-38dc5c1ccc18.mp3",
+                "durationSec": 4.42,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-20-spoken-2f6e64114130.mp3",
+                "durationSec": 4.75,
+                "voice": "fi-FI-Chirp3-HD-Fenrir",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-21",
@@ -3826,6 +5779,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "照片里大家都在笑。这一次，一个人也不用找。",
                 "en": "Everyone is laughing in the photo. This time there's no need to look for anyone."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-21-a1bf61c9dcaa.mp3",
+                "durationSec": 5.81,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3840,6 +5800,13 @@ window.FI_LIBRARY = {
                 "fi": "Sunnuntaina B-rapussa",
                 "zh": "星期天，在 B 单元",
                 "en": "Sunday in entrance B"
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-22-030bf72b1099.mp3",
+                "durationSec": 8.26,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3849,6 +5816,13 @@ window.FI_LIBRARY = {
               "translation": {
                 "zh": "照片 5。三代人和一位新邻居。摄影：诺拉·鲁伊斯。",
                 "en": "Photo 5. Three generations and one new neighbour. Photo by Nora Ruiz."
+              },
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-23-33c12053411f.mp3",
+                "durationSec": 8.16,
+                "voice": "fi-FI-Chirp3-HD-Leda",
+                "source": "tts",
+                "reviewStatus": "pending"
               }
             },
             {
@@ -3859,7 +5833,21 @@ window.FI_LIBRARY = {
                 "zh": "诺拉，你看。那边有个人，提着两个大袋子。",
                 "en": "Look, Nora. There's someone over there with two big bags."
               },
-              "spoken": "Kato, Nora. Tuolla on joku. Sillä on kaks isoo kassia."
+              "spoken": "Kato, Nora. Tuolla on joku. Sillä on kaks isoo kassia.",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-24-36d49abe5e70.mp3",
+                "durationSec": 5.26,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-24-spoken-7bc14685ca40.mp3",
+                "durationSec": 6.05,
+                "voice": "fi-FI-Chirp3-HD-Puck",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             },
             {
               "id": "kuppi-juhlat-25",
@@ -3869,7 +5857,21 @@ window.FI_LIBRARY = {
                 "zh": "你好！在找 B 单元吗？我可以帮忙。书装在哪个袋子里？",
                 "en": "Hi! Are you looking for entrance B? I can help. Which bag has the books in it?"
               },
-              "spoken": "Hei! Etsitkö sä B-rappua? Mä voin auttaa. Kummassa kassissa ne kirjat on?"
+              "spoken": "Hei! Etsitkö sä B-rappua? Mä voin auttaa. Kummassa kassissa ne kirjat on?",
+              "audio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-25-fa83a78892d4.mp3",
+                "durationSec": 7.51,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              },
+              "spokenAudio": {
+                "path": "assets/audio/kuppi/kuppi-juhlat/kuppi-juhlat-25-spoken-d8a883a30cda.mp3",
+                "durationSec": 7.34,
+                "voice": "fi-FI-Chirp3-HD-Kore",
+                "source": "tts",
+                "reviewStatus": "pending"
+              }
             }
           ],
           "study": {

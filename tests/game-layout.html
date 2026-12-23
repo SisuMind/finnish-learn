@@ -173,9 +173,10 @@ window.Audio = class {
     click('[data-act="lib-open"]')
     const first = FI_LIBRARY.chapters[0]
     click('[data-act="lib-vocab"][data-id="kuppi-ovi"]')
+    const contextLine = $('.lib-vocab .context-play').dataset.id
     click('.lib-vocab .context-play')
-    ok('reading: original lines use device speech without a bundled clip',
-      first.texts[0].lines.some(l => !l.audio && l.text === window.lastSpeech) && fits())
+    ok('reading: vocabulary replays the recorded context line',
+      first.texts[0].lines.some(l => l.id === contextLine && l.audio.path === window.lastClip) && fits())
     click('.shell-tabs [data-tab="codex"]')
     click('.ccard[data-id="talo"]')
     click('.word-examples summary')
@@ -183,7 +184,7 @@ window.Audio = class {
     ok('reading: course card links to text with translation and highlighted surface form',
       !!$('.source-lines strong') && !!$('.source-lines .lib-vocab-zh') && !!$('.source-lines .lib-vocab-en') && fits())
     click('.source-lines [data-act="lib-example"]')
-    ok('reading: replay uses the matching line', first.texts[0].lines.some(l => l.id === link.dataset.id && l.text === window.lastSpeech))
+    ok('reading: replay uses the matching line', first.texts[0].lines.some(l => l.id === link.dataset.id && l.audio.path === window.lastClip))
     const saved = FI.Store.load().library.position?.lineId
     link.click()
     ok('reading: opens precisely at the quoted line', $('.lib-line[aria-current="true"] [data-act="lib-translation-line"]')?.dataset.id === link.dataset.id && fits())

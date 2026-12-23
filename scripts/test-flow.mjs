@@ -2,7 +2,7 @@
  * Headless domain tests for the learning flow (no browser required).
  *   node scripts/test-flow.mjs
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import vm from 'node:vm'
@@ -46,10 +46,16 @@ console.log('Course and reading links')
     FI.CEFR.filter(FI.isSampleLevel).join() === 'B2,C1,C2')
   ok('every library entry has bilingual glosses without dictionary fallback',
     vocab.length > 0 && vocab.every(e => e.en?.trim() && e.zh?.trim() && e.enReviewStatus !== 'auto-derived'))
-  ok('original stories use an independent namespace and device speech',
+  const validClip = (clip, id) => clip?.path.startsWith('assets/audio/kuppi/') &&
+    clip.path.includes('/' + id + '-') && clip.durationSec > 0 && existsSync(join(root, clip.path))
+  ok('original stories have Finnish audio under their own namespace',
     texts.length === 9 && texts.every(t => t.id.startsWith('kuppi-') &&
-      t.lines.every(l => l.translation.zh && l.translation.en && !l.audio)) &&
+      t.lines.every(l => l.translation.zh && l.translation.en && validClip(l.audio, l.id))) &&
       vocab.every(v => v.id.startsWith('lib:kuppi:')))
+  ok('each spoken variant has a separate recording with the same voice',
+    texts.every(t => t.lines.every(l => l.spoken
+      ? validClip(l.spokenAudio, l.id + '-spoken') && l.spokenAudio.voice === l.audio.voice && l.spokenAudio.path !== l.audio.path
+      : !l.spokenAudio)))
   ok('all chapters offer distinct spoken dialogue and keep narration intact',
     texts.every(t => t.lines.some(l => l.spoken) && t.lines.every(l =>
       !l.spoken || (l.speaker && l.spoken.trim() && l.spoken !== l.text))))
