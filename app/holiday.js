@@ -36,7 +36,7 @@
   }
   function greeting(lang) {
     const row = {
-      eve:['圣诞夜快乐','Happy Christmas Eve','Hyvää jouluaattoa!'],
+      eve:['平安夜快乐','Happy Christmas Eve','Hyvää jouluaattoa!'],
       day:['圣诞快乐','Merry Christmas','Hyvää joulua!'],
       winter:['冬日安好','Happy Boxing Day','Hyvää tapaninpäivää!']
     }[document.documentElement.dataset.holiday]
