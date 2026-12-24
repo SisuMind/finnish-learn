@@ -677,6 +677,18 @@
     return result
   }
 
+  // Build cloze context only from an attested, complete token. A substring
+  // match would leave a suffix visible and could imply the wrong case.
+  FI.contextPrompt = function (word) {
+    const line = word?.example?.fi
+    if (!line || !word.lemma) return null
+    const tokens = [...line.matchAll(/[\p{L}-]+/gu)]
+    const hits = tokens.filter(t => t[0].toLowerCase() === word.lemma.toLowerCase())
+    if (hits.length !== 1 || tokens.length < 3) return null
+    const hit = hits[0]
+    return line.slice(0,hit.index) + '______' + line.slice(hit.index + hit[0].length)
+  }
+
   FI.buildLetterQuestions = function (group, pack, scopeIds, mode, meaningLang = 'both') {
     const maps = FI.itemMaps(pack)
     const source = group.kind === 'word' ? maps.words : maps.sentences

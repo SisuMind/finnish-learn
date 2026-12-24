@@ -2457,6 +2457,10 @@ body .wrap.lib-read{padding:0 var(--edge) calc(182px + env(safe-area-inset-botto
 .study-note strong,.study-note summary b{color:var(--teal)}
 .study-note details{border-inline-start:2px solid var(--teal);padding-inline-start:12px}
 .lib-say .lib-w.familiar:not(.saved){color:inherit;text-decoration:underline dotted;text-underline-offset:.24em;background:transparent}
+.skill-panel{margin-block:16px;border:var(--stroke);padding:var(--inset);border-radius:var(--radius-card)}
+.skill-panel .week-data{margin-block:10px}
+.skill-panel small{display:block;color:var(--muted)}
+@media(max-width:560px){.skill-panel .week-data{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .week-insights{margin-block:16px;padding-block:14px;border-block:var(--stroke)}
 .week-insights p{font-size:.9rem;margin-block:.55rem}
 .trip-links{display:flex;gap:6px;flex-wrap:wrap}

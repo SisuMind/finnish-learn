@@ -78,6 +78,24 @@ for (const lang of ['zh','en']) {
   }
   ok('unique spelling targets in '+lang,[...byPrompt.values()].every(set=>set.size===1))
 }
+{
+  const state = FI.Store.load()
+  const sample = (mode,ok) => FI.Store.event(state,'quick_round',{samples:[{id:'talo',mode,ok}]})
+  sample('choice',true); sample('choice',true)
+  ok('strong recognition leads to cloze with exact example token',
+    FI.Study.recallMode(state,'talo','word')==='cloze' && FI.contextPrompt(pack.words.find(w=>w.id==='talo')).includes('______'))
+  sample('listen',false); sample('listen',false)
+  ok('listening difficulties override context practice',FI.Study.recallMode(state,'talo','word')==='listen')
+  state.reviews.talo = {repetitions:1,intervalDays:3}
+  FI.Store.resolveMistakes(state,['talo'])
+  ok('two recent misses delay interval growth',state.reviews.talo.intervalDays===3)
+  sample('listen',true); sample('listen',true)
+  FI.Store.resolveMistakes(state,['talo'])
+  ok('recent successes restore growth',state.reviews.talo.intervalDays===7)
+  for (let i=0;i<10;i++) sample('dictation',false)
+  ok('skill windows are independent and bounded',FI.Study.mastery(state,'talo').spelling.length===8 &&
+    FI.Study.recallMode(state,'talo','word')==='dictation')
+}
 console.log('Course and reading links')
 {
   vm.runInContext(readFileSync(join(root, 'app/library.js'), 'utf8'), sandbox)

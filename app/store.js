@@ -514,7 +514,15 @@
       })
       FI.Study.reward(state, session, r)
     }
+    // Persist only the identifier and unaided outcome. Never put raw typed
+    // text or answer choices into portable analytics. A match can end in
+    // success after a mismatch, so wrongIds takes precedence over correct.
+    const missed = new Set([...r.wrongIds,...(r.hintIds ?? []),...(r.nearIds ?? [])])
+    const samples = session.round?.isRetry ? [] : (session.round?.answers ?? []).map(a => ({
+      id:a.itemId, mode:r.mode, ok:a.correct === true && !a.hintUsed && !a.near && !missed.has(a.itemId),
+    }))
     event(state, `${r.mode}_round`, {
+      samples,
       groupId: session.groupId,
       attempt: session.attempt,
       retry: !!session.round?.isRetry,
@@ -597,7 +605,15 @@
       // Legacy cards can have many repetitions while capped at 30 days.
       // Advance from the observed interval, never skip the first 90-day review.
       const step = repetitions ? REVIEW_INTERVALS.indexOf(Number(prior.intervalDays)) + 1 : 0
-      const intervalDays = REVIEW_INTERVALS[Math.min(step, REVIEW_INTERVALS.length - 1)]
+      // After repeated independent misses, hold the interval at three days
+      // until there is evidence of recovery. Preserve the existing one-day
+      // reset, and resume the normal ladder after two recent successes.
+      const skills = id.startsWith('lib:') ? null : FI.Study.mastery(state,id)
+      const struggling = skills && ['recognition','listening','spelling'].some(key => {
+        const recent = skills[key].slice(0,3)
+        return recent.filter(ok => !ok).length >= 2
+      })
+      const intervalDays = REVIEW_INTERVALS[Math.min(step, struggling ? 1 : REVIEW_INTERVALS.length - 1)]
       const at = now.toISOString()
       state.reviews[id] = {
         ...(prior?.lineId ? { lineId: prior.lineId } : {}),

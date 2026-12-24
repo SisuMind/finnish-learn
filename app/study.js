@@ -88,7 +88,52 @@
     const ids = sorted.filter(item => item.kind === first.kind).slice(0, FI.GROUP_SIZE).map(item => item.id)
     return { ids, kind: first.kind, reason: reviewReason(first) }
   }
+  // Keep the last eight first attempts per ability. Rebuild from the event
+  // log after import so a merge cannot double-count observations. Older
+  // backups lack per-item outcomes; missing evidence must remain unknown.
+  const skillFor = {choice:'recognition',findImage:'recognition',match:'recognition',
+    listen:'listening',cloze:'spelling',dictation:'spelling'}
+  function mastery(state, id) {
+    const skills = {recognition:[],listening:[],spelling:[],retention:[]}
+    for (let i = state.eventLog.length - 1; i >= 0; i--) {
+      const samples = state.eventLog[i]?.payload?.samples
+      if (!Array.isArray(samples)) continue
+      for (const sample of samples) {
+        if (sample?.id !== id || typeof sample.ok !== 'boolean') continue
+        const bucket = skills[skillFor[sample.mode]]
+        if (Array.isArray(bucket) && bucket.length < 8) bucket.push(sample.ok)
+      }
+    }
+    // A due cycle has one saved result per scheduled interval. These are
+    // independent of the easier practice immediately after seeing a card.
+    for (const bucket of Object.values(state.unaided ?? {})) {
+      const answer = bucket?.[id]?.[1]
+      if (typeof answer === 'boolean') skills.retention.push(answer)
+    }
+    return skills
+  }
+
+  function adaptiveMode(state,id) {
+    const skills = mastery(state,id)
+    const rate = a => a.filter(Boolean).length / a.length
+    const weak = [['listening','listen'],['spelling','dictation'],['recognition','choice']]
+      .filter(([key]) => skills[key].length >= 2 && rate(skills[key]) < .75)
+      .sort(([a],[b]) => rate(skills[a]) - rate(skills[b]))
+    if (weak.length) return weak[0][1]
+    // A known lemma can be recalled in a sentence only when the example
+    // contains that exact base form. Never ask for an unseen inflection.
+    if (skills.recognition.length >= 2 && rate(skills.recognition) >= .75 &&
+        FI.contextPrompt(FI.itemMaps(window.FI_DATA.pack).words.get(id))) return 'cloze'
+    return null
+  }
+
   function recallMode(state, id, kind) {
+    // Explicit outstanding errors still take priority. Once resolved, the
+    // learner's recent history can override an old mistake from months ago.
+    if (kind === 'word' && !state.mistakes[id]?.mode) {
+      const recommended = adaptiveMode(state,id)
+      if (recommended) return recommended
+    }
     const latest = state.mistakes[id]?.mode ?? state.eventLog.findLast(e =>
       e.type.endsWith('_round') && FI.PRACTICE_MODES.includes(e.type.slice(0, -6)) &&
       Array.isArray(e.payload?.wrongIds) && e.payload.wrongIds.includes(id))?.type.slice(0, -6)
@@ -280,5 +325,5 @@
     }
     return merged
   }
-  FI.Study = { recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, groupStars, mergeStars }
+  FI.Study = { mastery, recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, groupStars, mergeStars }
 })()

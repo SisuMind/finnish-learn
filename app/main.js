@@ -702,6 +702,10 @@
       r.pairs = FI.buildMatchPairs(g, pack, order, seed, pref().meaningLang)
     } else if (LETTER_MODES.includes(mode)) {
       r.questions = FI.buildLetterQuestions(g, pack, order, mode, pref().meaningLang)
+      if (session.quick && g.kind === 'word' && mode === 'cloze') {
+        const question = r.questions[0]
+        question.fiLine = FI.contextPrompt(maps.words.get(question.itemId))
+      }
       // Do not pre-fill letters on an unaided sentence attempt. Corrections
       // and normal lessons keep the usual scaffolded cloze keyboard.
       if (session.quick && !session.quick.retry && mode === 'cloze') {
@@ -858,6 +862,9 @@
     if (q.index >= session.itemIds.length) {
       session.resolvedCount = q.first.filter(x => x.correct || x.corrected).length
       FI.Store.event(state, 'quick_round', {
+        // Reuse the same compact evidence format as a normal round. A
+        // corrected answer is still a miss on the original retrieval trial.
+        samples: q.first.map(({id,mode,correct}) => ({id,mode,ok:correct})),
         due: q.first.filter(x => x.dueSample).map(x => x.correct),
         total: q.first.length, correct: q.first.filter(x => x.correct).length,
         corrected: q.first.filter(x => x.corrected).length,
@@ -2218,6 +2225,20 @@
 
   /** The word detail reuses the memorise card so a codex entry and a practice
       card can never drift apart in what they show. */
+  function masteryPanel(id) {
+    const skills = FI.Study.mastery(state,id)
+    const zh = uiLang() === 'zh'
+    const labels = zh ? ['识别','听力','拼写','到期回忆'] : ['Recognition','Listening','Spelling','Due recall']
+    if (!Object.values(skills).some(rows => rows.length)) return ''
+    return `<section class="skill-panel"><h4>${zh ? '这个词的掌握情况' : 'Your progress with this word'}</h4>
+      <div class="week-data">${Object.values(skills).map((rows,i) => {
+        const hits = rows.filter(Boolean).length
+        return `<div><span>${labels[i]}</span><b>${rows.length ? Math.round(100*hits/rows.length)+'%' : '—'}</b>
+          ${rows.length ? `<small>${hits} / ${rows.length}</small>` : ''}</div>`
+      }).join('')}</div>
+      <p class="tip">${zh ? '各项最近 8 次首答。到期回忆每个间隔取最近一次。' :
+        'Last eight first attempts per skill. Due recall uses the latest result per interval.'}</p></section>`
+  }
   function renderCodexDetail() {
     const id = ui.codex.detailId
     const item = maps.words.get(id)
@@ -2242,6 +2263,7 @@
       </div>
       <div class="stage">
         ${memorizeWord(item)}
+        ${masteryPanel(item.id)}
         ${reader.wordExamples(item.id)}
         <div class="stage-foot">
           <button class="btn sm" data-act="codex-prev" data-id="${esc(prev?.id ?? '')}" ${prev ? '' : 'disabled'}>${FI.icon('arrowLeft')}${th('codex.detail.prev')}</button>
