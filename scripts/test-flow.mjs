@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/coach.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -35,6 +35,39 @@ function ok(name, cond, extra = '') {
 }
 const g = (id) => groups.groups.find((x) => x.id === id)
 
+{
+  const state = { streak:{days:['2026-03-01','2026-03-02','2026-03-03']}, eventLog:[] }
+  ok('prompt only after several study days', FI.Coach.backupDue(state))
+  const opts = { state, day:'2026-03-10', batch:{ids:['x'],kind:'word'}, group:{kind:'word',itemIds:['x']} }
+  ok('short review after time away', FI.Coach.plan(opts).priority && !FI.Coach.plan({...opts,paused:true}))
+  const log = [30,35,32,3000].map(n=>({type:'group_completed',payload:{kind:'word',total:1,activeMs:n*1000}}))
+  ok('pace excludes idle outliers and separates modes', FI.Coach.minutes(log,'word',5)===3 && FI.Coach.minutes(log,'quick',5)===1)
+}
+{
+  const day = '2026-01-02'
+  const group = groups.groups.find(g=>g.kind==='word')
+  const event = (type,payload) => ({type,payload,createdAt:day+'T12:00:00'})
+  const state = { mistakes:{unresolved:{count:1}}, eventLog:[
+    event('quick_round',{total:3,correct:2,due:[true,false]}),
+    event('text_quiz',{total:3,correct:1}),
+    event('listen_round',{total:4,correct:2}),
+    event('listen_round',{total:2,correct:2,retry:true}),
+    event('group_completed',{groupId:group.id,firstCompletion:true}),
+    event('mistake_resolved',{ids:['fixed','fixed','unresolved']}),
+    {type:'dictation_round',createdAt:'2025-12-01',payload:{total:5,correct:5}}
+  ] }
+  const summary = FI.Coach.outcomes(state,new Set([day]),new Map([[group.id,group]]))
+  ok('weekly totals exclude retries and other dates',summary.totals.listen.join()==='2,4' && !summary.totals.dictation[1])
+  ok('weekly counts use unique words and resolved items',summary.words===group.itemIds.length && summary.solved===1)
+  ok('due recall uses only sampled first answers',summary.totals.delayed.join()==='1,2' && summary.totals.recall.join()==='2,3')
+  ok('reading answers have their own denominator',summary.totals.reading.join()==='1,3')
+  ok('no checkpoint with only assumed progress', !FI.Coach.checkpoint({groups:groups.groups,state:{groups:{}}}).length)
+  const profile = FI.Store.load()
+  profile.eventLog = Array.from({length:2001},(_,i)=>({id:String(i),type:'test'}))
+  const snapshot = await FI.Store.buildExport(profile)
+  ok('merged logs export the latest 2000 records and remain importable',
+    FI.Store.parseImport(snapshot.text).ok && snapshot.file.data.eventLog[0].id==='1' && profile.eventLog.length===2001)
+}
 console.log('Course and reading links')
 {
   vm.runInContext(readFileSync(join(root, 'app/library.js'), 'utf8'), sandbox)

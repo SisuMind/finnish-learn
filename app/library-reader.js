@@ -173,6 +173,7 @@
         <div class="lib-options">
           <div class="actions"><b>${th('lib.settings')}</b><span class="spacer"></span><button class="btn sm" data-act="lib-close-settings">${th('common.close')}</button></div>
           ${options}
+          ${FI.Offline ? `<button hidden class="btn sm" data-offline="${esc(view.text.id)}"></button>` : ''}
           <div class="lib-set"><span>${th('lib.translation.title')}</span>${languageSwitch()}</div>
           ${!view.listen && readerPrefs().translations !== 'off' ? `<button class="btn sm" data-act="lib-translation-all" aria-expanded="${all}" aria-controls="lib-lines">
             ${th(all ? 'lib.translation.hideAll' : 'lib.translation.showAll')}</button>` : ''}
@@ -243,7 +244,7 @@
       lines.get(line.id)[spoken ? 'spokenHits' : 'hits'].forEach(({ i, end, entry }, idx) => {
         out += format(source.slice(cursor, i))
         const saved = Object.hasOwn(state().library.saved, entry.id)
-        out += `<button class="lib-w${saved ? ' saved' : ''}" data-act="lib-word" data-id="${esc(line.id)}" ${spoken ? 'data-spoken="1"' : ''} data-idx="${idx}">${format(source.slice(i, end))}</button>`
+        out += `<button class="lib-w${familiar(entry) ? ' familiar' : ''}${saved ? ' saved' : ''}" data-act="lib-word" data-id="${esc(line.id)}" ${spoken ? 'data-spoken="1"' : ''} data-idx="${idx}">${format(source.slice(i, end))}</button>`
         cursor = end
       })
       return out + format(source.slice(cursor))
@@ -542,6 +543,51 @@
       const best = state().library.scores?.[text.id]
       return best == null ? '—' : `<span class="lib-rating" aria-label="${th('lib.best')} ${best} / 3">${'★'.repeat(best)}${'☆'.repeat(3 - best)}</span>`
     }
+    // One attested example per chapter. Keep explanations tied to this usage.
+    const notes = {
+      'kuppi-ovi': ['Tampereella', 'Tampere', '地名 Tampere 用外部方位格。去坦佩雷用 Tampereelle，在当地用 Tampereella，从当地来用 Tampereelta。', 'Tampere takes external cases. Use Tampereelle for going there, Tampereella for being there and Tampereelta for coming from there.'],
+      'kuppi-laatikko': ['laatikossa', 'laatikko', '内格 -ssa 表示在盒子里。加词尾时，kk 在这里弱化为 k。对比 pöydällä（在桌面上）。', 'The inessive ending -ssa means inside the box. Here kk weakens to k. Compare pöydällä, on the table.'],
+      'kuppi-aika': ['bussilla', 'bussi', '外格 -lla 也可以表示交通方式。Lähden bussilla 表示我乘公交车出发。', 'The adessive -lla can express a means of transport. Lähden bussilla means I am leaving by bus.'],
+      'kuppi-paju': ['viideltä', 'viisi', '说整点时可用 -lta/-ltä。Kello on viisi 是现在五点，viideltä 是在五点。', 'Use -lta/-ltä for the time of an event. Kello on viisi means it is five, while viideltä means at five.'],
+      'kuppi-perhe': ['kaksi kuppia', 'kuppi', '主格基数词大于一时，后面的可数名词用单数部分格。对比 yksi kuppi 和 kaksi kuppia。', 'After a nominative cardinal number greater than one, the counted noun takes the singular partitive. Compare yksi kuppi and kaksi kuppia.'],
+      'kuppi-reitti': ['keskustaan', 'keskusta', '入格表示移动的目的地。去市中心用 keskustaan，在市中心用 keskustassa。', 'The illative marks the destination. Use keskustaan for going to the centre and keskustassa for being there.'],
+      'kuppi-ikkuna': ['Tunnistin', 'tunnistaa', '这里用过去时。对比 tunnistan（我认得）与 tunnistin（我认出了）。末尾的 -n 表示第一人称单数。', 'Compare tunnistan, I recognise, and tunnistin, I recognised. The final -n marks the first person singular.'],
+      'kuppi-kutsu': ['kolme päivää', 'päivä', '数词 kolme 后用单数部分格 päivää。Lauantaihin 表示到星期六为止。', 'After kolme, use the singular partitive päivää. Lauantaihin marks the endpoint, until Saturday.'],
+      'kuppi-juhlat': ['ei ole ketään', 'olla', '否定句中 ei ole 表示没有。Kukaan 在这里变为部分格 ketään，整句表示院子里一个人也没有。', 'Ei ole means there is no. Kukaan takes the partitive form ketään here. There is nobody in the yard.'],
+    }
+    const bilingual = (zh,en) => prefs().uiLang === 'zh' ? zh : en
+    function grammar(text) {
+      const note = notes[text.id]
+      const example = note && text.lines.find(l => l.text.includes(note[0]))
+      if (!example) return ''
+      const [form,lemma,zh,en] = note
+      const [start,end] = example.text.split(form)
+      return `<details class="study-note"><summary>${bilingual('本章语法','Grammar')} · <b lang="fi">${esc(form)}</b></summary>
+        <p lang="fi">${esc(start)}<strong>${esc(form)}</strong>${esc(end)}</p>
+        <p>${esc(example.translation[prefs().uiLang])}</p>
+        <p><b lang="fi">${esc(lemma)}</b> · ${esc(bilingual(zh,en))}</p></details>`
+    }
+    let learned = new Set()
+    function familiar(entry) {
+      const review = state().reviews[entry.id]
+      if (review) return review.repetitions > 0 && !review.relearning
+      return learned.has(entry.wordId) && !state().mistakes[entry.wordId]?.count
+    }
+    function coverage(ch) {
+      const total = ch.vocab.length
+      if (!total) return ''
+      const n = ch.vocab.filter(familiar).length
+      return `<small>${bilingual('熟悉的重点词','Familiar key words')} ${n}/${total} · ${Math.round(n*100/total)}%</small>`
+    }
+    function drill(ch) {
+      const unknown = ch.vocab.filter(e => !familiar(e))
+      const pool = unknown.length ? unknown : ch.vocab
+      if (!pool.length) return ''
+      return `<details class="study-note"><summary>${bilingual('重点词自测','Test key words')} · ${coverage(ch)}</summary>
+        <p>${bilingual('按已学课程词和复习记录估算。点词检查释义，不改变复习时间。','Based on studied words and reviews. Reveal meanings without changing your review schedule.')}</p>
+        ${pool.map(e => `<details><summary lang="fi">${esc(e.fi)}</summary>${gloss(e)}
+          ${addButton(e,contexts.get(e.id)?.[0] ?? '')}</details>`).join('')}</details>`
+    }
     function contents() {
       return `<div class="wrap lib-toc">
         <div class="page-head"><h2 lang="fi">${esc(book.title)}</h2>
@@ -561,11 +607,13 @@
                     ${active ? percent + '%' : ''} ${state().library.scores?.[text.id] != null ? rating(text) : ''} ${done ? FI.icon('check') : ''}</small>
                   <b lang="fi">${esc(text.title)}</b>
                   <span>${esc(text.titleTranslation[prefs().uiLang])}</span>
+                  ${coverage(ch)}
                 </span>
               </button>
               <p>${esc(text.study.goal[prefs().uiLang])}</p>
               ${active ? `<span class="lib-bar"><i style="width:${percent}%"></i></span>` : ''}
               ${vocab(ch)}
+              ${FI.Offline ? `<button hidden class="btn sm" data-offline="${esc(text.id)}"></button>` : ''}
             </section>`
           }).join('')}</div>`).join('')}
       </div>`
@@ -682,7 +730,9 @@
         ${!blind && readerPrefs().pictures !== 'off' ? illustration(view.text, true) : ''}
         ${!blind && line.speaker ? `<h3>${avatar(line.speaker)} ${esc(line.speaker)}</h3>` : ''}
         <p>${esc(positionLabel())}</p>
-        <div class="lib-actions">${['blind','shadow'].map(key => `<button class="btn sm" aria-pressed="${!!view[key]}" data-act="lib-${key}">${th('lib.' + key)}</button>`).join('')}</div>
+        <div class="lib-actions"><button class="btn sm" data-act="lib-continuous" aria-pressed="${!view.step && !view.shadow && !view.blind && !view.repeat}">${bilingual('连续朗读','Continuous')}</button>
+          <button class="btn sm" data-act="lib-step" aria-pressed="${!!view.step}">${bilingual('逐句精听','Line by line')}</button>
+          ${['blind','shadow'].map(key => `<button class="btn sm" aria-pressed="${!!view[key]}" data-act="lib-${key}">${th('lib.' + key)}</button>`).join('')}</div>
         <details><summary>${th('lib.peek')}</summary>
           <p lang="fi">${esc(current)}</p>
           ${readingMode() === 'parallel' && line.spoken ? `<p lang="fi">${esc(line.spoken)}</p>` : ''}
@@ -717,7 +767,7 @@
       const prev = texts[at - 1], next = texts[at + 1]
       const all = view.expanded.size === text.lines.length
       const opt = readerPrefs()
-      return `<div class="wrap lib-read" data-study="${!view.listen && opt.translations === 'side' && view.expanded.size > 0}" data-paper="${opt.paper}" style="--reading-size:${opt.typeSize}px;--leading:${({tight:1.55,normal:1.8,airy:2.1})[opt.leading]}">
+      return `<div class="wrap lib-read" data-text="${esc(text.id)}" data-study="${!view.listen && opt.translations === 'side' && view.expanded.size > 0}" data-paper="${opt.paper}" style="--reading-size:${opt.typeSize}px;--leading:${({tight:1.55,normal:1.8,airy:2.1})[opt.leading]}">
         <div class="lib-head">
           ${back(view.fromWord ? 'lib.context.back' : view.fromSaved ? 'lib.saved.title' : 'lib.back.toc')}
           <span>${esc(chapterName(chapter))} / ${chapters.length}</span>
@@ -730,6 +780,7 @@
         </div>
         ${view.listen || opt.pictures === 'off' ? '' : illustration(text)}
         ${!view.listen && text.study ? `<p class="lib-goal">${esc(text.study.goal[prefs().uiLang])}</p>` : ''}
+        ${!view.listen ? `<div class="study-aids">${grammar(text)}${drill(chapter)}</div>` : ''}
         ${modeSwitch(text)}
         ${player()}
         ${view.listen ? listening() : `        <div class="lib-lines" id="lib-lines">${text.lines.map(lineHTML).join('')}</div>
@@ -748,7 +799,12 @@
     }
 
     function paint() {
+      if (view.screen === 'read' || view.screen === 'toc') learned = learnedIds()
+      const open = view.screen === 'read' && app.querySelector('.lib-read')?.dataset.text === view.text.id
+        ? [...app.querySelectorAll('.study-aids details')].map(d => d.open) : []
       app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : view.screen === 'saved' ? savedPage() : shelf()
+      if (open.length) app.querySelectorAll('.study-aids details').forEach((d,i) => { d.open = !!open[i] })
+      FI.Offline?.bind(app, texts, prefs().uiLang, toast)
     }
     function markRead(gain = 0) {
       const { read } = state().library
@@ -894,6 +950,17 @@
       if (run.pending) run.pending()
       else if (!run.clip?.resume()) startAudio(view.current, run.sequence, run.inline)
     }
+    // Hint only the next recording. Save-data users and local files skip it.
+    let hint
+    function warmClip(path) {
+      if (!path || navigator.connection?.saveData || location.protocol === 'file:') return
+      if (hint?.getAttribute('href') === path) return
+      hint?.remove()
+      hint = document.createElement('link')
+      hint.rel = 'prefetch'
+      hint.href = path
+      document.head.append(hint)
+    }
     function startAudio(i, sequence, inline = false, paused = false) {
       if (!view.text.lines[i]) return
       stop()
@@ -912,6 +979,9 @@
         const line = activeLine()
         const spoken = !!line.spoken && (second || readingMode() === 'spoken')
         const compare = line.spoken && !second && readingMode() === 'parallel'
+        const next = run.sequence && !view.repeat && view.text.lines[index + 1]
+        if (compare) warmClip(line.spokenAudio?.path)
+        else if (next) warmClip(readingMode() === 'spoken' && next.spoken ? next.spokenAudio?.path : next.audio?.path)
         let ended = false
         function done(ok = true) {
           if (ended || playback !== run || run.paused) return
@@ -933,6 +1003,7 @@
           // Pausing in the gap preserves the next action, including any
           // change to repeat mode made before playback resumes.
           run.pending = advance
+          if (view.listen && view.step && !compare && !view.repeat) { pauseAudio(); return }
           run.timer = setTimeout(advance, window.FI_FAST_TEST ? 6 : view.listen && view.shadow ? Math.min(10000, 1000 + line.text.length * 75) : 240)
         }
         const speaker = run.inline && lineNode(index)?.querySelector('[data-act="lib-line-play"]')
@@ -1094,7 +1165,12 @@
           }
           break
         case 'lib-blind': view.blind = !view.blind; break
-        case 'lib-shadow': view.shadow = !view.shadow; break
+        case 'lib-continuous': view.shadow = view.blind = view.step = view.repeat = false; break
+        case 'lib-step':
+          view.step = !view.step
+          view.repeat = view.shadow = false
+          break
+        case 'lib-shadow': view.shadow = !view.shadow; view.step = false; break
         case 'lib-listen':
           view.listen = !view.listen
           clearTimeout(scrollTimer)
@@ -1103,7 +1179,7 @@
           if (!view.listen) reveal(view.current, true)
           else window.scrollTo(0, 0)
           return
-        case 'lib-repeat': view.repeat = !view.repeat; break
+        case 'lib-repeat': view.repeat = !view.repeat; view.step = false; break
         case 'lib-word': {
           stop()
           const ctx = lines.get(id)
@@ -1151,6 +1227,7 @@
             const correct = text.questions.filter((q, n) => q.answer === view.answers[n]).length
             const score = FI.Study.starsFor(correct, text.questions.length)
             const scores = state().library.scores ??= {}
+            FI.Store.event(state(), 'text_quiz', { id:text.id, correct:score, total:text.questions.length })
             const previous = scores[text.id] ?? 0
             scores[text.id] = Math.max(previous, score)
             view.gain = scores[text.id] - previous

@@ -73,7 +73,7 @@
   saveAlert.hidden = true
   app.before(saveAlert)
   let session = null
-  let reviewedSince = null
+  let activeSince = null
   // Review games live in their own layer: they never replace the paused
   // practice session and never reorder the fixed seven-stage pipeline.
   let gameSession = null
@@ -525,19 +525,19 @@
     if ((event.key === FI.Store.KEY || event.key === null) && FI.Store.stale(state)) showSaveIssue()
   })
 
-  function updateReviewClock() {
+  function updateStudyClock() {
     const now = performance.now()
-    if (session?.review && !session.recap && session.phase !== 'complete') {
-      if (reviewedSince != null) session.activeMs = Math.round((session.activeMs ?? 0) + now - reviewedSince)
-      reviewedSince = !document.hidden && ui.view === 'learn' && !state.paused ? now : null
-    } else reviewedSince = null
+    if (session && !session.recap && session.phase !== 'complete') {
+      if (activeSince != null) session.activeMs = Math.round((session.activeMs ?? 0) + now - activeSince)
+      activeSince = !document.hidden && ui.view === 'learn' && !state.paused ? now : null
+    } else activeSince = null
   }
   document.addEventListener('visibilitychange', () => {
-    if (session?.review && session.phase !== 'complete') persist()
+    if (session && session.phase !== 'complete') persist()
   })
 
   function persist() {
-    updateReviewClock()
+    updateStudyClock()
     // Active sessions are held by reference. Completing a group releases it
     // before the summary is shown, so that screen cannot resurrect it.
     const saved = FI.Store.save(state)
@@ -585,214 +585,8 @@
     return `<div class="${cls}" role="img" aria-label="${label}">${FI.motifSVG(image?.motif ?? 'idea', seed)}</div>`
   }
 
-  /* ── audio ──────────────────────────────────────────────────
-     Pre-recorded clips win. An item may declare audio.path in the content
-     pack (produced from the CSV columns). Clips go through HTMLAudioElement:
-     slow = playbackRate 0.5 with preservesPitch on, which is both genuinely
-     slower and pitch-correct — unlike SpeechSynthesisUtterance.rate, which
-     many engines clamp. Only items without a clip fall back to browser TTS;
-     most devices have no fi-FI voice, so that fallback is called out in the
-     Settings dialog and in the listen/dictation prompts.                    */
-  function speechButton(text, path, label, cls = '', action = 'speak') {
-    const name = th(label, { text })
-    return `<button class="btn sm only-ico${cls ? ' ' + cls : ''}" data-act="${action}" data-text="${esc(text)}" data-audio="${esc(path ?? '')}" title="${name}" aria-label="${name}">${FI.icon('speaker')}</button>`
-  }
-  function replayButton(q, cls) {
-    return `<button class="btn ${cls}" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}">${FI.icon('speaker')}${th('game.sound.replay')}</button>`
-  }
-  function speedButtons(q) {
-    // The prompt stays out of accessible names in listening exercises.
-    const buttons = ['normal', 'slow'].map(speed => {
-      const rate = FI.SPEECH_RATE[speed]
-      return `<button class="btn${speed === 'normal' ? ' primary' : ''}" data-act="speak" data-text="${esc(q.audioText)}" data-audio="${esc(q.audioFile ?? '')}" data-speed="${speed}" data-rate="${rate}">${FI.icon('speaker')}${th('audio.' + speed, { rate })}</button>`
-    }).join('')
-    const hint = !q.audioFile && !/\s/.test(q.audioText.trim()) ? `<p class="hintline">${th('audio.slowSyllables')}</p>` : ''
-    return `<div class="audio-row">${buttons}</div>${hint}${voiceHint(q.audioFile)}`
-  }
-
-  // The reader and the practice views replace their DOM on a re-render.
-  // Reattach the indicator to the same utterance, never to the next question.
-  let voiceControl = null
-  function syncVoice() {
-    if (!voiceControl) return
-    const { button, status } = voiceControl
-    if (!button.isConnected) {
-      const keys = Object.keys(button.dataset).filter(k => k !== 'voice')
-      voiceControl.button = [...app.querySelectorAll('.speaker')].map(svg => svg.closest('button'))
-        .find(b => b && keys.every(k => b.dataset[k] === button.dataset[k]))
-      if (!voiceControl.button && button.dataset.act === 'lib-line-play') {
-        voiceControl.button = app.querySelector('[data-act="lib-current"]')
-      }
-      if (!voiceControl.button) { voiceControl = null; return }
-    }
-    const el = voiceControl.button
-    if (status === 'paused') delete el.dataset.voice
-    else el.dataset.voice = status
-    if (status === 'loading') el.setAttribute('aria-busy', 'true')
-    else el.removeAttribute('aria-busy')
-  }
-  function clearVoice() {
-    if (!voiceControl) return
-    delete voiceControl.button.dataset.voice
-    voiceControl.button.removeAttribute('aria-busy')
-    voiceControl = null
-  }
-  let clipEl = null
-  let playToken = 0
-  // A queued clip that has not started yet (word → example chains). Kept apart
-  // from ui.timer so an audio chain can never cancel a flow transition, and a
-  // flow transition always cancels a stale chain.
-  let speechTimer = null
-  function stopSpeech() { clearTimeout(speechTimer); speechTimer = null }
-  function stopSound() {
-    playToken++
-    stopClip()
-    stopSpeech()
-    try { window.speechSynthesis?.cancel() } catch { /* speech is optional */ }
-  }
-  function stopClip() {
-    clearVoice()
-    if (!clipEl) return
-    clipEl.onplaying = clipEl.onwaiting = clipEl.onended = clipEl.onerror = null
-    try { clipEl.pause(); clipEl.currentTime = 0 } catch { /* not loaded yet */ }
-  }
-  function finnishVoice() {
-    return (window.speechSynthesis?.getVoices?.() ?? []).some((v) => /^fi/i.test(v.lang))
-  }
-  /** Explicit warning instead of silently reading Finnish with a wrong voice. */
-  function voiceHint(hasClip) {
-    if (hasClip || finnishVoice() || !window.speechSynthesis) return ''
-    return `<p class="hintline">${th('audio.voiceWarning')}</p>`
-  }
-  function ttsSpeak(text, slow, onStart, onDone) {
-    if (!window.speechSynthesis) { toast(t('toast.audioUnsupported')); onDone?.(false); return }
-    try {
-      window.speechSynthesis.cancel()
-      const raw = String(text)
-      // Syllable commas force a real pause on engines that clamp `rate`.
-      const spoken = slow && !/\s/.test(raw.trim()) ? FI.syllabify(raw).join(', ') : raw
-      const u = new SpeechSynthesisUtterance(spoken)
-      u.lang = 'fi-FI'
-      u.rate = slow ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
-      u.pitch = slow ? 0.95 : 1
-      const voice = (window.speechSynthesis.getVoices?.() ?? []).find((v) => /^fi/i.test(v.lang))
-      if (voice) u.voice = voice
-      u.onstart = onStart
-      u.onend = () => onDone?.()
-      u.onerror = () => onDone?.(false)
-      window.speechSynthesis.speak(u)
-    } catch { onDone?.(false) }
-  }
-  function speak(text, speed, audioPath, button) {
-    stopSpeech()
-    play(text, speed, audioPath, null, button)
-  }
-  /** One clip, no queue handling. `speak` and `speakSequence` both go through
-      here so the clip-first / TTS-fallback logic exists exactly once. */
-  function play(text, speed, audioPath, onDone, button) {
-    let slow = speed === 'slow'
-    let paused = false
-    let attempt = 0
-    const token = ++playToken
-    stopClip()
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel() } catch { /* noop */ } }
-    // `done` fires at most once and only for the clip that is still current,
-    // so a stale `ended` from a superseded clip can never advance a sequence.
-    let fired = false
-    let usingFallback = false
-    // Automatic playback can also start before the user touches the button.
-    button ??= [...app.querySelectorAll('[data-act="speak"]')].find(b =>
-      b.dataset.text === text && (b.dataset.speed ?? 'normal') === (speed ?? 'normal'))
-    if (button) voiceControl = { button, status: 'loading' }
-    syncVoice()
-    const mark = status => {
-      if (fired || token !== playToken || !voiceControl) return
-      voiceControl.status = status
-      syncVoice()
-    }
-    const done = (ok = true) => {
-      if (fired || token !== playToken) return
-      fired = true
-      clearVoice()
-      onDone?.(ok)
-    }
-    const currentClip = () => !fired && !usingFallback && token === playToken
-    const fallback = () => {
-      if (paused || !currentClip()) return
-      usingFallback = true
-      mark('loading')
-      ttsSpeak(text, slow, () => mark('playing'), done)
-    }
-    // A pause while play() is pending can reject the earlier promise even
-    // after a subsequent resume. Only the latest attempt can trigger TTS.
-    function begin() {
-      const id = ++attempt
-      mark('loading')
-      try {
-        clipEl.play()?.catch?.(() => { if (id === attempt) fallback() })
-      } catch { fallback() }
-    }
-    if (!audioPath) return fallback()
-    try {
-      if (!clipEl) { clipEl = new Audio(); clipEl.preload = 'auto' }
-      clipEl.src = audioPath
-      clipEl.playbackRate = slow ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
-      clipEl.preservesPitch = true
-      clipEl.onerror = fallback
-      clipEl.onplaying = () => { if (!paused && currentClip()) mark('playing') }
-      clipEl.onwaiting = () => { if (!paused && currentClip()) mark('loading') }
-      clipEl.onended = () => { if (!paused && currentClip()) done() }
-      begin()
-    } catch { return fallback() }
-
-    // Keep the audio element private. A reader holding an obsolete handle
-    // must never change the speed or position of another utterance.
-    return {
-      pause() {
-        if (!currentClip()) return false
-        paused = true
-        attempt++
-        clipEl.pause()
-        mark('paused')
-        return true
-      },
-      resume() {
-        if (!currentClip() || !paused) return false
-        paused = false
-        begin()
-        return true
-      },
-      setSpeed(value) {
-        if (!currentClip()) return false
-        slow = value === 'slow'
-        clipEl.playbackRate = FI.SPEECH_RATE[value]
-        return true
-      },
-    }
-  }
-  /** Play clips back to back. Each step is `{ text, speed, path, sec }`, where
-      `sec` is the declared clip length used to schedule the next one.
-      Scheduling by declared duration instead of an `ended` listener keeps this
-      deterministic: the regression suites stub Audio with a play() that never
-      fires `ended`, and a real clip that stalls must not wedge the screen. */
-  function speakSequence(steps) {
-    stopSpeech()
-    let at = 0
-    steps.forEach((s, i) => {
-      const fire = () => play(s.text, s.speed ?? 'normal', s.path ?? null)
-      if (i === 0 || FAST) fire()
-      else speechTimer = setTimeout(fire, at)
-      const rate = (s.speed ?? 'normal') === 'slow' ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
-      // Unknown length (no clip, browser TTS) still gets a usable slot.
-      at += Math.round(((s.sec || 1.2) / rate) * 1000) + 260
-    })
-  }
-  /** How long a screen must stay up for an auto-played clip to finish. */
-  function holdFor(sec, speed = 'normal') {
-    if (FAST) return 0
-    const rate = speed === 'slow' ? FI.SPEECH_RATE.slow : FI.SPEECH_RATE.normal
-    return Math.round(((sec || 0) / rate) * 1000) + 320
-  }
+  const { speechButton, replayButton, speedButtons, syncVoice, stopSound, finnishVoice, voiceHint, speak, play, speakSequence, holdFor } =
+    FI.createPronunciation({ app, esc, t, th, toast, FAST })
   /** Auto-read once per newly shown card/question.
       Memorise: only the lemma plays — many example sentences are still
       template-generated, so they stay opt-in behind their own speaker button
@@ -939,7 +733,7 @@
   }
 
   function beginSession(g, opts = {}, review = false) {
-    reviewedSince = null
+    activeSince = null
     stopTimers()
     ui.transition = false
     toastEl.classList.remove('show')
@@ -1064,6 +858,7 @@
     if (q.index >= session.itemIds.length) {
       session.resolvedCount = q.first.filter(x => x.correct || x.corrected).length
       FI.Store.event(state, 'quick_round', {
+        due: q.first.filter(x => x.dueSample).map(x => x.correct),
         total: q.first.length, correct: q.first.filter(x => x.correct).length,
         corrected: q.first.filter(x => x.corrected).length,
         wrongIds: q.first.filter(x => !x.correct).map(x => x.id),
@@ -1118,7 +913,7 @@
   }
 
   function finishGroup() {
-    updateReviewClock()
+    updateStudyClock()
     stopTimers()
     session.choicePercent = session.results.choice?.percent ?? 0
     session.clozePercent = session.results.cloze?.percent ?? 0
@@ -2585,7 +2380,11 @@
   window.addEventListener('popstate', e => {
     const page = e.state?.fiPage
     if (page?.visit !== visit || FOCUS_VIEWS.includes(ui.view)) return
-    if (page.view === 'source' && ui.view === 'codexDetail') readSource(page.lineId, true)
+    if (page.view === 'me' && profilePages.includes(ui.view)) {
+      profileScroll = page.profileScroll ?? 0
+      navigate('me', true)
+    } else if (page.parent === 'me' && ui.view === 'me') navigate(page.view, true)
+    else if (page.view === 'source' && ui.view === 'codexDetail') readSource(page.lineId, true)
     else if (page.view === 'codexDetail' && ui.source && reader.isSource()) returnToWord(true)
     else if (page.view === 'codex' && ui.view === 'codexDetail') returnFromWord(true)
     else if (page.view === 'codexDetail' && ui.view === 'codex') openCodexDetail(page.id, null, null, true)
@@ -2744,7 +2543,7 @@
     if (!all.length) return null
     const unread = all.filter((t) => !state.library.read[t.id])
     const list = unread.length ? unread : all
-    return list[dayNumber() % list.length]
+    return unread.length ? unread[0] : list[dayNumber() % list.length]
   }
   const clipText = (str, n) => (str.length > n ? `${str.slice(0, n)}…` : str)
 
@@ -2822,7 +2621,10 @@
       }).join('')
       const paused = Boolean(savedGroup(g.id))
       const recent = groupById.get(doneToday.at(-1))
-      const reviewFirst = state.session?.review || (!paused && (resumeReview || batch && (reached || target.allDone)))
+      const plan = FI.Coach.plan({ state, day: today(), group: g, batch, reviews: mistakes, reached,
+        paused: paused || resumeReview || target.allDone, text, streak: streakInfo.current,
+        drill: FI.Study.weekDrill(state, reviews), zh: uiLang() === 'zh' })
+      const reviewFirst = plan?.priority || state.session?.review || (!paused && (resumeReview || batch && (reached || target.allDone)))
       const reviewAction = resumeReview ? 'resume' : batch ? 'review-now' : 'recap'
       const reviewLabel = resumeReview ? th('today.resumeReview')
         : batch ? th('today.reviewDue', { n: batch.ids.length }) : th('today.recap')
@@ -2844,6 +2646,10 @@
         </div>
         <div class="${g.kind === 'word' ? 'today-words' : 'today-example'}">${thumbs}</div>
         ${target.allDone ? `<p class="tip">${th('today.allFinished')}</p>` : ''}
+        ${plan ? `<div class="coach-note">${FI.icon('target')}<span>${esc(plan.label)}</span>
+          ${plan.read ? `<button class="btn sm" data-act="open-text" data-id="${esc(text.id)}">${th('today.read.go')} · ${esc(text.title)}</button>` : ''}
+          ${plan.drill ? `<button class="btn sm" data-act="week-focus">${th('week.focus',{mode:modeShort(plan.drill.mode),n:plan.drill.ids.length})}</button>` : ''}
+        </div>` : ''}
         <div class="today-foot">
           <div class="today-progress">
             <button class="goal-link" data-act="go-goal" title="${th('goal.edit')}">
@@ -2904,6 +2710,7 @@
       <div class="today-plan">
       ${task}
       ${renderScene()}
+      ${reached && completed >= 5 && !state.eventLog.some(e => e.type === 'checkpoint' && e.payload?.stage === Math.floor(completed / 5)) ? stageLink() : ''}
 
       <div class="stats" ${!completed && !mistakes && !streakInfo.total ? 'hidden' : ''}>
         <div class="stat"><span>${th('today.stat.groups')}</span><b>${completed}<small> / ${groupIndex.groups.length}</small></b></div>
@@ -2998,21 +2805,9 @@
   })
 
   /* ── 我的 tab ─────────────────────────────────────────────── */
-  function backupScope() {
-    const paused = Object.keys(state.checkpoints).length + Number(Boolean(state.session))
-    const when = Date.parse(state.lastExportedAt)
-    const date = Number.isFinite(when) && new Intl.DateTimeFormat(uiLang() === 'zh' ? 'zh-CN' : 'en-GB', {
-      dateStyle: 'medium', timeStyle: 'short',
-    }).format(when)
-    return `<div class="backup-scope">
-      <p>${th('backup.local')}</p>
-      <b>${date ? th('backup.download', { date }) : th('me.data.never')}</b>
-      ${paused ? `<p class="backup-paused">${th('backup.paused', { n: paused })}</p>` : ''}
-      <details><summary>${th('backup.scope')}</summary>
-        <p>${th('backup.includes')}</p><p>${th('backup.excludes')}</p></details>
-    </div>`
-  }
-
+  const { weekPanel, backupScope } = FI.reportView({
+    uiLang, th, today, esc, modeShort, savedGroup, mistakeEntries, groupById, pack
+  })
   let courseCheck = null
   function startCourseCheck(level) {
     const questions = FI.Progress.exam(state, level, Date.now() >>> 0)
@@ -3047,46 +2842,28 @@
       </button>`).join('')}</div>`
   }
 
-  function weekPanel() {
-    const report = FI.Study.weekReport(state)
-    const drill = !savedGroup(FI.Store.REVIEW_ID) && FI.Study.weekDrill(state, mistakeEntries())
-    const { week, days, change } = report
-    const selected = week.find(row => row.day === ui.weekDay)
-    const stats = selected ?? report
-    const max = Math.max(1, ...week.map(row => row.rounds))
-    const format = new Intl.DateTimeFormat(uiLang() === 'en' ? 'en-GB' : 'zh-CN', { month: 'short', day: 'numeric' })
-    const date = day => format.format(new Date(day + 'T12:00:00'))
-    const weak = FI.weakWords(state, FI.learnedPack(state, pack))
-    const level = weak[0]?.cefr
-    const size = Math.min(FI.GROUP_SIZE, weak.filter(w => w.cefr === level).length)
-    const range = `${date(week[0].day)} – ${date(week.at(-1).day)}`
-    return `<section class="card week-panel" id="week-panel" aria-labelledby="week-title">
-      <div class="card-title">${FI.icon('calendar')}<h3 id="week-title" tabindex="-1">${esc(range)}</h3></div>
-      <div class="week-top"><b>${th('week.activity', { n: days })}</b>
-        <span>${days && days === change ? '' : th(!days ? 'week.begin' : change > 0 ? 'week.more' : change < 0 ? 'week.less' : 'week.same', { n: Math.abs(change) })}</span>
-      </div>
-      <div class="week-chart" role="group" aria-label="${th('week.chart')}">
-        ${week.map(row => `<button data-act="week-day" data-id="${row.day}" aria-pressed="${row === selected}"
-          class="${row.active ? 'active' : ''}" aria-label="${esc(date(row.day))} · ${th(row.active ? 'week.active' : 'week.rest')} · ${th('week.rounds', { n: row.rounds })}">
-          <b>${row.rounds}</b><span class="week-bar">${row.rounds ? `<i style="height:${100 * row.rounds / max}%"></i>` : ''}</span>
-          <small>${row.day === today() ? th('week.today') : Number(row.day.slice(-2))}</small>
-        </button>`).join('')}
-      </div>
-      <p class="tip">${th('week.chart')}</p>
-      <div class="week-summary" aria-live="polite">
-        <div class="week-range"><b>${selected ? esc(date(selected.day)) : th('week.total')}</b>
-          ${selected ? `<button class="btn sm ghost" data-act="week-day">${th('week.reset')}</button>` : ''}</div>
-        <div class="week-data">${['groups','reviews','games','read'].map(key =>
-          `<div><span>${th('week.' + key)}</span><b>${stats[key]}</b></div>`).join('')}</div>
-      </div>
-      <div class="week-action">
-        ${drill ? `<button class="btn primary" data-act="week-focus">${FI.icon('target')}${th('week.focus', { mode: modeShort(drill.mode), n: drill.ids.length })}</button>`
-          : size ? `<button class="btn primary" data-act="weak-start" data-level="${level}">${FI.icon('target')}${th('week.drill', { level, n: size })}</button>`
-          : `<button class="btn" data-act="go-today">${th('common.backToday')}${FI.icon('right')}</button>`}
-      </div>
-    </section>`
+  let handleCheck
+  function stageLink() {
+    const count = FI.Progress.counts(state).completed
+    if (count < 5) return ''
+    const last = state.eventLog.findLast(e => e.type === 'checkpoint')
+    const current = Math.floor(count / 5)
+    const zh = uiLang() === 'zh'
+    return `<div class="coach-note"><span>${zh ? '阶段自测' : 'Progress check'} · ${current*5} ${zh ? '组里程碑' : 'group milestone'}
+      ${last?.payload?.stage === current ? ' · ' + (zh ? '上次 ' : 'Last ') + Number(last.payload.correct) + '/' + Number(last.payload.total) : ''}</span>
+      <button class="btn sm" data-act="checkpoint">${zh ? '用已学内容自测' : 'Test studied material'}</button></div>`
   }
-
+  function beginCheck() {
+    const questions = FI.Coach.checkpoint({ groups:groupIndex.groups, state, source, texts:reader.texts,
+      city:journey.cityCheck(FI.Progress.journey(state).current), lang:uiLang(), seed:Date.now() >>> 0 })
+    if (!questions.length) return
+    handleCheck = FI.Coach.challenge({ questions, showModal, closeModal, esc, lang:uiLang(), speak, stopSound,
+      onFinish(misses,total) {
+        FI.Store.event(state,'checkpoint',{stage:Math.floor(FI.Progress.counts(state).completed/5),total,correct:total-misses.length})
+        persist()
+        render()
+      } })
+  }
   function renderMe() {
     const info = FI.Streak.streakStats(state)
     const counts = FI.Progress.counts(state)
@@ -3111,6 +2888,7 @@
         <section class="card me-trip">${journey.hero(trip)}</section>
         ${progress.showcase(FI.Progress.badges(state, counts), pref().featured)}
         <div class="me-links">
+          ${FI.Coach.backupDue(state) ? row('me-export', 'download', 'home.export', uiLang() === 'zh' ? '仅存本机 · 建议备份' : 'On this device only · Back up') : ''}
           ${row('week-report', 'calendar', 'week.title', th('week.activity', { n: FI.Study.weekReport(state).days }))}
           ${row('memory-curve', 'chart', 'memory.title', th('memory.preview', { n: memory.longer }))}
           ${row('me-progress', 'layers', 'profile.course', th('profile.groups', { n: counts.completed, max: groupIndex.groups.length }))}
@@ -3240,7 +3018,7 @@
 
       <section class="card">
         <div class="card-title">${FI.icon('download')}<h3>${th('me.data.title')}</h3></div>
-        ${backupScope()}
+        ${backupScope(state)}
         <div class="actions">
           <button class="btn sm" data-act="me-export">${FI.icon('download')}<span>${th('me.data.export')}</span></button>
           <button class="btn sm" data-act="me-import">${FI.icon('upload')}<span>${th('me.data.import')}</span></button>
@@ -3828,7 +3606,16 @@
     return null
   }
 
-  function openSharePreview() {
+  async function openSharePreview() {
+    const origin = session
+    if (!FI.SharePreview) {
+      const button = app.querySelector('[data-act="share-card"]')
+      if (button) button.disabled = true
+      try { await FI.Coach.loadSharing() }
+      catch { toast(uiLang() === 'zh' ? '分享工具加载失败，请重试' : 'Could not load sharing. Try again.'); return }
+      finally { if (button) button.disabled = false }
+      if (origin !== session || !button?.isConnected) return
+    }
     const g = currentGroup(session)
     const streak = FI.Streak.streakStats(state)
     const items = (session.itemIds ?? []).map((id) => {
@@ -4061,9 +3848,9 @@
     else if (view === 'articles') reader.paint()
     else if (view === 'me') renderMe()
     else if (view === 'settings') renderSettings()
-    else if (view === 'report') app.innerHTML = `<div class="wrap profile-report">${profileHeading('week.title')}${weekPanel()}</div>`
+    else if (view === 'report') app.innerHTML = `<div class="wrap profile-report">${profileHeading('week.title')}${weekPanel(state,ui.weekDay)}</div>`
     else if (view === 'courses') app.innerHTML = `<div class="wrap profile-report">${profileHeading('profile.course')}
-      <section class="card"><div class="card-title"><h3>${th('me.progress.title')}</h3></div>${progressByLevel()}</section>${progress.path(state)}</div>`
+      <section class="card"><div class="card-title"><h3>${th('me.progress.title')}</h3></div>${progressByLevel()}${stageLink()}</section>${progress.path(state)}</div>`
     else renderLearn()
     tagFinnish(app)
     syncVoice()
@@ -4084,8 +3871,16 @@
 
   /** Leave the current view for a tab. A practice round is paused, never
       dropped: the session stays in the store and Today offers Continue. */
+  const profilePages = ['settings','report','courses']
+  let profileScroll = 0
   function navigate(tab, fromHistory = false) {
     if (!SHELL?.TABS.includes(tab) && !['settings','report','courses'].includes(tab)) return
+    const returning = tab === 'me' && profilePages.includes(ui.view)
+    if (!fromHistory && ui.view === 'me' && profilePages.includes(tab)) {
+      profileScroll = window.scrollY
+      rememberPage('me', false, { profileScroll })
+      rememberPage(tab, true, { parent: 'me' })
+    }
     if (tab === 'codex' && ui.source && reader.isSource()) return returnToWord()
     leaveSource()
     if (!fromHistory && tab === 'codex' && ui.view !== 'codex') {
@@ -4106,19 +3901,20 @@
     stopTimers()
     persist()
     render()
+    if (returning) window.scrollTo(0, profileScroll)
   }
 
   /* ── import / export / modal ──────────────────────────────── */
   async function doExport() {
     const { text } = await FI.Store.buildExport(state)
-    state.lastExportedAt = new Date().toISOString()
-    persist()
     const blob = new Blob([text], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
     a.download = `fi-progress-${ui.level}-${today().replace(/-/g, '')}.json`
     document.body.appendChild(a); a.click(); a.remove()
+    state.lastExportedAt = new Date().toISOString()
+    persist()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     toast(t('toast.exported'))
     render()
@@ -4127,6 +3923,7 @@
     if (!ui.modal) modalReturnFocus = document.activeElement
     modalRoot.innerHTML = `<div class="modal-mask"><div class="modal ${cls}">${html}</div></div>`
     const dialog = modalRoot.querySelector('.modal')
+    if (!ui.modal) dialog?.classList.add('entering')
     dialog?.setAttribute('role', 'dialog')
     dialog?.setAttribute('aria-modal', 'true')
     dialog?.setAttribute('tabindex', '-1')
@@ -4142,6 +3939,7 @@
     courseCheck = null
     if (modalRoot.querySelector('.trip-card')) stopSound()
     if (modalRoot.querySelector('.lib-pop')) reader.stop()
+    if (modalRoot.querySelector('[data-modal="check-exit"]')) { stopSound(); handleCheck = null }
     FI.Bgm?.endPreview?.()
     modalRoot.innerHTML = ''
     ui.modal = false
@@ -4168,6 +3966,11 @@
           mismatch: th(d.contentMismatch ? 'import.mismatch' : 'import.match'),
         })}
       </div>
+      <p>${uiLang() === 'zh' ? '本机 → 备份文件（覆盖后）' : 'This device → backup (replace)'}</p>
+      ${[[uiLang() === 'zh' ? '学习天数' : 'Study days', x => x.streak?.days?.length ?? 0],
+          [uiLang() === 'zh' ? '已读课文' : 'Texts read', x => Object.keys(x.library?.read ?? {}).length],
+          [uiLang() === 'zh' ? '收藏词汇' : 'Saved words', x => Object.keys(x.library?.saved ?? {}).length]]
+        .map(([label,count]) => `<div>${label} · ${count(state)} → ${count(parsed.file.data)}</div>`).join('')}
       <p>${th('import.explain')}</p>
       <div class="actions">
         <button class="btn primary" data-modal="merge">${th('import.merge')}</button>
@@ -4332,7 +4135,7 @@
       case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null, el); break
       case 'home': navigate('today'); break
       case 'settings': navigate('settings'); break
-      case 'back-me': navigate('me'); break
+      case 'back-me': rememberPage('me', false); navigate('me'); break
       case 'me-progress': navigate('courses'); break
       case 'journey': openJourney(); break
       case 'me-calendar': openCalendar(new Date()); break
@@ -4354,6 +4157,7 @@
         render()
         if (!el.dataset.id) document.getElementById('week-title')?.focus({ preventScroll: true })
         break
+      case 'checkpoint': beginCheck(); break
       case 'course-check': startCourseCheck(el.dataset.level); break
       case 'growth': showModal(progress.growth(state, true), 'progress-modal'); break
       case 'badges': showModal(progress.badges(FI.Progress.badges(state)), 'progress-modal badge-modal'); break
@@ -4626,6 +4430,8 @@
       modalRoot.querySelector('[data-modal="prize-pin"]')?.focus()
       return
     }
+    if (act === 'city-word') { closeModal(); openCodexDetail(el.dataset.id, pack.words); return }
+    if (act.startsWith('check-')) { handleCheck?.(act,el); return }
     if (act.startsWith('course-') && courseCheck) {
       const run = courseCheck
       const question = run.questions[run.index]
@@ -4794,7 +4600,7 @@
       if (e.key === 'Escape') { closeModal(); return }
       if (e.key === 'Tab') {
         const dialog = modalRoot.querySelector('[role="dialog"]')
-        const focusable = [...(dialog?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [])]
+        const focusable = [...(dialog?.querySelectorAll('a[href], summary, select:not([disabled]), textarea:not([disabled]), button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [])]
           .filter((el) => el.getClientRects().length)
         if (!focusable.length) { e.preventDefault(); dialog?.focus(); return }
         const first = focusable[0], last = focusable[focusable.length - 1]
@@ -4814,6 +4620,23 @@
     }
     // Codex detail: ← / → walk the current list, Esc goes back to where the
     // entry was opened from.
+    if (!e.isComposing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+        !e.target.closest?.('input,textarea,select,[contenteditable]')) {
+      if (profilePages.includes(ui.view) && e.key === 'Escape') {
+        e.preventDefault()
+        app.querySelector('[data-act="back-me"]')?.click()
+        return
+      }
+      if (ui.view === 'articles' && app.querySelector('.lib-read') && !app.querySelector('.lib-settings[open]')) {
+        const action = { ArrowLeft:'lib-prev-line', ArrowRight:'lib-next-line', Escape:'lib-back',
+          ' ':e.target.closest?.('button,summary,a') ? null : 'lib-play' }[e.key]
+        if (action && !e.repeat) {
+          e.preventDefault()
+          app.querySelector('[data-act="'+action+'"]')?.click()
+          return
+        }
+      }
+    }
     if (ui.view === 'codexDetail') {
       if (e.key === 'Escape') {
         returnFromWord(); return

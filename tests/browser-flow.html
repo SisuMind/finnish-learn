@@ -59,6 +59,9 @@
 <script src="../app/share-preview.js"></script>
 <script src="../app/review-view.js"></script>
 <script src="../app/library-reader.js"></script>
+<script src="../app/pronunciation.js"></script>
+<script src="../app/report-view.js"></script>
+<script src="../app/coach.js"></script>
 <script src="../app/main.js"></script>
 <script>
 (async function () {
@@ -498,6 +501,16 @@
     click('[data-act="lib-shadow"]')
     ok('library: repeat-after-me can be enabled', $('[data-act="lib-shadow"]').getAttribute('aria-pressed') === 'true')
     click('[data-act="lib-shadow"]')
+    click('[data-act="lib-step"]')
+    click('[data-act="lib-play"]')
+    window.__clip.onended()
+    await wait(45)
+    ok('library: focused listening waits after the first line',
+      window.__clip.src.includes('kuppi-ovi-01') && $('[data-act="lib-play"]').textContent === '继续播放')
+    click('[data-act="lib-play"]')
+    ok('library: continue plays the second line', window.__clip.src.includes('kuppi-ovi-02'))
+    click('[data-act="lib-stop"]')
+    click('[data-act="lib-continuous"]')
     click('[data-act="lib-listen"]')
     click('[data-act="lib-quiz"]')
     click('[data-act="lib-answer"]')

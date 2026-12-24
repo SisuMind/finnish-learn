@@ -888,6 +888,11 @@
         <p class="tip">${th('journey.tip')}</p>`
     }
 
+    function cityCheck(stop) {
+      const page = stories[stop.name], question = questions[stop.index]
+      if (!page || !question) return null
+      return { passage:page[0][0], prompt:question[uiLang()==='zh'?0:1], options:question.slice(2), answer:question[2] }
+    }
     function culture(stop) {
       const page = stories[stop.name]
       if (!page) return ''
@@ -905,6 +910,10 @@
       return `<details class="trip-culture"><summary>${th('journey.culture')}</summary>
         ${page.slice(0,4).map(line).join('')}
         <div class="trip-words">${words.map(line).join('')}</div>
+        <div class="trip-links">${words.map(([term]) => {
+          const word = window.FI_DATA.pack.words.find(w => w.lemma.toLowerCase() === term.toLowerCase())
+          return word ? `<button class="btn sm" data-modal="city-word" data-id="${word.id}">${FI.icon('book')} ${term}</button>` : ''
+        }).join('')}</div>
         <h4>${th('journey.quiz')}</h4>
         ${exercise(question[lang-1],question.slice(2),2)}
         ${[0,1].map(i => {
@@ -979,6 +988,6 @@
           ${new Set([...months].map(m=>Math.floor((+m-1)/3))).size===4 ? `<strong>${FI.icon('sparkles')}${th('calendar.surprise')}</strong><small>${th('calendar.seasons')}</small>`:''}
         </div>`
     }
-    return { hero, poster, album, saveAlbum, reveal, bindMap, passport, arrival, calendar, postcard, label, landscape, sceneImage }
+    return { cityCheck, hero, poster, album, saveAlbum, reveal, bindMap, passport, arrival, calendar, postcard, label, landscape, sceneImage }
   }
 })()

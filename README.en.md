@@ -86,7 +86,19 @@ python3 -m http.server 8000
 
 B2, C1 and C2 each offer a sample of five words and five sentences. Completion covers only the available material. Me shows the last export time and backup scope. Unfinished lesson positions stay in the current browser.
 
+### Study plans and checkpoints
+
+Today keeps unfinished work available and recommends short reviews after a break or a backlog. Time estimates use the median time per item from up to nine recent comparable tasks after three valid samples. Pauses and background time are excluded.
+
+A practice check becomes available in course progress after five completed groups. Questions draw on finished groups, read chapters and the current journey stop. Corrections keep the original score. Checks do not issue stars or certify a CEFR level. Weekly details use the last 2,000 local events. Due recall counts sampled first attempts in quick review. New metrics start when the app begins collecting them.
+
+A reminder appears after three study days without an export or after seven days with activity since the last export. Compare study days, completed texts and saved vocabulary before replacing a profile. Keep exported files somewhere safe.
+
 ### Reading and maintaining the Library
+
+- Each chapter offers a grammar example and a key-word self-test. Familiarity estimates cover the chapter vocabulary list. Line-by-line listening waits for both variants in parallel mode. Use the arrow keys for adjacent lines, Space for playback outside controls and Escape to return.
+- On HTTPS or localhost, save a chapter in the contents list or Aa menu. The first download stores the app shell and illustrations. Standard and spoken recordings are saved per chapter. Reopen the site offline after the success message. Supported browsers can add the site to the home screen. Removing audio keeps the reader and study records.
+- Full dictionary artwork, other audio and sharing tools are outside the offline package. Browser storage can be evicted. Clearing site data also removes local progress. For local files, open the extracted package directly.
 
 - Open an example from a linked word card and return to the same card. The shelf suggests stories based on completed groups.
 - Tap a highlighted word to save it with its source line. Previous collections keep their own read and saved IDs in local progress and backups. Unavailable entries are excluded from active practice.
@@ -175,6 +187,8 @@ node scripts/import-a1-b1.mjs --dry-run        # report only, writes nothing
 node scripts/test-flow.mjs                     # domain and practice-behavior tests
 node scripts/import-atlas-images.mjs --check # 980 WebP: uniqueness / files / byte drift
 node scripts/build-examples.mjs --check       # 980 examples: source / target token / determinism
+node scripts/test-mobile.mjs --release --full-flow  # full desktop browser flow
+node scripts/test-mobile.mjs --release --reader     # checkpoint, network loss and offline audio
 node scripts/test-mobile.mjs --release         # startup recovery and critical flows (Chrome required)
 node scripts/test-webkit.mjs --all             # run flow and layout checks with one build (macOS)
 node scripts/test-webkit.mjs --flow            # full browser flow with isolated storage (macOS)
@@ -215,6 +229,12 @@ app/curriculum.js             sentence targets, bilingual feedback and optional 
 app/shell.js                  app shell: sticky top bar, tab navigation, global search, theme cycle, about dialog, splash and tour
 app/sfx.js                    interface sounds (short Web Audio cues)
 app/main.js                   UI and flow controller
+app/coach.js                  study recommendations, estimated time, checks and reporting
+app/report-view.js            weekly report and backup summary
+app/pronunciation.js          shared Finnish pronunciation controls
+app/offline.js                chapter recording downloads and removal
+sw.js                         offline shell and ranged audio responses
+manifest.webmanifest          installable app metadata
 app/styles.css                Light / Dark / Cool / Warm palettes plus the shell, tour, Today and Me styles
 app/bgm.js                    live synthesis (partials, pad, reverb, compressor, volume node), preview and switching of the five gentle tracks
 app/share-card.js             responsive Canvas layout for journey, study and milestone cards

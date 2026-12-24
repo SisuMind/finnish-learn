@@ -1,0 +1,109 @@
+// Exercise the deployed entry point in a fresh browser, including service-worker
+// scope below a Pages subpath. Stop serving bytes before reloading offline.
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname, join } from 'node:path'
+import assert from 'node:assert/strict'
+
+export async function testReader({ROOT,send,evaluate,sleep}) {
+  const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
+    '.mp3':'audio/mpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
+  const server = createServer(async (req,res) => {
+    const file = new URL(req.url,'http://localhost').pathname.slice('/demo/'.length) || 'index.html'
+    if (!/^(app\/|assets\/|index\.html$|sw\.js$|manifest\.webmanifest$)/.test(file) || file.includes('..')) {
+      res.writeHead(404).end(); return
+    }
+    try {
+      const data = await readFile(join(ROOT,file))
+      res.writeHead(200,{'Content-Type':types[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'}).end(data)
+    } catch { res.writeHead(404).end() }
+  })
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
+  const base = 'http://127.0.0.1:'+server.address().port+'/demo/'
+  const wait = async expression => {
+    for (let i=0;i<160;i++) {
+      if (await evaluate(expression) === true) return
+      await sleep(125)
+    }
+    throw new Error('Timeout: '+expression+' '+await evaluate('document.body.innerText.slice(-180)'))
+  }
+  const click = async selector => assert.equal(await evaluate(`(() => {
+    const b=document.querySelector(${JSON.stringify(selector)})
+    if (!b || b.disabled) return false
+    b.click(); return true
+  })()`),true,selector)
+  const action = name => click('[data-act="'+name+'"]')
+  try {
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    await send('Page.navigate',{url:base})
+    await wait('!!window.FI?.Offline && document.readyState==="complete"')
+    assert.equal(await evaluate('!!FI.SharePreview'),false)
+    assert.equal(await evaluate('FI.Coach.loadSharing().then(()=>!!FI.SharePreview)'),true)
+    await evaluate(`(() => {
+      const s=FI.Store.load()
+      s.preferences.splash='off'
+      s.onboarded=true
+      for (const g of FI_DATA.groups.groups.filter(g=>g.level==='A1')) s.groups[g.id]={status:'completed'}
+      s.library.read[FI_LIBRARY.chapters[0].texts[0].id]=new Date().toISOString()
+      FI.Store.save(s)
+      window.beforeReload=true
+    })()`)
+    await send('Page.reload')
+    await wait('!window.beforeReload && !!document.querySelector(".today-card")')
+    await click('.shell-tabs [data-tab="me"]')
+    await action('me-progress')
+    await evaluate('history.back()')
+    await wait('!!document.querySelector(".me-summary")')
+    await evaluate('history.forward()')
+    await wait('!!document.querySelector("[data-act=checkpoint]")')
+    await action('checkpoint')
+    for (let i=0;i<6;i++) {
+      if (await evaluate('!!document.querySelector(".course-check input")')) {
+        await evaluate('document.querySelector(".course-check input").value="test"')
+        await click('[data-modal="check-type"]')
+      } else await click('[data-modal="check-option"]')
+      await click('[data-modal="check-next"]')
+    }
+    await click('[data-modal="check-retry"]')
+    assert.equal(await evaluate('!!document.querySelector(".course-check input, [data-modal=check-option]")'),true)
+    await click('[data-modal="check-exit"]')
+    assert.equal(await evaluate('FI.Store.load().eventLog.at(-1).payload.total'),6)
+    console.log('PASS on-demand sharing and six-skill checkpoint')
+    await click('.shell-tabs [data-tab="articles"]')
+    await action('lib-open')
+    for(let i=0;i<9;i++){
+      const id = await evaluate('FI_LIBRARY.chapters['+i+'].texts[0].id')
+      await click('.lib-chapter [data-id="'+id+'"]')
+      assert.equal(await evaluate('document.querySelectorAll(".study-note").length'),2,id)
+      await action('lib-listen')
+      await action('lib-step')
+      assert.equal(await evaluate('document.querySelector("[data-act=lib-step]").getAttribute("aria-pressed")'),'true')
+      await action('lib-back')
+    }
+    console.log('PASS study aids and listening controls in nine chapters')
+    await wait('!!document.querySelector(".lib-chapter [data-offline]:enabled")')
+    await click('.lib-chapter [data-offline]')
+    await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
+    await wait('!!navigator.serviceWorker.controller')
+    server.close()
+    server.closeAllConnections()
+    await evaluate('window.wasOnline=true')
+    await send('Page.reload')
+    await wait('!window.wasOnline && !!document.querySelector(".today-card")')
+    await click('.shell-tabs [data-tab="articles"]')
+    await action('lib-open')
+    await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
+    const bytes = await evaluate(`(async()=>{
+      const lines=FI_LIBRARY.chapters[0].texts[0].lines
+      const clips=[lines[0].audio,lines.find(l=>l.spokenAudio).spokenAudio]
+      return Promise.all(clips.map(async clip=>{
+        const res=await fetch(clip.path,{headers:{Range:'bytes=0-31'}})
+        return [res.status,(await res.arrayBuffer()).byteLength]
+      }))
+    })()`)
+    assert.deepEqual(bytes,[[206,32],[206,32]])
+    await click('.lib-chapter [data-offline]')
+    await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="false"')
+    console.log('PASS offline reload, both audio variants, byte ranges and deletion')
+  } finally {server.close();server.closeAllConnections()}
+}

@@ -56,6 +56,9 @@ window.Audio = class {
 <script src="app/shell.js"></script>
 <script src="app/review-view.js"></script>
 <script src="app/library-reader.js"></script>
+<script src="app/pronunciation.js"></script>
+<script src="app/report-view.js"></script>
+<script src="app/coach.js"></script>
 <script src="app/main.js"></script>
 <script>
 (async function () {
@@ -73,7 +76,7 @@ window.Audio = class {
       .memorize-stage .lemma{font-size:38px!important}`
     document.head.appendChild(style)
   }
-  const STAGE_KEY = 'fi-all-modes-stage-' + MODE
+  const STAGE_KEY = 'fi-all-modes-stage-' + location.search
   const FI_LETTERS = 'abcdefghijklmnopqrstuvwxyzåäö'
   const out = document.getElementById('out')
 
@@ -380,7 +383,10 @@ window.Audio = class {
     window.scrollTo(0, document.body.scrollHeight)
     await wait(60)
     ok('memorize: the last row scrolls clear of the actions',
-      $(large === 'sentence' ? '.memorize-stage .chips' : '.mem .more').getBoundingClientRect().bottom <= $('.mem-actions').getBoundingClientRect().top + 1)
+      $(large === 'sentence' ? '.memorize-stage .chips' : '.mem .more').getBoundingClientRect().bottom <= $('.mem-actions').getBoundingClientRect().top + 1,
+      JSON.stringify({scrollY, height:document.body.scrollHeight, viewport:innerHeight,
+        bottom:$(large === 'sentence' ? '.memorize-stage .chips' : '.mem .more').getBoundingClientRect().bottom,
+        actions:$('.mem-actions').getBoundingClientRect().top}))
     $(LONG || large ? '[data-act="mem-prev"]' : '[data-act="mem-next"]').click()
     ok('memorize: turning the page brings the next word into view', window.scrollY === 0 && actionsVisible())
     finishProbe()

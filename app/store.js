@@ -483,7 +483,7 @@
     } else {
       const sampled = observe(state, 'unaided', id, Date.parse(session.startedAt), success)
       const after = sampled ? state.reviews[id]?.lastMethod : undefined
-      q.first.push({ id, mode: session.phase, correct: success, helped: !!answer.hintUsed, after })
+      q.first.push({ id, mode: session.phase, dueSample: sampled === true, correct: success, helped: !!answer.hintUsed, after })
       if (!success) {
         const prior = state.mistakes[id] ?? { count: 0, groupId: session.groupId }
         state.mistakes[id] = { ...prior, count: prior.count + 1, mode: session.phase, lastWrongAt: new Date().toISOString() }
@@ -517,6 +517,7 @@
     event(state, `${r.mode}_round`, {
       groupId: session.groupId,
       attempt: session.attempt,
+      retry: !!session.round?.isRetry,
       total: r.total,
       correct: r.correct,
       wrongIds: r.wrongIds,
@@ -661,6 +662,7 @@
 
   function recordComplete(state, session) {
     if (!session.review) {
+      const wasComplete = state.groups[session.groupId]?.status === 'completed'
       const choiceBest = state.groups[session.groupId]?.bestScore ?? 0
       const perMode = session.results ?? {}
       const summary = FI.Study.summary(session)
@@ -675,6 +677,8 @@
       logToday(state, session.groupId)
       seedReviews(state, session.itemIds)
       event(state, 'group_completed', {
+        firstCompletion: !wasComplete,
+        activeMs: session.activeMs ?? 0, kind: session.kind, total: session.itemIds?.length ?? 0,
         groupId: session.groupId,
         choicePercent: perMode.choice?.percent ?? session.choicePercent ?? 0,
         clozePercent: perMode.cloze?.percent ?? session.clozePercent ?? 0,
@@ -706,7 +710,9 @@
       badgeDates: state.badgeDates ?? {},
       courseChecks: state.courseChecks ?? {},
       streak: normalizeStreak(state.streak),
-      eventLog: state.eventLog,
+      // A merge can temporarily hold two full logs. Keep portable files
+      // importable under the same retention limit as ordinary study events.
+      eventLog: state.eventLog.slice(-2000),
       clientSeq: state.clientSeq,
     }
   }

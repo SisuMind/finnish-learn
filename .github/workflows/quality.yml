@@ -47,11 +47,17 @@ jobs:
         run: node scripts/test-flow.mjs
       - name: Check startup recovery and critical browser flows
         run: node scripts/test-mobile.mjs --release
+      - name: Check complete browser flow
+        run: node scripts/test-mobile.mjs --release --full-flow
+      - name: Check offline reader and stage assessments
+        run: node scripts/test-mobile.mjs --release --reader
       - name: Assemble the static site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site/data/import _site/articles _site/tools
           cp -R index.html preview.html LICENSE app assets _site/
+          cp manifest.webmanifest _site/
+          sed "s/BUILD_REVISION/${GITHUB_SHA}/" sw.js > _site/sw.js
           cp data/words.csv data/sentences.csv data/sources.json _site/data/
           cp data/import/*-NOTICE.txt _site/data/import/
           cp articles/*.html articles/*.png _site/articles/

@@ -46,7 +46,7 @@ const userDataDir = mkdtempSync(join(tmpdir(), 'fi-mobile-'))
 const proc = spawn(chromeBinary(), [
   '--headless=new', '--disable-gpu', '--disable-dev-shm-usage',
   '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`,
-  '--window-size=390,844', 'about:blank',
+  process.argv.includes('--full-flow') ? '--window-size=1280,980' : '--window-size=390,844', 'about:blank',
 ], { stdio: 'ignore' })
 
 function cleanup(code) {
@@ -128,9 +128,15 @@ async function smoke() {
   await waitFor(`document.querySelector('#load-help')?.hidden && !document.querySelector('#load-status') && !!document.querySelector('.today-card')`, 'retry to Today')
   check(await evaluate(`!!window.FI_LIBRARY && !!window.FI?.sentenceTarget`), 'retry restores the library and curriculum')
   const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
-  for (const mode of ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice]) {
+  const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice,
+    'memorize&large=word','memorize&large=sentence']
+  for (const scenario of cases) {
+    const mode = scenario.split('&')[0]
+    if (scenario.includes('large=')) {
+      await send('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:2,mobile:true})
+    }
     const fixture = practice.includes(mode) ? 'tests/mobile-all-modes.html' : 'tests/game-layout.html'
-    const page = url(fixture) + '?mode=' + mode
+    const page = url(fixture) + '?mode=' + scenario
     await send('Page.navigate', { url: page })
     const done = await waitFor(`location.href === ${JSON.stringify(page)} &&
       (document.getElementById('out')?.textContent.match(/WAITING_FOR_PROBE|FAIL .*/)?.[0])`, mode)
@@ -138,8 +144,8 @@ async function smoke() {
     if (!report) throw new Error(`${mode}: ${done}`)
     const result = JSON.parse(report)
     const issues = result.checks.filter(c => !c.pass)
-    if (issues.length) throw new Error(`${mode}: ${JSON.stringify(issues)}`)
-    check(result.mode === mode && result.pass > 0, `${mode}: ${result.pass} checks`)
+    if (issues.length) throw new Error(`${scenario}: ${JSON.stringify(issues)}`)
+    check(result.mode === mode && result.pass > 0, `${scenario}: ${result.pass} checks`)
     if (mode === 'rewards') {
       // Use a populated profile so sidebars, badges and the travel card are present.
       for (const [width,height] of [[320,700],[667,375],[768,1024],[861,768],[1024,768],[1440,900],[1920,1080]]) {
@@ -204,7 +210,20 @@ async function smoke() {
 }
 if (release) {
   try {
-    await smoke()
+    if (process.argv.includes('--reader')) {
+      const {testReader} = await import('./test-reader.mjs')
+      await testReader({ROOT,send,evaluate,sleep})
+    } else if (process.argv.includes('--full-flow')) {
+      await send('Page.navigate', { url: pathToFileURL(join(ROOT, 'tests/browser-flow.html')).href })
+      let report
+      for (let i = 0; i < 360; i++) {
+        await sleep(500)
+        report = await evaluate("document.querySelector('#smoke')?.textContent")
+        if (report?.includes('TOTAL')) break
+      }
+      console.log(report?.split('\n').filter(line => /^(FAIL|TOTAL)/.test(line)).join('\n'))
+      if (!/TOTAL [1-9]\d* passed, 0 failed/.test(report)) throw new Error('Full browser flow failed or timed out')
+    } else await smoke()
     ws.close()
     cleanup(0)
   } catch (err) {

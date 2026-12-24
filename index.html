@@ -46,6 +46,8 @@ try {
   }
   window.addEventListener('error', bootError, true)
 </script>
+<link rel="apple-touch-icon" href="assets/ui/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="assets/ui/favicon.svg">
 <link rel="stylesheet" href="app/styles.css">
 </head>
@@ -71,27 +73,30 @@ try {
 <div id="celebrate-root" aria-live="polite"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript>此学习页面需要启用 JavaScript。 / JavaScript is required to use this learning page.</noscript>
-<script src="app/data.js"></script>
-<script src="app/library.js"></script>
-<script src="app/grouping.js"></script>
-<script src="app/curriculum.js"></script>
-<script src="app/i18n.js"></script>
-<script src="app/icons.js"></script>
-<script src="app/games.js"></script>
-<script src="app/study.js"></script>
-<script src="app/store.js"></script>
-<script src="app/progress.js"></script>
-<script src="app/progress-view.js"></script>
-<script src="app/journey.js"></script>
-<script src="app/bgm.js"></script>
-<script src="app/sfx.js"></script>
-<script src="app/shell.js"></script>
-<script src="app/share-card.js"></script>
-<script src="app/share-preview.js"></script>
-<script src="app/review-view.js"></script>
-<script src="app/library-reader.js"></script>
-<script src="app/main.js"></script>
+<script defer src="app/data.js"></script>
+<script defer src="app/library.js"></script>
+<script defer src="app/grouping.js"></script>
+<script defer src="app/curriculum.js"></script>
+<script defer src="app/i18n.js"></script>
+<script defer src="app/icons.js"></script>
+<script defer src="app/games.js"></script>
+<script defer src="app/study.js"></script>
+<script defer src="app/store.js"></script>
+<script defer src="app/progress.js"></script>
+<script defer src="app/progress-view.js"></script>
+<script defer src="app/journey.js"></script>
+<script defer src="app/bgm.js"></script>
+<script defer src="app/sfx.js"></script>
+<script defer src="app/shell.js"></script>
+<script defer src="app/review-view.js"></script>
+<script defer src="app/library-reader.js"></script>
+<script defer src="app/pronunciation.js"></script>
+<script defer src="app/report-view.js"></script>
+<script defer src="app/coach.js"></script>
+<script defer src="app/offline.js"></script>
+<script defer src="app/main.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
   clearTimeout(loadingTimer)
   loading.remove()
   window.removeEventListener('error', bootError, true)
@@ -99,6 +104,7 @@ try {
     bootError({ target: window })
     document.querySelector('#load-help button').focus()
   }
+})
 </script>
 </body>
 </html>
