@@ -2523,3 +2523,31 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
   [data-holiday] .today-hero{margin-inline:calc(-1 * var(--edge));border-radius:0;padding-inline:var(--edge);padding-top:6px;min-height:max(173px,48vw)}
   [data-holiday] .today-greet{margin-top:7px}
 }
+
+/* Keep all continuous motion inside the landscape. Two tiled fields move
+   by exactly one repeat each, so the loop has no visible jump. */
+.winter-sky{display:none}
+[data-holiday] .splash-scene{background-image:url("../assets/ui/joulu.jpg");background-position:80% var(--scene-y);background-size:max(100%,200vh) 200%}
+.holiday-welcome{display:grid;justify-items:center;gap:12px}
+.holiday-welcome .pill{background:#daffed;color:#10452f;font-size:16px;text-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  [data-holiday] .winter-sky{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none}
+  [data-holiday] .winter-sky:before,[data-holiday] .winter-sky:after{
+    content:"";position:absolute;inset:-120px -16px 0;
+    background:radial-gradient(circle at 8px 21px,#fffe 1.3px,transparent 2px),
+      radial-gradient(circle at 58px 84px,#ffffffe0 1px,transparent 2px),
+      radial-gradient(circle at 93px 44px,#fffa 1.6px,transparent 2.5px);
+    background-size:120px 120px;animation:joulu-snow 10s linear infinite
+  }
+  [data-holiday] .winter-sky:after{opacity:.63;left:26px;animation-duration:17s;animation-delay:-9s}
+  [data-holiday=eve] .winter-sky{
+    background:radial-gradient(ellipse at 33% 3%,#4ffdc060,transparent 35%);
+    animation:joulu-glow 7s ease-in-out infinite alternate
+  }
+  [data-holiday] .today-hero:after{
+    content:"";position:absolute;z-index:-1;right:min(12.2%,62px);top:33%;
+    box-shadow:0 0 10px 4px #ffd24e;animation:joulu-glow 1.8s ease-in-out infinite alternate
+  }
+  @keyframes joulu-snow{to{transform:translateY(120px)}}
+  @keyframes joulu-glow{from{opacity:.45}to{opacity:1}}
+}

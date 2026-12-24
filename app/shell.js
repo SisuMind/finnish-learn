@@ -381,9 +381,12 @@
     const slot = FI.Study.greeting()
     const streak = FI.Streak.streakStats(state()).current
     const stars = FI.Study.totalStars(state())
+    // Use the existing dismissible splash, preserving onboarding, reload
+    // suppression and session resumption. Never overlay a second dialog.
+    const greeting = intro.holiday && FI.Holiday?.greeting(lang())
     return `<div class="splash-brand">${FI.icon('sparkles')} Finnish Learn</div>
-      <h1 lang="fi">${th(`today.greet.fi.${slot}`)}!</h1>
-      <p class="splash-tag">${th('intro.splash.welcome', { greeting: t(`today.greet.${slot}`) })}</p>
+      ${greeting ? `<h1 class="holiday-welcome">${greeting}</h1>` : `<h1 lang="fi">${th(`today.greet.fi.${slot}`)}!</h1>
+      <p class="splash-tag">${th('intro.splash.welcome', { greeting: t(`today.greet.${slot}`) })}</p>` }
       ${streak || stars ? `<div class="splash-stats">
         ${streak ? `<span>${FI.icon('flame')}${th('today.streak', { n: streak })}</span>` : ''}
         ${stars ? `<span>${FI.icon('star', 'splash-star')}${th('stars.label')} ${stars}</span>` : ''}
@@ -468,9 +471,9 @@
     els.introRoot.querySelector('[data-intro="trial"]')?.focus({ preventScroll: true })
   }
 
-  function startSplash(next, returning = false) {
+  function startSplash(next, returning = false, holiday = false) {
     clearTimeout(intro?.timer)
-    intro = { kind: 'splash', step: 0, level: pref().targetLevel, timer: null, next, returning }
+    intro = { kind: 'splash', step: 0, level: pref().targetLevel, timer: null, next, returning, holiday }
     paintIntro()
     // The splash is decorative: it also leaves by itself so a learner who
     // never taps is not stuck on it.
@@ -650,14 +653,23 @@
       if (window.FI_SKIP_INTRO || window.FI_FAST_TEST || window.FI_TEST_FIXED_ITEMS) return false
       const s = state()
       const day = FI.Streak.localDay()
-      const opening = FI.Study.opening(s, day, navigation)
+      // A morning visit on the 24th should not consume the evening greeting.
+      // Store a device-local marker, independent of the learner's progress.
+      const seasonal = document.documentElement.dataset.holiday
+      const key = 'fi-holiday-splash'
+      let first = false
+      try { first = seasonal && localStorage.getItem(key) !== day } catch {}
+      const opening = FI.Study.opening(first ? {...s, splashDay:null} : s, day, navigation)
       if (opening === 'resume') { hooks.resume(); return false }
       if (opening === 'today') return false
       if (opening === 'tour') { startWelcome(); return true }
+      if (seasonal) {
+        try { localStorage.setItem(key, day) } catch {}
+      }
       s.splashDay = day
       hooks.persist()
       const returning = opening === 'return'
-      startSplash(returning ? introClose : startWelcome, returning)
+      startSplash(returning ? introClose : startWelcome, returning, first)
       return true
     },
     /** Replay from "Me": the splash first, then the whole tour. */

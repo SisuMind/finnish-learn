@@ -2726,6 +2726,7 @@
     app.innerHTML = `<div class="wrap">
       ${state.contentMismatch ? `<div class="resume"><p>${th('home.mismatch', { from: state.contentVersion, to: pack.version })}</p></div>` : ''}
       <header class="today-hero">
+        <span class="winter-sky" aria-hidden="true"></span>
         <div class="today-topline"><p class="today-date">${esc(todayDateLine())}</p>${starBalance()}</div>
         <h1 class="today-greet">${FI.Holiday?.greeting(uiLang()) || `${th(`today.greet.${slot}`)}<span class="pill teal">${th(`today.greet.fi.${slot}`)}</span>`}</h1>
       </header>
@@ -4858,7 +4859,7 @@
   applyPrefs()
   // Never rebuild a live exercise when a holiday starts or ends.
   FI.Holiday?.watch(() => pref().holiday, () => {
-    if (ui.view === 'today' && !ui.modal) render()
+    if (ui.view === 'today') render()
   })
   const contentMigration = FI.Store.takeContentMigration()
   if (contentMigration) {
