@@ -244,12 +244,49 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
       await click(shelf+' summary')
     }
     console.log('PASS short reads, retry and completion counts across six levels')
+    // Simulate the CSS values provided by a phone with a gesture area,
+    // including WebViews that report zero and landscape phones with a notch.
+    // Inspect actual button boxes and hit targets, not just the CSS variables.
+    async function checkDock(selector) {
+      for (const [width,height,side,bottom] of [[320,640,0,0],[390,844,0,34],[768,1024,0,20],[844,390,48,21]]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true})
+        await evaluate(`(()=>{
+          const style=document.documentElement.style
+          style.setProperty('--safe-side','${side}px')
+          style.setProperty('--safe-bottom','${bottom}px')
+        })()`)
+        await evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+        const issues = await evaluate(`(()=>{
+          const dock=document.querySelector('${selector}')
+          const rect=dock.getBoundingClientRect()
+          const issues=[]
+          if (rect.left<Math.max(12,${side})-1 || rect.right>innerWidth-Math.max(12,${side})+1 ||
+              rect.bottom>innerHeight-Math.max(16,${bottom}+6)+1) issues.push('edge clearance')
+          for (const control of dock.querySelectorAll('button,input')) {
+            const r=control.getBoundingClientRect()
+            const atCenter=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+            if (r.width<44 || r.height<44 || r.left<rect.left || r.right>rect.right ||
+                control.scrollWidth>control.clientWidth+1 || (!control.disabled && !control.contains(atCenter)))
+              issues.push([control.dataset.act||control.dataset.tab||'seek',r.width,r.height])
+          }
+          if (parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom)<innerHeight-rect.top)
+            issues.push('page end hidden')
+          return issues
+        })()`)
+        assert.deepEqual(issues,[],selector+' @ '+width)
+      }
+      await evaluate("document.documentElement.style.removeProperty('--safe-side');document.documentElement.style.removeProperty('--safe-bottom')")
+      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    }
+    await checkDock('.shell-tabbar')
     await action('lib-open')
     for(let i=0;i<9;i++){
       const id = await evaluate('FI_LIBRARY.chapters['+i+'].texts[0].id')
       await click('.lib-chapter [data-id="'+id+'"]')
       assert.equal(await evaluate('document.querySelectorAll(".study-note").length'),2,id)
       if (!i) {
+        await checkDock('.lib-player')
+        console.log('PASS navigation and player corners, touch targets and page clearance')
         await action('lib-notes')
         await click('[data-modal="lib-mark"]')
         assert.equal(await evaluate("FI.Store.load().library.marks['kuppi-ovi-01'].saved"),true)

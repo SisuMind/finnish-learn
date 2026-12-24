@@ -793,6 +793,16 @@
         details.querySelector('summary').focus()
       }
     })
+    // Scrubbing previews a position without restarting audio on each
+    // pointer move. Only the committed change below starts a new clip.
+    function updateSeek(input) {
+      const index = Number(input.value)
+      input.style.setProperty('--played', 100 * index / Math.max(1,Number(input.max)) + '%')
+      input.setAttribute('aria-valuetext', t('lib.position', {n:index+1,total:Number(input.max)+1}))
+    }
+    app.addEventListener('input', e => {
+      if (e.target.matches('[data-seek]')) updateSeek(e.target)
+    })
     app.addEventListener('change', e => {
       if (e.target.matches('[data-seek]')) {
         const index = Number(e.target.value)
@@ -828,19 +838,21 @@
     }
     function player() {
       const listenLabel = th(view.listen ? 'lib.audio.read' : 'lib.audio.listen')
-      return `<div class="lib-player">
-        <div class="lib-toolbar">
-          <button class="btn primary sm" data-act="lib-play">${playButton()}</button>
+      // Group position and speed separately from transport controls. DOM
+      // order follows the two visible rows for keyboard and screen readers.
+      return `<div class="lib-player" role="group" aria-label="${bilingual('朗读控制','Audio controls')}">
+        <div class="lib-track">
           <button class="btn sm lib-secondary" data-act="${playback ? 'lib-stop' : 'lib-from'}">${secondaryButton()}</button>
+          <input type="range" data-seek min="0" max="${view.text.lines.length - 1}" value="${view.current}" aria-label="${th('lib.seek')}">
+          <button class="lib-card-link" data-act="lib-current" aria-label="${th('lib.audio.current')} · ${esc(positionLabel())}">${FI.icon('speaker')}<span>${view.current + 1} / ${view.text.lines.length}</span></button>
           <button class="btn sm" data-act="lib-speed" aria-label="${th('lib.audio.speed')} ${FI.SPEECH_RATE[view.speed]}×">${FI.SPEECH_RATE[view.speed]}×</button>
         </div>
-        <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}" title="${th('lib.audio.repeat')}" aria-label="${th('lib.audio.repeat')}">${FI.icon('repeatOne')}<span>${th('lib.audio.repeat')}</span></button>
-        <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}" aria-label="${listenLabel}" title="${listenLabel}">${FI.icon(view.listen ? 'articles' : 'headphones')}<span>${listenLabel}</span></button>
-        <div class="lib-track">
-          <input type="range" data-seek min="0" max="${view.text.lines.length - 1}" value="${view.current}" aria-label="${th('lib.seek')}">
+        <div class="lib-transport">
+          <button class="btn sm" data-act="lib-repeat" aria-pressed="${view.repeat}" title="${th('lib.audio.repeat')}" aria-label="${th('lib.audio.repeat')}">${FI.icon('repeatOne')}<span>${th('lib.audio.repeat')}</span></button>
           <button class="lib-card-link" data-act="lib-prev-line" aria-label="${th('lib.audio.prev')}" ${view.current === 0 ? 'disabled' : ''}>${FI.icon('left')}</button>
-          <button class="lib-card-link" data-act="lib-current" aria-label="${th('lib.audio.current')} · ${esc(positionLabel())}">${FI.icon('speaker')}<span>${view.current + 1} / ${view.text.lines.length}</span></button>
+          <button class="btn primary sm" data-act="lib-play">${playButton()}</button>
           <button class="lib-card-link" data-act="lib-next-line" aria-label="${th('lib.audio.next')}" ${view.current === view.text.lines.length - 1 ? 'disabled' : ''}>${FI.icon('right')}</button>
+          <button class="btn sm" data-act="lib-listen" aria-pressed="${view.listen}" aria-label="${listenLabel}" title="${listenLabel}">${FI.icon(view.listen ? 'articles' : 'headphones')}<span>${listenLabel}</span></button>
         </div>
         ${view.evidence != null ? `<button class="lib-card-link" data-act="lib-return-quiz">${th('lib.quiz.back')}</button>` : ''}
       </div>`
@@ -884,12 +896,25 @@
       </div>`
     }
 
+    // A translated label, the quiz return button or a rotation can change
+    // the dock height. Reserve its measured border box below the last line.
+    const playerSize = typeof ResizeObserver === 'function' && new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        if (target.isConnected) target.closest('.lib-read')?.style.setProperty('--player-height',target.offsetHeight+'px')
+      }
+    })
     function paint() {
+      if (playerSize) playerSize.disconnect()
       if (view.screen === 'read' || view.screen === 'toc') learned = learnedIds()
       const open = view.screen === 'read' && app.querySelector('.lib-read')?.dataset.text === view.text.id
         ? [...app.querySelectorAll('.study-aids details')].map(d => d.open) : []
       app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : view.screen === 'saved' ? savedPage() : shelf()
       if (open.length) app.querySelectorAll('.study-aids details').forEach((d,i) => { d.open = !!open[i] })
+      const dock = app.querySelector('.lib-player')
+      if (dock) {
+        updateSeek(dock.querySelector('[data-seek]'))
+        if (playerSize) playerSize.observe(dock)
+      }
       FI.Offline?.bind(app, texts, prefs().uiLang, toast)
     }
     function markRead(gain = 0) {
@@ -936,7 +961,10 @@
         counter.setAttribute('aria-label', t('lib.audio.current') + ' · ' + positionLabel())
       }
       const seek = app.querySelector('[data-seek]')
-      if (seek) seek.value = i
+      if (seek) {
+        seek.value = i
+        updateSeek(seek)
+      }
       if (view.listen) {
         const panel = app.querySelector('.lib-listening')
         if (panel) panel.outerHTML = listening()
