@@ -96,6 +96,27 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
         })()`),true,'Holiday layout '+day+' @ '+width)
       }
     }
+    // Exercise real navigation rather than testing only the Today banner.
+    // The outer chrome should change with the clock on every tab, while
+    // the user's selected palette and the geometry of the page stay intact.
+    const palette = await evaluate('FI.Store.load().preferences.theme')
+    for (const [day,colour] of [[24,'#102c4a'],[25,'#104639']]) {
+      await evaluate('changeDay('+day+')')
+      for (const width of [390,1280]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true})
+        for (const tab of ['codex','articles','games','me','today']) {
+          await click('.shell-tabs [data-tab="'+tab+'"]')
+          const snapshot=await evaluate(`(()=>{
+            const toolbar=document.querySelector('.shell-top')
+            const nav=[...document.querySelectorAll('.tab.active')].find(t=>t.offsetWidth)
+            return [getComputedStyle(toolbar).getPropertyValue('--ribbon').trim(),
+              document.querySelector('meta[name="theme-color"]').content,nav?.dataset.tab,
+              document.documentElement.scrollWidth<=innerWidth+1,FI.Store.load().preferences.theme]
+          })()`)
+          assert.deepEqual(snapshot,[colour,colour,tab,true,palette],'Holiday chrome '+[day,width,tab])
+        }
+      }
+    }
     // The setting must immediately remove the visual layer and survive
     // serialization without touching an earned theme or the star balance.
     await evaluate('changeDay(24)')

@@ -439,7 +439,11 @@
       : choice
     document.documentElement.dataset.theme = resolved
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', THEME_COLOR[resolved] ?? THEME_COLOR.light)
+    // Read the same ribbon colour used by the sticky toolbar. Keep the
+    // original palette as fallback on ordinary dates and during opt-out.
+    const ribbon = document.documentElement.dataset.holiday &&
+      getComputedStyle(document.documentElement).getPropertyValue('--ribbon').trim()
+    if (meta) meta.setAttribute('content', ribbon || THEME_COLOR[resolved] || THEME_COLOR.light)
   }
   // Browser chrome colour per palette, so a phone status bar matches the page.
   const THEME_COLOR = { coast: '#E6F5F7', ruska: '#FFF2DF', forest: '#EAF4EC', light: '#F4F7FA', dark: '#0F1720', cool: '#EAF2FA', warm: '#FBF4E9', aurora: '#0B2031' }
@@ -456,8 +460,8 @@
   }
   function applyPrefs() {
     document.documentElement.dataset.density = pref().density || 'standard'
-    applyTheme(); applyBgm(); applyUiLang()
     FI.Holiday?.sync(pref().holiday)
+    applyTheme(); applyBgm(); applyUiLang()
     FI.Sfx?.setEnabled(pref().sfx !== false)
   }
   /** One door for every preference change: validate, apply, save, repaint the
@@ -4859,6 +4863,7 @@
   applyPrefs()
   // Never rebuild a live exercise when a holiday starts or ends.
   FI.Holiday?.watch(() => pref().holiday, () => {
+    applyTheme()
     if (ui.view === 'today') render()
   })
   const contentMigration = FI.Store.takeContentMigration()

@@ -2566,3 +2566,101 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
   font:16px/1 system-ui;color:white;background:#18634c;
   border:1px solid #ffe5a0;border-radius:50%;width:22px;height:22px
 }
+
+/* Site-wide seasonal layer. Only redefine presentation tokens. The saved
+   palette continues to select the light/dark contrast rules, and removing
+   data-holiday restores even an unlocked palette without a second render.
+   Leave answer feedback, mastery levels and rarity colours independent. */
+:root[data-holiday]{
+  --ribbon:#104639;--ribbon-edge:#236554;--ribbon-ink:#e9fff6;
+  --bg:#ecf5f0;--surface:#fffefa;--line:#c7ddd3;--line-soft:#edf4ef;
+  --text:#15352f;--muted:#47625b;--blue:#116047;--blue-hover:#094b38;
+  --blue-soft:#d7eee3;--teal:#116254;--teal-soft:#e2f4ec;--teal-line:#b1dac9;
+  --frost:#ffedc6;--halo:#ffdc88;--mist:#8bcdb6;--focus-ring:#125945;
+  --shadow:0 2px 6px #12473909,0 10px 28px #1247390d
+}
+:root[data-holiday=eve],:root[data-holiday=winter]{
+  --ribbon:#102c4a;--ribbon-edge:#15505c;--ribbon-ink:#e1f7ff;
+  --bg:#e7f1f8;--surface:#fbfdff;--line:#c6dbe6;--line-soft:#eaf3f8;
+  --text:#102f44;--muted:#435f71;--blue:#155479;--blue-hover:#0b405f;
+  --blue-soft:#d6eaf6;--mist:#77bbc7;--focus-ring:#17466b
+}
+:root[data-holiday=winter]{--ribbon:#25465c;--ribbon-edge:#366375;--halo:#dcf7ff}
+:root[data-holiday]:is([data-theme=dark],[data-theme=aurora]){
+  --bg:#0a2024;--surface:#123135;--line:#355353;--line-soft:#1e4041;
+  --text:#edf9f6;--muted:#afcac3;--blue:#96e4c3;--blue-hover:#b4f5d9;
+  --blue-soft:#1b4943;--teal:#8bdbc7;--teal-soft:#143f38;--teal-line:#34675d;
+  --frost:#755a2e;--mist:#306a64;--focus-ring:#a2e7ce;
+  --shadow:0 3px 18px #020f1f38
+}
+:root:is([data-holiday=eve],[data-holiday=winter]):is([data-theme=dark],[data-theme=aurora]){
+  --bg:#091b2d;--surface:#142e43;--line:#314d63;--line-soft:#1b3a51;
+  --text:#eff8ff;--muted:#aec7db;--blue:#98dcf3;--blue-hover:#c0ecff;
+  --blue-soft:#204761;--mist:#296173;--focus-ring:#a6defb
+}
+/* The lights live in the last four pixels of the toolbar. Their position
+   never changes the size of a control or the sticky positioning offsets. */
+[data-holiday] .shell-top,[data-holiday] .shell-tabbar{
+  background:linear-gradient(114deg,var(--ribbon),var(--ribbon-edge) 58%,var(--ribbon));
+  box-shadow:0 2px 12px #071f3224
+}
+[data-holiday] .shell-top:after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:5px;pointer-events:none;
+  background:radial-gradient(circle at 10px 2px,var(--halo) 1.5px,#ffdf8830 2px,transparent 5px),
+    radial-gradient(circle at 40px 2px,#fff 1px,transparent 2px),
+    radial-gradient(circle at 70px 2px,#ff9c8a 1.5px,transparent 2.5px),
+    radial-gradient(circle at 100px 2px,#a1eed9 1px,transparent 2px);
+  background-size:120px 5px
+}
+[data-holiday] .shell-top .brand-text,[data-holiday] .shell-top .brand-text i,
+[data-holiday] :is(.shell-tabs,.shell-tabbar) .tab{color:var(--ribbon-ink)}
+[data-holiday] .shell-top .brand-mark{background:#fff2;color:#ffdf97}
+[data-holiday] .shell-top .shell-ico{background:#ffffff12;color:var(--ribbon-ink);border-color:#ffffff45}
+[data-holiday] .shell-top .shell-ico:is(.on,:hover),[data-holiday] .shell-tabs .tab:hover{
+  background:#ffffff21;color:var(--halo)
+}
+[data-holiday] .shell-tabs .tab.active,[data-holiday] .shell-tabbar .tab.active{
+  color:var(--halo);background:#ffffff12;box-shadow:inset 0 0 0 1px #ffe5a543
+}
+[data-holiday] .shell-tabbar{border-color:#ffdf9759}
+[data-holiday] .shell-tabbar .tab.active:before{background:none}
+[data-holiday] :is(.shell-top,.shell-tabbar) :is(.tab,.brand,.shell-ico,input):focus-visible{outline-color:var(--halo)}
+/* The landscape sits behind the whole browsing frame. The pale veil keeps
+   unboxed captions legible. Practice and reading keep only static accents. */
+:root[data-holiday] body.shell-browse:not(:has(.lib-read)){
+  isolation:isolate;
+  background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--mist) 38%,transparent),transparent 55%),
+    radial-gradient(ellipse at 94% 2%,color-mix(in srgb,var(--frost) 52%,transparent),transparent 43%);
+  background-size:100% 82vh;background-repeat:no-repeat
+}
+[data-holiday] body.shell-browse:not(:has(.lib-read)):before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;inset:auto 0 0;height:min(51vw,54vh);
+  background:url("../assets/ui/joulu.jpg") center var(--scene-y)/100% 200% no-repeat;
+  mask-image:linear-gradient(transparent,#000 80%);opacity:.13
+}
+[data-holiday] :is(.card,.today-card,.lib-feature,.game-card){
+  background-color:var(--surface);
+  background-image:linear-gradient(125deg,color-mix(in srgb,var(--mist) 11%,transparent),transparent 36%),
+    radial-gradient(ellipse at top right,color-mix(in srgb,var(--frost) 20%,transparent),transparent 45%)
+}
+[data-holiday] :is(.focus-bar,.lib-player){box-shadow:inset 0 -2px color-mix(in srgb,var(--halo) 60%,var(--line))}
+[data-holiday] .focus-progress i{background:linear-gradient(90deg,var(--blue),var(--teal))}
+
+/* Extend the colour edge to edge without moving the navigation items or
+   widening the search results beyond the existing content frame. */
+[data-holiday] .shell-top{max-width:none}
+[data-holiday] .shell-inner{max-width:var(--browse-width);margin-inline:auto}
+[data-holiday] .wrap:has(>.today-hero:first-child){padding-top:0}
+@media(min-width:601px){
+  [data-holiday] .wrap:has(>.today-hero:first-child){padding-top:var(--gap)}
+}
+/* Snow stays behind opaque cards and outside the hit-testing tree. Today
+   already has a local snow layer. Never animate the reading or game stage. */
+@media(prefers-reduced-motion:no-preference){
+  [data-holiday] body.shell-browse:not(:has(.today-hero,.lib-read,.game-wrap,.modal,.intro)):after{
+    content:"";position:fixed;pointer-events:none;z-index:-1;inset:-120px 0 0;
+    background:radial-gradient(circle at 19px 35px,#fff9 1.5px,transparent 2px),
+      radial-gradient(circle at 113px 84px,#fff8 1px,transparent 2px);
+    background-size:175px 120px;animation:joulu-snow 16s linear infinite
+  }
+}
