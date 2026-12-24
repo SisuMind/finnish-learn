@@ -3035,7 +3035,7 @@
       <section class="card">
         <div class="card-title">${FI.icon('sparkles')}<h3>${th('me.tour.title')}</h3></div>
         <p class="tip">${th('me.tour.desc')}</p>
-        <div class="actions"><button class="btn" data-act="me-tour">${FI.icon('refresh')}<span>${th('me.tour.btn')}</span></button></div>
+        <div class="actions"><button class="btn" data-act="shortcuts">${uiLang()==='zh'?'键盘快捷键':'Keyboard shortcuts'} <kbd>?</kbd></button><button class="btn" data-act="me-tour">${FI.icon('refresh')}<span>${th('me.tour.btn')}</span></button></div>
       </section>
 
       <section class="card">
@@ -3953,6 +3953,40 @@
     toast(t('toast.exported'))
     render()
   }
+  // VisualViewport excludes a phone's on-screen keyboard. Keep this
+  // adjustment scoped to editable dialogs; resizing the main page while
+  // typing would move the underlying lesson and lose the reading position.
+  function fitKeyboard() {
+    const viewport = window.visualViewport
+    const mask = modalRoot.querySelector('.modal-mask')
+    if (!viewport || !mask) return
+    const editing = mask.contains(document.activeElement) &&
+      document.activeElement.matches('input:not([readonly]),textarea,[contenteditable]')
+    const active = editing && viewport.scale === 1 && viewport.height < innerHeight - 80
+    mask.classList.toggle('editing',active)
+    if (active) {
+      mask.style.setProperty('--keyboard-top',viewport.offsetTop+'px')
+      mask.style.setProperty('--keyboard-height',viewport.height+'px')
+      document.activeElement.scrollIntoView({block:'nearest',behavior:'instant'})
+    }
+  }
+  window.visualViewport?.addEventListener('resize',fitKeyboard)
+  modalRoot.addEventListener('focusin',fitKeyboard)
+  modalRoot.addEventListener('focusout',() => requestAnimationFrame(fitKeyboard))
+
+  function shortcuts() {
+    const zh = uiLang()==='zh'
+    const title = zh ? '键盘快捷键' : 'Keyboard shortcuts'
+    const rows = [
+      ['?', '显示快捷键','Show this guide'],
+      ['← →','课文切换句子，图鉴切换词卡','Move between lines or dictionary cards'],
+      ['Space','播放或暂停课文，翻转游戏卡片','Play or pause a reading, flip a game card'],
+      ['1–4','在听音选图和词形游戏中选择答案','Choose an answer in sound-picture and form games'],
+      ['Esc','关闭对话框或返回上一页','Close a dialog or go back'],
+    ]
+    showModal(`<div class="info-head"><h3>${title}</h3><button class="info-close" data-modal="cancel" aria-label="${th('common.close')}">${FI.icon('close')}</button></div>
+      <dl class="shortcut-list">${rows.map(([key,cn,en])=>`<dt><kbd>${key}</kbd></dt><dd>${zh?cn:en}</dd>`).join('')}</dl>`)
+  }
   function showModal(html, cls = '') {
     if (!ui.modal) modalReturnFocus = document.activeElement
     modalRoot.innerHTML = `<div class="modal-mask"><div class="modal ${cls}">${html}</div></div>`
@@ -3964,7 +3998,9 @@
     const heading = dialog?.querySelector('h1, h2, h3')
     if (heading) { heading.id ||= 'app-dialog-title'; dialog.setAttribute('aria-labelledby', heading.id) }
     ui.modal = true
-    const first = dialog?.querySelector('button, a[href], input:not([disabled])')
+    // Hidden details and disabled controls are not keyboard destinations.
+    const first = [...dialog.querySelectorAll('button:enabled, a[href], input:enabled, summary, select:enabled')]
+      .find(el => el.getClientRects().length)
     if (first) first.focus()
     else dialog?.focus()
     return dialog
@@ -3979,7 +4015,7 @@
     ui.modal = false
     pendingImport = null
     FI.SharePreview?.reset()
-    modalReturnFocus?.focus?.()
+    modalReturnFocus?.focus?.({preventScroll:true})
     modalReturnFocus = null
   }
   async function handleImportFile(file) {
@@ -4335,6 +4371,7 @@
         break
       case 'me-bgm-track': setPref('bgmTrack', el.dataset.track); sfx('tap'); render(); break
       case 'me-bgm-preview': FI.Bgm?.preview(el.dataset.track, () => render()); render(); break
+      case 'shortcuts': shortcuts(); break
       case 'me-tour': SHELL?.replayIntro(); break
       case 'me-export': doExport(); break
       case 'me-import': document.getElementById('import-file')?.click(); break
@@ -4651,6 +4688,15 @@
           e.preventDefault(); first.focus()
         }
       }
+      return
+    }
+    // The question mark may require Shift on a physical keyboard.
+    // Do not intercept it in text fields or while the tour owns focus.
+    if (e.key === '?' && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !e.target.closest?.('input,textarea,select,[contenteditable]') &&
+        !document.querySelector('.intro,.splash') && !celebrateRoot.firstChild) {
+      e.preventDefault()
+      shortcuts()
       return
     }
     if (celebrateRoot.firstChild && e.key === 'Escape') { dismissCelebration(); return }

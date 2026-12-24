@@ -172,7 +172,7 @@ window.Audio = class {
       })
       ok(`reader: ${state} has two rows of touch controls and a visible speaker`,
         rows.size === 2 && fits && $('[data-act="lib-current"] .speaker').getBoundingClientRect().width >= 18,
-        JSON.stringify(buttons.map(b => [b.dataset.act, b.offsetWidth, b.offsetHeight, b.offsetTop])))
+        JSON.stringify(buttons.map(b => [b.dataset.act, b.offsetWidth, b.offsetHeight, b.offsetTop, b.getBoundingClientRect().right, b.scrollWidth, b.clientWidth])))
     }
     for (const lang of ['zh', 'en']) {
       measure(lang + ' idle')

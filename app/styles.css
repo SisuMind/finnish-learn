@@ -1253,7 +1253,7 @@ button.prize-news:hover{border-color:var(--teal)}
 .curve-plot{position:relative;height:100px;margin:32px 0 38px;
   background:linear-gradient(to top,var(--teal-soft),transparent),linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%}
 .curve-plot svg{position:absolute;width:100%;height:100%;stroke:var(--teal);stroke-width:2.5;overflow:visible}
-.curve-plot button{position:relative;display:grid;place-items:center;height:100%;border:0;border-radius:8px;color:var(--muted);background:none;padding:0;font-size:12px}
+.curve-plot button{appearance:none;margin:0;width:100%;position:relative;display:grid;place-items:center;height:100%;border:0;border-radius:8px;color:var(--muted);background:none;padding:0;font-size:12px}
 .curve-plot button[aria-pressed="true"]{background:color-mix(in srgb,var(--teal) 10%,transparent);color:var(--teal)}
 .curve-plot button:hover{box-shadow:inset 0 0 0 1px var(--teal)}
 .curve-plot i{position:absolute;bottom:var(--value);left:50%;transform:translate(-50%,50%);width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px var(--surface);font-style:normal}
@@ -2122,7 +2122,7 @@ body .wrap.lib-read{padding:0 var(--edge) calc(182px + env(safe-area-inset-botto
 .prize[data-tier="8"].earned{--deep:#483184;--shine:#51efb4}
 @media(max-width:420px){.growth-levels .growth-art,.growth-main .growth-art{width:54px}.featured-pins .prize{font-size:38px}.growth-main b{font-size:14px}}
 .curve-scroll{overflow-x:auto;overscroll-behavior-inline:contain}
-.curve-scroll .curve-plot{min-width:308px;grid-template-columns:repeat(7,1fr)}
+.curve-scroll .curve-plot{min-width:308px;grid-template-columns:repeat(7,minmax(44px,1fr))}
 .interval-bars{grid-template-columns:repeat(7,minmax(0,1fr))}
 .interval-bars small{overflow-wrap:anywhere}
 .course-path>section{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
@@ -2492,3 +2492,57 @@ body .wrap.lib-read{padding:0 var(--edge) calc(182px + env(safe-area-inset-botto
 .lib-pop strong{color:var(--teal)}
 .lib-line-tools{flex-wrap:wrap;justify-content:flex-end}
 @media(min-width:721px){.week-insights .week-data{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Settings shares the browse frame. At 1120px both columns still have
+   room for the longest level selector. Keep source order identical to
+   keyboard order and return to one column under browser text zoom. */
+@media(min-width:70rem){
+  .profile-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+  .profile-settings>.page-head{grid-column:1/-1;margin-bottom:0}
+  .profile-settings>.card{margin:0;min-width:0}
+  .profile-settings .seg{flex-wrap:wrap}
+  .profile-settings .segbtn{white-space:normal;min-height:44px}
+}
+.profile-settings select{max-width:100%;min-width:0}
+.profile-settings .btn,.profile-settings .themecard{overflow-wrap:anywhere;white-space:normal;min-height:44px}
+.shortcut-list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:baseline}
+.shortcut-list dd{margin:0;line-height:1.55}
+kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:var(--bg);color:var(--text);padding:3px 7px;white-space:nowrap;font:600 .85rem system-ui}
+.modal-mask.editing{inset:var(--keyboard-top) 0 auto;height:var(--keyboard-height);padding-block:8px}
+.modal-mask.editing>.modal{max-height:calc(var(--keyboard-height) - 16px)}
+.modal input:not([readonly]){font-size:max(1rem,16px)}
+.modal :is(input,button,summary){scroll-margin-block:14px}
+.lib-read .lib-say{hyphens:auto;line-height:max(1.48em,calc(var(--leading) * 1em))}
+.lib-read .lib-translation>span{line-height:1.7;overflow-wrap:anywhere}
+.lib-read .lib-line-tools .btn{min-height:44px;min-width:44px}
+.lib-read .lib-line:focus-within{background:var(--blue-soft)}
+.lib-read .study-note summary{overflow-wrap:anywhere}
+@media(max-height:500px) and (orientation:landscape){
+  .modal-mask{padding-block:6px}
+  .modal-mask>.modal{max-height:calc(100dvh - 12px)}
+  .lib-read .lib-player{padding-block:4px calc(4px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .profile-settings .segbtn,.study-note summary{transition:color .14s ease,background-color .14s ease}
+}
+/* Match the palette selected in the reader, even if the site itself
+   uses another theme. Use the native user palette for forced colors. */
+.lib-read[data-paper=night]{color-scheme:dark;--focus-ring:#c5e6ff;--line-soft:#394e62}
+.lib-read[data-paper=night] .study-note summary b{color:#91e2d8}
+:root:is([data-theme=dark],[data-theme=aurora]) .profile-settings kbd{border-color:var(--muted)}
+@media(forced-colors:active){
+  button[aria-pressed=true],.segbtn.on,.themecard.on{outline:2px solid Highlight;outline-offset:-3px}
+}
+
+/* WebKit measures the range input at its intrinsic width before flex wraps.
+   Reserve two touch targets and give the seek group the remaining row.
+   The counter remains available in the speaker's accessible name. */
+@media(max-width:400px){
+  .lib-read .lib-player{display:grid;grid-template-columns:44px 44px minmax(0,1fr)}
+  .lib-read .lib-player .lib-toolbar,.lib-read .lib-player [data-act="lib-return-quiz"]{grid-column:1/-1}
+  .lib-read .lib-player .lib-track{min-width:0;margin-left:0;width:100%}
+  .lib-read .lib-player .lib-track input{width:0}
+}
+@media(max-width:340px){
+  .lib-read .lib-player [data-act="lib-current"] span{display:none}
+}

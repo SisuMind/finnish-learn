@@ -27,6 +27,12 @@ try {
 <style>
   #load-status{position:fixed;inset:0;place-content:center;gap:6px;text-align:center;font:15px/1.5 system-ui,sans-serif;color:var(--text,#203547)}
   #load-status:not([hidden]){display:grid}
+  /* Reserve the visual rhythm of the title and two task lines while
+     loading. No animation is needed, including on reduced-motion devices. */
+  #load-status::after{content:"";width:min(76vw,22rem);height:4.5rem;margin:12px auto;
+    background:linear-gradient(var(--line,#dce7ed) 0 0) top left/68% 12px,
+      linear-gradient(var(--line,#dce7ed) 0 0) center left/100% 12px,
+      linear-gradient(var(--line,#dce7ed) 0 0) bottom left/80% 12px;background-repeat:no-repeat}
   #load-status b{font-size:22px;color:var(--teal,#0F6E56)}
   #load-help{max-width:29rem;margin:12vh auto;padding:24px;font:16px/1.6 system-ui,sans-serif;color:var(--text,#203547)}
   #load-help h1{font-size:22px;line-height:1.3}

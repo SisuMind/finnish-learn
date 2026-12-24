@@ -51,6 +51,11 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await send('Page.reload')
     await wait('!window.beforeReload && !!document.querySelector(".today-card")')
     await click('.shell-tabs [data-tab="me"]')
+    // The help shortcut must be discoverable without taking keystrokes
+    // away from editable fields. Escape restores the original focus owner.
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'?',shiftKey:true,bubbles:true}))`)
+    await wait('!!document.querySelector(".shortcut-list")')
+    await click('.modal [data-modal="cancel"]')
     await action('me-progress')
     await evaluate('history.back()')
     await wait('!!document.querySelector(".me-summary")')

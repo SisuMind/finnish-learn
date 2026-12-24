@@ -119,7 +119,12 @@ window.Audio = class {
   // History traversal and the next-frame scroll correction are asynchronous.
   async function waitForFocus(id) {
     for (let i = 0; i < 20 && document.activeElement?.dataset.id !== id; i++) await wait()
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    // In an occluded WKWebView the frame clock can stop indefinitely.
+    // The focus check above remains mandatory even if no frame is painted.
+    await new Promise(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+      setTimeout(resolve, 180)
+    })
   }
   if (MODE === 'rewards') {
     click('.shell-tabs [data-tab="me"]')
@@ -449,6 +454,9 @@ window.Audio = class {
     click('[data-act="settings"]')
     ok('profile: settings stay reachable in a separate view', !!$('#me-goal') && !$('.me-summary') && fits(document.documentElement))
     click('[data-act="back-me"]')
+    // A native Back action completes asynchronously in WebKit. Wait for
+    // the profile to own the buttons before opening the next dialog.
+    for (let i=0; i<30 && !$('.me-summary'); i++) await wait()
     click('[data-act="badges"]')
     const wall = $('.badge-modal')
     ok('badges: all series fit horizontally', $$('.prize-item').length === FI.Progress.series(FI.Progress.badges(FI.Store.load())).length && wall.scrollWidth <= wall.clientWidth + 1)

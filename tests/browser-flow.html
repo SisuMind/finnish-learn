@@ -68,6 +68,10 @@
 <script>
 (async function () {
   const out = []
+  // Report the last completed assertion if a platform stalls on an async step.
+  const heartbeat = setInterval(() => {
+    document.getElementById('smoke').textContent = 'RUNNING ' + out.length + ' ' + (out.at(-1) || '').replaceAll('FAIL ', 'failed ')
+  }, 1000)
   // Exceptions in delegated click handlers don't propagate to the caller of click().
   window.addEventListener('error', e => out.push(`FAIL event :: ${e.message} at ${e.filename}:${e.lineno}`))
   const ok = (name, cond, extra = '') => out.push(`${cond ? 'PASS' : 'FAIL'} ${name}${cond ? '' : ' :: ' + extra}`)
@@ -2140,7 +2144,12 @@
       })
       action()
       await moved
-      await new Promise(requestAnimationFrame)
+      // Occluded WebKit windows may suspend animation frames. History has
+      // already changed, so allow the next task to unblock the geometry read.
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve)
+        setTimeout(resolve, 150)
+      })
     }
     await traverse(() => click('[data-act="codex-detail-back"]'))
     ok('codex/detail: back keeps the filters', $$('.codex-sec').length === 6 && !$('.stage'))
@@ -2421,6 +2430,7 @@
   } catch (err) {
     out.push('FAIL exception :: ' + (err && err.stack ? err.stack : String(err)))
   }
+  clearInterval(heartbeat)
   document.getElementById('smoke').textContent = out.join('\n') + `\n\nTOTAL ${out.filter((x) => x.startsWith('PASS')).length} passed, ${out.filter((x) => x.startsWith('FAIL')).length} failed`
 })()
 </script>

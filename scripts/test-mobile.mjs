@@ -193,6 +193,16 @@ async function smoke() {
             action(name)
             await new Promise(requestAnimationFrame)
             aligned('.wrap .page-head',name)
+            if (name==='settings') {
+              const a = rect($('#me-goal')), b = rect($('#me-level'))
+              if ((a.right<=b.left)!==(innerWidth>=1120)) issues.push('settings columns')
+              for (const card of document.querySelectorAll('.profile-settings>.card')) {
+                if (card.scrollWidth>card.clientWidth+1) issues.push('settings overflow')
+              }
+              action('shortcuts')
+              if (!$('.shortcut-list') || !$('.modal').contains(document.activeElement)) issues.push('shortcut focus')
+              $('.modal [data-modal="cancel"]').click()
+            }
             action('back-me')
             // Native history traversal is asynchronous even for local files.
             for (let i=0;i<60 && !$('.me-summary');i++) await new Promise(requestAnimationFrame)
