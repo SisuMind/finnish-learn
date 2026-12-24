@@ -34,5 +34,14 @@
     window.addEventListener('pageshow',schedule)
     schedule()
   }
-  FI.Holiday = {phase,sync,watch}
+  function greeting(lang) {
+    const row = {
+      eve:['圣诞夜快乐','Happy Christmas Eve','Hyvää jouluaattoa!'],
+      day:['圣诞快乐','Merry Christmas','Hyvää joulua!'],
+      winter:['冬日安好','Happy Boxing Day','Hyvää tapaninpäivää!']
+    }[document.documentElement.dataset.holiday]
+    if (!row) return ''
+    return `<span>${row[lang==='en'?1:0]}</span><span class="pill teal" lang="fi">${row[2]}</span>`
+  }
+  FI.Holiday = {phase,sync,watch,greeting}
 })(window.FI)

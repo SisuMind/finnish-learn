@@ -2481,3 +2481,45 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 @media(max-width:340px){
   .lib-read .lib-player [data-act="lib-current"] span{display:none}
 }
+
+/* Christmas is layered over the chosen palette. The header has its own
+   contrast colours so a dark landscape also works in a light interface. */
+:root[data-holiday]{--sky:#dbeafa;--ink:#113453;--scene-y:100%;--festive:#156146}
+:root[data-holiday=eve]{--sky:#102947;--ink:#fff;--scene-y:0%}
+:root[data-holiday=winter]{--festive:#20587d}
+:root[data-holiday]:is([data-theme=dark],[data-theme=aurora]){--festive:#91e2be}
+[data-holiday] .today-hero{
+  isolation:isolate;position:relative;overflow:hidden;border-radius:var(--radius-card);
+  padding:clamp(12px,2vw,26px);display:block;margin:0 0 var(--gap,14px);
+  min-height:clamp(156px,42vw,224px);color:var(--ink);background:var(--sky)
+}
+/* One two-frame illustration. Anchor the cabin to the right on widescreens,
+   blending the empty sky into the header instead of stretching the artwork. */
+[data-holiday] .today-hero:before{
+  content:"";position:absolute;inset:0 0 0 auto;z-index:-1;width:min(100%,510px);
+  background:url("../assets/ui/joulu.jpg") right var(--scene-y)/100% 200% no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 48%)
+}
+[data-holiday] .today-date{color:inherit;font-weight:600}
+[data-holiday] .today-greet{display:grid;justify-items:start;width:50%;gap:6px;line-height:1.15;font-size:clamp(20px,4vw,32px);text-wrap:balance}
+[data-holiday] .today-greet .pill{background:#d4f3e4;color:#094636;line-height:1.5;white-space:normal;padding:3px 8px}
+[data-holiday] .today-card .btn.primary{background:var(--festive);border-color:var(--festive);color:white}
+[data-holiday]:is([data-theme=dark],[data-theme=aurora]) .today-card .btn.primary{color:#102e26}
+[data-holiday] .shell-top .brand-mark{position:relative}
+[data-holiday] .shell-top .brand-mark:before{
+  content:"";position:absolute;right:-4px;top:-6px;width:20px;height:12px;
+  border-radius:80% 65% 10% 10%;background:#c02e39;border-bottom:4px solid white;
+  transform:rotate(24deg);box-shadow:0 1px 3px #1235
+}
+[data-holiday] .shell-top .brand-mark:after{
+  content:"";position:absolute;right:-7px;top:2px;width:7px;height:7px;
+  border-radius:50%;background:white;box-shadow:0 1px 2px #1236
+}
+@media(max-width:520px){
+  [data-holiday] .today-hero:before{mask-image:linear-gradient(90deg,#0002,#0005 38%,#000 56%)}
+  [data-holiday] .today-greet .pill{font-size:11px}
+}
+@media(max-width:600px){
+  [data-holiday] .today-hero{margin-inline:calc(-1 * var(--edge));border-radius:0;padding-inline:var(--edge);padding-top:6px;min-height:max(173px,48vw)}
+  [data-holiday] .today-greet{margin-top:7px}
+}
