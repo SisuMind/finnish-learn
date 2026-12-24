@@ -1,0 +1,66 @@
+:root{
+  --bg:#F4F7FA;--surface:#FFFFFF;--line:#E1E8EF;--line-soft:#F1F5F9;--text:#1C2B3A;--muted:#516475;
+  --blue:#185FA5;--blue-hover:#12508E;--blue-soft:#E7F1FB;--teal:#0F6E56;--teal-soft:#E2F4EE;--teal-line:#BEE3CE;
+  --amber:#895309;--amber-soft:#FAEED9;--amber-line:#EED9B2;
+  --ok-bg:#DCF3E4;--ok-line:#2E9E63;--ok-text:#1B6E45;
+  --no-bg:#FCE4E2;--no-line:#D9483F;--no-text:#A32E28;--no-soft:#E7C4C0;
+  --pic-bg:#F8FAFC;--toast-bg:#1C2B3A;--focus-ring:#123B5D;
+  --shadow:0 2px 10px rgba(28,43,58,.05),0 12px 32px rgba(28,43,58,.05);
+  color-scheme:light;
+}
+/* Dark theme: every surface, border and text colour is a variable so the
+   quiz feedback red/green stays legible and nothing is hardcoded white. */
+:root:is([data-theme="dark"],[data-theme="aurora"]){
+  --bg:#0F1720;--surface:#18232E;--line:#2C3B49;--line-soft:#223140;--text:#E8EFF6;--muted:#9DACBD;
+  --blue:#6FB2F2;--blue-hover:#8CC4FF;--blue-soft:#1D344A;--teal:#5FD1AC;--teal-soft:#17372F;--teal-line:#2E6B52;
+  --amber:#E5B96B;--amber-soft:#3A2E1B;--amber-line:#5A4626;
+  --ok-bg:#173A2A;--ok-line:#3FB77A;--ok-text:#8DE3B4;
+  --no-bg:#3A1F1E;--no-line:#E0736B;--no-text:#F3A29C;--no-soft:#5A3230;
+  --pic-bg:#22303E;--toast-bg:#263646;--focus-ring:#A6D4FF;
+  --shadow:0 2px 10px rgba(0,0,0,.24),0 12px 32px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+:root:is([data-theme="dark"],[data-theme="aurora"]) svg [stroke="#2C4A63"]{stroke:#A9C2D8}
+:root[data-theme="aurora"]{
+  --bg:#0B2031;--surface:#132E41;--line:#305166;--line-soft:#1D3F53;--text:#EFF9FD;--muted:#ADC7CF;
+  --blue:#8DEDDD;--blue-hover:#B7FFF0;--blue-soft:#164557;--teal:#9DEFD1;--teal-soft:#16423E;--teal-line:#286754;
+  --pic-bg:#23374F;--toast-bg:#295069;--focus-ring:#ACF3E3
+}
+:root[data-theme="aurora"] body{
+  background-image:radial-gradient(ellipse at 78% -30%,#19576d 4%,transparent 62%),
+    linear-gradient(146deg,#123f42,transparent 55%),linear-gradient(32deg,#242449,transparent 48%);
+  background-size:100% 100vh;background-repeat:no-repeat
+}
+.sw-aurora{background:linear-gradient(136deg,#0c2339,#277379 45%,#87e9c1 50%,#36477c 65%,#122037)}
+/* Cool: an icy blue-tinted light palette. Warm: a paper-and-amber palette.
+   Both are light schemes, so they inherit the light-mode foreground rules and
+   only restate the tokens. */
+:root[data-theme="cool"]{
+  --bg:#E9F1FA;--surface:#FFFFFF;--line:#D1E1F0;--line-soft:#E4EEF8;--text:#13283B;--muted:#475F75;
+  --blue:#1B6CA8;--blue-hover:#155A8E;--blue-soft:#DAEAF8;--teal:#0D6F6C;--teal-soft:#DBF2F0;--teal-line:#B2DDD9;
+  --amber:#86681D;--amber-soft:#F2EAD5;--amber-line:#E2D2AA;
+  --ok-bg:#D8F0E5;--ok-line:#2A9876;--ok-text:#135F49;
+  --no-bg:#FBE2E0;--no-line:#CE5149;--no-text:#9C2D27;--no-soft:#E8C4C0;
+  --pic-bg:#F1F7FC;--toast-bg:#13283B;--focus-ring:#174A70;
+  --shadow:0 2px 10px rgba(19,40,59,.06),0 12px 32px rgba(19,40,59,.06);
+  color-scheme:light;
+}
+:root[data-theme="warm"]{
+  --bg:#FBF4E9;--surface:#FFFDF9;--line:#EADBC5;--line-soft:#F5EBDC;--text:#32251A;--muted:#705844;
+  --blue:#984918;--blue-hover:#9A5120;--blue-soft:#F8E6D4;--teal:#4C6C39;--teal-soft:#E7F0DE;--teal-line:#C7DBB6;
+  --amber:#97690F;--amber-soft:#FBEED4;--amber-line:#EDD6A8;
+  --ok-bg:#E2F0DB;--ok-line:#4C8D44;--ok-text:#2E6128;
+  --no-bg:#FBE3DD;--no-line:#C7503E;--no-text:#942F1F;--no-soft:#EAC6BC;
+  --pic-bg:#FBF3E6;--toast-bg:#32251A;--focus-ring:#6C3715;
+  --shadow:0 2px 10px rgba(50,37,26,.06),0 12px 32px rgba(50,37,26,.06);
+  color-scheme:light;
+}
+/* The option number floats over full-bleed artwork, so give it a dark pill in
+   dark mode instead of the light-mode white one. */
+:root:is([data-theme="dark"],[data-theme="aurora"]) .optcard .num,
+:root:is([data-theme="dark"],[data-theme="aurora"]) .flip-front .num{background:rgba(18,27,36,.88);color:#E8EFF6}
+/* Accent fills are light in dark mode, so their foreground must be dark. */
+:root:is([data-theme="dark"],[data-theme="aurora"]) .btn.primary,
+:root:is([data-theme="dark"],[data-theme="aurora"]) .brand-mark,
+:root:is([data-theme="dark"],[data-theme="aurora"]) .leveltab.active{color:#08131D}
+.motif-bg{fill:var(--pic-bg)}

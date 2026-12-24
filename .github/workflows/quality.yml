@@ -62,6 +62,7 @@ jobs:
           cp data/import/*-NOTICE.txt _site/data/import/
           cp articles/*.html articles/*.png _site/articles/
           cp tools/illustration-review.html _site/tools/
+          node scripts/build-runtime.mjs _site
       - name: Upload the checked site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

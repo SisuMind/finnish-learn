@@ -613,6 +613,7 @@
         <h3>${th('lib.medals')}</h3>
         <div class="lib-stats">${FI.Progress.badges(state()).filter(b => ['read','read10','read20'].includes(b.id)).map(b =>
           `<span><b>${b.earned ? '✓' : b.value + ' / ' + b.goal}</b>${th('badge.' + b.id)}</span>`).join('')}</div>
+        <p hidden data-offline-summary aria-live="polite"></p>
         ${texts.map(text => `<button class="lib-item" data-act="lib-text" data-id="${esc(text.id)}">
           <b lang="fi">${esc(text.title)}</b>${rating(text)}</button>`).join('')}
         <small>${th('lib.starInfo')}</small>

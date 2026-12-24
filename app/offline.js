@@ -37,6 +37,20 @@
   function bind(panel, texts, lang, toast) {
     if (!supported) return
     const pick = (zh,en) => lang === 'zh' ? zh : en
+    // Count complete chapters only. The estimate covers audio payloads,
+    // excluding browser cache metadata and the shared application shell.
+    const size = bytes => (bytes/1e6).toFixed(1) + ' MB'
+    const summary = panel.querySelector('[data-offline-summary]')
+    async function updateSummary() {
+      if (!summary) return
+      try {
+        const saved = (await Promise.all(texts.map(async t=>await available(t) ? t : null))).filter(Boolean)
+        const total = saved.reduce((sum,t)=>sum+(t.audioBytes || 0),0)
+        summary.textContent = pick('已下载音频 '+saved.length+' 章','Downloaded audio · '+saved.length+' / '+texts.length) + ' · ' + size(total)
+        summary.hidden = false
+      } catch { summary.hidden = true }
+    }
+    updateSummary()
     for (const button of panel.querySelectorAll('[data-offline]')) {
       const text = texts.find(t => t.id === button.dataset.offline)
       if (!text) continue
@@ -49,6 +63,7 @@
           const saved = await available(text)
           button.dataset.saved = String(saved)
           button.textContent = saved ? pick('移除本章离线音频','Remove downloaded audio') : pick('下载本章供离线阅读和收听','Save chapter for offline reading and audio')
+          if (text.audioBytes) button.textContent += ' · ' + size(text.audioBytes)
           button.disabled = false
         } catch { button.textContent = pick('离线存储不可用','Offline storage unavailable') }
       }
@@ -66,6 +81,7 @@
           toast(pick('操作失败，请检查网络和存储空间后重试','Check your connection and storage, then retry'))
         } finally {
           pending.delete(text.id)
+          updateSummary()
           document.querySelectorAll('[data-offline]').forEach(b => {
             if (b.dataset.offline === text.id) b.refreshStatus()
           })

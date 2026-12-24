@@ -887,7 +887,11 @@
       return fail('import.err.invalid', '阅读位置格式无效')
     }
     if (data.preferences != null && !isRecord(data.preferences)) return fail('import.err.invalid', '偏好设置格式无效')
-    if (data.eventLog.some((event) => !isRecord(event) || typeof event.type !== 'string')) {
+    if (data.eventLog.some((event) => !isRecord(event) || typeof event.type !== 'string' ||
+        // Imported counters feed Math.max during merge. An invalid value
+        // could otherwise break the IDs of all subsequent learning events.
+        (event.clientSeq != null && (!Number.isSafeInteger(event.clientSeq) ||
+          event.clientSeq < 0 || event.clientSeq >= Number.MAX_SAFE_INTEGER)))) {
       return fail('import.err.invalid', '学习事件记录格式无效')
     }
     return { ok: true, file }
@@ -1026,7 +1030,10 @@
       if (!seen.has(key)) { state.eventLog.push(e); seen.add(key) }
     }
     state.eventLog.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+    // Preserve the highest sequence even when its event ages out. Imported
+    // events share the same retention limit as actions on this device.
     for (const e of state.eventLog) state.clientSeq = Math.max(state.clientSeq ?? 0, Number(e.clientSeq ?? 0))
+    state.eventLog = state.eventLog.slice(-2000)
     return state
   }
   function overwrite(state, file) {

@@ -1604,6 +1604,9 @@ ok('content migration notice is shown only once',
     copy.scenes.cafe === 'done' && copy.games['memory:pic'].levels.A1.best === 40 &&
     copy.groups[lesson.groupId].lastAccuracy === 60)
   const old = JSON.parse(exported.text)
+  const corrupt = JSON.parse(exported.text)
+  corrupt.data.eventLog.push({type:'lesson',clientSeq:'oops'})
+  ok('backup: reject invalid sequence before merging', !FI.Store.parseImport(JSON.stringify(corrupt)).ok)
   delete old.data.unaided
   delete old.data.scenes
   delete old.data.groups['A1-W-01'].lastAccuracy

@@ -500,7 +500,8 @@ window.FI_LIBRARY = {
               "answer": "Pihalle"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 427488
         }
       ],
       "vocab": [
@@ -1211,7 +1212,8 @@ window.FI_LIBRARY = {
               "answer": "Missä pöytä on"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 694944
         }
       ],
       "vocab": [
@@ -1849,7 +1851,8 @@ window.FI_LIBRARY = {
               "answer": "17.30"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 563040
         }
       ],
       "vocab": [
@@ -2514,7 +2517,8 @@ window.FI_LIBRARY = {
               "answer": "Ellin veli"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 651648
         }
       ],
       "vocab": [
@@ -3164,7 +3168,8 @@ window.FI_LIBRARY = {
               "answer": "Leena"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 707136
         }
       ],
       "vocab": [
@@ -3777,7 +3782,8 @@ window.FI_LIBRARY = {
               "answer": "Kyniä"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 522144
         }
       ],
       "vocab": [
@@ -4525,7 +4531,8 @@ window.FI_LIBRARY = {
               "answer": "Ikkuna"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 830976
         }
       ],
       "vocab": [
@@ -5168,7 +5175,8 @@ window.FI_LIBRARY = {
               "answer": "Sateen takia"
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 652224
         }
       ],
       "vocab": [
@@ -5941,7 +5949,8 @@ window.FI_LIBRARY = {
               "answer": "Hän käyttää ajastinta."
             }
           ],
-          "translationStatus": "draft"
+          "translationStatus": "draft",
+          "audioBytes": 843264
         }
       ],
       "vocab": [

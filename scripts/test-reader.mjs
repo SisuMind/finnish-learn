@@ -3,6 +3,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
+import {files as runtime} from './build-runtime.mjs'
 import assert from 'node:assert/strict'
 
 export async function testReader({ROOT,send,evaluate,sleep}) {
@@ -14,7 +15,7 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
       res.writeHead(404).end(); return
     }
     try {
-      const data = await readFile(join(ROOT,file))
+      const data = runtime.get(file) ?? await readFile(join(ROOT,file))
       res.writeHead(200,{'Content-Type':types[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'}).end(data)
     } catch { res.writeHead(404).end() }
   })
@@ -73,6 +74,38 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     assert.equal(await evaluate('!!document.querySelector(".course-check input, [data-modal=check-option]")'),true)
     await click('[data-modal="check-exit"]')
     assert.equal(await evaluate('FI.Store.load().eventLog.at(-1).payload.total'),6)
+    // Same-browser pixel regression. Freeze motion and the caret, then
+    // compare the settings page before and after a dialog round trip. This
+    // avoids host-specific font rasterization in checked-in image snapshots.
+    await action('back-me')
+    await wait('!!document.querySelector(".me-summary")')
+    await action('settings')
+    await evaluate(`(() => {
+      const style=document.createElement('style')
+      style.id='probe-style'
+      style.textContent='*{animation:none!important;transition:none!important;caret-color:transparent!important}'
+      document.head.append(style)
+      document.activeElement.blur()
+    })()`)
+    const pixels = async () => {
+      await evaluate('document.fonts.ready.then(()=>true)')
+      await sleep(180)
+      return (await send('Page.captureScreenshot',{format:'png'})).result.data
+    }
+    const before = await pixels()
+    await action('shortcuts')
+    await click('.modal [data-modal="cancel"]')
+    await evaluate('document.activeElement.blur()')
+    const after = await pixels()
+    assert.ok(before && before===after,'closing help should restore the original settings frame')
+    await evaluate('document.getElementById("probe-style").remove()')
+    console.log('PASS visual regression after a keyboard dialog round trip')
+    // Test the browser's computed accessible name, including aria-labelledby
+    // and nested text. Decorative SVG titles alone should never be necessary.
+    const tree = (await send('Accessibility.getFullAXTree')).result.nodes
+    const controls = tree.filter(n=>!n.ignored && ['button','textbox','slider','combobox','link','checkbox','switch','radio'].includes(n.role?.value))
+    assert(controls.length>0)
+    assert.deepEqual(controls.filter(n=>!n.name?.value?.trim()).map(n=>n.role.value),[])
     console.log('PASS on-demand sharing and six-skill checkpoint')
     await click('.shell-tabs [data-tab="articles"]')
     await click('.short-reads summary')
@@ -107,6 +140,7 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     }
     console.log('PASS study aids and listening controls in nine chapters')
     await wait('!!document.querySelector(".lib-chapter [data-offline]:enabled")')
+    assert.match(await evaluate('document.querySelector(".lib-chapter [data-offline]").textContent'), /[0-9]+[.][0-9] MB/)
     await click('.lib-chapter [data-offline]')
     await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
     await wait('!!navigator.serviceWorker.controller')

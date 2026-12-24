@@ -11,7 +11,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   const scripts = [...html.matchAll(/<script[^>]* src="(app\/[\w-]+\.js)"/g)].map(m => m[1])
   if (!scripts.includes('app/main.js')) throw new Error('Incomplete application')
   const cache = await caches.open(shell)
-  const files = [...scripts,'app/styles.css','assets/kuppi.jpg','assets/kuppi-cast.jpg',
+  const files = [...scripts,'app/styles.css','app/palette.css','assets/kuppi.jpg','assets/kuppi-cast.jpg',
     'assets/ui/favicon.svg','assets/ui/icon-192.png','assets/ui/icon-512.png','manifest.webmanifest']
   await cache.addAll(files.map(file => new Request(new URL(file,base),{cache:'reload'})))
   await cache.put(index, home)
