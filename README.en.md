@@ -284,3 +284,7 @@ tests/webkit-find-image.swift WKWebView geometry probe (compiled by test-webkit.
 ## License
 
 Project source is MIT License — see [LICENSE](LICENSE). Third-party assets carry their own licences: **illustrations come from Word Atlas, content CC BY 4.0, credited to Word Atlas contributors** (licence: https://creativecommons.org/licenses/by/4.0/; images were only copied and renamed to word IDs). **The two interface images in `assets/ui/` (the splash scene and the article placeholder) are AI-generated originals**, cropped and converted to WebP for this project only. Legacy Lucide Icons v1.74.0 is ISC (`data/import/LUCIDE-NOTICE.txt`, only the fallback generator's glyph source), Kotus / Yle word lists are CC BY 4.0 (`data/import/KOTUS-NOTICE.txt`), and the user-provided A1–B1 workbook is used with the project owner's permission. Full inventory: `data/sources.json`.
+
+### Graded short reads
+
+Open **Library → Short reads** for 14 original texts with Chinese and English translations, 56 contextual glosses and comprehension checks. B2–C2 are previews. See the [curriculum inventory and expansion plan](docs/curriculum.md) for current coverage and outstanding work.

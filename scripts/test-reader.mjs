@@ -109,10 +109,27 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     console.log('PASS on-demand sharing and six-skill checkpoint')
     await click('.shell-tabs [data-tab="articles"]')
     await click('.short-reads summary')
-    await action('lib-mini')
-    await click('[data-option="0"]')
-    assert.equal(await evaluate("!!FI.Store.load().library.shortReads['a2-avain']"),true)
-    await click('.lib-pop [data-modal="cancel"]')
+    // Exercise every track, including a wrong answer before the right one.
+    // The learner can retry without being marked complete prematurely.
+    for (const level of ['A1','A2','B1','B2','C1','C2']) {
+      const shelf = '[data-shelf="'+level+'"]'
+      await click(shelf+' summary')
+      const rows = await evaluate('FI.shortReads.lessons.filter(row=>row[1]==="'+level+'").map(row=>[row[0],row[11]])')
+      for (const [id,answer] of rows) {
+        await click(shelf+' [data-id="'+id+'"]')
+        await click('.short-phrases summary')
+        assert.equal(await evaluate('document.querySelectorAll(".short-phrases details").length'),4)
+        await click('[data-option="'+((answer+1)%3)+'"]')
+        const saved = "!!FI.Store.load().library.shortReads?.['"+id+"']"
+        assert.equal(await evaluate(saved),false)
+        await click('[data-option="'+answer+'"]')
+        assert.equal(await evaluate(saved),true)
+        await click('.lib-pop [data-modal="cancel"]')
+      }
+      assert.equal(await evaluate('Number(document.querySelector(\''+shelf+' [data-count]\').textContent)'),rows.length)
+      await click(shelf+' summary')
+    }
+    console.log('PASS short reads, retry and completion counts across six levels')
     await action('lib-open')
     for(let i=0;i<9;i++){
       const id = await evaluate('FI_LIBRARY.chapters['+i+'].texts[0].id')

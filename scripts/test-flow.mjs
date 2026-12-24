@@ -33,6 +33,28 @@ function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  PASS  ${name}`) }
   else { failed++; console.log(`  FAIL  ${name} ${extra}`) }
 }
+// Keep content errors visible even when a malformed lesson is in a
+// collapsed section that the default browser journey never opens.
+{
+  const {lessons,phrases} = FI.shortReads
+  const ids = new Set(lessons.map(row=>row[0]))
+  ok('readings: unique stable keys with one glossary each',
+    ids.size===lessons.length && Object.keys(phrases).length===ids.size)
+  for (const level of ['A1','A2','B1','B2','C1','C2']) {
+    ok('readings: multiple texts for '+level, lessons.filter(row=>row[1]===level).length>=2)
+  }
+  for (const [id,level,title,cn,en,lines,pattern,zhNote,enNote,prompt,options,answer] of lessons) {
+    const paragraph = lines.map(line=>line[0]).join(' ').toLowerCase()
+    const bilingual = row=>row.length===3 && row.every(s=>typeof s==='string' && s.trim()) &&
+      /[一-鿿]/.test(row[1]) && /[A-Za-z]/.test(row[2])
+    ok('readings: complete lesson '+id, id.startsWith(level.toLowerCase()+'-') &&
+      bilingual([title,cn,en]) && bilingual([pattern,zhNote,enNote]) &&
+      lines.length>=4 && lines.every(bilingual) && prompt.endsWith('?') &&
+      new Set(options).size===3 && Number.isInteger(answer) && !!options[answer])
+    ok('readings: contextual vocabulary '+id, phrases[id]?.length===4 &&
+      phrases[id].every(row=>bilingual(row) && paragraph.includes(row[0].toLowerCase())))
+  }
+}
 const g = (id) => groups.groups.find((x) => x.id === id)
 
 {

@@ -291,3 +291,7 @@ tests/webkit-find-image.swift WKWebView 几何探针（由 test-webkit.mjs 编�
 项目源码为 MIT License，详见 [LICENSE](LICENSE)。第三方素材另有许可：**配图来自 Word Atlas，内容 CC BY 4.0，署名 Word Atlas contributors**（授权链接 https://creativecommons.org/licenses/by/4.0/；原图仅复制并按词 id 重命名）；**`assets/ui/` 里的开屏与短文配图是 AI 生成的原创图**（生成后裁掉了角标并转成 WebP，仅用于本项目界面）；旧版 Lucide Icons v1.74.0 为 ISC（见 `data/import/LUCIDE-NOTICE.txt`，仅作后备生成器的图标源），Kotus / Yle 词表为 CC BY 4.0（见 `data/import/KOTUS-NOTICE.txt`），用户提供的 A1–B1 工作簿按项目所有者授权使用。完整来源清单见 `data/sources.json`。
 
 [成长等级、成就与课程里程碑设计](docs/rewards.md)
+
+### 分级短篇
+
+在**文库 → 分级短篇**中可以阅读 14 篇原创短文，配有中英文译文、56 条语境释义和阅读理解题。B2–C2 目前为试读。详见[课程内容清单和后续扩充计划](docs/curriculum.md)。
