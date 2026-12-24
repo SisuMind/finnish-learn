@@ -60,6 +60,22 @@ self.addEventListener('fetch', event => {
   const path = request.url.slice(base.length).split('?')[0]
   const audio = /^assets\/audio\/kuppi\/(kuppi-[\w-]+)\//.exec(path)
   if (audio) { event.respondWith(recording(request,audio[1])); return }
+  // The illustration is optional and only requested when the CSS selects
+  // a holiday. Cache the first successful request for this release, without
+  // adding a seasonal download to every installation throughout the year.
+  if (path === 'assets/ui/joulu.jpg') {
+    event.respondWith((async()=>{
+      const cache = await caches.open(shell)
+      const hit = await cache.match(request)
+      if (hit) return hit
+      const response = await fetch(request)
+      if (response.ok) {
+        try { await cache.put(request,response.clone()) } catch { /* quota is optional */ }
+      }
+      return response
+    })())
+    return
+  }
   const home = !path || path === 'index.html'
   if (!home && !/^(app\/|assets\/kuppi|assets\/ui\/(?:favicon|icon-)|manifest\.webmanifest)/.test(path)) return
   event.respondWith(onlineOrSnapshot(request,home ? index : request.url))

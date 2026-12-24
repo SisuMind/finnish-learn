@@ -7,7 +7,7 @@ import {files as runtime} from './build-runtime.mjs'
 import assert from 'node:assert/strict'
 
 export async function testReader({ROOT,send,evaluate,sleep}) {
-  const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
+  const types = {'.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
     '.mp3':'audio/mpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
   const server = createServer(async (req,res) => {
     const file = new URL(req.url,'http://localhost').pathname.slice('/demo/'.length) || 'index.html'
@@ -69,6 +69,49 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     })()`)
     await send('Page.reload')
     await wait('!window.beforeReload && !!document.querySelector(".today-card")')
+    // Change the browser clock only inside this isolated test document.
+    // Resuming a tab exercises the real calendar watcher without a public
+    // preview flag that could leave decorations enabled out of season.
+    await evaluate(`window.clockForTest = Date
+      window.changeDay = day => {
+        window.Date = class extends clockForTest {
+          constructor(...args) { super(...(args.length ? args : [2026,11,day,19])) }
+        }
+        document.dispatchEvent(new Event('visibilitychange'))
+      }`)
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+    for(const [day,phase] of [[23,''],[24,'eve'],[25,'day'],[26,'winter'],[27,'']]){
+      await evaluate('changeDay('+day+')')
+      assert.equal(await evaluate("document.documentElement.dataset.holiday || ''"),phase)
+      for (const width of [320,390,768,1280]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true})
+        assert.equal(await evaluate(`(()=>{
+          const header=document.querySelector('.today-hero')
+          const bounds=header.getBoundingClientRect()
+          const greeting=header.querySelector('.today-greet').getBoundingClientRect()
+          return document.documentElement.scrollWidth<=innerWidth+1 &&
+            bounds.left>=-1 && bounds.right<=innerWidth+1 && greeting.bottom<=bounds.bottom+1 &&
+            getComputedStyle(header.querySelector('.winter-sky')).display==='none' &&
+            getComputedStyle(header,'::before').backgroundImage.includes('joulu.jpg')===Boolean(document.documentElement.dataset.holiday)
+        })()`),true,'Holiday layout '+day+' @ '+width)
+      }
+    }
+    // The setting must immediately remove the visual layer and survive
+    // serialization without touching an earned theme or the star balance.
+    await evaluate('changeDay(24)')
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    await click('.shell-tabs [data-tab="me"]')
+    await action('settings')
+    for (const enabled of [false,true]) {
+      await click('[data-key="holiday"]')
+      assert.equal(await evaluate("FI.Store.load().preferences.holiday"),enabled)
+      assert.equal(await evaluate("!!document.documentElement.dataset.holiday"),enabled)
+    }
+    await click('.shell-tabs [data-tab="today"]')
+    await evaluate("window.Date=clockForTest;document.dispatchEvent(new Event('visibilitychange'))")
+    await send('Emulation.setEmulatedMedia',{features:[]})
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    console.log('PASS seasonal calendar, layout, motion preference and restoration')
     await click('.shell-tabs [data-tab="me"]')
     // The help shortcut must be discoverable without taking keystrokes
     // away from editable fields. Escape restores the original focus owner.
@@ -187,11 +230,13 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await click('.lib-chapter [data-offline]')
     await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
     await wait('!!navigator.serviceWorker.controller')
+    assert.equal(await evaluate("fetch('assets/ui/joulu.jpg').then(r=>r.ok)"),true)
     server.close()
     server.closeAllConnections()
     await evaluate('window.wasOnline=true')
     await send('Page.reload')
     await wait('!window.wasOnline && !!document.querySelector(".today-card")')
+    assert.equal(await evaluate("fetch('assets/ui/joulu.jpg').then(r=>r.ok)"),true)
     await click('.shell-tabs [data-tab="articles"]')
     await action('lib-open')
     await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')

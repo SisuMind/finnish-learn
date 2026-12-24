@@ -28,6 +28,11 @@
         check()
       })
     }
+    // A first-time download can activate the worker after the header has
+    // already loaded. Warm the optional illustration once control is ready.
+    if (document.documentElement.dataset.holiday && navigator.serviceWorker.controller) {
+      fetch(new URL('assets/ui/joulu.jpg',root)).catch(()=>{})
+    }
     const cache = await caches.open(key(text.id))
     const urls = files(text)
     // addAll commits the complete set or rejects without saving a partial batch.
