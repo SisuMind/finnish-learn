@@ -32,7 +32,7 @@ COVER = os.path.join(HERE, "cover-update.png")
 API = "https://api.weixin.qq.com"
 
 TITLE = "从背单词，到走一趟芬兰"
-DIGEST = "Finnish Learn 这一轮大更新：原创连载《第四只杯子》、芬兰之旅、成就与周报，附 11 张手机界面实拍。"
+DIGEST = "原创连载《第四只杯子》、芬兰之旅、成就与周报，新增 PWA 桌面应用，附 11 张手机实拍。"
 CONTENT_SOURCE_URL = "https://sisumind.org/finnish-learn/"
 
 
@@ -117,6 +117,7 @@ def main():
     parser.add_argument("--title", default=TITLE, help="article title")
     parser.add_argument("--digest", default=DIGEST, help="article digest")
     parser.add_argument("--source-url", default=CONTENT_SOURCE_URL, help="阅读原文 URL")
+    parser.add_argument("--update-media-id", default="", help="update an existing draft in place instead of adding a new one")
     args = parser.parse_args()
 
     with open(args.html, encoding="utf-8") as f:
@@ -179,7 +180,7 @@ def main():
         raise RuntimeError("cover upload failed: %s" % cover)
     print("cover media_id OK")
 
-    payload = {"articles": [{
+    article = {
         "article_type": "news",
         "title": args.title,
         "author": cfg.get("WECHAT_AUTHOR", ""),
@@ -189,12 +190,21 @@ def main():
         "thumb_media_id": cover["media_id"],
         "need_open_comment": 1,
         "only_fans_can_comment": 0,
-    }]}
-    result = http_json(API + "/cgi-bin/draft/add?access_token=" + token, payload)
-    if not result.get("media_id"):
-        raise RuntimeError("draft/add failed: %s" % result)
-    media_id = result["media_id"]
-    print("\ndraft created: media_id =", media_id)
+    }
+    if args.update_media_id:
+        result = http_json(API + "/cgi-bin/draft/update?access_token=" + token,
+                           {"media_id": args.update_media_id, "index": 0, "articles": article})
+        if result.get("errcode", 0) != 0:
+            raise RuntimeError("draft/update failed: %s" % result)
+        media_id = args.update_media_id
+        print("\ndraft updated: media_id =", media_id)
+    else:
+        result = http_json(API + "/cgi-bin/draft/add?access_token=" + token,
+                           {"articles": [article]})
+        if not result.get("media_id"):
+            raise RuntimeError("draft/add failed: %s" % result)
+        media_id = result["media_id"]
+        print("\ndraft created: media_id =", media_id)
 
     listed = http_json(
         API + "/cgi-bin/draft/batchget?access_token=" + token,
