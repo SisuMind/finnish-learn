@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/coach.js', 'app/line-notes.js', 'app/short-reads.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/holiday.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/coach.js', 'app/line-notes.js', 'app/short-reads.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -55,6 +55,12 @@ function ok(name, cond, extra = '') {
       phrases[id].every(row=>bilingual(row) && paragraph.includes(row[0].toLowerCase())))
   }
 }
+for (const year of [2026,2027]) {
+  for (const [day,hour,minute,expected] of [[24,15,59,''],[24,16,0,'eve'],[25,0,0,'day'],[26,23,59,'winter'],[27,0,0,'']]) {
+    ok('holiday: local boundary '+[year,day,hour,minute],FI.Holiday.phase(new Date(year,11,day,hour,minute))===expected)
+  }
+}
+ok('holiday: opt-out survives preference normalization',FI.sanitizePrefs({holiday:false}).holiday===false)
 const g = (id) => groups.groups.find((x) => x.id === id)
 
 {

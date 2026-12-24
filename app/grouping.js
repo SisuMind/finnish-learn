@@ -215,6 +215,7 @@
       // so an older save (or an imported file) gains the new defaults.
       autoplay: p.autoplay !== false,
       // Older saves used a boolean. Preserve an explicit opt-out.
+      holiday: p.holiday !== false,
       splash: FI.SPLASH_MODES.includes(p.splash) ? p.splash : p.splash === false ? 'off' : 'daily',
       sfx: p.sfx !== false,
     }

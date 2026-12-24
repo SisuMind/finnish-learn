@@ -457,6 +457,7 @@
   function applyPrefs() {
     document.documentElement.dataset.density = pref().density || 'standard'
     applyTheme(); applyBgm(); applyUiLang()
+    FI.Holiday?.sync(pref().holiday)
     FI.Sfx?.setEnabled(pref().sfx !== false)
   }
   /** One door for every preference change: validate, apply, save, repaint the
@@ -2990,6 +2991,7 @@
             <b>${esc(t('theme.' + v))}</b>
           </button>`).join('')}</div>
         <p class="tip">${th('me.appearance.desc')}</p>
+        ${toggle('holiday','holiday.title','holiday.desc')}
         <div class="card-title tight"><h3 id="density-label">${th('density.title')}</h3></div>
         <div class="seg" role="group" aria-labelledby="density-label">
           ${seg('density', FI.DENSITIES, Object.fromEntries(FI.DENSITIES.map(v => [v, t('density.' + v)])))}
@@ -4854,6 +4856,10 @@
   }
 
   applyPrefs()
+  // Never rebuild a live exercise when a holiday starts or ends.
+  FI.Holiday?.watch(() => pref().holiday, () => {
+    if (ui.view === 'today' && !ui.modal) render()
+  })
   const contentMigration = FI.Store.takeContentMigration()
   if (contentMigration) {
     persist()

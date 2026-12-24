@@ -116,6 +116,7 @@
         // Auto-read the word when a card appears, show the daily splash and
         // play interface sounds: all three are on unless explicitly turned off.
         autoplay: true,
+        holiday: true,
         splash: 'daily',
         sfx: true,
       },
