@@ -321,10 +321,10 @@
         <button class="shell-ico" data-shell="modal-close" aria-label="${esc(t('common.close'))}">${FI.icon('close')}</button>
       </div>
       <p>${th('about.desc')}</p>
-      <button type="button" class="about-repo about-support" data-shell="support">
-        ${FI.icon('heart')}<span>${th('support.title')}</span>${FI.icon('right')}</button>
       <a class="about-repo" href="${REPO}" target="_blank" rel="noopener noreferrer">
         ${FI.icon('github')}<span>${th('about.repo')}</span><em>${REPO.replace('https://', '')}</em>${FI.icon('external')}</a>
+      <button type="button" class="about-repo about-support" data-shell="support">
+        ${FI.icon('heart')}<span>${th('support.title')}</span>${FI.icon('right')}</button>
       <div class="pref-group">
         <div class="pref-title">${th('about.contact.title')}</div>
         <p class="tip">${th('about.contact.desc')}</p>
