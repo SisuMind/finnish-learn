@@ -68,6 +68,16 @@ const g = (id) => groups.groups.find((x) => x.id === id)
   ok('merged logs export the latest 2000 records and remain importable',
     FI.Store.parseImport(snapshot.text).ok && snapshot.file.data.eventLog[0].id==='1' && profile.eventLog.length===2001)
 }
+// A prompt must identify a unique spelling in both interface languages.
+for (const lang of ['zh','en']) {
+  const byPrompt = new Map()
+  for (const word of pack.words) {
+    const prompt = FI.spellingMeaning(word,pack)[lang]
+    if (!byPrompt.has(prompt)) byPrompt.set(prompt,new Set())
+    byPrompt.get(prompt).add(word.lemma)
+  }
+  ok('unique spelling targets in '+lang,[...byPrompt.values()].every(set=>set.size===1))
+}
 console.log('Course and reading links')
 {
   vm.runInContext(readFileSync(join(root, 'app/library.js'), 'utf8'), sandbox)

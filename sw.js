@@ -40,6 +40,20 @@ async function recording(request, id) {
     'Content-Range':'bytes '+start+'-'+end+'/'+blob.size,
   }})
 }
+// Bound startup delays on a stalled connection. Use only successful
+// responses from this release's installed snapshot as a fallback. Missing
+// optional resources still use ordinary fetch and never get an HTML page.
+async function onlineOrSnapshot(request, key) {
+  const cached = await caches.match(key,{cacheName:shell})
+  if (!cached) return fetch(request)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 3500)
+  try {
+    const response = await fetch(request,{signal:controller.signal})
+    return response.status >= 500 ? cached : response
+  } catch { return cached }
+  finally { clearTimeout(timer) }
+}
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || !request.url.startsWith(base)) return
@@ -48,6 +62,5 @@ self.addEventListener('fetch', event => {
   if (audio) { event.respondWith(recording(request,audio[1])); return }
   const home = !path || path === 'index.html'
   if (!home && !/^(app\/|assets\/kuppi|assets\/ui\/(?:favicon|icon-)|manifest\.webmanifest)/.test(path)) return
-  event.respondWith(fetch(request).catch(async () =>
-    await caches.match(home ? index : request.url,{cacheName:shell}) || Response.error()))
+  event.respondWith(onlineOrSnapshot(request,home ? index : request.url))
 })

@@ -571,7 +571,11 @@
     function familiar(entry) {
       const review = state().reviews[entry.id]
       if (review) return review.repetitions > 0 && !review.relearning
-      return learned.has(entry.wordId) && !state().mistakes[entry.wordId]?.count
+      // A contextual card with no safe dictionary link can still become
+      // familiar through its own review record above. Never infer mastery
+      // from a similarly spelled word or from a pending relearning cycle.
+      return !!entry.wordId && learned.has(entry.wordId) &&
+        !state().mistakes[entry.wordId]?.count && !state().reviews[entry.wordId]?.relearning
     }
     function coverage(ch) {
       const total = ch.vocab.length

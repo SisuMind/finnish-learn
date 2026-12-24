@@ -70,7 +70,10 @@ def build():
             entry = dict(id=f'lib:kuppi:{slug}:{lemma}', fi=lemma, zh=cn, en=eng,
                          surface=form, standard='', colloquial=False, enReviewStatus='draft')
             # Avoid links to a different sense, e.g. glassware vs window glass.
-            if lemma in words and lemma not in {'lasi', 'hakea', 'tunti', 'nuori', 'ottaa', 'takaisin'}:
+            # The dictionary explicitly includes "fetch" and "back". Keep
+            # their contextual translations on reading cards. The four
+            # exclusions below still differ in sense or part of speech.
+            if lemma in words and lemma not in {'lasi', 'tunti', 'nuori', 'ottaa'}:
                 entry['wordId'] = words[lemma]
                 if forms.setdefault(form, words[lemma]) != words[lemma]:
                     raise ValueError(form)

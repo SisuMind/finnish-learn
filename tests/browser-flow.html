@@ -785,6 +785,7 @@
 
     ok('goals: default goal is one group', $('#me-goal .on')?.dataset.value === '1')
     click('[data-act="back-me"]')
+    for (let i=0; i<60 && !$('.me-summary'); i++) await wait(TICK)
     click('[data-act="me-progress"]')
     ok('progress: all six levels can be browsed', $$('[data-act="progress-level"]').length === 6)
     const b1Count = window.FI_DATA.groups.groups.filter(group => group.level === 'B1').length
@@ -2305,6 +2306,7 @@
     for (let i = 0; i < 40 && !$('[data-modal="overwrite"]'); i++) await wait(TICK)
     click('[data-modal="overwrite"]')
     click('[data-act="back-me"]')
+    for (let i=0; i<60 && !$('.me-summary'); i++) await wait(TICK)
     click('[data-act="memory-curve"]')
     ok('progress: old schedules supply bars but no inferred answers',
       $$('.interval-bars b')[1]?.textContent === '1' && !!$('.curve-empty'))
@@ -2340,6 +2342,7 @@
     click('[data-modal="overwrite"]')
     ok('journey: day 100 reveals the optional theme after import', !!$('[data-act="me-pref"][data-value="aurora"]'))
     click('[data-act="back-me"]')
+    for (let i=0; i<60 && !$('.me-summary'); i++) await wait(TICK)
     click('.trip-open')
     click('.trip-rewards summary')
     click('[data-modal="trip-reward"][data-chapter="1"]')

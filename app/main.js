@@ -3906,15 +3906,27 @@
 
   /* ── import / export / modal ──────────────────────────────── */
   async function doExport() {
+    // Check the exact serialized download using the same parser as Restore.
+    // A generated file is not evidence the user kept it. Never mark a failed
+    // validation or an intervening edit as backed up.
+    const original = state
+    const sequence = state.clientSeq
     const { text } = await FI.Store.buildExport(state)
+    const parsed = FI.Store.parseImport(text)
+    if (!parsed.ok || !await FI.Store.verifyChecksum(parsed.file)) {
+      toast(uiLang() === 'zh' ? '备份校验失败，请重试' : 'Backup validation failed. Please retry.')
+      return
+    }
     const blob = new Blob([text], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
     a.download = `fi-progress-${ui.level}-${today().replace(/-/g, '')}.json`
     document.body.appendChild(a); a.click(); a.remove()
-    state.lastExportedAt = new Date().toISOString()
-    persist()
+    if (state === original && sequence === state.clientSeq) {
+      state.lastExportedAt = parsed.file.exportedAt
+      persist()
+    }
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     toast(t('toast.exported'))
     render()
@@ -4135,7 +4147,14 @@
       case 'mistake-speak': speak(el.dataset.text, 'normal', el.dataset.audio || null, el); break
       case 'home': navigate('today'); break
       case 'settings': navigate('settings'); break
-      case 'back-me': rememberPage('me', false); navigate('me'); break
+      case 'back-me': {
+        // Consume only the history entry created by this visit. Replacing
+        // the child with another Me entry makes Back look unresponsive.
+        const page = history.state?.fiPage
+        if (page?.visit === visit && page.parent === 'me' && page.view === ui.view) history.back()
+        else navigate('me')
+        break
+      }
       case 'me-progress': navigate('courses'); break
       case 'journey': openJourney(); break
       case 'me-calendar': openCalendar(new Date()); break

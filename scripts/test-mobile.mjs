@@ -194,6 +194,8 @@ async function smoke() {
             await new Promise(requestAnimationFrame)
             aligned('.wrap .page-head',name)
             action('back-me')
+            // Native history traversal is asynchronous even for local files.
+            for (let i=0;i<60 && !$('.me-summary');i++) await new Promise(requestAnimationFrame)
           }
           $('.shell-tabs [data-tab="games"]').click()
           $('[data-act="start-game"][data-game="memory"][data-variant="pic"]').click()

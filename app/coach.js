@@ -107,7 +107,7 @@
       choice(0,kind === 'word' ? pick('词义','Vocabulary') : pick('句意','Sentence'),labels[0],meanings)
       if (kind === 'word') {
         choice(1,pick('听力','Listening'),pick('听发音，选出意思','Listen and choose the meaning'),meanings,{audio:pool[1]})
-        result.push({label:pick('拼写','Spelling'),prompt:meanings[2],answer:labels[2],typed:true})
+        result.push({label:pick('拼写','Spelling'),prompt:FI.spellingMeaning(pool[2],window.FI_DATA.pack)[lang],answer:labels[2],typed:true})
       }
     }
     const read = texts.filter(t => state.library.read[t.id] && t.questions?.length)

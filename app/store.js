@@ -892,6 +892,9 @@
     }
   }
   function merge(state, file) {
+    // The previous download describes a different profile. Retaining that
+    // date after combining devices could suppress the next backup reminder.
+    state.lastExportedAt = null
     const data = file.data
     for (const [id, g] of Object.entries(wholeStarGroups(data))) {
       const local = state.groups[id]
@@ -990,6 +993,7 @@
     return state
   }
   function overwrite(state, file) {
+    state.lastExportedAt = null
     const data = file.data
     state.groups = JSON.parse(JSON.stringify(wholeStarGroups(data)))
     state.todayLog = importedToday(data)

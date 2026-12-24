@@ -642,12 +642,48 @@
      cloze     → a random subset of letters is given, the rest are blanks
      dictation → no letter is given, strict per-letter scoring
      The old "spelling" mode was removed because it duplicated cloze.  */
+  // Glosses are deliberately short on cards. A spelling test, however,
+  // must specify one target even if another valid Finnish translation is
+  // in a different group. Index the whole pack once per language and keep
+  // the index private to that pack so external imports cannot collide.
+  const spellingIndexes = new WeakMap()
+  FI.spellingMeaning = function (item, pack) {
+    let index = spellingIndexes.get(pack)
+    if (!index) {
+      index = { zh:new Map(), en:new Map() }
+      for (const word of pack.words) {
+        const meaning = FI.itemMeaning(word, 'word')
+        for (const lang of ['zh','en']) {
+          const key = meaning[lang].trim().toLowerCase()
+          if (!index[lang].has(key)) index[lang].set(key,new Set())
+          index[lang].get(key).add(word.lemma.toLowerCase())
+        }
+      }
+      spellingIndexes.set(pack,index)
+    }
+    const result = {...FI.itemMeaning(item,'word')}
+    for (const lang of ['zh','en']) {
+      const matches = index[lang].get(result[lang].trim().toLowerCase())
+      if (!matches || matches.size < 2) continue
+      // Length handles prefix words. For equal lengths, show just enough
+      // of the beginning to distinguish them. Preserve Finnish ä, ö and å.
+      const word = item.lemma.toLowerCase()
+      const others = [...matches].filter(w => w !== word && w.length === word.length)
+      let n = 1
+      while (n < word.length && others.some(w => w.startsWith(word.slice(0,n)))) n++
+      const clue = word.slice(0,n) + '＿'.repeat(word.length-n)
+      result[lang] += ' · ' + clue
+    }
+    return result
+  }
+
   FI.buildLetterQuestions = function (group, pack, scopeIds, mode, meaningLang = 'both') {
     const maps = FI.itemMaps(pack)
     const source = group.kind === 'word' ? maps.words : maps.sentences
     return (scopeIds ?? group.itemIds).map((id) => {
       const item = source.get(id)
-      const meaning = FI.itemMeaning(item, group.kind)
+      const meaning = group.kind === 'word' && mode === 'cloze'
+        ? FI.spellingMeaning(item,pack) : FI.itemMeaning(item, group.kind)
       let answer = FI.itemLabel(item, group.kind)
       const target = group.kind === 'sentence' ? FI.sentenceTarget?.(item) : null
       let fiLine = target?.fiLine ?? null

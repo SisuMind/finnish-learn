@@ -2657,7 +2657,8 @@ window.FI_LIBRARY = {
           "surface": "takaisin",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "xw-takaisin"
         },
         {
           "id": "lib:kuppi:paju:kymppi",
@@ -5251,7 +5252,8 @@ window.FI_LIBRARY = {
           "surface": "hakea",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "xw-hakea"
         },
         {
           "id": "lib:kuppi:kutsu:säätiedotus",
@@ -6153,6 +6155,7 @@ window.FI_LIBRARY = {
     "maksavat": "xw-maksaa",
     "kortilla": "xw-kortti",
     "käteinen": "xw-kateinen",
+    "takaisin": "xw-takaisin",
     "etsin": "xw-etsia",
     "veljeni": "xw-veli",
     "keittiön": "xw-keittio",
@@ -6181,6 +6184,7 @@ window.FI_LIBRARY = {
     "peili": "xw-peili",
     "ostoslistaa": "xw-ostoslista",
     "maitoa": "maito",
+    "hakea": "xw-hakea",
     "tuulee": "xw-tuulla",
     "ovesta": "xw-ovi",
     "seinälle": "xw-seina",
