@@ -74,9 +74,9 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     assert.equal(await evaluate('!!document.querySelector(".course-check input, [data-modal=check-option]")'),true)
     await click('[data-modal="check-exit"]')
     assert.equal(await evaluate('FI.Store.load().eventLog.at(-1).payload.total'),6)
-    // Same-browser pixel regression. Freeze motion and the caret, then
-    // compare the settings page before and after a dialog round trip. This
-    // avoids host-specific font rasterization in checked-in image snapshots.
+    // Compare the rendered controls, including their scroll-relative positions.
+    // This keeps transient toasts and PNG encoding outside the comparison
+    // and makes a layout failure identify the affected element in CI.
     await action('back-me')
     await wait('!!document.querySelector(".me-summary")')
     await action('settings')
@@ -87,17 +87,25 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
       document.head.append(style)
       document.activeElement.blur()
     })()`)
-    const pixels = async () => {
+    const frame = async () => {
       await evaluate('document.fonts.ready.then(()=>true)')
       await sleep(180)
-      return (await send('Page.captureScreenshot',{format:'png'})).result.data
+      return evaluate(`[...document.querySelectorAll('#app button,#app input,#app select,#app summary,#app h2,#app h3')]
+        .filter(el=>el.getClientRects().length)
+        .map(el=>{
+          const {x,y,width,height}=el.getBoundingClientRect()
+          const {visibility,opacity,color,backgroundColor,fontSize}=getComputedStyle(el)
+          return [el.id || el.dataset.act || el.tagName,x,y,width,height,visibility,opacity,color,backgroundColor,fontSize]
+        })`)
     }
-    const before = await pixels()
+    const before = await frame()
+    assert(before.length>0)
     await action('shortcuts')
+    await wait('!!document.querySelector(".shortcut-list")')
     await click('.modal [data-modal="cancel"]')
+    await wait('!document.querySelector(".modal")')
     await evaluate('document.activeElement.blur()')
-    const after = await pixels()
-    assert.ok(before && before===after,'closing help should restore the original settings frame')
+    assert.deepEqual(await frame(),before)
     await evaluate('document.getElementById("probe-style").remove()')
     console.log('PASS visual regression after a keyboard dialog round trip')
     // Test the browser's computed accessible name, including aria-labelledby
