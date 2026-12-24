@@ -27,12 +27,12 @@ import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV = os.path.expanduser("~/.workbuddy/wechat.env")
-HTML = os.path.join(HERE, "finnish-learn-relaunch.html")
-COVER = os.path.join(HERE, "cover-relaunch.png")
+HTML = os.path.join(HERE, "finnish-learn-update.html")
+COVER = os.path.join(HERE, "cover-update.png")
 API = "https://api.weixin.qq.com"
 
-TITLE = "Finnish Learn 换新地址，也大改版了"
-DIGEST = "新域名 sisumind.org/finnish-learn/，文库上线、首页重做、界面语言一键切换。老读者关心的变化，一次说清。"
+TITLE = "从背单词，到走一趟芬兰"
+DIGEST = "Finnish Learn 这一轮大更新：原创连载《第四只杯子》、芬兰之旅、成就与周报，附 11 张手机界面实拍。"
 CONTENT_SOURCE_URL = "https://sisumind.org/finnish-learn/"
 
 
@@ -112,23 +112,28 @@ def compact_content(content):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--execute", action="store_true", help="really call WeChat APIs")
+    parser.add_argument("--html", default=HTML, help="article HTML file")
+    parser.add_argument("--cover", default=COVER, help="cover image file")
+    parser.add_argument("--title", default=TITLE, help="article title")
+    parser.add_argument("--digest", default=DIGEST, help="article digest")
+    parser.add_argument("--source-url", default=CONTENT_SOURCE_URL, help="阅读原文 URL")
     args = parser.parse_args()
 
-    with open(HTML, encoding="utf-8") as f:
+    with open(args.html, encoding="utf-8") as f:
         raw_html = f.read()
     content = compact_content(extract_content(raw_html))
     refs = sorted(set(re.findall(r'src="(images/[^"]+)"', content)))
     projected = len(content) + len(refs) * 110
 
-    print("title:", TITLE, "(%d chars)" % len(TITLE))
+    print("title:", args.title, "(%d chars)" % len(args.title))
     print("author source: ~/.workbuddy/wechat.env")
     print("body: %d chars; projected after image URLs: %d / 20000" % (len(content), projected))
-    print("cover:", COVER, os.path.getsize(COVER), "bytes")
+    print("cover:", args.cover, os.path.getsize(args.cover), "bytes")
     print("inline images:", len(refs))
     if projected >= 19000:
         print("WARNING: close to the WeChat 20000-character limit")
-    if not os.path.isfile(COVER):
-        raise RuntimeError("cover image missing: " + COVER)
+    if not os.path.isfile(args.cover):
+        raise RuntimeError("cover image missing: " + args.cover)
     for ref in refs:
         path = os.path.join(HERE, ref)
         if not os.path.isfile(path):
@@ -162,13 +167,13 @@ def main():
             url_map[ref] = res2["url"]
         else:
             url_map[ref] = res["url"]
-        print("  uploaded", ref)
+        print("  uploaded", ref, "->", url_map[ref][:60])
     for ref, url in url_map.items():
         content = content.replace('src="%s"' % ref, 'src="%s"' % url)
 
     cover = http_upload(
         API + "/cgi-bin/material/add_material?access_token=" + token + "&type=image",
-        COVER,
+        args.cover,
     )
     if not cover.get("media_id"):
         raise RuntimeError("cover upload failed: %s" % cover)
@@ -176,11 +181,11 @@ def main():
 
     payload = {"articles": [{
         "article_type": "news",
-        "title": TITLE,
+        "title": args.title,
         "author": cfg.get("WECHAT_AUTHOR", ""),
-        "digest": DIGEST,
+        "digest": args.digest,
         "content": content,
-        "content_source_url": CONTENT_SOURCE_URL,
+        "content_source_url": args.source_url,
         "thumb_media_id": cover["media_id"],
         "need_open_comment": 1,
         "only_fans_can_comment": 0,
