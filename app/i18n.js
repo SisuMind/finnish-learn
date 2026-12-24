@@ -1248,6 +1248,15 @@
     'me.about.title': '关于',
 
     /* ── GitHub / 关于弹窗 ────────────────────────────────────── */
+    'support.title': '支持项目',
+    'support.short': '分享与反馈',
+    'support.intro': '如果 Finnish Learn 帮到了你，欢迎把它分享给朋友，或告诉我们哪里还可以做得更好。',
+    'support.star': '在 GitHub 上点亮 Star',
+    'support.contact': '联系开发者',
+    'support.share': '分享网站',
+    'support.copy': '复制网址',
+    'support.copied': '网站地址已复制',
+    'support.failed': '请使用浏览器菜单分享网站',
     'about.title': '关于 Finnish Learn',
     'about.desc': '一个免登录、纯静态的芬兰语学习站：一词一画、七步练习、错词复习与小游戏，全部在浏览器里离线可用。',
     'about.repo': 'GitHub 仓库',
@@ -2502,6 +2511,15 @@
     'me.about.title': 'About',
 
     /* ── GitHub / about dialog ───────────────────────────────── */
+    'support.title': 'Support the project',
+    'support.short': 'Share & feedback',
+    'support.intro': 'If Finnish Learn has helped you, share it with a friend or tell us what we could improve.',
+    'support.star': 'Star on GitHub',
+    'support.contact': 'Contact the developer',
+    'support.share': 'Share site',
+    'support.copy': 'Copy link',
+    'support.copied': 'Site link copied',
+    'support.failed': 'Use your browser menu to share the site',
     'about.title': 'About Finnish Learn',
     'about.desc': 'A no-login, fully static Finnish course: one picture per word, seven practice steps, mistake review and mini games — everything runs offline in the browser.',
     'about.repo': 'GitHub repository',

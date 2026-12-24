@@ -2922,6 +2922,7 @@
           ${row('me-progress', 'layers', 'profile.course', th('profile.groups', { n: counts.completed, max: groupIndex.groups.length }))}
           ${row('me-calendar', 'flame', 'profile.calendar', th('profile.longest', { n: info.longest }))}
           ${row('mistakes', 'refresh', 'me.status.mistakes', String(FI.Store.reviewQueueIds(state).length))}
+          ${row('me-support', 'heart', 'support.title', th('support.short'))}
         </div>
       </div>
     </div>`
@@ -4383,6 +4384,7 @@
       case 'me-export': doExport(); break
       case 'me-import': document.getElementById('import-file')?.click(); break
       case 'me-clear': confirmClear(); break
+      case 'me-support': SHELL?.showSupport(); break
       case 'me-github': SHELL?.showAbout(); break
       case 'speak': {
         const speed = el.dataset.speed === 'slow' ? 'slow' : 'normal'

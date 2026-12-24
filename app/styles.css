@@ -2664,3 +2664,21 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
     background-size:175px 120px;animation:joulu-snow 16s linear infinite
   }
 }
+
+/* Use the existing project dialog palette and focus handling on both
+   entry points. Stacked actions keep long labels readable on narrow phones. */
+.about-support{width:100%;cursor:pointer;text-align:left}
+.about-support .ico:last-child{margin-left:auto}
+.modal.support{position:relative;max-width:416px;padding:0;text-align:center;border-radius:22px}
+.support-head{padding:22px 46px 16px;background:radial-gradient(ellipse at top right,var(--amber-soft),transparent 60%),linear-gradient(130deg,var(--teal-soft),var(--blue-soft))}
+.support-head .shell-ico{position:absolute;right:10px;top:10px;width:44px;height:44px}
+.support-head>.ico{display:block;margin:0 auto 4px;width:32px;height:32px;color:var(--teal)}
+.support-head h3{font-size:21px;margin:0;line-height:1.4}
+.support-head small{display:block;margin-top:4px;color:var(--muted)}
+.support-content{padding:14px clamp(14px,4vw,24px) 18px;font-size:14px}
+.support-content p{margin:0 0 12px}
+.support-actions{display:grid;gap:10px}
+.support-actions .btn{display:flex;width:100%;min-height:46px;text-decoration:none;gap:8px;white-space:normal}
+.support-actions .btn:not(.primary){color:var(--blue)}
+.support-content output{font-size:13px;color:var(--muted)}
+.support-content output:not(:empty){display:block;margin-top:10px}

@@ -321,6 +321,8 @@
         <button class="shell-ico" data-shell="modal-close" aria-label="${esc(t('common.close'))}">${FI.icon('close')}</button>
       </div>
       <p>${th('about.desc')}</p>
+      <button type="button" class="about-repo about-support" data-shell="support">
+        ${FI.icon('heart')}<span>${th('support.title')}</span>${FI.icon('right')}</button>
       <a class="about-repo" href="${REPO}" target="_blank" rel="noopener noreferrer">
         ${FI.icon('github')}<span>${th('about.repo')}</span><em>${REPO.replace('https://', '')}</em>${FI.icon('external')}</a>
       <div class="pref-group">
@@ -343,6 +345,54 @@
         <button class="btn ghost" data-shell="modal-close">${th('common.close')}</button>
       </div>
     </div></div>`
+    bindProjectDialog(returnFocus)
+  }
+
+  function showSupport() {
+    // About and Support share a single modal root. Keep the original
+    // launcher's focus target when replacing the About dialog in place.
+    const returnFocus = els.aboutReturnFocus || document.activeElement
+    // Share the project directory without a query, hash or device file path.
+    // The repository is also a safe destination for offline copies.
+    const site = /^https?:$/.test(location.protocol) ? new URL('./', location.href).href : REPO
+    const shareLabel = navigator.share ? 'support.share' : 'support.copy'
+    els.modalRoot.innerHTML = `<div class="modal-mask" data-shell="modal-close">
+      <div class="modal support" role="dialog" aria-modal="true">
+        <div class="support-head">
+          <button type="button" class="shell-ico" data-shell="modal-close" aria-label="${esc(t('common.close'))}">${FI.icon('close')}</button>
+          ${FI.icon('heart')}
+          <h3>${th('support.title')}</h3>
+          <small lang="fi">Kiitos tuestasi!</small>
+        </div>
+        <div class="support-content">
+          <p>${th('support.intro')}</p>
+          <div class="support-actions">
+            <a class="btn primary" href="${REPO}" target="_blank" rel="noopener noreferrer">${FI.icon('github')}${th('support.star')}${FI.icon('external')}</a>
+            ${navigator.share || navigator.clipboard?.writeText ? `<button class="btn" type="button" data-share-site>${FI.icon('share')}${th(shareLabel)}</button>` : ''}
+            <a class="btn" href="mailto:${CONTACT}">${FI.icon('mail')}${th('support.contact')}</a>
+          </div>
+          <output aria-live="polite"></output>
+        </div>
+      </div>
+    </div>`
+    bindProjectDialog(returnFocus)
+    const dialog = els.modal
+    dialog.querySelector('[data-share-site]')?.addEventListener('click', async () => {
+      const status = dialog.querySelector('output')
+      status.textContent = ''
+      try {
+        if (navigator.share) await navigator.share({title:'Finnish Learn',url:site})
+        else {
+          await navigator.clipboard.writeText(site)
+          status.textContent = t('support.copied')
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') status.textContent = t('support.failed')
+      }
+    })
+  }
+
+  function bindProjectDialog(returnFocus) {
     els.aboutReturnFocus = returnFocus
     els.modal = els.modalRoot.querySelector('[role="dialog"]')
     const heading = els.modal.querySelector('h3')
@@ -578,6 +628,8 @@
         FI.Sfx?.play('tap')
         hooks.setPref('uiLang', pref().uiLang === 'en' ? 'zh' : 'en')
         hooks.rerender?.()
+      } else if (act === 'support') {
+        showSupport()
       } else if (act === 'github') {
         FI.Sfx?.play('tap')
         showAbout()
@@ -675,6 +727,7 @@
     /** Replay from "Me": the splash first, then the whole tour. */
     replayIntro() { startSplash(() => startTour()) },
     showAbout,
+    showSupport,
     closeAbout,
     isAboutOpen() { return Boolean(els?.modalRoot.firstChild) },
     searchWords, formHTML, fold,

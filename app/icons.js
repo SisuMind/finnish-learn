@@ -6,6 +6,7 @@
   const FI = (window.FI = window.FI || {})
 
   const P = {
+    heart: '<path d="M12 21 3.7 12.5A5.7 5.7 0 0 1 12 4.7a5.7 5.7 0 0 1 8.3 7.8Z"/>',
     medal: '<circle cx="12" cy="15" r="6.5"/><path d="m8 10-5-8h6l4 6.5M14 6l2-4h5l-5 8M12 12.5v5M9.5 15h5"/>',
     chart: '<path d="M3 3v17h18M6 15l5-6 4 3 6-8"/><circle cx="11" cy="9" r="1.3" fill="currentColor"/>',
     today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',

@@ -122,6 +122,30 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await evaluate('changeDay(24)')
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
     await click('.shell-tabs [data-tab="me"]')
+    // Exercise both entry points without opening GitHub, writing to the
+    // system clipboard or sending a message. Only the site root is shared.
+    for (const origin of ['profile','about']) {
+      await evaluate(`Object.defineProperty(navigator,'share',{configurable:true,
+        value:async data=>{window.sharedSite=data.url}})`)
+      if (origin==='profile') await action('me-support')
+      else {
+        await click('#shell-github')
+        await click('.about [data-shell="support"]')
+      }
+      assert.equal(await evaluate(`(()=>{
+        const panel=document.querySelector('.support')
+        const links=[...panel.querySelectorAll('a')]
+        return links.length===2 && links[0].href==='https://github.com/SisuMind/finnish-learn' &&
+          links[1].href.startsWith('mailto:') && !panel.querySelector('img,[download]') &&
+          panel.scrollWidth<=panel.clientWidth+1
+      })()`),true)
+      await click('[data-share-site]')
+      assert.equal(await evaluate('window.sharedSite'),new URL('./',base).href)
+      await evaluate('delete navigator.share; delete window.sharedSite')
+      await click('.support button[data-shell="modal-close"]')
+      assert.equal(await evaluate('FI.Shell.isAboutOpen()'),false)
+    }
+    console.log('PASS project support links and sharing from Me and About')
     await action('settings')
     for (const enabled of [false,true]) {
       await click('[data-key="holiday"]')
