@@ -47,7 +47,13 @@ const proc = spawn(chromeBinary(), [
   '--headless=new', '--disable-gpu', '--disable-dev-shm-usage',
   '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`,
   process.argv.includes('--full-flow') ? '--window-size=1280,980' : '--window-size=390,844', 'about:blank',
-], { stdio: 'ignore' })
+], { stdio: ['ignore','ignore','pipe'] })
+
+// A browser can exit before writing DevToolsActivePort. Keep a bounded
+// diagnostic tail for failed launches without flooding successful CI logs.
+let launchLog = ''
+proc.stderr.on('data', chunk => { launchLog = (launchLog + chunk).slice(-3000) })
+proc.once('error', error => { console.error(error.message); cleanup(1) })
 
 function cleanup(code) {
   try { proc.kill() } catch { /* already gone */ }
@@ -56,12 +62,20 @@ function cleanup(code) {
 }
 
 let port = null
-for (let i = 0; i < 80; i++) {
+for (let i = 0; i < 200; i++) {
+  if (proc.exitCode !== null || proc.signalCode !== null) break
   const f = join(userDataDir, 'DevToolsActivePort')
-  if (existsSync(f)) { port = Number(readFileSync(f, 'utf8').split('\n')[0]); break }
+  if (existsSync(f)) {
+    // The file can briefly exist before Chrome flushes its port number.
+    port = Number(readFileSync(f, 'utf8').split('\n')[0])
+    if (port) break
+  }
   await sleep(150)
 }
-if (!port) { console.error('FAIL mobile regression: Chrome DevTools port never came up'); cleanup(1) }
+if (!port) {
+  console.error('FAIL mobile regression: Chrome DevTools did not start', proc.exitCode, proc.signalCode, launchLog)
+  cleanup(1)
+}
 
 let ws
 try {

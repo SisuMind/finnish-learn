@@ -17,7 +17,9 @@ concurrency:
 jobs:
   checks:
     name: Content and learning-flow checks
-    runs-on: ubuntu-latest
+    # Keep the browser image stable across ubuntu-latest migrations. Validate
+    # the full Chrome suite before moving this job to a newer runner image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out repository
