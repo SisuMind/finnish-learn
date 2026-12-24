@@ -2486,3 +2486,9 @@ body .wrap.lib-read{padding:0 var(--edge) calc(182px + env(safe-area-inset-botto
  .modal-mask>.modal.entering{animation:dialog-enter .14s ease-out}
  @keyframes dialog-enter{from{opacity:.3;transform:translateY(5px)}}
 }
+.short-check{border:var(--stroke);border-radius:var(--radius-control);margin:16px 0;padding:12px;min-width:0}
+.short-check .btn,.short-check output{display:block;width:100%;margin:6px 0;white-space:normal}
+.short-check .btn{min-height:44px}
+.lib-pop strong{color:var(--teal)}
+.lib-line-tools{flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:721px){.week-insights .week-data{grid-template-columns:repeat(3,minmax(0,1fr))}}

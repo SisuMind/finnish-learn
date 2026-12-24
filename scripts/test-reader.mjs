@@ -70,12 +70,32 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     assert.equal(await evaluate('FI.Store.load().eventLog.at(-1).payload.total'),6)
     console.log('PASS on-demand sharing and six-skill checkpoint')
     await click('.shell-tabs [data-tab="articles"]')
+    await click('.short-reads summary')
+    await action('lib-mini')
+    await click('[data-option="0"]')
+    assert.equal(await evaluate("!!FI.Store.load().library.shortReads['a2-avain']"),true)
+    await click('.lib-pop [data-modal="cancel"]')
     await action('lib-open')
     for(let i=0;i<9;i++){
       const id = await evaluate('FI_LIBRARY.chapters['+i+'].texts[0].id')
       await click('.lib-chapter [data-id="'+id+'"]')
       assert.equal(await evaluate('document.querySelectorAll(".study-note").length'),2,id)
+      if (!i) {
+        await action('lib-notes')
+        await click('[data-modal="lib-mark"]')
+        assert.equal(await evaluate("FI.Store.load().library.marks['kuppi-ovi-01'].saved"),true)
+        await click('.lib-pop [data-modal="cancel"]')
+      }
       await action('lib-listen')
+      if (!i) {
+        await action('lib-check')
+        for (let q=0;q<3;q++) {
+          await click('[data-modal="lib-check-answer"]')
+          await click('[data-modal="lib-check-next"]')
+        }
+        assert.equal(await evaluate("FI.Store.load().eventLog.at(-1).type"),'listening_quiz')
+        await click('.lib-pop [data-modal="cancel"]')
+      }
       await action('lib-step')
       assert.equal(await evaluate('document.querySelector("[data-act=lib-step]").getAttribute("aria-pressed")'),'true')
       await action('lib-back')

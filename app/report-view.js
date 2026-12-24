@@ -19,7 +19,7 @@ window.FI.reportView = function ({ uiLang, th, today, esc, modeShort, savedGroup
   function weekInsights(state,rows) {
     const stats = FI.Coach.outcomes(state,new Set(rows.map(row => row.day)),groupById)
     const zh = uiLang()==='zh'
-    const labels = zh ? ['听选','听写','快速复习首答','阅读理解','到期独立回忆'] : ['Listening','Dictation','Quick review first try','Reading','Due recall']
+    const labels = zh ? ['听选','听写','快速复习首答','阅读理解','到期独立回忆','课文听力'] : ['Listening','Dictation','Quick review first try','Reading','Due recall','Story listening']
     const scores = Object.values(stats.totals).map(([correct,total],i) => ({label:labels[i],correct,total}))
     const focus = scores.filter(s => s.total>=3 && s.correct<s.total).sort((a,b) => a.correct/a.total-b.correct/b.total)[0]
     return `<div class="week-insights"><h4>${zh ? '练习表现' : 'Practice results'}</h4>

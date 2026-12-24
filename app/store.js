@@ -849,6 +849,18 @@
         !Array.isArray(log.groups) || log.groups.length > 10000 || log.groups.some(id => typeof id !== 'string'))) {
       return fail('import.err.invalid', '每日学习记录格式无效')
     }
+    // Store only chapter identifiers and timestamps. User-supplied HTML
+    // from an import must never become reader content.
+    for (const key of ['marks','visits','shortReads']) {
+      const records = data.library?.[key]
+      if (records == null) continue
+      if (!isRecord(records) || unsafeKey(records) || Object.keys(records).length > 10000 ||
+          Object.values(records).some(row => {
+            const time = key === 'marks' ? row?.at : row
+            return !Number.isSafeInteger(time) || time < 0 || time > 8640000000000000 ||
+              (key === 'marks' && typeof row.saved !== 'boolean')
+          })) return fail('import.err.invalid','阅读历史格式无效')
+    }
     const days = data.library?.days
     if (days != null && (!isRecord(days) ||
         Object.entries(days).some(([day, value]) => !/^\d{4}-\d{2}-\d{2}$/.test(day) || value !== true))) {
@@ -977,6 +989,15 @@
       if (!state.library.read[id]) state.library.read[id] = data.library.read[id]
     }
     state.todayLog = importedToday(data, state)
+    // Last change wins for bookmarks, including explicit removals. Replaying
+    // a backup must not resurrect a sentence removed on another device.
+    for (const key of ['marks','visits','shortReads']) {
+      const local = state.library[key] ??= {}
+      const at = row => (key === 'marks' ? row?.at : row) ?? -1
+      for (const [id,value] of Object.entries(data.library?.[key] ?? {})) {
+        if (at(value) > at(local[id])) local[id] = value
+      }
+    }
     state.library.days = { ...data.library?.days, ...state.library.days }
     state.library.scores ??= {}
     for (const [id, score] of Object.entries(data.library?.scores ?? {})) {

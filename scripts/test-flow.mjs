@@ -22,7 +22,7 @@ const sandbox = {
 }
 sandbox.window.window = sandbox.window
 vm.createContext(sandbox)
-for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/coach.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
+for (const file of ['app/data.js', 'app/grouping.js', 'app/curriculum.js', 'app/i18n.js', 'app/icons.js', 'app/games.js', 'app/study.js', 'app/coach.js', 'app/line-notes.js', 'app/short-reads.js', 'app/store.js', 'app/progress.js', 'app/journey.js']) {
   vm.runInContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file })
 }
 const FI = sandbox.window.FI
@@ -96,12 +96,27 @@ for (const lang of ['zh','en']) {
   ok('skill windows are independent and bounded',FI.Study.mastery(state,'talo').spelling.length===8 &&
     FI.Study.recallMode(state,'talo','word')==='dictation')
 }
+{
+  const state = FI.Store.load()
+  state.library.marks = {example:{saved:true,at:10}}
+  state.library.visits = {example:10}
+  const backup = await FI.Store.buildExport(state)
+  const parsed = FI.Store.parseImport(backup.text)
+  ok('sentence history is portable',parsed.ok)
+  state.library.marks.example = {saved:false,at:20}
+  FI.Store.merge(state,parsed.file)
+  ok('newer bookmark removal wins',!state.library.marks.example.saved)
+}
 console.log('Course and reading links')
 {
   vm.runInContext(readFileSync(join(root, 'app/library.js'), 'utf8'), sandbox)
   const { chapters, wordForms } = sandbox.window.FI_LIBRARY
   const vocab = chapters.flatMap(c => c.vocab)
   const texts = chapters.flatMap(c => c.texts)
+  ok('grammar explanations are anchored to all 175 lines',texts.flatMap(t=>t.lines).every(l=>{
+    const note=FI.lineNotes.get(l.id)
+    return note?.en && note.zh && l.text.includes(note.anchor)
+  }))
   const byId = new Map(pack.words.map(w => [w.id, w.lemma]))
   ok('sample badges cover only the three introductory high-level packs',
     FI.CEFR.filter(FI.isSampleLevel).join() === 'B2,C1,C2')

@@ -298,9 +298,86 @@
         ${fromCard ? `<button class="btn sm ghost" data-act="context-open" data-id="${esc(line.id)}">${th('lib.context.read')}${FI.icon('right')}</button>` : ''}
       </blockquote>`
     }
+    // Sentence bookmarks carry a timestamp, so removing a bookmark on one
+    // device can win over an older saved copy on another after import.
+    function sentencePanel(id) {
+      const ctx = lines.get(id)
+      if (!ctx) return
+      const note = FI.lineNotes.get(id)
+      const marked = state().library.marks?.[id]?.saved
+      indexChapter(chapterOf(ctx.text.id))
+      const at = note ? ctx.line.text.indexOf(note.anchor) : -1
+      const fi = ctx.line.text
+      const sentence = at < 0 ? esc(fi) : esc(fi.slice(0,at))+'<strong>'+esc(note.anchor)+'</strong>'+esc(fi.slice(at+note.anchor.length))
+      showModal(`<div class="lib-pop"><div class="info-head"><h3>${bilingual('句子解析','Sentence notes')} · ${ctx.i+1}</h3>${close()}</div>
+        <p lang="fi">${sentence}</p>${gloss(ctx.line.translation)}
+        ${at < 0 ? '' : `<p class="coach-note">${esc(note[prefs().uiLang])}</p>`}
+        <div class="actions"><button class="btn" data-modal="lib-example" data-id="${id}">${FI.icon('speaker')}${th('lib.line.play')}</button>
+        <button class="btn" data-modal="lib-mark" data-id="${id}" aria-pressed="${!!marked}">${FI.icon('bookmark')}
+        ${marked ? bilingual('取消收藏','Remove bookmark') : bilingual('收藏句子','Save sentence')}</button></div></div>`, 'info-modal')
+    }
+
+    function readingLog() {
+      const library = state().library
+      const saved = Object.entries(library.marks ?? {}).filter(([id,m]) => m.saved && lines.has(id))
+        .sort((a,b) => b[1].at-a[1].at)
+      const visits = Object.entries(library.visits ?? {}).filter(([id]) => lines.has(id))
+        .sort((a,b) => b[1]-a[1])
+      const seen = new Set()
+      const recent = visits.filter(([id]) => {
+        const chapter = lines.get(id).text.id
+        if (seen.has(chapter)) return false
+        seen.add(chapter)
+        return true
+      })
+      const list = (items,history) => items.map(([id,meta]) => {
+        const ctx = lines.get(id)
+        const date = new Date(history ? meta : meta.at).toLocaleDateString(prefs().uiLang==='zh'?'zh-CN':'en-GB')
+        return `<button class="lib-item" data-act="lib-jump" data-id="${id}"><span class="lib-title-group">
+          <small>${esc(ctx.text.title)} · ${date} · ${ctx.i+1}/${ctx.text.lines.length}</small>
+          <span lang="fi">${esc(ctx.line.text)}</span></span>${FI.icon('right')}</button>`
+      }).join('')
+      return `<details class="study-note"><summary>${bilingual('收藏句子','Saved sentences')} · ${saved.length}</summary>
+        ${list(saved,false) || bilingual('点击课文每行的说明按钮收藏。','Use the info button on a line to save it.')}</details>
+        ${recent.length ? `<details class="study-note"><summary>${bilingual('最近阅读','Recently read')}</summary>${list(recent,true)}</details>` : ''}`
+    }
+
+    // Resolve only authored forms. If the same written form has several
+    // possible cases, display the alternatives and never guess from suffixes.
+    function paradigm(word,hit) {
+      if (!word?.nominal?.caseForms?.length || !hit) return ''
+      const forms = word.nominal.caseForms.filter(f => ['gen','par','ine','ela','ill'].includes(f.case))
+      return `<details class="study-note"><summary>${bilingual('查看变格','Explore forms')} · ${esc(word.lemma)}</summary>
+        ${word.nominal.gradation ? `<p>${bilingual('辅音交替','Gradation')} · ${esc(word.nominal.gradation)}</p>` : ''}
+        ${forms.map(f => {
+          const ending = f.suffix?.replace(/^-/,'')
+          const split = ending && f.form.endsWith(ending) ? f.form.length-ending.length : f.form.length
+          const match = f.form.toLowerCase() === hit.term
+          return `<p>${match ? '→ ' : ''}${th('lib.word.forms.'+f.case)} · <span lang="fi">${esc(f.form.slice(0,split))}<strong>${esc(f.form.slice(split))}</strong></span></p>`
+        }).join('')}</details>`
+    }
+
+    // Listening attempts have their own event and no reading stars. Reveal
+    // the transcript only after the learner has committed to an answer.
+    function listenCheck() {
+      const run = view.check
+      const q = view.text.questions[run.index]
+      const answered = run.answer != null
+      const title = bilingual('听力自测','Listening check')
+      const line = q && lines.get(q.lineId).line
+      showModal(`<div class="lib-pop"><div class="info-head"><h3>${title} · ${q ? run.index+1 : run.correct}/${view.text.questions.length}</h3>${close()}</div>
+        ${!q ? `<p>${bilingual('答对','Correct')} · ${run.correct}</p>` : `
+          <p>${esc(q[prefs().uiLang])}</p>
+          <button class="btn primary" data-modal="lib-example" data-id="${line.id}" ${readingMode()==='spoken' && line.spoken ? 'data-spoken="1"' : ''}>${FI.icon('speaker')}${th('lib.line.play')}</button>
+          <div class="actions">${q.options.map((opt,i) => `<button lang="fi" class="btn" data-modal="lib-check-answer" data-i="${i}" ${answered?'disabled':''}>
+            ${answered && opt===q.answer ? '✓ ' : opt===run.answer ? '✕ ' : ''}${esc(opt)}</button>`).join('')}</div>
+          ${answered ? `<p lang="fi">${esc(readingMode()==='spoken' && line.spoken ? line.spoken : line.text)}</p>${gloss(line.translation)}
+            <button class="btn" data-modal="lib-check-next">${bilingual('继续','Continue')}</button>` : ''}`}</div>`, 'info-modal')
+    }
     function entryInfo(entry, hit) {
       const word = words.get(entry.wordId)
       return `<div class="lib-pop-meanings lib-pop-zh">${gloss(entry)}</div>
+        ${paradigm(word,hit)}
         ${entry.standard ? `<p class="lib-pop-std">${th('lib.standard')} · <b lang="fi">${esc(entry.standard)}</b></p>` : ''}
         ${hit?.form ? `<p>${th('lib.word.lemma')} · <b lang="fi">${esc(word.lemma)}</b> · ${th(`lib.word.forms.${hit.form}`)}</p>
           <p class="tip">${th('lib.word.derived')}</p>` : ''}
@@ -472,6 +549,8 @@
         ${archived ? `<p class="tip">${th('lib.archived', { n: archived })}</p>` : ''}
         </div>
         <div class="lib-extras">
+        ${FI.shortReads.shelf(prefs().uiLang,esc,state().library)}
+        ${readingLog()}
         ${suggestion(last?.text)}
         <div class="saved-shelf">
           <button class="lib-item" data-act="lib-saved">
@@ -697,6 +776,7 @@
         ${line.speaker ? `<b class="lib-who" lang="fi">${view.text.lines[i - 1]?.speaker === line.speaker ? '' : avatar(line.speaker)}${esc(line.speaker)}</b>` : ''}
         <span class="lib-say" lang="fi">${dialogue(line)}</span>
         <span class="lib-line-tools">
+          <button class="btn sm only-ico" data-act="lib-notes" data-id="${esc(line.id)}" aria-label="${bilingual('句子解析','Sentence notes')} · ${i+1}">${FI.icon(state().library.marks?.[line.id]?.saved ? 'bookmark' : 'info')}</button>
           <button class="btn sm only-ico" data-act="lib-line-play" data-i="${i}" aria-label="${th('lib.line.play')} · ${i + 1}">${FI.icon('speaker')}</button>
           <button ${readerPrefs().translations === 'off' ? 'hidden' : ''} class="btn sm lib-line-translation" data-act="lib-translation-line" data-id="${line.id}"
             aria-expanded="${expanded}" aria-controls="translation-${i}">${th(expanded ? 'lib.translation.hideLine' : 'lib.translation.showLine')}</button>
@@ -737,6 +817,7 @@
         <div class="lib-actions"><button class="btn sm" data-act="lib-continuous" aria-pressed="${!view.step && !view.shadow && !view.blind && !view.repeat}">${bilingual('连续朗读','Continuous')}</button>
           <button class="btn sm" data-act="lib-step" aria-pressed="${!!view.step}">${bilingual('逐句精听','Line by line')}</button>
           ${['blind','shadow'].map(key => `<button class="btn sm" aria-pressed="${!!view[key]}" data-act="lib-${key}">${th('lib.' + key)}</button>`).join('')}</div>
+        <button class="btn" data-act="lib-check">${bilingual('听力自测','Listening check')}</button>
         <details><summary>${th('lib.peek')}</summary>
           <p lang="fi">${esc(current)}</p>
           ${readingMode() === 'parallel' && line.spoken ? `<p lang="fi">${esc(line.spoken)}</p>` : ''}
@@ -826,6 +907,10 @@
       library.days ??= {}
       if (library.position?.lineId === line.id && library.days[day]) return
       library.days[day] = true
+      // One timestamp per line bounds the log even if a chapter is replayed
+      // daily. The shelf groups these by chapter and resumes the latest line.
+      library.visits ??= {}
+      library.visits[line.id] = Date.now()
       library.positions ??= {}
       library.positions[view.text.id] = line.id
       library.position = { textId: view.text.id, lineId: line.id, updatedAt: new Date().toISOString() }
@@ -1029,6 +1114,48 @@
       const { text } = view
       const entry = entries.get(id)?.entry
       switch (act) {
+        case 'lib-mini':
+          stop()
+          FI.shortReads.open(id,{lang:prefs().uiLang,esc,showModal,close,library:state().library,persist})
+          return
+        case 'lib-notes': stop(); sentencePanel(id); return
+        case 'lib-mark': {
+          const marks = state().library.marks ??= {}
+          marks[id] = {saved:!marks[id]?.saved,at:Date.now()}
+          persist()
+          render()
+          sentencePanel(id)
+          return
+        }
+        case 'lib-jump': {
+          const ctx = lines.get(id)
+          if (ctx) open(ctx.text.id,ctx.i)
+          return
+        }
+        case 'lib-check':
+          stop()
+          view.check = {index:0,correct:0,answer:null}
+          listenCheck()
+          return
+        case 'lib-check-answer': {
+          const run = view.check
+          if (!run || run.answer != null) return
+          const q = text.questions[run.index]
+          run.answer = q.options[i]
+          if (run.answer === q.answer) run.correct++
+          if (run.index+1 === text.questions.length) {
+            FI.Store.event(state(),'listening_quiz',{id:text.id,correct:run.correct,total:text.questions.length})
+            persist()
+          }
+          listenCheck()
+          return
+        }
+        case 'lib-check-next':
+          stop()
+          view.check.index++
+          view.check.answer = null
+          listenCheck()
+          return
         case 'lib-saved':
         case 'lib-open':
         case 'lib-back':

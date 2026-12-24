@@ -60,12 +60,12 @@
   }
 
   function outcomes(state, days, groups) {
-    const totals = { listen:[0,0], dictation:[0,0], recall:[0,0], reading:[0,0], delayed:[0,0] }
+    const totals = { listen:[0,0], dictation:[0,0], recall:[0,0], reading:[0,0], delayed:[0,0], listeningQuiz:[0,0] }
     const solved = new Set(), newWords = new Set()
     for (const {createdAt, type, payload:p} of state.eventLog) {
       const date = new Date(createdAt)
       if (!p || !Number.isFinite(+date) || !days.has(FI.Streak.localDay(date))) continue
-      const kind = {listen_round:'listen',dictation_round:'dictation',quick_round:'recall',text_quiz:'reading'}[type]
+      const kind = {listen_round:'listen',dictation_round:'dictation',quick_round:'recall',text_quiz:'reading',listening_quiz:'listeningQuiz'}[type]
       if (Object.hasOwn(totals,kind) && Number.isInteger(p.total) && Number.isInteger(p.correct) &&
           p.total > 0 && p.total <= 100 && p.correct >= 0 && p.correct <= p.total && !p.retry) {
         totals[kind][0] += p.correct
