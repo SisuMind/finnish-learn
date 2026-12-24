@@ -40,6 +40,24 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await wait('!!window.FI?.Offline && document.readyState==="complete"')
     assert.equal(await evaluate('!!FI.SharePreview'),false)
     assert.equal(await evaluate('FI.Coach.loadSharing().then(()=>!!FI.SharePreview)'),true)
+    // Sample the exported pixels, not the HTML preview. A holiday frame
+    // must survive PNG export and disappear completely on opt-out.
+    assert.equal(await evaluate(`(async()=>{
+      const root=document.documentElement.dataset
+      const original=root.holiday
+      const data={template:'knowledge',kind:'word',groupId:'A1',date:'2026-12-24',
+        show:{},items:[{label:'talo',zh:'房子',en:'house'}]}
+      const card=()=>FI.ShareCard.build(data,key=>key)
+      try {
+        delete root.holiday
+        const plain=await card()
+        root.holiday='eve'
+        const winter=await card()
+        delete root.holiday
+        return winter.dataUrl.startsWith('data:image/png') &&
+          winter.dataUrl!==plain.dataUrl && (await card()).dataUrl===plain.dataUrl
+      } finally { if(original) root.holiday=original }
+    })()`),true)
     await evaluate(`(() => {
       const s=FI.Store.load()
       s.preferences.splash='off'

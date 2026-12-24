@@ -98,6 +98,42 @@
     return fields
   }
 
+  // Draw in the outer margin only. Vector snowflakes keep the exported
+  // canvas origin-clean and work offline, even with a variable card height.
+  // Read the active phase at export time rather than persisting decoration
+  // in a share preference or including new fields in the shared data.
+  function winterFrame(ctx) {
+    const phase = document.documentElement.dataset.holiday
+    if (!phase) return
+    const bottom = ctx.canvas.height
+    ctx.save()
+    ctx.strokeStyle = phase === 'winter' ? '#437095' : '#17644f'
+    ctx.lineWidth = 4
+    roundRect(ctx, 14, 14, W-28, bottom-28, 28)
+    ctx.stroke()
+    for (const x of [32,W-32]) {
+      for (const y of [32,bottom-32]) {
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.strokeStyle = '#b67b1e'
+        ctx.lineWidth = 3
+        ctx.lineCap = 'round'
+        for (let i=0; i<6; i++) {
+          ctx.rotate(Math.PI/3)
+          ctx.beginPath()
+          ctx.moveTo(0,0)
+          ctx.lineTo(0,15)
+          ctx.moveTo(-4,12)
+          ctx.lineTo(0,8)
+          ctx.lineTo(4,12)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
+    }
+    ctx.restore()
+  }
+
   function footer(ctx, data, fields, atlas, tr) {
     const bottom = ctx.canvas.height
     if (fields.length) {
@@ -244,6 +280,7 @@
       y += h
     }
     footer(ctx, data, fields, images.some(Boolean), tr)
+    winterFrame(ctx)
     return { canvas, dataUrl: canvas.toDataURL('image/png') }
   }
 
