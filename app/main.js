@@ -948,7 +948,11 @@
     session.round = null
     session.lastResult = null
     const earned = collectAchievements(milestone)
-    persist()
+    const saved = persist()
+    if (saved && !wasComplete && !session.review && !session.quick && !session.recap &&
+        groupById.has(session.groupId) && state.groups[session.groupId]?.status === 'completed') {
+      FI.Pals?.complete(session.groupId, today())
+    }
     render()
     if (!session.quick) showCelebration(null, milestone, earned)
   }
@@ -3859,6 +3863,13 @@
     else focusPageHeading(view)
   }
 
+  window.addEventListener('storage', event => {
+    if (event.key !== 'sisumind:pals:v1' && event.key !== null) return
+    if (!FI.Pals || !['me', 'today'].includes(ui.view)) return
+    app.querySelector('.sisupals')?.remove()
+    FI.Pals.mount(app, ui.view, uiLang())
+  })
+
   function render() {
     const view = ui.view
     if (FI.Study.refreshSample(state, today())) persist()
@@ -3882,6 +3893,7 @@
     else if (view === 'courses') app.innerHTML = `<div class="wrap profile-report">${profileHeading('profile.course')}
       <section class="card"><div class="card-title"><h3>${th('me.progress.title')}</h3></div>${progressByLevel()}${stageLink()}</section>${progress.path(state)}</div>`
     else renderLearn()
+    FI.Pals?.mount(app, view, uiLang())
     tagFinnish(app)
     syncVoice()
     SHELL?.setActive(TAB_OF_VIEW[view] ?? 'today')
@@ -4654,6 +4666,7 @@
       // from the splash and the tour again, exactly like a first run.
       const fresh = FI.Store.reset(state)
       if (!fresh) { closeModal(); showSaveIssue(); return }
+      FI.Pals?.disconnect()
       reader.reset(); state = fresh; session = null; ui.view = 'today'
       lastStop = FI.Progress.stops[0]
       persist(); applyPrefs(); closeModal(); render(); toast(t('toast.cleared')); return
@@ -4664,6 +4677,7 @@
     if (!pendingImport) { closeModal(); return }
     if (FI.Store.stale(state)) { closeModal(); showSaveIssue(); return }
     reader.reset()
+    FI.Pals?.disconnect()
     if (act === 'merge') state = FI.Store.merge(state, pendingImport)
     else state = FI.Store.overwrite(state, pendingImport)
     FI.Progress.award(state)

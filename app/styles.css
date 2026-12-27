@@ -2690,3 +2690,8 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .support-actions .btn:not(.primary){color:var(--blue)}
 .support-content output{font-size:13px;color:var(--muted)}
 .support-content output:not(:empty){display:block;margin-top:10px}
+
+.sisupals.card { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-block:14px; padding:14px }
+.sisupals span { flex:1; min-width:8em; overflow-wrap:anywhere; font-weight:700 }
+.sisupals select { min-height:44px; max-width:100%; font:inherit }
+.sisupals small { flex-basis:100%; line-height:1.6 }

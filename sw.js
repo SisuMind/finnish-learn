@@ -71,7 +71,7 @@ self.addEventListener('fetch', event => {
   if (audio) { event.respondWith(recording(request,audio[1])); return }
   // Cache optional artwork only after a page actually requests it.
   const book = bookImages.includes(path)
-  if (book || path === 'assets/ui/joulu.webp') {
+  if (book || path.startsWith('assets/pals/') || path === 'assets/ui/joulu.webp') {
     event.respondWith((async()=>{
       const cache = await caches.open(book ? artCache : shell)
       const hit = await cache.match(request)
