@@ -73,16 +73,50 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await evaluate(`(() => {
       const s=FI.Store.load()
       s.preferences.splash='daily'
+      s.splashDay=null
       s.onboarded=true
       for (const g of FI_DATA.groups.groups.filter(g=>g.level==='A1')) s.groups[g.id]={status:'completed'}
       s.library.read[FI_LIBRARY.chapters[0].texts[0].id]=new Date().toISOString()
       FI.Store.save(s)
       window.beforeReload=true
     })()`)
-    // A new navigation (not reload) also checks the daily greeting path.
+    // Observe at DOM readiness so a slow automation connection cannot miss
+    // the greeting. Use the visible control to skip it on the first visit.
+    await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+      document.addEventListener('DOMContentLoaded', () => {
+        window.sawGreeting = !!document.querySelector('.splash-return h1')
+        document.querySelector('.splash-return .splash-tap')?.click()
+      })
+    `})
     await send('Page.navigate',{url:base+'index.html'})
-    await wait('!window.beforeReload && !!document.querySelector(".today-card")')
+    await wait('!window.beforeReload && window.sawGreeting !== undefined && !!document.querySelector(".today-card")')
     assert.equal(await evaluate('FI.Shell.isIntroOpen()'),false)
+    assert.equal(await evaluate('window.sawGreeting'),true)
+    await evaluate('window.beforeReload=true')
+    await send('Page.navigate',{url:base})
+    await wait('!window.beforeReload && window.sawGreeting !== undefined && !!document.querySelector(".today-card")')
+    assert.equal(await evaluate('window.sawGreeting'),false)
+    assert.equal(await evaluate('FI.Shell.isIntroOpen()'),false)
+    // The interactive event precedes deferred script execution. Simulate a
+    // tap here to prove that the loading scene works without the app bundle
+    // and that the shell will not replay the dismissed animation.
+    await evaluate(`(() => {
+      const s=FI.Store.load()
+      s.splashDay=null
+      FI.Store.save(s)
+      window.beforeReload=true
+    })()`)
+    await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState !== 'interactive') return
+        const tap = document.querySelector('.splash-return .splash-tap')
+        window.earlyTap = !!tap && !window.FI?.Shell
+        tap?.click()
+      })
+    `})
+    await send('Page.navigate',{url:base+'index.html'})
+    await wait('!window.beforeReload && window.sawGreeting !== undefined && !!document.querySelector(".today-card")')
+    assert.equal(await evaluate('window.earlyTap && !window.sawGreeting && !FI.Shell.isIntroOpen() && FI.Store.load().splashDay === FI.Streak.localDay()'),true)
     assert.deepEqual(startupRequests,[], 'Warm launch should serve HTML, styles and scripts locally')
     console.log('PASS standalone launch with zero startup requests to the server')
     // Change the browser clock only inside this isolated test document.

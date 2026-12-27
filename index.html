@@ -47,6 +47,7 @@ try {
   function bootError(event) {
     if (event.target !== window && !event.target?.matches?.('script[src],link[rel="stylesheet"]')) return
     document.documentElement.dataset.loadError = 'true'
+    window.launchSplash?.dismiss()
     const panel = document.getElementById('load-help')
     if (panel) panel.hidden = false
   }
@@ -69,6 +70,47 @@ try {
     loading.querySelector('span').textContent = document.documentElement.lang === 'en' ? 'Loading lessons…' : '正在加载课程…'
     loading.hidden = false
   }, 550)
+
+  // Start the scene while deferred course bundles are still downloading.
+  // Only preview a known returning learner. The shell checks the normalized
+  // state again before recording the visit or deciding to resume a lesson.
+  ;(() => {
+    if (!navigator.standalone && !matchMedia('(display-mode: standalone)').matches) return
+    if (window.FI_SKIP_INTRO || window.FI_FAST_TEST || window.FI_TEST_FIXED_ITEMS ||
+        document.documentElement.dataset.loadError || !saved?.onboarded || saved.session) return
+    if ((performance.getEntriesByType('navigation')[0]?.type ?? 'navigate') !== 'navigate') return
+    const now = new Date()
+    const day = [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n => String(n).padStart(2,'0')).join('-')
+    const mode = saved.preferences?.splash
+    if (mode !== 'always' && !(mode === 'daily' && saved.splashDay !== day)) return
+
+    const root = document.createElement('div')
+    root.className = 'intro-root'
+    root.innerHTML = `<div class="intro splash splash-return" data-intro="splash" role="dialog" aria-modal="true" aria-label="Finnish Learn">
+      <div class="splash-scene" aria-hidden="true"></div>
+      <div class="splash-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="splash-body"><div class="splash-brand">Finnish Learn</div></div>
+      <button class="splash-tap">${document.documentElement.lang === 'en' ? 'Tap anywhere to continue' : '轻点任意处继续'}</button>
+    </div>`
+    document.body.append(root)
+    // A tap before the shell is ready must also suppress the later greeting.
+    function dismiss() {
+      clearTimeout(timer)
+      root.replaceChildren()
+      root.hidden = true
+      if (!root.id) root.remove()
+    }
+    const duration = 1400
+    const timer = setTimeout(dismiss, duration)
+    root.addEventListener('click', dismiss)
+    window.launchSplash = {
+      root, dismiss, deadline: performance.now() + duration,
+      takeOver() {
+        clearTimeout(timer)
+        root.removeEventListener('click', dismiss)
+      }
+    }
+  })()
 </script>
 <section id="load-help" role="alert" hidden>
   <h1><span lang="zh-CN">学习页面未能加载</span><span lang="en">The lesson could not load</span></h1>

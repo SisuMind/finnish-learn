@@ -70,16 +70,17 @@
     bar.id = 'shell-tabs'
     bar.className = 'shell-tabbar'
 
-    const introRoot = document.createElement('div')
+    const introRoot = window.launchSplash?.root ?? document.createElement('div')
     introRoot.id = 'shell-intro'
     introRoot.className = 'intro-root'
-    introRoot.hidden = true
+    introRoot.hidden = !introRoot.firstElementChild
 
     const modalRoot = document.createElement('div')
     modalRoot.id = 'shell-modal'
 
     document.body.prepend(top)
-    document.body.append(bar, introRoot, modalRoot)
+    document.body.append(bar, modalRoot)
+    if (!introRoot.isConnected) document.body.append(introRoot)
     els = {
       top, bar, introRoot, modalRoot,
       sub: top.querySelector('#shell-sub'),
@@ -521,13 +522,18 @@
     els.introRoot.querySelector('[data-intro="trial"]')?.focus({ preventScroll: true })
   }
 
-  function startSplash(next, returning = false, holiday = false) {
+  function startSplash(next, returning = false, holiday = false, duration = returning ? 1400 : 3000) {
     clearTimeout(intro?.timer)
     intro = { kind: 'splash', step: 0, level: pref().targetLevel, timer: null, next, returning, holiday }
-    paintIntro()
-    // The splash is decorative: it also leaves by itself so a learner who
-    // never taps is not stuck on it.
-    intro.timer = setTimeout(finishSplash, returning ? 1800 : 3000)
+    if (returning && els.introRoot.querySelector('.splash-return')) {
+      // Keep the running scene and its original deadline. Only the personal
+      // greeting needs the course data and the translation bundle.
+      els.introRoot.querySelector('.splash-body').innerHTML = welcomeBack()
+      setIntroVisible(true)
+    } else {
+      paintIntro()
+    }
+    intro.timer = setTimeout(finishSplash, duration)
   }
   function finishSplash() {
     if (intro?.kind !== 'splash') return
@@ -702,30 +708,28 @@
     startTour,
     /** Reloads and history restores never start another splash. */
     maybeIntro(navigation = 'navigate') {
+      const launch = window.launchSplash
+      launch?.takeOver()
+      delete window.launchSplash
       if (window.FI_SKIP_INTRO || window.FI_FAST_TEST || window.FI_TEST_FIXED_ITEMS) return false
       const s = state()
       const day = FI.Streak.localDay()
-      // A morning visit on the 24th should not consume the evening greeting.
-      // Store a device-local marker, independent of the learner's progress.
-      const seasonal = document.documentElement.dataset.holiday
-      const key = 'fi-holiday-splash'
-      let first = false
-      try { first = seasonal && localStorage.getItem(key) !== day } catch {}
-      const opening = FI.Study.opening(first ? {...s, splashDay:null} : s, day, navigation)
+      // A holiday changes the greeting, never the learner's frequency.
+      const seasonal = Boolean(document.documentElement.dataset.holiday)
+      const opening = FI.Study.opening(s, day, navigation)
+      if (opening !== 'return') launch?.dismiss()
       if (opening === 'resume') { hooks.resume(); return false }
       if (opening === 'today') return false
-      // A home-screen launch already has a system launch screen. For the
-      // default daily preference, open directly onto the returning lesson.
-      if (opening === 'return' && pref().splash === 'daily' &&
-          FI.Offline?.standalone) return false
       if (opening === 'tour') { startWelcome(); return true }
-      if (seasonal) {
-        try { localStorage.setItem(key, day) } catch {}
-      }
       s.splashDay = day
       hooks.persist()
       const returning = opening === 'return'
-      startSplash(returning ? introClose : startWelcome, returning, first)
+      const remaining = launch && returning ? launch.deadline - performance.now() : undefined
+      if (launch && returning && (!launch.root.firstElementChild || remaining <= 0)) {
+        launch.dismiss()
+        return false
+      }
+      startSplash(returning ? introClose : startWelcome, returning, seasonal, remaining)
       return true
     },
     /** Replay from "Me": the splash first, then the whole tour. */
