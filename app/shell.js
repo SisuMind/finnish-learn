@@ -714,6 +714,10 @@
       const opening = FI.Study.opening(first ? {...s, splashDay:null} : s, day, navigation)
       if (opening === 'resume') { hooks.resume(); return false }
       if (opening === 'today') return false
+      // A home-screen launch already has a system launch screen. For the
+      // default daily preference, open directly onto the returning lesson.
+      if (opening === 'return' && pref().splash === 'daily' &&
+          FI.Offline?.standalone) return false
       if (opening === 'tour') { startWelcome(); return true }
       if (seasonal) {
         try { localStorage.setItem(key, day) } catch {}

@@ -2,6 +2,7 @@
 // consumed by the offline zip, authoring tools and domain tests. No third-party
 // decoder or asynchronous request is required to open a word card.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {join,resolve} from 'node:path'
 import {runInNewContext} from 'node:vm'
 import {fileURLToPath} from 'node:url'
@@ -72,12 +73,29 @@ const context = {window:{},document:{documentElement:{dataset:{}}}}
 for (const script of files.values()) runInNewContext(script,context)
 assert.deepEqual(JSON.parse(JSON.stringify(context.window.FI_DATA)),bundle)
 const size = [...files.values()].reduce((n,js)=>n+Buffer.byteLength(js),0)
-console.log('Catalogue raw bytes',Buffer.byteLength(original),'→',size,'in',files.size,'scripts')
+console.log('Catalogue raw bytes',Buffer.byteLength(original),'→',size)
 assert(size<Buffer.byteLength(original))
 const html = read('index.html')
 const tag = '<script defer src="app/data.js"></script>'
 assert(html.includes(tag))
-files.set('index.html',html.replace(tag,[...files.keys()].map(s=>tag.replace('app/data.js',s)).join('\n')))
+// Group classic scripts in document order. Splitting at these boundaries
+// keeps the catalogue and interface independently cacheable across releases.
+const catalogue = [...files.values()].join('\n;\n')
+files.clear()
+const entries = [...html.matchAll(/<script defer src="(app\/[\w-]+\.js)"><\/script>/g)]
+assert.equal(entries[0][1], 'app/data.js')
+assert.equal(entries.at(-1)[1], 'app/main.js')
+function asset(label, source) {
+  const hash = createHash('sha256').update(source).digest('hex').slice(0,16)
+  const path = 'app/'+label+'-'+hash+'.js'
+  files.set(path,source)
+  return tag.replace('app/data.js',path)
+}
+const tags = [asset('vocabulary',catalogue),
+  asset('interface',entries.slice(1,-1).map(([,file])=>read(file)).join('\n;\n')),
+  entries.at(-1)[0]]
+files.set('index.html',html.replace(entries.map(match=>match[0]).join('\n'),tags.join('\n')))
+assert.equal([...files.get('index.html').matchAll(/<script defer src=/g)].length,3)
 export {files}
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
   const destination = resolve(process.argv[2])

@@ -7,12 +7,16 @@ import {files as runtime} from './build-runtime.mjs'
 import assert from 'node:assert/strict'
 
 export async function testReader({ROOT,send,evaluate,sleep}) {
-  const types = {'.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
+  const types = {'.webp':'image/webp','.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
     '.mp3':'audio/mpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
+  const startupRequests = []
   const server = createServer(async (req,res) => {
     const file = new URL(req.url,'http://localhost').pathname.slice('/demo/'.length) || 'index.html'
     if (!/^(app\/|assets\/|index\.html$|sw\.js$|manifest\.webmanifest$)/.test(file) || file.includes('..')) {
       res.writeHead(404).end(); return
+    }
+    if (file==='index.html' || runtime.has(file) || ['app/main.js','app/styles.css','app/palette.css'].includes(file)) {
+      startupRequests.push(file)
     }
     try {
       const data = runtime.get(file) ?? await readFile(join(ROOT,file))
@@ -36,8 +40,16 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
   const action = name => click('[data-act="'+name+'"]')
   try {
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    // iOS exposes navigator.standalone when launched from a saved icon.
+    // Exercise that branch with a fresh profile before downloading any audio.
+    await send('Page.addScriptToEvaluateOnNewDocument',{
+      source:"Object.defineProperty(navigator,'standalone',{value:true,configurable:true})"
+    })
     await send('Page.navigate',{url:base})
     await wait('!!window.FI?.Offline && document.readyState==="complete"')
+    await wait('!!navigator.serviceWorker.controller')
+    assert.equal(await evaluate("document.querySelectorAll('script[defer][src]').length"),3)
+    startupRequests.length = 0
     assert.equal(await evaluate('!!FI.SharePreview'),false)
     assert.equal(await evaluate('FI.Coach.loadSharing().then(()=>!!FI.SharePreview)'),true)
     // Sample the exported pixels, not the HTML preview. A holiday frame
@@ -60,15 +72,19 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     })()`),true)
     await evaluate(`(() => {
       const s=FI.Store.load()
-      s.preferences.splash='off'
+      s.preferences.splash='daily'
       s.onboarded=true
       for (const g of FI_DATA.groups.groups.filter(g=>g.level==='A1')) s.groups[g.id]={status:'completed'}
       s.library.read[FI_LIBRARY.chapters[0].texts[0].id]=new Date().toISOString()
       FI.Store.save(s)
       window.beforeReload=true
     })()`)
-    await send('Page.reload')
+    // A new navigation (not reload) also checks the daily greeting path.
+    await send('Page.navigate',{url:base+'index.html'})
     await wait('!window.beforeReload && !!document.querySelector(".today-card")')
+    assert.equal(await evaluate('FI.Shell.isIntroOpen()'),false)
+    assert.deepEqual(startupRequests,[], 'Warm launch should serve HTML, styles and scripts locally')
+    console.log('PASS standalone launch with zero startup requests to the server')
     // Change the browser clock only inside this isolated test document.
     // Resuming a tab exercises the real calendar watcher without a public
     // preview flag that could leave decorations enabled out of season.
@@ -92,7 +108,7 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
           return document.documentElement.scrollWidth<=innerWidth+1 &&
             bounds.left>=-1 && bounds.right<=innerWidth+1 && greeting.bottom<=bounds.bottom+1 &&
             getComputedStyle(header.querySelector('.winter-sky')).display==='none' &&
-            getComputedStyle(header,'::before').backgroundImage.includes('joulu.jpg')===Boolean(document.documentElement.dataset.holiday)
+            getComputedStyle(header,'::before').backgroundImage.includes('joulu.webp')===Boolean(document.documentElement.dataset.holiday)
         })()`),true,'Holiday layout '+day+' @ '+width)
       }
     }
@@ -312,16 +328,19 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await click('.lib-chapter [data-offline]')
     await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
     await wait('!!navigator.serviceWorker.controller')
-    assert.equal(await evaluate("fetch('assets/ui/joulu.jpg').then(r=>r.ok)"),true)
+    assert.equal(await evaluate("fetch('assets/ui/joulu.webp').then(r=>r.ok)"),true)
     server.close()
     server.closeAllConnections()
     await evaluate('window.wasOnline=true')
     await send('Page.reload')
     await wait('!window.wasOnline && !!document.querySelector(".today-card")')
-    assert.equal(await evaluate("fetch('assets/ui/joulu.jpg').then(r=>r.ok)"),true)
+    assert.equal(await evaluate("fetch('assets/ui/joulu.webp').then(r=>r.ok)"),true)
     await click('.shell-tabs [data-tab="articles"]')
     await action('lib-open')
     await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
+    for (const image of ['kuppi.jpg','kuppi-cast.jpg']) {
+      assert.equal(await evaluate("fetch('assets/"+image+"').then(r=>r.ok)"),true)
+    }
     const bytes = await evaluate(`(async()=>{
       const lines=FI_LIBRARY.chapters[0].texts[0].lines
       const clips=[lines[0].audio,lines.find(l=>l.spokenAudio).spokenAudio]

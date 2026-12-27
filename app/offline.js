@@ -3,6 +3,14 @@
   const root = new URL('../',document.currentScript.src).href
   const supported = location.href.startsWith(root) && window.isSecureContext &&
     'serviceWorker' in navigator && 'caches' in window && /^https?:/.test(location.protocol)
+  // Prepare the next home-screen launch after the first page has loaded.
+  // The offline reader uses the same worker and retains chapter-level opt-in.
+  const standalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true
+  if (supported && standalone) {
+    const warm = () => navigator.serviceWorker.register(new URL('sw.js',root), {scope:root}).catch(()=>{})
+    if (document.readyState === 'complete') warm()
+    else window.addEventListener('load',warm,{once:true})
+  }
   const key = id => 'fi-learn:' + root + 'audio:' + id
   const pending = new Set()
   function files(text) {
@@ -31,7 +39,16 @@
     // A first-time download can activate the worker after the header has
     // already loaded. Warm the optional illustration once control is ready.
     if (document.documentElement.dataset.holiday && navigator.serviceWorker.controller) {
-      fetch(new URL('assets/ui/joulu.jpg',root)).catch(()=>{})
+      fetch(new URL('assets/ui/joulu.webp',root)).catch(()=>{})
+    }
+    // A user may download from the contents page before opening the book.
+    // Populate this shared cache once, even when the first worker is still
+    // claiming the current tab. Use the same scope key as the worker.
+    const art = await caches.open('fi-learn:' + root + 'book-art')
+    const images = ['assets/kuppi.jpg','assets/kuppi-cast.jpg']
+    for (const path of images) {
+      const url = new URL(path,root)
+      if (!await art.match(url)) await art.add(url)
     }
     const cache = await caches.open(key(text.id))
     const urls = files(text)
@@ -95,5 +112,5 @@
       button.refreshStatus = refresh
     }
   }
-  FI.Offline = { bind }
+  FI.Offline = { bind, standalone }
 })(window.FI)

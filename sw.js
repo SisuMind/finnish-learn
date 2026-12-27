@@ -1,8 +1,12 @@
-// Only installed after the first explicit offline chapter download.
+// Installed after a home-screen launch or an explicit chapter download.
 // CI stamps a new snapshot on each deployment. Scope caches to this Pages path.
 const base = self.registration.scope
 const prefix = 'fi-learn:' + base
 const shell = prefix + 'shell:BUILD_REVISION'
+// Book art is shared by all saved chapters. Keep it across shell updates
+// so an offline chapter never loses its illustrations during an upgrade.
+const artCache = prefix + 'book-art'
+const bookImages = ['assets/kuppi.jpg','assets/kuppi-cast.jpg']
 const index = new URL('index.html', base).href
 self.addEventListener('install', event => event.waitUntil((async () => {
   const home = await fetch(index, {cache:'reload'})
@@ -11,14 +15,27 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   const scripts = [...html.matchAll(/<script[^>]* src="(app\/[\w-]+\.js)"/g)].map(m => m[1])
   if (!scripts.includes('app/main.js')) throw new Error('Incomplete application')
   const cache = await caches.open(shell)
-  const files = [...scripts,'app/styles.css','app/palette.css','assets/kuppi.jpg','assets/kuppi-cast.jpg',
+  const files = [...scripts,'app/styles.css','app/palette.css',
     'assets/ui/favicon.svg','assets/ui/icon-192.png','assets/ui/icon-512.png','manifest.webmanifest']
-  await cache.addAll(files.map(file => new Request(new URL(file,base),{cache:'reload'})))
+  // Reuse the browser's cold-launch downloads for content-addressed
+  // bundles. Only stable filenames need a fresh copy with each release.
+  const requests = files.map(file => {
+    const immutable = /-[a-f0-9]{16}\.js$/.test(file)
+    return new Request(new URL(file,base), {cache: immutable ? 'force-cache' : 'reload'})
+  })
+  await cache.addAll(requests)
   await cache.put(index, home)
 })()))
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
-    if (key.startsWith(prefix+'shell:') && key !== shell) await caches.delete(key)
+    if (!key.startsWith(prefix+'shell:') || key === shell) continue
+    const old = await caches.open(key)
+    for (const file of bookImages) {
+      const url = new URL(file,base)
+      const image = await old.match(url)
+      if (image) await (await caches.open(artCache)).put(url,image)
+    }
+    await caches.delete(key)
   }
   await self.clients.claim()
 })()))
@@ -40,19 +57,11 @@ async function recording(request, id) {
     'Content-Range':'bytes '+start+'-'+end+'/'+blob.size,
   }})
 }
-// Bound startup delays on a stalled connection. Use only successful
-// responses from this release's installed snapshot as a fallback. Missing
-// optional resources still use ordinary fetch and never get an HTML page.
-async function onlineOrSnapshot(request, key) {
-  const cached = await caches.match(key,{cacheName:shell})
-  if (!cached) return fetch(request)
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 3500)
-  try {
-    const response = await fetch(request,{signal:controller.signal})
-    return response.status >= 500 ? cached : response
-  } catch { return cached }
-  finally { clearTimeout(timer) }
+// Each worker owns one complete deployment snapshot. Serve its HTML and
+// scripts together immediately. Browser worker updates install the next
+// snapshot in the background and activate it after older clients close.
+async function fromSnapshot(request, key) {
+  return await caches.match(key,{cacheName:shell}) || fetch(request)
 }
 self.addEventListener('fetch', event => {
   const request = event.request
@@ -60,12 +69,11 @@ self.addEventListener('fetch', event => {
   const path = request.url.slice(base.length).split('?')[0]
   const audio = /^assets\/audio\/kuppi\/(kuppi-[\w-]+)\//.exec(path)
   if (audio) { event.respondWith(recording(request,audio[1])); return }
-  // The illustration is optional and only requested when the CSS selects
-  // a holiday. Cache the first successful request for this release, without
-  // adding a seasonal download to every installation throughout the year.
-  if (path === 'assets/ui/joulu.jpg') {
+  // Cache optional artwork only after a page actually requests it.
+  const book = bookImages.includes(path)
+  if (book || path === 'assets/ui/joulu.webp') {
     event.respondWith((async()=>{
-      const cache = await caches.open(shell)
+      const cache = await caches.open(book ? artCache : shell)
       const hit = await cache.match(request)
       if (hit) return hit
       const response = await fetch(request)
@@ -78,5 +86,5 @@ self.addEventListener('fetch', event => {
   }
   const home = !path || path === 'index.html'
   if (!home && !/^(app\/|assets\/kuppi|assets\/ui\/(?:favicon|icon-)|manifest\.webmanifest)/.test(path)) return
-  event.respondWith(onlineOrSnapshot(request,home ? index : request.url))
+  event.respondWith(fromSnapshot(request,home ? index : request.url))
 })
