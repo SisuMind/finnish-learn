@@ -6,7 +6,7 @@
     if (view !== 'me' && view !== 'today') return
     const rows = companions()
     const pal = current()
-    if (!rows.length || (view === 'today' && !pal)) return
+    if (view === 'today' && !pal) return
     const zh = lang === 'zh'
     const section = document.createElement('section')
     section.className = 'card sisupals'
@@ -26,11 +26,20 @@
       (zh ? ' · 下一组新课的学习伙伴' : ' · Your pal for the next new group') : 'Sisu Pals'
     section.append(text)
     if (view === 'me') {
+      if (!rows.length) {
+        const hint = document.createElement('small')
+        hint.textContent = zh
+          ? '还没有连接伙伴。请在同一浏览器打开 Kids Learn，进入「家长中心 → 学习伙伴」，允许本机 Finnish Learn 连接，再回到这里选择伙伴。'
+          : 'No companions connected. In the same browser, open Kids Learn → Parent Center → Learning companion. Allow Finnish Learn to connect, then return here to choose a pal.'
+        section.append(hint)
+        root.querySelector('.profile')?.append(section)
+        return
+      }
       const picker = document.createElement('select')
       picker.setAttribute('aria-label', zh ? '本次学习伙伴' : 'Choose a learning companion')
       picker.add(new Option(zh ? '不连接' : 'Off', ''))
       rows.forEach((row,i) => picker.add(new Option((i+1) + ' · ' + row.name, row.id)))
-      picker.value = selected || ''
+      picker.value = pal?.id || ''
       picker.onchange = () => {
         choose(picker.value)
         section.remove()

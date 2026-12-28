@@ -141,6 +141,26 @@ async function smoke() {
   await evaluate(`document.querySelector('#load-help button').click()`)
   await waitFor(`document.querySelector('#load-help')?.hidden && !document.querySelector('#load-status') && !!document.querySelector('.today-card')`, 'retry to Today')
   check(await evaluate(`!!window.FI_LIBRARY && !!window.FI?.sentenceTarget`), 'retry restores the library and curriculum')
+  // Real IndexedDB in the temporary Chrome profile. Never touch a user's database.
+  check(await evaluate(`(async () => {
+    const sdk = window.SisuPals
+    const profile = {
+      id:'test', createdAt:'2026-12-28', settings:{dailyStarCap:12},
+      pet:{name:'Pupu', species:'rabbit', careCount:4, water:80, food:70, mood:80,
+        bornDate:'2026-12-28', lastDecayDate:'2026-12-28'},
+      days:{'2026-12-28':{starsEarned:5, watchedVideoIds:['private-video']}},
+      purchases:[{itemId:'water', price:1, date:'2026-12-28'}], sharePal:true
+    }
+    const current = () => true
+    if (await sdk.syncKidsHousehold([profile], current) !== 'saved') return false
+    if (await sdk.syncKidsHousehold([profile], current) !== 'unchanged') return false
+    if (await sdk.syncKidsHousehold([profile], () => false) !== 'stale') return false
+    const row = await sdk.readKidsHousehold()
+    if (row.revision !== 1 || sdk.availableStars(row.profiles[0]) !== 4 ||
+        sdk.projectSummaries(row.profiles)[0].level !== 1 || JSON.stringify(row).includes('private-video')) return false
+    await sdk.clearKidsHousehold(current)
+    return (await sdk.readKidsHousehold()) === undefined
+  })()`), 'Sisu Pals IndexedDB migration, replay, stale write and reset')
   const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
   const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice,
     'memorize&large=word','memorize&large=sentence']

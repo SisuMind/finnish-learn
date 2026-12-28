@@ -33,3 +33,45 @@ storage.set(key, 'bad data')
 assert.equal(pals.current(),undefined)
 assert.equal(storage.size,2)
 console.log('Sisu Pals recipient, single-use link, deduplication, revocation and invalid storage passed')
+
+// Exercise the UI adapter as well as the shared engine.
+let card
+context.document = {
+  createElement(tag) {
+    return {
+      tag, children: [], attrs: {}, style: {},
+      append(...nodes) { this.children.push(...nodes) },
+      add(option) { this.children.push(option) },
+      setAttribute(name, value) { this.attrs[name] = value },
+      remove() { card = undefined },
+    }
+  },
+}
+context.Option = class { constructor(text, value) { this.text = text; this.value = value } }
+const root = {
+  querySelector(selector) {
+    if (selector === '.sisupals select') return { focus() {} }
+    assert.ok(['.profile', '.today-hero'].includes(selector))
+    return { append(node) { card = node }, after(node) { card = node } }
+  },
+}
+pals.mount(root, 'me', 'zh')
+assert.match(card.children[1].textContent, /家长中心/)
+card = undefined
+pals.mount(root, 'today', 'zh')
+assert.equal(card, undefined)
+storage.set(key, JSON.stringify([companion]))
+pals.mount(root, 'me', 'zh')
+const picker = card.children.find(node => node.tag === 'select')
+assert.equal(picker.value, '')
+picker.value = 'one'
+picker.onchange()
+assert.equal(card.children.find(node => node.tag === 'select').value, 'one')
+card = undefined
+pals.mount(root, 'today', 'zh')
+assert.equal(card.children[0].attrs.species, 'rabbit')
+assert.equal(pals.complete('A1.3', day), true)
+card = undefined
+pals.mount(root, 'today', 'zh')
+assert.equal(card, undefined)
+console.log('Sisu Pals setup, picker, today card and disconnect passed')
