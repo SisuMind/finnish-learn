@@ -4,6 +4,7 @@
   const connection = sdk.createConnection()
   const english = ['Rabbit','Cat','Dog','Squirrel','Fox','Pine','Sunflower','Cactus']
   function mount(root, view, lang, reaction='') {
+    if (view === 'today' && FI.PalDock) return
     if (view !== 'me' && view !== 'today') return
     const rows = connection.companions()
     const pal = connection.current()
@@ -37,6 +38,7 @@
       }
       section.remove()
       mount(root, view, lang, kind)
+      if (root.isConnected) FI.PalDock?.refresh()
       if (feedback) {
         const status = root.querySelector('.sisupals [role="status"]')
         if (status) status.textContent = feedback
@@ -156,6 +158,7 @@
       element('small',zh ? '这位伙伴由 Kids Learn 管理。请在「伙伴」页查看余额和照顾伙伴。' :
         'Open the companion page in Kids Learn to check the balance and care for this pal.')
     }
+    if (pal && root.isConnected) FI.PalDock?.settings(section)
     if (rows.length) {
       element('h3',zh ? '连接与共享' : 'Connection and sharing')
       const picker = control('select',zh ? '学习伙伴' : 'Choose a learning companion')

@@ -212,6 +212,20 @@ async function smoke() {
     other.reset()
     return !FI.Pals.current() && !sdk.localAdoption()
   })()`), 'Finnish Learn adoption, remembered choice, rewards and reset')
+  check(await evaluate(`(() => {
+    if (!FI.Pals.adopt('fox','Lumi',FI.Streak.localDay())) return false
+    FI.PalDock.refresh()
+    const dock=document.querySelector('.pal-dock')
+    const view=(view,phase)=>FI.PalDock.sync({view,phase,lang:'zh',refresh:()=>FI.PalDock.refresh()})
+    view('learn','dictation')
+    if (!dock.hidden) return false
+    view('learn','memorize')
+    if (!dock.dataset.edge) return false
+    view('today')
+    dock.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}))
+    return !dock.hidden && !dock.dataset.edge && JSON.parse(localStorage.getItem('fi:pal-dock:v1')).x<1
+  })()`), 'Companion docking, keyboard positioning and dictation suppression')
+  await evaluate('FI.Pals.reset();FI.PalDock.refresh()')
   // The SVGs ship with the app. Exercise actual browser decoding, the shadow
   // component, and the reduced-motion CSS, with an isolated temporary profile.
   await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]})

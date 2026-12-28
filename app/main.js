@@ -3857,11 +3857,25 @@
     else focusPageHeading(view)
   }
 
+  function refreshPal() {
+    app.querySelector('.sisupals')?.remove()
+    FI.Pals?.mount(app, ui.view, uiLang())
+    syncPal()
+  }
+  function syncPal() {
+    FI.PalDock?.sync({
+      view:ui.view, phase:ui.view==='learn' ? session?.phase : null, lang:uiLang(),
+      refresh:refreshPal,
+      manage() {
+        navigate('me')
+        requestAnimationFrame(() => app.querySelector('.sisupals')?.scrollIntoView({block:'center'}))
+      },
+    })
+  }
   window.addEventListener('storage', event => {
     if (event.key !== 'sisumind:pals:v1' && !event.key?.startsWith('sisumind:fi:') && event.key !== null) return
-    if (!FI.Pals || !['me', 'today'].includes(ui.view)) return
-    app.querySelector('.sisupals')?.remove()
-    FI.Pals.mount(app, ui.view, uiLang())
+    FI.PalDock?.close()
+    refreshPal()
   })
 
   function render() {
@@ -3893,6 +3907,7 @@
     SHELL?.setActive(TAB_OF_VIEW[view] ?? 'today')
     const focus = FOCUS_VIEWS.includes(view)
     SHELL?.setMode(focus ? 'focus' : 'browse')
+    syncPal()
     const phase = view === 'learn' ? session.phase : null
     const card = phase === 'memorize' ? session.round.index : null
     if (focus && (!wasFocus || phase !== ui.renderedPhase || card !== ui.renderedCard)) window.scrollTo(0, 0)

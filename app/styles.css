@@ -2717,3 +2717,25 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 
 .sisupals .pal-closet { flex:1 0 100%; min-width:0; border-block:var(--stroke) }
 .sisupals .pal-closet summary { font-weight:600; padding:12px 0; min-height:44px; cursor:pointer }
+
+/* Sisu Pals floats above content but below navigation, dialogs and rewards. */
+.pal-dock{--pet:calc(clamp(58px,calc(46px + 5vw),96px)*var(--scale));position:fixed;inset:0 auto auto 0;z-index:32;width:var(--pet);height:var(--pet);border:0;padding:0;background:transparent;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab;border-radius:40%;transition:transform .24s cubic-bezier(.18,.78,.23,1.16)}
+.pal-dock[hidden],.intro-open .pal-dock,body:has(.modal-mask,.lib-read[data-study=false],input:focus,textarea:focus,.celebrate,.pal-sheet[open]) .pal-dock{visibility:hidden;pointer-events:none}
+.pal-dock .pal-figure{width:var(--pet);height:var(--pet);position:absolute;top:0;left:0;pointer-events:none;filter:drop-shadow(0 4px 3px #153d4a30);transition:translate .22s}
+.pal-dock[data-edge=left],.pal-dock[data-edge=right]{width:44px;overflow:hidden;border-radius:0}
+.pal-dock[data-edge=left] .pal-figure{translate:calc(-1*var(--peek)) 0}
+.pal-dock[data-edge=right] .pal-figure{left:auto;right:0;translate:var(--peek) 0}
+.pal-dock.carried{cursor:grabbing;transition:none}
+.pal-dock.carried .pal-figure{rotate:8deg;scale:1.06}
+.pal-sheet{position:fixed;inset:auto 0 0;width:min(100%,440px);max-width:100%;max-height:90dvh;padding:0;border:0;border-radius:26px 26px 0 0;color:var(--text);background:var(--surface);box-shadow:var(--shadow);overscroll-behavior:contain}
+.pal-sheet::backdrop{background:#0a20354d}
+.pal-body{display:grid;gap:12px;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+.pal-head{display:flex;align-items:center;gap:10px}
+.pal-head strong{margin-right:auto;font-size:19px;overflow-wrap:anywhere}
+.pal-head .btn{font-size:22px;min-width:44px;min-height:44px}
+.pal-options{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.pal-options label{flex:1;font-size:13px;min-width:90px}
+.pal-options select{display:block;width:100%;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:44px}
+.pal-options small{color:var(--muted);width:100%}
+@media(min-width:760px){.pal-sheet{inset:0;margin:auto;border-radius:24px}.pal-sheet[style]{margin:0;bottom:auto;right:auto;max-height:88dvh}}
+@media(prefers-reduced-motion:reduce){.pal-dock,.pal-dock .pal-figure{transition:none}}
