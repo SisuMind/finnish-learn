@@ -41,7 +41,7 @@ let card
 context.document = {
   createElement(tag) {
     return {
-      tag, children: [], attrs: {}, style: {},
+      tag, value: '', children: [], attrs: {}, style: {},
       append(...nodes) { this.children.push(...nodes) },
       add(option) { this.children.push(option) },
       setAttribute(name, value) { this.attrs[name] = value },
@@ -106,3 +106,22 @@ pals.reset()
 assert.equal(pals.current(),undefined)
 assert.equal(context.SisuPals.localAdoption(),undefined)
 console.log('Independent adoption, persistence, wallet, invitation, cancellation and reset passed')
+
+pals.mount(root,'me','en')
+const find = cls => card.children.find(el=>el.className===cls)
+const selector = card.children.find(el=>el.attrs['aria-label']==='Choose a species')
+selector.value='sunflower'
+selector.onchange()
+assert.equal(find('pal-sample').attrs.species,'sunflower')
+card.children.find(el=>el.textContent==='Adopt and remember').onclick()
+assert.equal(find('pal-growth').children.at(-1).max,3)
+assert.match(find('pal-meters').children[1].textContent,/Nutrients/)
+assert.ok(find('pal-actions').children.some(b=>b.children.some(el=>el.textContent==='Need stars')))
+storage.set(key,JSON.stringify([companion]))
+pals.choose('one')
+pals.mount(root,'me','en')
+assert.equal(find('pal-actions'),undefined)
+assert.equal(find('pal-balance'),undefined)
+assert.equal(find('pal-growth'),undefined)
+assert.match(find('pal-identity').children[1].textContent,/New friend · Kids Learn/)
+console.log('Adoption preview, growth, action hints and linked privacy passed')

@@ -93,3 +93,7 @@
 在「我的」查看独立伙伴的水分、饱腹或养分、心情、亲密度及当日收支。动物可投喂，植物可浇水、施肥、晒太阳。每天可以免费陪伴一次。邀请交接期间暂停照顾，取消邀请后即可恢复。接入 Kids Learn 后，由该应用负责扣星与照顾，芬兰语端只能提交学习奖励。建议两端都刷新到 0.4.0 后再发出邀请。
 
 0.5.0 按阶段显示八种伙伴的 32 个 SVG 造型。「我的」页面显示成长距离并在成功照顾时提供短动画和文字反馈。「今日」使用较小形象。离线时优先读取缓存，未缓存阶段回退基础图标。浏览器发布检查覆盖全套造型解码和减少动态效果偏好。
+
+## Companion overview · 0.6
+
+Today shows the name, stage and source. Me adds a stage progress bar, equipped colour, state meters and item effects for a local pal. Only spending stars on effective care advances growth. Linked Kids Learn summaries show the connection state and stage without inferring private balances or counts. Choosing a species previews it before adoption.

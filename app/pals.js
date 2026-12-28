@@ -12,10 +12,10 @@
     const own = sdk.localAdoption()
     const section = document.createElement('section')
     section.className = 'card sisupals'
-    function element(tag, text) {
+    function element(tag, text, parent = section) {
       const el = document.createElement(tag)
       if (text) el.textContent = text
-      section.append(el)
+      parent.append(el)
       return el
     }
     function control(tag, label) {
@@ -23,8 +23,8 @@
       el.setAttribute('aria-label',label)
       return el
     }
-    function button(label, action) {
-      const el = element('button',label)
+    function button(label, action, parent = section) {
+      const el = element('button',label,parent)
       el.type = 'button'
       el.className = 'btn sm'
       el.onclick = action
@@ -50,9 +50,20 @@
       image.style.width = image.style.height = view==='me' ? '94px' : '62px'
     }
     const lasting = connection.persistent()
-    element('span',pal ? pal.name + ' ' + '★'.repeat(pal.level) +
-      (own?.id === pal.id ? ' · ⭐ ' + connection.balance(FI.Streak.localDay()) :
-        lasting ? (zh ? ' · 已连接' : ' · Connected') : (zh ? ' · 仅下一组' : ' · Next group only')) : 'Sisu Pals')
+    const locale = zh ? 'zh' : 'en'
+    if (pal) {
+      const identity = element('div')
+      identity.className = 'pal-identity'
+      element('strong',pal.name,identity)
+      const stage = sdk.stageLabel({species:pal.species,careCount:sdk.milestones[pal.level]}, locale)
+      const source = own?.id === pal.id ? 'Finnish Learn' : 'Kids Learn'
+      element('small',stage + ' · ' + source,identity)
+      if (own?.id === pal.id) {
+        element('b','★ ' + connection.balance(FI.Streak.localDay()) + (zh ? ' 可用星' : ' available')).className = 'pal-balance'
+      } else {
+        element('b',lasting ? (zh ? '已连接' : 'Connected') : (zh ? '仅下一组' : 'Next group only'))
+      }
+    } else element('span','Sisu Pals')
     if (view === 'today') {
       root.querySelector('.today-hero')?.after(section)
       return
@@ -64,20 +75,19 @@
         const {pet} = profile
         const plant = sdk.isPlant(pet.species)
         const ledger = sdk.wallet(profile,date)
-        const stage = zh ? sdk.stageLabel(pet) :
-          (plant ? ['Seedling','Sprout','Growing','Forest guardian'] : ['New friend','Little pal','Growing','Forest guardian'])[sdk.stageIndex(pet.careCount)]
-        element('small',stage + (zh ? ' · 已照顾 ' + pet.careCount + ' 次' : ' · Care actions ' + pet.careCount))
-        const next = [3,10,25].find(n => n > pet.careCount)
-        if (next) element('small',zh ? '再照顾 '+(next-pet.careCount)+' 次长大 · 免费陪伴只增加亲密度和心情' :
-          (next-pet.careCount)+' more paid care actions to grow. Free play boosts bond and mood.')
+        const {stats,remaining,value,max,look} = sdk.palSummary(pet,locale)
+        const growth = element('div')
+        growth.className = 'pal-growth'
+        element('strong',remaining
+          ? (zh ? '再照顾 '+remaining+' 次长大' : remaining+' more to grow')
+          : (zh ? '已达到最高阶段' : 'Final stage reached'),growth)
+        element('small',zh ? '已照顾 '+pet.careCount+' 次 · 装扮 '+look : 'Care actions '+pet.careCount+' · '+look,growth)
+        const track = element('progress','',growth)
+        track.setAttribute('aria-label',zh ? '本阶段成长进度' : 'Stage progress')
+        track.max = max
+        track.value = value
         const meters = element('div')
         meters.className = 'pal-meters'
-        const stats = [
-          [zh ? '水分' : 'Water',pet.water],
-          [plant ? (zh ? '养分' : 'Nutrients') : (zh ? '饱腹' : 'Food'),pet.food],
-          [zh ? '心情' : 'Mood',pet.mood],
-          [zh ? '亲密度' : 'Bond',sdk.bondOf(pet)],
-        ]
         for (const [label,value] of stats) {
           const tile = document.createElement('label')
           tile.textContent = label + ' · ' + value
@@ -102,21 +112,27 @@
             refresh(true,ok ? note :
               (zh ? '未扣星，请检查当前状态和存储空间。' : 'No charge. Check the current status and device storage.'), ok ? kind : '')
           }
+          element('h3',zh ? '照顾伙伴' : 'Care')
+          element('small',zh ? '用星星照顾伙伴才能长大。免费陪伴可增加亲密度和心情。' :
+            'Care with stars counts toward growth. Free play boosts bond and mood.')
+          const actions = element('div')
+          actions.className = 'pal-actions'
           const played = (pet.lastPlayDate || '') >= date
           const play = plant ? (zh ? '说说话' : 'Talk') : (zh ? '一起玩' : 'Play')
           button(played ? (zh ? '今天已陪伴' : 'Time together today ✓') : play + (zh ? ' · 免费' : ' · Free'),
-            () => act('play',play)).disabled = played
+            () => act('play',play),actions).disabled = played
           const names = {water:'Water',milk:'Milk',apple:'Apple',sandwich:'Sandwich',fish:'Fish',cake:'Cake',
             spray:'Water',soil:'Fertilizer',light:'Sunshine'}
           for (const item of plant ? sdk.garden : sdk.provisions) {
             const effect = sdk.carePreview(profile,item,date)
             const name = zh ? item.name : names[item.id]
             const price = item.price ? item.price + ' ★' : zh ? '免费' : 'Free'
-            const reason = effect.reason && (zh ? effect.reason : ledger.available < item.price ? 'Need stars' : 'Full')
-            const btn = button(name + ' · ' + price, () => act(item.id,name))
+            const reason = effect.reason && (zh ? effect.reason : effect.reason === '现在不需要' ? 'Full' : 'Need stars')
+            const btn = button(name + ' · ' + price, () => act(item.id,name),actions)
             btn.disabled = Boolean(reason)
-            btn.title = reason || [effect.water && stats[0][0] + ' +' + effect.water,
+            const detail = reason || [effect.water && stats[0][0] + ' +' + effect.water,
               effect.food && stats[1][0] + ' +' + effect.food,effect.mood && stats[2][0] + ' +' + effect.mood].filter(Boolean).join(' · ')
+            element('small',detail,btn)
           }
         }
         element('small').setAttribute('role','status')
@@ -126,6 +142,7 @@
         'Open the companion page in Kids Learn to check the balance and care for this pal.')
     }
     if (rows.length) {
+      element('h3',zh ? '连接与共享' : 'Connection and sharing')
       const picker = control('select',zh ? '学习伙伴' : 'Choose a learning companion')
       picker.add(new Option(zh ? '不连接' : 'Off', ''))
       rows.forEach((row,i) => picker.add(new Option((i+1)+' · '+row.name+(row.id===own?.id ? ' · Finnish Learn' : ' · Kids Learn'),row.id)))
@@ -151,8 +168,19 @@
         'Adopt here or enable sharing in Kids Learn Parent Center in this browser.')
     }
     if (!own) {
+      element('h3',zh ? '领养伙伴' : 'Adopt a companion')
+      const sample = element('sisu-pal')
+      sample.className = 'pal-sample'
+      sample.setAttribute('base','assets/pals/')
+      sample.setAttribute('level','0')
       const kind = control('select',zh ? '选择种类' : 'Choose a species')
       sdk.species.forEach((id,i) => kind.add(new Option((zh ? sdk.pals[id][0] : english[i]) + ' · ' + sdk.pals[id][1],id)))
+      kind.onchange = () => {
+        const species = kind.value || sdk.species[0]
+        sample.setAttribute('species',species)
+        sample.setAttribute('label',zh ? sdk.pals[species][0] : english[sdk.species.indexOf(species)])
+      }
+      kind.onchange()
       const nickname = control('input',zh ? '伙伴昵称' : 'Nickname')
       nickname.maxLength = 24
       nickname.placeholder = zh ? '昵称（可选，请勿用真名）' : 'Nickname (optional)'

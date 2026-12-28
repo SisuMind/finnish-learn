@@ -170,6 +170,8 @@ async function smoke() {
     const kind = form.querySelector('select')
     if (kind.options.length !== 8) return false
     kind.value = 'squirrel'
+    kind.dispatchEvent(new Event('change'))
+    if (form.querySelector('.pal-sample').getAttribute('species') !== 'squirrel') return false
     form.querySelector('input').value = 'Orava'
     form.querySelector('button').click()
     const other = sdk.createConnection()
@@ -181,8 +183,10 @@ async function smoke() {
     host.querySelector('.sisupals').remove()
     FI.Pals.mount(host,'me','zh')
     const water = Array.from(host.querySelectorAll('button')).find(b => b.textContent.startsWith('清泉水'))
-    if (!water || water.disabled || host.querySelectorAll('progress').length !== 4) return false
+    if (!water || water.disabled || host.querySelectorAll('.pal-meters progress').length !== 4 || !water.querySelector('small')) return false
     water.click()
+    const growth = host.querySelector('.pal-growth progress')
+    if (growth.value !== 1 || growth.max !== 3) return false
     if (other.balance(date) !== 1 || other.careProfile(date).pet.water !== 100) return false
     if (other.care(other.current().id,'water',date)) return false
     other.offer(other.current().id,true)

@@ -2704,3 +2704,17 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .pal-meters label:nth-child(3) progress { accent-color:#7582ba }
 .pal-meters label:nth-child(4) progress { accent-color:#b56278 }
 .sisupals [role="status"]:empty { display:none }
+.sisupals .pal-identity { flex:1 1 8rem; min-width:0; overflow-wrap:anywhere }
+.pal-identity strong,.pal-identity small { display:block }
+.pal-identity strong { font-size:1.1rem }
+.sisupals .pal-balance { border:var(--stroke); padding:6px 12px; border-radius:100px; font-size:var(--caption) }
+.sisupals h3 { margin:4px 0 0; border-top:var(--stroke); padding-top:14px; flex:1 0 100%; font-size:1rem }
+.sisupals .pal-growth { flex:1 0 100%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:12px; border-radius:14px; background:color-mix(in srgb,#278b88 9%,var(--surface)) }
+.sisupals .pal-growth small,.sisupals .pal-actions small { flex-basis:auto }
+.pal-growth progress { width:100%; height:12px; accent-color:#278b88 }
+.sisupals .pal-actions { flex:1 0 100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); gap:8px }
+.sisupals .pal-actions .btn { flex-direction:column; gap:2px; padding:9px; overflow-wrap:anywhere }
+.sisupals .pal-actions .btn:first-child { grid-column:1/-1; color:var(--blue); font-weight:600 }
+.sisupals .pal-actions .btn:disabled { opacity:1; color:var(--muted); border-style:dashed }
+.sisupals .pal-sample { width:76px; height:76px }
+.sisupals [role="status"] { font-weight:600; overflow-wrap:anywhere }
