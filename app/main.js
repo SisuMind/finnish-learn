@@ -45,7 +45,12 @@
   const autoplayOn = () => pref().autoplay !== false && AUTOPLAY_TEST
   const SHELL = window.FI.Shell ?? null
   // Interface sounds are optional and must never break a flow.
-  const sfx = (name) => { try { FI.Sfx?.play(name) } catch { /* silence is fine */ } }
+  // The cue is emitted once per graded answer, including matching pairs.
+  // Keep visual feedback independent of the learner's sound setting.
+  const sfx = (name) => {
+    if (name === 'correct') FI.PalDock?.feedback?.('correct')
+    try { FI.Sfx?.play(name) } catch { /* silence is fine */ }
+  }
   // Mode order is always fixed. Only the item order is seeded. The browser
   // regression freezes the items during its deterministic walkthrough and
   // clears this hook afterwards to exercise real shuffled sessions.
@@ -353,7 +358,7 @@
     stopCollection?.()
     const finish = () => {
       wrap.remove()
-      FI.PalDock?.celebrate()
+      FI.PalDock?.celebrate(wrap.dataset.palReaction)
     }
     if (FAST || reducedMotion()) { finish(); return }
     wrap.classList.add('leaving')
@@ -379,7 +384,7 @@
     document.body.append(banner)
     setTimeout(() => banner.remove(), FAST ? 60 : 3000)
   }
-  function showCelebration(result, milestone, { fresh, arrival }) {
+  function showCelebration(result, { milestone, current, isNewDay }, { fresh, arrival }) {
     clearTimeout(celebrateTimer)
     stopCollection?.()
     const group = !result
@@ -428,6 +433,10 @@
         </div>
       </section>
     </div>`
+    // Keep the cue on this particular overlay. A delayed close must not
+    // announce the next round's reward or replay stars on a retry.
+    celebrateRoot.firstElementChild.dataset.palReaction =
+      isNewDay && current > 1 ? 'streak' : gain > 0 ? 'stars' : 'complete'
     if (gain) collectStars(gain)
     celebrateShownAt = Date.now()
     celebrateTimer = setTimeout(dismissCelebration, FAST ? 60 : promoted || fresh.length || arrival ? 3900 : milestone ? 3200 : group ? 2800 : 1900 + gain * 220)
@@ -941,7 +950,8 @@
       const level = FI.Study.levelProgress(state).find(row => row.level === session.level)
       if (level?.total && level.done === level.total) session.levelCompleted = level.level
     }
-    const { milestone } = FI.Streak.markStudyDay(state)
+    const studyDay = FI.Streak.markStudyDay(state)
+    const { milestone } = studyDay
     sfx('complete')
     if (session.review && !session.recap) {
       if (!session.quick) session.resolvedCount = FI.Store.resolveMistakes(state, session.reviewCorrect ?? [], 'review').length
@@ -960,7 +970,7 @@
       if (sessionPal && FI.Pals?.current()?.id === sessionPal) FI.Pals.complete(session.groupId, today())
     }
     render()
-    if (!session.quick) showCelebration(null, milestone, earned)
+    if (!session.quick) showCelebration(null, studyDay, earned)
   }
 
   function finishRound() {
@@ -1009,14 +1019,15 @@
       session.reviewCorrect = session.itemIds.filter(id => answered.has(id) && !pending.has(id))
     }
     FI.Store.recordRound(state, session, result)
-    const { milestone } = FI.Streak.markStudyDay(state)
+    const studyDay = FI.Streak.markStudyDay(state)
+    const { milestone } = studyDay
     FI.Study.trackResult(session, result)
     session.phase = 'result'
     r.feedback = null
     const earned = collectAchievements(milestone)
     persist()
     render()
-    showCelebration(result, milestone, earned)
+    showCelebration(result, studyDay, earned)
   }
 
   /** A one-item retry corrects a single word and calls it a round. Pull one
