@@ -1454,14 +1454,11 @@
       $('.complete-grid div b')?.textContent.includes('80%') && !$('.recap-scores').open)
     ok('complete: pause offered', $('[data-act="complete-pause"]') !== null)
     click('[data-act="share-card"]')
-    click('[data-template="award"]')
-    const award = await cardImage()
-    ok('share: first completion unlocks a real milestone without thumbnails',
-      award?.naturalWidth === 1080 && !!$('[data-template="award"][aria-pressed="true"]') && !window.FI_CARD_THUMBS)
-    click('[data-template="trip"]')
+    ok('share: one journey card opens without template or score controls',
+      !!$('.share-dialog') && !$('.share-dialog [data-template],.share-dialog [data-field]'))
     click('[data-modal="cancel"]')
     await wait(TICK * 2)
-    ok('share: closing during a repaint never reopens the modal', !$('.share-dialog'))
+    ok('share: closing during generation never reopens the modal', !$('.share-dialog'))
     const unresolved = FI.Store.load().groups['A1-W-01'].wrongIds
     click('[data-act="review-pending"]')
     const targeted = FI.Store.load().session
@@ -1730,7 +1727,6 @@
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     ok('complete: goal met promotes finishing, with extra study available',
       !!$('[data-act="complete-pause"].primary') && !!$('[data-act="complete-next"]'))
-    ok('share: thumbnails stay unloaded until an illustrated card', !window.FI_CARD_THUMBS)
     ok('share: the complete page offers a share-card button',
       Boolean($('[data-act="share-card"]')) && $('.complete-grid') !== null)
     let shared = null, shareError = null
@@ -1743,12 +1739,13 @@
     })
     click('[data-act="share-card"]')
     const preview = await cardImage()
-    ok('share: a journey preview needs no thumbnails and hides accuracy by default',
-      !window.FI_CARD_THUMBS && !!$('[data-template="trip"][aria-pressed="true"]') &&
-      !$('[data-field="accuracy"]')?.checked)
-    ok('share: preview renders a 1080x1440 PNG data URL',
+    ok('share: simplified labels and no optional fields',
+      $('[data-act="share-card"]').textContent.trim() === '分享学习卡' &&
+      $('[data-modal="share-native"]').textContent.trim() === '分享' &&
+      !$('.share-dialog input,.share-dialog [data-template]'))
+    ok('share: preview renders a 1080px wide PNG with room for glosses',
       preview?.src.startsWith('data:image/png;base64,') &&
-      preview.naturalWidth === 1080 && preview.naturalHeight === 1440,
+      preview.naturalWidth === 1080 && preview.naturalHeight >= 1440,
       preview ? `${preview.naturalWidth}x${preview.naturalHeight}` : 'no preview')
     ok('share: the preview has a download button', Boolean($('[data-modal="share-download"]')))
     click('[data-modal="share-native"]')
@@ -1765,12 +1762,12 @@
     ok('share: rejected system sharing retains the PNG fallback',
       $('.share-dialog [role=status]')?.textContent.includes('下载') && !$('[data-modal="share-download"]')?.disabled)
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false })
-    click('[data-field="accuracy"]')
-    click('[data-field="stars"]')
-    click('[data-field="streak"]')
+    click('[data-modal="cancel"]')
+    click('[data-act="share-card"]')
     const privateCard = await cardImage()
-    ok('share: rapid field changes repaint only the most recent preview', privateCard && privateCard.src !== preview?.src &&
-      !$('[data-field="stars"]').checked && !$('[data-field="streak"]').checked && $('[data-field="accuracy"]').checked)
+    click('.share-preview button')
+    ok('share: zoom keeps the same PNG', $('.share-preview button')?.getAttribute('aria-pressed') === 'true' &&
+      $('.share-preview img')?.src === privateCard?.src)
     ok('share: browsers without file sharing offer download as the primary action',
       $('[data-modal="share-native"]')?.hidden && !!$('.primary[data-modal="share-download"]'))
     let requested = null
@@ -1786,10 +1783,8 @@
       requested?.src === privateCard?.src && requested?.name.endsWith('.png') && !!$('.share-preview img'))
     delete navigator.share
     delete navigator.canShare
-    click('[data-template="knowledge"]')
-    const bilingual = await cardImage()
-    ok('share: only the illustrated study card loads the 980 offline thumbnails',
-      bilingual?.naturalWidth === 1080 && bilingual.naturalHeight >= 1440 && Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
+    ok('share: direct file launches load embedded art for the journey preview',
+      privateCard?.naturalWidth === 1080 && Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
     ok('share: filename follows group and date',
       /^finnish-learn-A1-W-01-\d{4}-\d{2}-\d{2}\.png$/.test(window.FI.ShareCard.fileName({ groupId: 'A1-W-01', date: '2026-12-10' })))
     click('[data-modal="cancel"]')
@@ -1797,7 +1792,8 @@
     else { click('[data-act="focus-close"]'); clearSession() }
 
     const sentenceCard = await FI.ShareCard.build({
-      kind: 'sentence', template: 'knowledge', groupId: 'A1-S-01', date: '2026-12-17', show: {},
+      kind: 'sentence', groupId: 'A1-S-01', date: '2026-12-17',
+      stop: { name: 'Helsinki', index: 0, scene: 0 }, scene: () => document.createElement('canvas'),
       items: Array.from({length: 5}, () => ({ label: 'Minä opiskelen suomea. '.repeat(5),
         zh: '我在学芬兰语。'.repeat(6), en: 'I am learning Finnish. '.repeat(6) })),
     }, (key, vars) => FI.tr('en', key, vars))
