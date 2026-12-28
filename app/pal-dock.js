@@ -139,7 +139,7 @@
       save()
       place()
     }
-    window.addEventListener('resize',place)
+    window.addEventListener('resize',()=>{ place(); dialog?.removeAttribute('style') })
     window.visualViewport?.addEventListener('resize',place)
   }
   function settings(parent) {
@@ -172,6 +172,19 @@
     const body = node(sheet,'div','pal-body')
     const header = node(body,'div','pal-head')
     node(header,'strong','',pal.name)
+    // Swiping the header dismisses the sheet without stealing scroll or
+    // item drag gestures from the inventory and wardrobe below it.
+    let start
+    header.onpointerdown=e=>{
+      if (e.target.closest('button')) return
+      start=e.clientY
+      header.setPointerCapture(e.pointerId)
+    }
+    header.onpointerup=e=>{
+      if (e.clientY-start>60) sheet.close()
+      start=undefined
+    }
+    header.onpointercancel=()=>{start=undefined}
     sheet.setAttribute('aria-label',pal.name)
     const close = button(header,'×',()=>sheet.close())
     close.setAttribute('aria-label',tr('关闭','Close'))
@@ -182,10 +195,13 @@
       button(body,tr('管理伙伴','Manage companion'),()=>{sheet.close();context.manage()})
     }
     sheet.showModal()
+    sheet.scrollTop=0
     if (innerWidth>=760 && dock && !dock.hidden) {
       const r=dock.getBoundingClientRect()
       sheet.style.left=clamp(r.x<innerWidth/2?r.right+10:r.left-sheet.offsetWidth-10,12,innerWidth-sheet.offsetWidth-12)+'px'
-      sheet.style.top=clamp(r.y-sheet.offsetHeight/2,12,innerHeight-sheet.offsetHeight-12)+'px'
+      const top=clamp(r.y-sheet.offsetHeight/2,12,innerHeight-sheet.offsetHeight-12)
+      sheet.style.top=top+'px'
+      sheet.style.maxHeight=(innerHeight-top-12)+'px'
     }
   }
   function sync(next) {

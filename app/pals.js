@@ -71,7 +71,9 @@
       root.querySelector('.today-hero')?.after(section)
       return
     }
-    if (pal && own?.id === pal.id) {
+    if (pal && FI.PalDock && root.isConnected) {
+      button(zh ? '和伙伴互动' : 'Visit companion', () => FI.PalDock.open()).classList.add('primary')
+    } else if (pal && own?.id === pal.id) {
       const date = FI.Streak.localDay()
       const profile = connection.careProfile(date)
       if (profile) {
@@ -206,6 +208,16 @@
         refresh(connection.adopt(kind.value,nickname.value,FI.Streak.localDay())))
       element('small',zh ? '本机可独立领养一位伙伴。仅保存在此浏览器，清空芬兰语数据会删除独立伙伴。' :
         'One local pal per browser. Resetting Finnish Learn deletes this independent pal.')
+    }
+    if (pal && FI.PalDock && root.isConnected) {
+      const details = element('details')
+      details.className = 'pal-closet'
+      element('summary',zh ? '悬浮设置与连接' : 'Display and connection',details)
+      const options = element('div','',details)
+      options.className = 'pal-settings'
+      const first = section.querySelector('.pal-options')
+      while (first.nextElementSibling !== details) options.append(first.nextElementSibling)
+      options.prepend(first)
     }
     root.querySelector('.profile')?.append(section)
   }

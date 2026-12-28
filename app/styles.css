@@ -2739,3 +2739,44 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .pal-options small{color:var(--muted);width:100%}
 @media(min-width:760px){.pal-sheet{inset:0;margin:auto;border-radius:24px}.pal-sheet[style]{margin:0;bottom:auto;right:auto;max-height:88dvh}}
 @media(prefers-reduced-motion:reduce){.pal-dock,.pal-dock .pal-figure{transition:none}}
+.pal-settings{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pal-head{touch-action:none;position:relative}
+.pal-head:before{content:"";position:absolute;top:-7px;left:calc(50% - 18px);width:36px;height:4px;border-radius:4px;background:var(--line)}
+.pal-head .btn{order:3;border:0;background:var(--bg);border-radius:50%;padding:0}
+.pal-credit{color:#86520a;background:#ffefc3;border-radius:20px;padding:6px 11px;font-size:14px;white-space:nowrap}
+.pal-body{grid-template-columns:minmax(0,1fr);gap:10px}
+.pal-glade{position:relative;isolation:isolate;display:grid;place-items:end center;height:clamp(142px,25dvh,225px);border-radius:20px;overflow:hidden;
+ background:radial-gradient(circle at 73% 22%,#fff8cb 0 6%,#fff7be55 6.3%,transparent 24%),linear-gradient(#94d4ee,#f4f8dc 64%,#8ecdbf 64%,#79b7b5)}
+.pal-glade::before,.pal-glade::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none}
+.pal-glade::before{background:linear-gradient(#5aada9,#367d79);clip-path:polygon(0 24%,6% 41%,4% 41%,9% 51%,15% 29%,19% 45%,18% 45%,24% 59%,33% 55%,46% 63%,58% 58%,76% 60%,83% 45%,87% 55%,94% 28%,100% 49%,100% 69%,81% 65%,62% 64%,37% 67%,0 70%)}
+.pal-glade::after{background:radial-gradient(ellipse at 50% 88%,#2c645964 0 13%,transparent 16%),radial-gradient(ellipse 70% 27% at 50% 101%,#c5e888 0 88%,#90c176 91% 99%,transparent 100%)}
+.pal-target{position:relative;width:clamp(130px,23dvh,208px);aspect-ratio:1;border:0;background:none;padding:0;margin-bottom:5px;border-radius:50%;touch-action:manipulation}
+.pal-target .pal-figure{width:100%;height:100%;pointer-events:none}
+.pal-target.hungry{background:#ffffff30;outline:2px dashed white}
+.pal-reply:not(:empty){position:absolute;top:8px;max-width:96%;padding:6px 12px;border-radius:16px;background:#ffffffef;color:#165551;font-size:12px;box-shadow:0 2px 7px #236c7424;pointer-events:none}
+.pal-rings,.pal-level,.pal-tabs,.pal-tray{display:flex;align-items:center;gap:6px}
+.pal-rings{justify-content:space-around;text-align:center}
+.pal-rings b{display:grid;place-items:center;width:42px;aspect-ratio:1;border-radius:50%;font-size:13px;background:radial-gradient(closest-side,var(--surface) 79%,transparent 81%),conic-gradient(var(--ring,#409acc) var(--amount),var(--line) 0)}
+.pal-rings div:nth-child(2){--ring:#d8993f}.pal-rings div:nth-child(3){--ring:#22ab8a}.pal-rings div:nth-child(4){--ring:#da7d9a}
+.pal-body small{font-size:12px;color:var(--muted)}
+.pal-level{font-size:12px;gap:10px;margin:8px 4px 0}
+.pal-level progress{flex:1;min-width:32px;height:10px;accent-color:var(--teal)}
+.pal-tabs{border-radius:15px;background:var(--bg);padding:4px}
+.pal-tabs .btn,.pal-tray>.btn{flex:1;min-height:44px;border:0;white-space:normal;padding:5px}
+.pal-tabs .btn{background:transparent;color:var(--muted)}
+.pal-tabs .btn[aria-pressed=true]{color:var(--teal);background:var(--surface);box-shadow:0 2px 5px #0e364217}
+.pal-tray{flex-wrap:wrap;align-items:start}
+.pal-foods{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pal-foods .btn{min-height:72px;display:grid;justify-items:center;gap:1px;grid-template-columns:1fr;padding:5px 1px;white-space:normal;font-size:12px;border-radius:15px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pal-foods svg{width:32px;pointer-events:none}
+.pal-foods .btn:disabled{opacity:1;color:var(--muted);border-style:dashed}
+.pal-foods :disabled svg{opacity:.58}
+.pal-editor,.pal-hint{width:100%;text-align:center}
+.pal-carry{position:fixed;top:0;left:0;width:46px;z-index:5;pointer-events:none;filter:drop-shadow(0 3px 4px #2446544d)}
+.pal-bite{position:absolute;width:42px;bottom:32%;pointer-events:none;animation:pal-bite .66s both}
+@keyframes pal-bite{from{transform:translateY(65px) rotate(-25deg)}55%{transform:translateY(0) scale(1)}to{transform:scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pal-bite{display:none}}
+@media(max-height:550px) and (min-width:565px){
+ .pal-sheet{width:min(94vw,760px)}.pal-body{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+ .pal-head{grid-column:1/-1}.pal-glade{grid-row:2/4}.pal-info{grid-column:1;grid-row:4}.pal-tray{grid-row:3/5;grid-column:2}
+}

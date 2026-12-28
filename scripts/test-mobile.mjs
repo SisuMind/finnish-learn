@@ -225,7 +225,34 @@ async function smoke() {
     dock.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}))
     return !dock.hidden && !dock.dataset.edge && JSON.parse(localStorage.getItem('fi:pal-dock:v1')).x<1
   })()`), 'Companion docking, keyboard positioning and dictation suppression')
-  await evaluate('FI.Pals.reset();FI.PalDock.refresh()')
+  // Release outside the stage must not spend. Release over the actor must
+  // apply exactly once, including on touchscreens synthesizing a click.
+  check(await evaluate(`(() => {
+    FI.Pals.complete('dock-one',FI.Streak.localDay())
+    FI.PalDock.open()
+    return document.querySelector('.pal-sheet[open] .pal-credit')?.textContent==='★ 2' &&
+      document.querySelectorAll('.pal-rings b').length===4
+  })()`), 'Interactive companion sheet and separate wallet')
+  const center = selector => evaluate(`(() => {
+    const el=document.querySelector(${JSON.stringify(selector)})
+    el.scrollIntoView({block:'nearest'})
+    const r=el.getBoundingClientRect()
+    return {x:r.left+r.width/2,y:r.top+r.height/2}
+  })()`)
+  const touch=async (from,to) => {
+    for (const [type,point] of [['touchStart',from],['touchMove',to],['touchEnd',null]]) {
+      await send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]})
+    }
+    await sleep(130)
+  }
+  const water=await center('[data-food=water]')
+  await touch(water,{x:water.x+40,y:water.y})
+  check(await evaluate('FI.Pals.balance(FI.Streak.localDay())===2'), 'Cancelled drop is free')
+  await touch(water,await center('.pal-target'))
+  check(await evaluate(`FI.Pals.balance(FI.Streak.localDay())===1 &&
+    document.querySelector('[data-food=water]').disabled &&
+    document.querySelector('.pal-level progress').value===1`),'Drag to feed once, update growth and disable full item')
+  await evaluate('FI.PalDock.close();FI.Pals.reset();FI.PalDock.refresh()')
   // The SVGs ship with the app. Exercise actual browser decoding, the shadow
   // component, and the reduced-motion CSS, with an isolated temporary profile.
   await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]})
