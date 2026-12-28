@@ -57,8 +57,10 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     assert.equal(await evaluate(`(async()=>{
       const root=document.documentElement.dataset
       const original=root.holiday
-      const data={template:'knowledge',kind:'word',groupId:'A1',date:'2026-12-24',
-        show:{},items:[{label:'talo',zh:'房子',en:'house'}]}
+      const scene=document.createElement('canvas')
+      const data={kind:'word',groupId:'A1',date:'2026-12-24',
+        stop:{scene:0,index:0,name:'Helsinki'},scene:()=>scene,
+        items:[{label:'talo',zh:'房子',en:'house',imageSrc:'assets/illustrations/talo.webp'}]}
       const card=()=>FI.ShareCard.build(data,key=>key)
       try {
         delete root.holiday
@@ -66,10 +68,40 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
         root.holiday='eve'
         const winter=await card()
         delete root.holiday
-        return winter.dataUrl.startsWith('data:image/png') &&
+        return plain.hasArt && winter.dataUrl.startsWith('data:image/png') &&
           winter.dataUrl!==plain.dataUrl && (await card()).dataUrl===plain.dataUrl
       } finally { if(original) root.holiday=original }
     })()`),true)
+    // Exercise the actual PNG preview at phone width. Both translations must
+    // reach the canvas and zoom must not push the action row off screen.
+    assert.equal(await evaluate(`(async()=>{
+      const dialog=document.createElement('div')
+      const painted=[]
+      const proto=CanvasRenderingContext2D.prototype
+      const original=proto.fillText
+      proto.fillText=function(value,...args){painted.push(value);return original.call(this,value,...args)}
+      try {
+        const data={kind:'sentence',groupId:'A1',date:'2026-12-24',
+          stop:{scene:0,index:0,name:'Helsinki'},scene:()=>document.createElement('canvas'),
+          items:Array(5).fill({label:'Kirja on talossa.',zh:'书在房子里。',en:'The book is in the house.',imageSrc:'assets/illustrations/talo.webp'})}
+        await FI.SharePreview.open(data,{t:key=>key,th:key=>key,showModal(html,cls){
+          dialog.className='modal '+cls
+          dialog.innerHTML=html
+          dialog.style.cssText='position:fixed;inset:0;margin:auto;height:fit-content;z-index:999'
+          document.body.append(dialog)
+          return dialog
+        }})
+        const img=dialog.querySelector('img')
+        await img.decode()
+        const button=dialog.querySelector('[data-modal=share-download]')
+        img.click()
+        return img.naturalWidth===1080 && !button.disabled &&
+          button.getBoundingClientRect().bottom<=innerHeight &&
+          !dialog.querySelector('[data-template],input') &&
+          ['Kirja on talossa.','书在房子里。','The book is in the house.','share.attribution'].every(s=>painted.includes(s))
+      } finally {proto.fillText=original;dialog.remove();FI.SharePreview.reset()}
+    })()`),true)
+    console.log('PASS illustrated bilingual journey PNG and mobile zoom controls')
     await evaluate(`(() => {
       const s=FI.Store.load()
       s.preferences.splash='daily'

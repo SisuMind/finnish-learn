@@ -552,26 +552,22 @@ input.slot:not(:disabled),.letter-key{touch-action:manipulation;cursor:pointer}
 .modal{background:var(--surface);border-radius:14px;padding:18px 20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
 .share-dialog [hidden]{display:none}
 .share-dialog .info-head{justify-content:space-between}
-.share-templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);padding:4px;gap:3px;border-radius:12px}
-.share-templates button{min-height:44px;border:0;background:none;font-size:13px;padding:4px;color:var(--muted);border-radius:9px}
-.share-templates [aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px #112c451a;color:var(--blue);font-weight:650}
-.share-note{display:block;font-size:12px;color:var(--muted);margin:8px 0 0;text-align:center}
+/* Only the preview scrolls. Keep close, share and download reachable
+   when the learner enlarges a tall card on a short phone screen. */
+.modal.share-dialog{display:flex;flex-direction:column;max-height:calc(94dvh - env(safe-area-inset-bottom));padding:16px;border-radius:20px}
+.share-dialog .info-head,.share-dialog .actions{flex:none;margin:0}
+.share-note{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center}
 .share-note:empty{display:none}
-.share-preview{display:grid;align-items:center;min-height:min(49vh,100vw)}
-.share-preview button{display:block;width:100%;padding:0;margin:12px auto;background:none;border:none;cursor:zoom-in}
-.share-preview img{display:block;max-width:100%;max-height:49vh;height:auto;margin:auto;border:1px solid var(--line);border-radius:12px}
-.share-preview [aria-pressed=true]{cursor:zoom-out}
-.share-preview [aria-pressed=true] img{max-height:none}
-.share-fields{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:center}
-.share-fields label{display:flex;align-items:center;gap:5px;min-height:38px;font-size:13px;cursor:pointer}
-.share-fields input{margin:0;width:17px;height:17px;accent-color:var(--blue)}
-.share-dialog .actions{bottom:-18px;margin:0;padding:8px 0}
-.share-dialog .actions .btn{flex:1;min-height:44px;padding-inline:8px;white-space:normal}
+.share-preview{min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:14px;background:var(--bg);margin-top:12px}
+.share-preview button{display:block;width:100%;padding:12px;margin:0;background:none;border:0;cursor:zoom-in}
+.share-preview img{display:block;max-width:100%;max-height:62dvh;height:auto;margin:auto;border-radius:10px;box-shadow:0 3px 12px #10284520}
+.share-preview [aria-pressed=true]{cursor:zoom-out;padding:0}
+.share-preview [aria-pressed=true] img{max-height:none;width:100%}
+.share-dialog .actions{position:static;padding:14px 0 0}
+.share-dialog .actions .btn{flex:1;min-height:46px;padding-inline:8px;white-space:normal}
 @media(max-width:480px){
-  .modal.share-dialog{padding:12px;max-height:92dvh}
-  .share-fields{gap:0 8px}
-  .share-fields label{font-size:12px}
-  .share-dialog .actions{bottom:-12px}
+  .modal.share-dialog{padding:12px}
+  .share-preview button{padding:6px}
 }
 .modal h3{font-size:16px;font-weight:600;margin:0 0 6px}
 .modal p{font-size:13px;color:var(--muted);margin:0 0 9px}

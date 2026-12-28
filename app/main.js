@@ -3626,23 +3626,6 @@
   }
 
   /* ── completed-group share card ─────────────────────────────── */
-  function shareAchievement(stop) {
-    const log = session.achievements ?? {}
-    if (session.levelCompleted) return { title: levelAchievement(session.levelCompleted) }
-    if (log.streak) return { field: 'streak', title: t('streak.milestone', { n: log.streak }) }
-    const stars = FI.Study.totalStars(state)
-    const thousands = Math.floor(stars / 1000) * 1000
-    if (thousands && stars - FI.Study.summary(session).gained < thousands) {
-      return { field: 'stars', title: t('recap.stars', { n: thousands }) }
-    }
-    if (log.stop === stop.index) return { title: t('recap.visit', { city: stop.name }) }
-    const badges = FI.Progress.badges(state).filter(b => b.earned && log.badges?.includes(b.id))
-    const vocab = badges.filter(b => b.id.startsWith('words')).at(-1)
-    if (vocab) return { title: t('recap.wordsReached', { n: vocab.goal }) }
-    if (badges.length) return { title: t('share.badge') + ' · ' + t(badges.at(-1).label ? 'badge.series.' + badges.at(-1).label : 'badge.' + badges.at(-1).id) }
-    return null
-  }
-
   async function openSharePreview() {
     const origin = session
     if (!FI.SharePreview) {
@@ -3653,27 +3636,35 @@
       finally { if (button) button.disabled = false }
       if (origin !== session || !button?.isConnected) return
     }
-    const g = currentGroup(session)
-    const streak = FI.Streak.streakStats(state)
+    // Sentences have no cover of their own. Use a linked sense from the
+    // sentence, never an unrelated illustration selected by group position.
+    const bySense = new Map()
+    if (session.kind !== 'word') {
+      for (const word of maps.words.values()) {
+        for (const sense of word.senses) {
+          if (sense.image?.path) bySense.set(sense.id, { id: word.id, path: sense.image.path })
+        }
+      }
+    }
     const items = (session.itemIds ?? []).map((id) => {
       const item = source(session.kind).get(id)
       if (!item) return null
       const meaning = FI.itemMeaning(item, session.kind)
+      const illustration = session.kind === 'word'
+        ? { id, path: item.senses[0]?.image?.path }
+        : item.gloss?.map(token => bySense.get(token.senseId)).find(Boolean)
       return {
-        id,
+        imageId: illustration?.id, imageSrc: illustration?.path,
         label: FI.itemLabel(item, session.kind),
         zh: meaning.zh, en: meaning.en,
       }
     }).filter(Boolean)
     const { current, chapters } = FI.Progress.journey(state)
-    const { accuracy, stars, max } = FI.Study.summary(session)
     FI.SharePreview.open({
       lakeCard: pref().lakeCard && chapters >= 2,
       auroraCard: pref().auroraCard && FI.Progress.growth(state).current.level >= 3,
-      groupId: session.groupId, level: session.level, kind: session.kind,
-      title: groupCaption(g), date: today(), items, accuracy, stars, max,
-      streak: streak.current, stop: current, scene: () => journey.sceneImage(current),
-      achievement: shareAchievement(current),
+      groupId: session.groupId, kind: session.kind, date: today(), items,
+      stop: current, scene: () => journey.sceneImage(current),
     }, { t, th, toast, showModal })
   }
 

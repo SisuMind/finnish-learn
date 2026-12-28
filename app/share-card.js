@@ -1,5 +1,5 @@
 /* Offline PNG cards. Height grows for long Finnish sentences and glosses.
-   Artwork is embedded, so the canvas remains exportable even on file://. */
+   The preview supplies embedded artwork when opened directly from file://. */
 (function () {
   const FI = (window.FI = window.FI || {})
   const W = 1080
@@ -9,9 +9,6 @@
     card: '#FFFFFF',
     ink: '#142033',
     muted: '#64748B',
-    blue: '#2563EB',
-    blueSoft: '#E8F0FE',
-    amber: '#D97706',
   }
   const FONT = "system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif"
 
@@ -70,34 +67,6 @@
     ctx.fill()
   }
 
-  function star(ctx, x, y, radius) {
-    const gold = ctx.createLinearGradient(x, y - radius, x, y + radius)
-    gold.addColorStop(0, '#fff39d')
-    gold.addColorStop(.52, '#ffca43')
-    gold.addColorStop(1, '#ffa322')
-    ctx.beginPath()
-    for (let i = 0; i < 10; i++) {
-      const a = i * Math.PI / 5 - Math.PI / 2
-      const r = i % 2 ? radius * .53 : radius
-      ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a))
-    }
-    ctx.closePath()
-    ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#ec9917'
-    ctx.lineWidth = radius * .065
-    ctx.stroke()
-    ctx.fillStyle = gold
-    ctx.fill()
-  }
-
-  function stats(data, tr) {
-    const fields = []
-    if (data.show.stars && data.max) fields.push([tr('share.stars'), `${data.stars} / ${data.max}`, true])
-    if (data.show.streak) fields.push([tr('share.streak'), tr('share.days', { n: data.streak })])
-    if (data.show.accuracy && data.accuracy != null) fields.push([tr('round.first'), `${data.accuracy}%`])
-    return fields
-  }
-
   // Draw in the outer margin only. Vector snowflakes keep the exported
   // canvas origin-clean and work offline, even with a variable card height.
   // Read the active phase at export time rather than persisting decoration
@@ -134,26 +103,15 @@
     ctx.restore()
   }
 
-  function footer(ctx, data, fields, atlas, tr) {
+  function footer(ctx, atlas, tr) {
     const bottom = ctx.canvas.height
-    if (fields.length) {
-      const width = (W - 136) / fields.length
-      fields.forEach(([label, value, gold], i) => {
-        const x = 68 + i * width
-        box(ctx, x + 6, bottom - 265, width - 12, 130, 25, gold ? '#fff5da' : C.blueSoft)
-        text(ctx, label, x + width / 2, bottom - 222, 26, gold ? '#874805' : '#285a84', 500, 'center', width - 40)
-        text(ctx, value, x + width / 2 + (gold ? 24 : 0), bottom - 163, 44, C.ink, 700, 'center', width - 96)
-        if (gold) star(ctx, x + width / 2 - Math.min(ctx.measureText(value).width, width - 96)/2 - 10, bottom - 180, 23)
-      })
-    }
     box(ctx, 74, bottom - 94, 58, 58, 16, '#155ba1')
     text(ctx, 'FI', 103, bottom - 54, 30, 'white', 800, 'center')
     text(ctx, 'Finnish Learn', 150, bottom - 55, 31, C.ink, 700)
     text(ctx, atlas ? tr('share.attribution') : tr('brand.subtitle'), W - 74, bottom - 56, 23, C.muted, 500, 'right', 620)
   }
 
-  async function skyline(ctx, data) {
-    const image = await data.scene()
+  function skyline(ctx, data, image) {
     ctx.drawImage(image, 0, 0, W, 432)
     if (data.lakeCard) {
       const water = ctx.createLinearGradient(0, 0, 0, 432)
@@ -185,32 +143,14 @@
     ctx.fillStyle = wash
     ctx.fillRect(0, 0, W, 432)
     text(ctx, data.date, 76, 96, 33, ink, 550)
-    text(ctx, data.template === 'award' ? 'Onnea!' : 'Hienoa!', 70, 221, 106, ink, 800)
+    text(ctx, 'Hienoa!', 70, 221, 106, ink, 800)
     text(ctx, `FI  ${String(data.stop.index + 1).padStart(2, '0')}   /   ${data.stop.name}`, 78, 304, 38, ink, 650)
   }
 
-  function medal(ctx, data, tr, height) {
-    const y = 394 + height / 2
-    ctx.save()
-    ctx.translate(W / 2, y - 98)
-    for (let i = 0; i < 32; i++) {
-      box(ctx, -3, -168, 6, i % 4 ? 14 : 30, 3, '#e7b65b')
-      ctx.rotate(Math.PI / 16)
-    }
-    box(ctx, -119, -119, 238, 238, 119, '#efb343')
-    box(ctx, -108, -108, 216, 216, 108, '#fff0b9')
-    box(ctx, -94, -94, 188, 188, 94, '#164670')
-    star(ctx, 0, -3, 75)
-    ctx.restore()
-    text(ctx, tr('share.celebrate'), W / 2, y + 142, 35, C.amber, 600, 'center')
-    const { field, title } = data.achievement
-    const headline = field && !data.show[field] ? tr('share.hidden.' + field) : title
-    text(ctx, headline, W / 2, y + 240, 64, C.ink, 750, 'center', 885)
-    text(ctx, `${data.level}   ·   ${data.title}`, W / 2, y + 314, 32, C.muted, 500, 'center', 860)
-  }
-
-  function layout(ctx, data, study, art) {
-    const width = art ? 703 : study ? 908 : 818
+  // Measure the exact column used for painting. Long compounds and both
+  // translations grow the row instead of squeezing the thumbnail or footer.
+  function layout(ctx, data, art) {
+    const width = W - 80 - (art ? 252 : 170)
     return data.items.map(item => {
       const lines = []
       function add(value, size, weight, color) {
@@ -218,11 +158,9 @@
           lines.push({ line, size, weight, color, height: Math.ceil(size * 1.28) })
         }
       }
-      add(item.label, study ? 41 : 47, 700, C.ink)
-      if (study) {
-        add(item.zh, 31, 500, '#146c68')
-        add(item.en, 30, 450, C.muted)
-      }
+      add(item.label, 43, 700, C.ink)
+      add(item.zh, 32, 500, '#146c68')
+      add(item.en, 30, 450, C.muted)
       const content = lines.reduce((sum, part) => sum + part.height, 0)
       return { lines, content, height: Math.max(art ? 175 : 98, content + 30) }
     })
@@ -232,33 +170,26 @@
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
-    const study = data.template === 'knowledge'
-    const award = data.template === 'award'
-    const art = study && data.kind === 'word' && data.items.some(item => item.imageSrc)
-    const fields = stats(data, tr)
-    const top = study ? 226 : award ? 394 : 544
-    const rows = award ? [] : layout(ctx, data, study, art)
+    const [images, scene] = await Promise.all([
+      Promise.all(data.items.map(item => loadImage(item.imageSrc))),
+      // Set the canvas dimensions before drawing, as resizing clears pixels.
+      data.scene(),
+    ])
+    const art = images.some(Boolean)
+    const top = 544
+    const rows = layout(ctx, data, art)
     const rowsHeight = rows.reduce((sum, row) => sum + row.height, 0)
-    const foot = fields.length ? 300 : 158
+    const foot = 142
     canvas.width = W
     canvas.height = Math.max(H, top + rowsHeight + foot)
     const room = canvas.height - foot - top
     ctx.fillStyle = C.bg
     ctx.fillRect(0, 0, W, canvas.height)
     const title = tr(data.kind === 'word' ? 'share.words' : 'share.sentences', { n: data.items.length })
-    if (study) {
-      text(ctx, `${data.groupId}    /    ${data.date}`, 76, 84, 30, C.blue, 650)
-      text(ctx, title, 73, 163, 53, C.ink, 750)
-    } else {
-      await skyline(ctx, data)
-      if (!award) {
-        text(ctx, title, 73, 515, 47, C.ink, 750, 'left', 660)
-        text(ctx, data.groupId, W - 76, 512, 27, C.muted, 600, 'right', 254)
-      }
-    }
-    if (award) medal(ctx, data, tr, room)
+    skyline(ctx, data, scene)
+    text(ctx, title, 73, 515, 47, C.ink, 750, 'left', 660)
+    text(ctx, data.groupId, W - 76, 512, 27, C.muted, 600, 'right', 254)
     let y = top
-    const images = art ? await Promise.all(data.items.map(i => loadImage(i.imageSrc))) : []
     for (const [index, row] of rows.entries()) {
       const h = row.height + (room - rowsHeight) / rows.length
       box(ctx, 52, y + 4, W - 104, h - 8, 24, C.card)
@@ -269,26 +200,25 @@
         ctx.clip()
         ctx.drawImage(images[index], 76, center - 72, 144, 144)
         ctx.restore()
-      } else if (!study || art) {
+      } else {
         text(ctx, String(index + 1).padStart(2, '0'), art ? 146 : 116, center + 13, 34, '#34729b', 600, 'center')
       }
       let lineY = center - row.content / 2
       for (const line of row.lines) {
-        text(ctx, line.line, art ? 252 : study ? 86 : 183, lineY + line.size, line.size, line.color, line.weight)
+        text(ctx, line.line, art ? 252 : 170, lineY + line.size, line.size, line.color, line.weight)
         lineY += line.height
       }
       y += h
     }
-    footer(ctx, data, fields, images.some(Boolean), tr)
+    footer(ctx, art, tr)
     winterFrame(ctx)
-    return { canvas, dataUrl: canvas.toDataURL('image/png') }
+    return { canvas, hasArt: art, dataUrl: canvas.toDataURL('image/png') }
   }
 
   function fileName(data) {
     const id = String(data.groupId || 'group').replace(/[^a-zA-Z0-9_-]+/g, '-')
     const day = String(data.date || '').replace(/[^0-9-]+/g, '')
-    const suffix = ['knowledge', 'award'].includes(data.template) ? '-' + data.template : ''
-    return `finnish-learn-${id}-${day}${suffix}.png`
+    return `finnish-learn-${id}-${day}.png`
   }
 
   FI.ShareCard = {
