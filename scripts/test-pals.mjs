@@ -5,10 +5,12 @@ import { runInNewContext } from 'node:vm'
 const storage = new Map()
 const localStorage = {
   getItem: key => storage.get(key) ?? null,
-  setItem: (key, value) => storage.set(key, value),
+  setItem(key,value) { storage.set(key,value); this[key]=value },
+  removeItem(key) { storage.delete(key); delete this[key] },
 }
 const window = { FI: {} }
-const context = {localStorage, FI:window.FI}
+window.FI.Streak = { localDay: () => day }
+const context = {localStorage, FI:window.FI, crypto:globalThis.crypto}
 context.window = context
 for (const file of ['app/sisu-pals.js','app/pals.js']) runInNewContext(readFileSync(file,'utf8'),context)
 const pals = window.FI.Pals
@@ -75,3 +77,26 @@ card = undefined
 pals.mount(root, 'today', 'zh')
 assert.equal(card, undefined)
 console.log('Sisu Pals setup, picker, today card and disconnect passed')
+
+storage.delete(key)
+pals.mount(root,'me','zh')
+const kind = card.children.find(el => el.attrs['aria-label']==='选择种类')
+assert.equal(kind.children.length,8)
+kind.value='pine'
+card.children.find(el => el.tag==='input').value='Mänty'
+card.children.find(el => el.textContent==='领养并记住').onclick()
+assert.equal(pals.current().species,'pine')
+assert.equal(pals.persistent(),true)
+assert.equal(context.SisuPals.createConnection().current().name,'Mänty')
+assert.equal(pals.complete('A2.1',day),true)
+assert.equal(pals.complete('A2.1',day),true)
+assert.equal(pals.balance(day),2)
+assert.equal(context.SisuPals.offeredPal(),undefined)
+card.children.find(el=>el.textContent==='邀请 Kids Learn 连接').onclick()
+assert.equal(context.SisuPals.offeredPal().name,'Mänty')
+card.children.find(el=>el.textContent==='取消共享邀请').onclick()
+assert.equal(context.SisuPals.offeredPal(),undefined)
+pals.reset()
+assert.equal(pals.current(),undefined)
+assert.equal(context.SisuPals.localAdoption(),undefined)
+console.log('Independent adoption, persistence, wallet, invitation, cancellation and reset passed')

@@ -2695,3 +2695,5 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .sisupals span { flex:1; min-width:8em; overflow-wrap:anywhere; font-weight:700 }
 .sisupals select { min-height:44px; max-width:100%; font:inherit }
 .sisupals small { flex-basis:100%; line-height:1.6 }
+.sisupals input { min-width:0; flex:1 1 12em; max-width:100%; min-height:44px; padding:8px 12px; font:inherit; border:1px solid currentColor; border-radius:12px; color:inherit; background:transparent }
+.sisupals .btn { max-width:100%; white-space:normal; min-height:44px }

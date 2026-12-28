@@ -73,6 +73,7 @@
   saveAlert.hidden = true
   app.before(saveAlert)
   let session = null
+  let sessionPal = null
   let activeSince = null
   // Review games live in their own layer: they never replace the paused
   // practice session and never reorder the fixed seven-stage pipeline.
@@ -751,6 +752,7 @@
     // sequence, and is never used to reorder the practice modes.
     const seed = fixedItems() ? 0 : newSeed()
     const pipeline = FI.buildPipeline(g.kind, state.preferences.enabledModes)
+    sessionPal = FI.Pals?.current()?.id ?? null
     session = {
       groupId: g.id,
       level: g.level,
@@ -951,7 +953,7 @@
     const saved = persist()
     if (saved && !wasComplete && !session.review && !session.quick && !session.recap &&
         groupById.has(session.groupId) && state.groups[session.groupId]?.status === 'completed') {
-      FI.Pals?.complete(session.groupId, today())
+      if (sessionPal && FI.Pals?.current()?.id === sessionPal) FI.Pals.complete(session.groupId, today())
     }
     render()
     if (!session.quick) showCelebration(null, milestone, earned)
@@ -1057,6 +1059,7 @@
     }
     stopTimers()
     toastEl.classList.remove('show')
+    sessionPal = FI.Pals?.current()?.id ?? null
     session = saved
     FI.Study.restoreResults(session)
     session._spoken = null
@@ -3864,7 +3867,7 @@
   }
 
   window.addEventListener('storage', event => {
-    if (event.key !== 'sisumind:pals:v1' && event.key !== null) return
+    if (event.key !== 'sisumind:pals:v1' && !event.key?.startsWith('sisumind:fi:') && event.key !== null) return
     if (!FI.Pals || !['me', 'today'].includes(ui.view)) return
     app.querySelector('.sisupals')?.remove()
     FI.Pals.mount(app, ui.view, uiLang())
@@ -4666,7 +4669,7 @@
       // from the splash and the tour again, exactly like a first run.
       const fresh = FI.Store.reset(state)
       if (!fresh) { closeModal(); showSaveIssue(); return }
-      FI.Pals?.disconnect()
+      FI.Pals?.reset()
       reader.reset(); state = fresh; session = null; ui.view = 'today'
       lastStop = FI.Progress.stops[0]
       persist(); applyPrefs(); closeModal(); render(); toast(t('toast.cleared')); return

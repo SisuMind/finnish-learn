@@ -161,6 +161,28 @@ async function smoke() {
     await sdk.clearKidsHousehold(current)
     return (await sdk.readKidsHousehold()) === undefined
   })()`), 'Sisu Pals IndexedDB migration, replay, stale write and reset')
+  check(await evaluate(`(() => {
+    const sdk = window.SisuPals
+    const host = document.createElement('div')
+    host.innerHTML = '<div class="profile"></div>'
+    FI.Pals.mount(host,'me','zh')
+    const form = host.querySelector('.sisupals')
+    const kind = form.querySelector('select')
+    if (kind.options.length !== 8) return false
+    kind.value = 'squirrel'
+    form.querySelector('input').value = 'Orava'
+    form.querySelector('button').click()
+    const other = sdk.createConnection()
+    if (other.current()?.species !== 'squirrel' || !other.persistent() || sdk.offeredPal()) return false
+    const date = FI.Streak.localDay()
+    other.complete('test-1',date)
+    other.complete('test-1',date)
+    if (other.balance(date) !== 2) return false
+    other.offer(other.current().id,true)
+    if (sdk.offeredPal()?.name !== 'Orava') return false
+    other.reset()
+    return !FI.Pals.current() && !sdk.localAdoption()
+  })()`), 'Finnish Learn adoption, remembered choice, rewards and reset')
   const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
   const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice,
     'memorize&large=word','memorize&large=sentence']
