@@ -46,6 +46,7 @@
       const image = element('sisu-pal')
       for (const [key,value] of Object.entries({base:'assets/pals/',label:pal.name,species:pal.species,level:String(pal.level),coat:pal.coat}))
         image.setAttribute(key,value)
+      if (pal.outfit?.length) image.setAttribute('outfit',pal.outfit.join(','))
       if (reaction) image.setAttribute('reaction',reaction)
       image.style.width = image.style.height = view==='me' ? '94px' : '62px'
     }
@@ -103,6 +104,20 @@
           element('small',zh ? '等待家长确认，暂时不能消费或照顾。取消邀请即可继续。' :
             'Care is paused during transfer. Cancel the invitation to continue.')
         } else {
+          const closet = element('details')
+          closet.className = 'pal-closet'
+          element('summary',zh ? '配饰衣柜 · 免费试穿' : 'Accessories · Free preview',closet)
+          element('small',zh ? '已解锁的配饰可免费换穿。换下不退星。' :
+            'Wear unlocked items again for free. Removing items does not refund stars.',closet)
+          const editor = element('div','',closet)
+          closet.ontoggle = () => {
+            if (!closet.open) return
+            sdk.mountWardrobe(editor,profile,'assets/pals/',locale,(ids,quote) => {
+              const saved = connection.care(pal.id,{ids,quote},FI.Streak.localDay())
+              refresh(true,saved ? (zh ? '搭配已更新' : 'Outfit saved') :
+                (zh ? '搭配未保存，未扣星。请检查余额或共享状态。' : 'No charge. Check balance and sharing status.'))
+            })
+          }
           function act(id, label) {
             const ok = connection.care(pal.id,id,FI.Streak.localDay())
             const after = connection.current()

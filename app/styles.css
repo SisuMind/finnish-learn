@@ -2718,3 +2718,6 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .sisupals .pal-actions .btn:disabled { opacity:1; color:var(--muted); border-style:dashed }
 .sisupals .pal-sample { width:76px; height:76px }
 .sisupals [role="status"] { font-weight:600; overflow-wrap:anywhere }
+
+.sisupals .pal-closet { flex:1 0 100%; min-width:0; border-block:var(--stroke) }
+.sisupals .pal-closet summary { font-weight:600; padding:12px 0; min-height:44px; cursor:pointer }

@@ -97,3 +97,7 @@
 ## Companion overview · 0.6
 
 Today shows the name, stage and source. Me adds a stage progress bar, equipped colour, state meters and item effects for a local pal. Only spending stars on effective care advances growth. Linked Kids Learn summaries show the connection state and stage without inferring private balances or counts. Choosing a species previews it before adoption.
+
+## Accessories · 0.7
+
+Local companions can preview two slots under Me and unlock a set with earned stars. Only new items cost stars. Dressing does not count as care. Linked companions display their owner's outfit. Invitations pause changes and transfer unlocked items with the ledger. Update both apps before transferring. Older versions cannot read a local ledger containing accessory purchases.

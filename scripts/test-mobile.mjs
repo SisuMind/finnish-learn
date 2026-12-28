@@ -189,6 +189,24 @@ async function smoke() {
     if (growth.value !== 1 || growth.max !== 3) return false
     if (other.balance(date) !== 1 || other.careProfile(date).pet.water !== 100) return false
     if (other.care(other.current().id,'water',date)) return false
+    for (let i=0;i<4;i++) other.complete('wardrobe-'+i,date)
+    host.querySelector('.sisupals').remove()
+    FI.Pals.mount(host,'me','en')
+    const closet = host.querySelector('.pal-closet')
+    closet.open = true
+    closet.ontoggle()
+    const editor = closet.querySelector('div').shadowRoot
+    const slots = editor.querySelectorAll('fieldset')
+    const pick = () => slots.forEach(slot=>slot.querySelectorAll('button')[1].click())
+    const [save,cancel] = editor.querySelectorAll('footer button')
+    pick()
+    if (save.disabled || other.balance(date)!==9) return false
+    cancel.click()
+    if (!save.disabled || other.current().outfit?.length) return false
+    pick()
+    save.click()
+    if (other.balance(date)!==1 || other.current().outfit.join(',')!=='cap,scarf' ||
+        other.careProfile(date).pet.careCount!==1) return false
     other.offer(other.current().id,true)
     if (sdk.offeredPal()?.name !== 'Orava') return false
     other.reset()
@@ -202,22 +220,27 @@ async function smoke() {
     actor.setAttribute('base','assets/pals/')
     actor.setAttribute('species','rabbit')
     actor.setAttribute('level','3')
+    actor.setAttribute('outfit','bow,scarf')
     actor.setAttribute('reaction','grow')
     document.body.append(actor)
     try {
       const image = actor.shadowRoot.querySelector('img')
       await image.decode()
-      if (!image.src.endsWith('rabbit-3.svg') || getComputedStyle(image).animationName !== 'none') return false
+      if (!image.src.endsWith('rabbit-3.svg') || getComputedStyle(image.parentElement).animationName !== 'none') return false
       const files = SisuPals.species.flatMap(id => [0,1,2,3].map(level => SisuPals.stageFile(id,level)))
-      const sizes = await Promise.all(files.map(async file => {
+      const layers = Array.from(actor.shadowRoot.querySelectorAll('img')).slice(1)
+      await Promise.all(layers.map(img=>img.decode()))
+      if (layers.length!==2 || !layers[1].src.endsWith('wear-scarf.svg')) return false
+      const wear = SisuPals.accessoryIds.map(id=>'wear-'+id+'.svg')
+      const sizes = await Promise.all(files.concat(wear).map(async file => {
         const img = new Image()
         img.src = 'assets/pals/' + file
         await img.decode()
         return img.naturalWidth > 0 && img.naturalHeight > 0
       }))
-      return files.length === 32 && sizes.every(Boolean)
+      return files.length === 32 && wear.length === 8 && sizes.every(Boolean)
     } finally { actor.remove() }
-  })()`), 'All 32 growth SVGs decode and the actor respects reduced motion')
+  })()`), 'All 32 growth SVGs and eight wardrobe layers decode and the actor respects reduced motion')
   await send('Emulation.setEmulatedMedia', {features:[]})
   const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
   const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice,
