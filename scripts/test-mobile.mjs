@@ -190,6 +190,31 @@ async function smoke() {
     other.reset()
     return !FI.Pals.current() && !sdk.localAdoption()
   })()`), 'Finnish Learn adoption, remembered choice, rewards and reset')
+  // The SVGs ship with the app. Exercise actual browser decoding, the shadow
+  // component, and the reduced-motion CSS, with an isolated temporary profile.
+  await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+  check(await evaluate(`(async () => {
+    const actor = document.createElement('sisu-pal')
+    actor.setAttribute('base','assets/pals/')
+    actor.setAttribute('species','rabbit')
+    actor.setAttribute('level','3')
+    actor.setAttribute('reaction','grow')
+    document.body.append(actor)
+    try {
+      const image = actor.shadowRoot.querySelector('img')
+      await image.decode()
+      if (!image.src.endsWith('rabbit-3.svg') || getComputedStyle(image).animationName !== 'none') return false
+      const files = SisuPals.species.flatMap(id => [0,1,2,3].map(level => SisuPals.stageFile(id,level)))
+      const sizes = await Promise.all(files.map(async file => {
+        const img = new Image()
+        img.src = 'assets/pals/' + file
+        await img.decode()
+        return img.naturalWidth > 0 && img.naturalHeight > 0
+      }))
+      return files.length === 32 && sizes.every(Boolean)
+    } finally { actor.remove() }
+  })()`), 'All 32 growth SVGs decode and the actor respects reduced motion')
+  await send('Emulation.setEmulatedMedia', {features:[]})
   const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
   const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice,
     'memorize&large=word','memorize&large=sentence']

@@ -3,7 +3,7 @@
   const sdk = window.SisuPals
   const connection = sdk.createConnection()
   const english = ['Rabbit','Cat','Dog','Squirrel','Fox','Pine','Sunflower','Cactus']
-  function mount(root, view, lang) {
+  function mount(root, view, lang, reaction='') {
     if (view !== 'me' && view !== 'today') return
     const rows = connection.companions()
     const pal = connection.current()
@@ -30,13 +30,13 @@
       el.onclick = action
       return el
     }
-    function refresh(ok=true, feedback="") {
+    function refresh(ok=true, feedback='', kind='') {
       if (!ok) {
         element('small',zh ? '保存失败，请检查浏览器存储或刷新重试。' : 'Unable to save. Check browser storage or refresh.')
         return
       }
       section.remove()
-      mount(root, view, lang)
+      mount(root, view, lang, kind)
       if (feedback) {
         const status = root.querySelector('.sisupals [role="status"]')
         if (status) status.textContent = feedback
@@ -46,7 +46,8 @@
       const image = element('sisu-pal')
       for (const [key,value] of Object.entries({base:'assets/pals/',label:pal.name,species:pal.species,level:String(pal.level),coat:pal.coat}))
         image.setAttribute(key,value)
-      image.style.width = image.style.height = '62px'
+      if (reaction) image.setAttribute('reaction',reaction)
+      image.style.width = image.style.height = view==='me' ? '94px' : '62px'
     }
     const lasting = connection.persistent()
     element('span',pal ? pal.name + ' ' + '★'.repeat(pal.level) +
@@ -66,6 +67,9 @@
         const stage = zh ? sdk.stageLabel(pet) :
           (plant ? ['Seedling','Sprout','Growing','Forest guardian'] : ['New friend','Little pal','Growing','Forest guardian'])[sdk.stageIndex(pet.careCount)]
         element('small',stage + (zh ? ' · 已照顾 ' + pet.careCount + ' 次' : ' · Care actions ' + pet.careCount))
+        const next = [3,10,25].find(n => n > pet.careCount)
+        if (next) element('small',zh ? '再照顾 '+(next-pet.careCount)+' 次长大 · 免费陪伴只增加亲密度和心情' :
+          (next-pet.careCount)+' more paid care actions to grow. Free play boosts bond and mood.')
         const meters = element('div')
         meters.className = 'pal-meters'
         const stats = [
@@ -91,8 +95,12 @@
         } else {
           function act(id, label) {
             const ok = connection.care(pal.id,id,FI.Streak.localDay())
-            refresh(true,ok ? label + (zh ? ' · 已完成' : ' · Done') :
-              (zh ? '未扣星，请检查当前状态和存储空间。' : 'No charge. Check the current status and device storage.'))
+            const after = connection.current()
+            const grew = ok && after?.id === pal.id && after.level > pal.level
+            const kind = grew ? 'grow' : id==='play' ? 'play' : ['water','spray','milk'].includes(id) ? 'water' : 'food'
+            const note = grew ? pal.name + (zh ? '长大啦！' : ' grew up!') : label + (zh ? ' · 已完成' : ' · Done')
+            refresh(true,ok ? note :
+              (zh ? '未扣星，请检查当前状态和存储空间。' : 'No charge. Check the current status and device storage.'), ok ? kind : '')
           }
           const played = (pet.lastPlayDate || '') >= date
           const play = plant ? (zh ? '说说话' : 'Talk') : (zh ? '一起玩' : 'Play')
