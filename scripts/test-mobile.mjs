@@ -180,22 +180,21 @@ async function smoke() {
     other.complete('test-1',date)
     other.complete('test-1',date)
     if (other.balance(date) !== 2) return false
-    host.querySelector('.sisupals').remove()
-    FI.Pals.mount(host,'me','zh')
-    const water = Array.from(host.querySelectorAll('button')).find(b => b.textContent.startsWith('清泉水'))
-    if (!water || water.disabled || host.querySelectorAll('.pal-meters progress').length !== 4 || !water.querySelector('small')) return false
+    FI.PalDock.refresh()
+    FI.PalDock.open()
+    const sheet=document.querySelector('.pal-sheet[open]')
+    const water=sheet.querySelector('[data-food=water]')
+    if (!water || water.disabled || sheet.querySelectorAll('.pal-rings b').length!==4 || !water.querySelector('small')) return false
     water.click()
-    const growth = host.querySelector('.pal-growth progress')
-    if (growth.value !== 1 || growth.max !== 3) return false
-    if (other.balance(date) !== 1 || other.careProfile(date).pet.water !== 100) return false
+    const growth=sheet.querySelector('.pal-level progress')
+    if (growth.value!==1 || growth.max!==3 || other.balance(date)!==1 || other.careProfile(date).pet.water!==100) return false
     if (other.care(other.current().id,'water',date)) return false
+    FI.PalDock.close()
     for (let i=0;i<4;i++) other.complete('wardrobe-'+i,date)
-    host.querySelector('.sisupals').remove()
-    FI.Pals.mount(host,'me','en')
-    const closet = host.querySelector('.pal-closet')
-    closet.open = true
-    closet.ontoggle()
-    const editor = closet.querySelector('div').shadowRoot
+    FI.PalDock.open()
+    const current=document.querySelector('.pal-sheet[open]')
+    current.querySelectorAll('.pal-tabs button')[2].click()
+    const editor=current.querySelector('.pal-editor').shadowRoot
     const slots = editor.querySelectorAll('fieldset')
     const pick = () => slots.forEach(slot=>slot.querySelectorAll('button')[1].click())
     const [save,cancel] = editor.querySelectorAll('footer button')
@@ -207,6 +206,7 @@ async function smoke() {
     save.click()
     if (other.balance(date)!==1 || other.current().outfit.join(',')!=='cap,scarf' ||
         other.careProfile(date).pet.careCount!==1) return false
+    FI.PalDock.close()
     other.offer(other.current().id,true)
     if (sdk.offeredPal()?.name !== 'Orava') return false
     other.reset()
