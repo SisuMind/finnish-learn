@@ -909,6 +909,7 @@
       const open = view.screen === 'read' && app.querySelector('.lib-read')?.dataset.text === view.text.id
         ? [...app.querySelectorAll('.study-aids details')].map(d => d.open) : []
       app.innerHTML = view.screen === 'read' ? reading() : view.screen === 'toc' ? contents() : view.screen === 'saved' ? savedPage() : shelf()
+      FI.PalDock?.place()
       if (open.length) app.querySelectorAll('.study-aids details').forEach((d,i) => { d.open = !!open[i] })
       const dock = app.querySelector('.lib-player')
       if (dock) {

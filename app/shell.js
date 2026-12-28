@@ -426,6 +426,7 @@
     els.introRoot.innerHTML = ''
     setIntroVisible(false)
     intro = null
+    FI.PalDock?.greet()
   }
 
   function welcomeBack() {

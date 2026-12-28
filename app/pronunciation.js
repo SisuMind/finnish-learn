@@ -55,12 +55,17 @@ window.FI.createPronunciation = function ({ app, esc, t, th, toast, FAST }) {
   }
   let clipEl = null
   let playToken = 0
+  // Automatic examples may have no visible speaker button. Reserve the
+  // audio channel for the whole clip, including its loading and TTS fallback.
+  let speaking = false
+  FI.voiceActive = () => speaking
   // A queued clip that has not started yet (word → example chains). Kept apart
   // from ui.timer so an audio chain can never cancel a flow transition, and a
   // flow transition always cancels a stale chain.
   let speechTimer = null
   function stopSpeech() { clearTimeout(speechTimer); speechTimer = null }
   function stopSound() {
+    speaking = false
     playToken++
     stopClip()
     stopSpeech()
@@ -109,6 +114,7 @@ window.FI.createPronunciation = function ({ app, esc, t, th, toast, FAST }) {
     let slow = speed === 'slow'
     let paused = false
     let attempt = 0
+    speaking = true
     const token = ++playToken
     stopClip()
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel() } catch { /* noop */ } }
@@ -128,6 +134,7 @@ window.FI.createPronunciation = function ({ app, esc, t, th, toast, FAST }) {
     }
     const done = (ok = true) => {
       if (fired || token !== playToken) return
+      speaking = false
       fired = true
       clearVoice()
       onDone?.(ok)

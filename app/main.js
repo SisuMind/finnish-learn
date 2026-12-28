@@ -351,9 +351,13 @@
     if (!wrap || wrap.classList.contains('leaving')) return
     clearTimeout(celebrateTimer)
     stopCollection?.()
-    if (FAST || reducedMotion()) { wrap.remove(); return }
+    const finish = () => {
+      wrap.remove()
+      FI.PalDock?.celebrate()
+    }
+    if (FAST || reducedMotion()) { finish(); return }
     wrap.classList.add('leaving')
-    celebrateTimer = setTimeout(() => wrap.remove(), 160)
+    celebrateTimer = setTimeout(finish, 160)
   }
 
   function milestoneBadge(days) {

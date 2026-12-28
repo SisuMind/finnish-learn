@@ -26,6 +26,19 @@
 
   // [frequency Hz, start offset s, length s, waveform, peak gain]
   const CUES = {
+    // Very short, low-gain gestures. Reuse the existing gesture-unlocked
+    // audio context and master switch instead of starting a second player.
+    'pal-fox': [[735,0,.09,'triangle',.036],[995,.07,.13,'sine',.032]],
+    'pal-cat': [[570,0,.14,'sine',.041],[695,.06,.18,'triangle',.032],[480,.16,.12,'sine',.025]],
+    'pal-dog': [[260,0,.12,'triangle',.058],[182,.07,.14,'triangle',.044]],
+    'pal-rabbit': [[820,0,.08,'sine',.033],[760,.1,.08,'sine',.027]],
+    'pal-squirrel': [[990,0,.07,'sine',.03],[1270,.08,.09,'sine',.03]],
+    'pal-leaf': [[1200,0,.17,'sine',.02],[1520,.05,.22,'sine',.013]],
+    'pal-water': [[414,.05,.09,'sine',.04],[750,.09,.13,'sine',.037]],
+    'pal-food': [[198,.06,.08,'triangle',.045],[239,.22,.09,'triangle',.04]],
+    'pal-grow': [[640,0,.14,'sine',.037],[1030,.11,.25,'sine',.033]],
+    'pal-wave': [[810,0,.13,'sine',.036]],
+    'pal-yawn': [[310,0,.25,'sine',.032],[203,.12,.28,'sine',.03]],
     stamp: [[125, 0, .11, 'triangle', .09], [86, .018, .13, 'sine', .07], [784, .13, .21, 'sine', .024]],
     tap: [[620, 0, 0.05, 'triangle', 0.05]],
     tab: [[520, 0, 0.05, 'sine', 0.05], [780, 0.045, 0.07, 'sine', 0.05]],

@@ -72,9 +72,7 @@
     const tray=node(body,'div','pal-tray')
     let figure
     function react(kind) {
-      figure.removeAttribute('reaction')
-      figure.setAttribute('reaction',kind)
-      FI.PalEffects?.react(figure,kind,tools)
+      FI.PalEffects.react(figure,kind,tools)
     }
     function act(action) {
       if (performance.now()<lock) return
@@ -148,7 +146,7 @@
         const played=pet.lastPlayDate>=date
         const daily=button(tray,played?tr('今日已陪伴','Played today'):tr('一起玩 · 每日免费','Play together · Free daily'),()=>act('play'))
         daily.disabled=played
-        for (const [kind,label] of [['play',tr('摸摸','Pet')],['grow',tr('跳一跳','Jump')]]) {
+        for (const [kind,label] of [['play',tr('摸摸','Pet')],['grow',tr('跳一跳','Jump')],['wave',plant?tr('摇摆','Sway'):tr('挥手','Wave')],['yawn',tr('哈欠','Yawn')]]) {
           button(tray,label,()=>react(kind))
         }
       } else {

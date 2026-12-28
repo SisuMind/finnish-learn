@@ -245,6 +245,12 @@ async function smoke() {
     }
     await sleep(130)
   }
+  if (process.env.PAL_PREVIEW) {
+    await sleep(450)
+    const shot=await send('Page.captureScreenshot',{format:'png'})
+    const {writeFileSync}=await import('node:fs')
+    writeFileSync(process.env.PAL_PREVIEW,Buffer.from(shot.result.data,'base64'))
+  }
   const water=await center('[data-food=water]')
   await touch(water,{x:water.x+40,y:water.y})
   check(await evaluate('FI.Pals.balance(FI.Streak.localDay())===2'), 'Cancelled drop is free')
@@ -252,7 +258,32 @@ async function smoke() {
   check(await evaluate(`FI.Pals.balance(FI.Streak.localDay())===1 &&
     document.querySelector('[data-food=water]').disabled &&
     document.querySelector('.pal-level progress').value===1`),'Drag to feed once, update growth and disable full item')
-  await evaluate('FI.PalDock.close();FI.Pals.reset();FI.PalDock.refresh()')
+  check(await evaluate(`(() => {
+    const root=document.querySelector('.pal-target .pal-figure').shadowRoot
+    if (!root.querySelector('.face-mouth') || !root.querySelector('.ear')) return false
+    const fx=FI.Sfx.play, voice=FI.voiceActive
+    const calls=[]
+    FI.Sfx.play=cue=>calls.push(cue)
+    try {
+      const sound=document.querySelector('.pal-sound')
+      if (!sound || sound.disabled) return false
+      sound.click()
+      document.querySelector('.pal-target').click()
+      if (calls.length) return false
+      FI.voiceActive=()=>true
+      sound.click()
+      document.querySelector('.pal-target').click()
+      return !calls.length && sound.getAttribute('aria-pressed')==='true'
+    } finally { FI.Sfx.play=fx; FI.voiceActive=voice }
+  })()`), 'Pet mute and pronunciation priority')
+  await evaluate('FI.PalDock.close();FI.Shell.closeIntro()')
+  await sleep(370)
+  const startDock=await center('.pal-dock')
+  await touch(startDock,{x:3,y:390})
+  await sleep(290)
+  check(await evaluate(`document.querySelector('.pal-dock').dataset.edge==='left' &&
+    !document.querySelector('.pal-sheet[open]')`),'Real touch drag tucks the companion without opening the sheet')
+  await evaluate('FI.Pals.reset();FI.PalDock.refresh()')
   // The SVGs ship with the app. Exercise actual browser decoding, the shadow
   // component, and the reduced-motion CSS, with an isolated temporary profile.
   await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]})
@@ -268,6 +299,17 @@ async function smoke() {
       const image = actor.shadowRoot.querySelector('img')
       await image.decode()
       if (!image.src.endsWith('rabbit-3.svg') || getComputedStyle(image.parentElement).animationName !== 'none') return false
+      const sample=document.createElement('div')
+      document.body.append(sample)
+      for (const species of SisuPals.species) for (const level of [0,1,2,3]) {
+        const outfit=SisuPals.isPlant(species)?['blossom','pot']:['cap','scarf']
+        const pal=FI.PalEffects.draw(sample,{species,level,outfit})
+        const art=pal.shadowRoot
+        if (!art.querySelector('.blink') || art.querySelectorAll('image').length!==2 ||
+          getComputedStyle(art.querySelector('.body')).animationName!=='none') return false
+        pal.remove()
+      }
+      sample.remove()
       const files = SisuPals.species.flatMap(id => [0,1,2,3].map(level => SisuPals.stageFile(id,level)))
       const layers = Array.from(actor.shadowRoot.querySelectorAll('img')).slice(1)
       await Promise.all(layers.map(img=>img.decode()))

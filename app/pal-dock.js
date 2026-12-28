@@ -28,6 +28,8 @@
     return b
   }
   function actor(parent,pal) {
+    const live = FI.PalEffects?.draw(parent,pal)
+    if (live) return live
     const figure = node(parent,'sisu-pal','pal-figure')
     for (const [key,value] of Object.entries({base:'assets/pals/',species:pal.species,
       label:pal.name,level:pal.level,coat:pal.coat,outfit:pal.outfit?.join(',') || ''})) {
@@ -103,6 +105,7 @@
         const {w,h,top} = bounds()
         prefs.x = d.px<22 ? 0 : d.px>w-22 ? 1 : d.px/(w||1)
         prefs.y = clamp((d.py-top)/(h||1),0,1)
+        FI.PalEffects.pose(dock.firstElementChild,'land')
         prefs.tucked = d.px < -8 || d.px > w+8
         wake = !prefs.tucked
         save()
@@ -114,7 +117,7 @@
         place()
       } else if (clickTimer) {
         clickTimer = null
-        dock.querySelector('sisu-pal')?.setAttribute('reaction','play')
+        FI.PalEffects.react(dock.firstElementChild,'play',{prefs})
       } else {
         clickTimer = setTimeout(() => { clickTimer = null; open() },240)
       }
@@ -141,6 +144,26 @@
     }
     window.addEventListener('resize',()=>{ place(); dialog?.removeAttribute('style') })
     window.visualViewport?.addEventListener('resize',place)
+    // One idle timer for the floating actor. Do not run an animation loop
+    // or let incidental pointer movement on the lesson keep the CPU awake.
+    let idle
+    function awaken() {
+      clearTimeout(idle)
+      const figure=dock.firstElementChild
+      if (!figure) return
+      figure.toggleAttribute('paused',document.hidden)
+      if (document.hidden) return
+      if (figure.getAttribute('reaction')==='sleep') figure.removeAttribute('reaction')
+      idle=setTimeout(()=>{
+        if (dock.hidden || dialog?.open || !dock.firstElementChild) return
+        FI.PalEffects.pose(dock.firstElementChild,'yawn')
+        idle=setTimeout(()=>FI.PalEffects.pose(dock.firstElementChild,'sleep'),1500)
+      },90000)
+    }
+    document.addEventListener('visibilitychange',awaken)
+    document.addEventListener('pointerdown',awaken,{passive:true})
+    document.addEventListener('keydown',awaken)
+    dock.awaken=awaken
   }
   function settings(parent) {
     const fields = node(parent,'div','pal-options')
@@ -204,8 +227,25 @@
       sheet.style.maxHeight=(innerHeight-top-12)+'px'
     }
   }
+  function greet() {
+    const day=FI.Streak.localDay()
+    if (!dock?.firstElementChild || dock.hidden || prefs.greeted===day ||
+        document.hidden || getComputedStyle(dock).visibility!=='visible' || context.practice) return
+    prefs.greeted=day
+    save()
+    FI.PalEffects.pose(dock.firstElementChild,'wave')
+  }
+  // Result screens and the reward overlay are painted in the same frame.
+  // Save the jump until the overlay leaves, and ignore stale callbacks when
+  // the learner has already moved to another exercise.
+  function celebrate() {
+    if (!dock?.firstElementChild || dock.hidden || context.view!=='learn' ||
+        !['result','complete'].includes(context.phase) || document.querySelector('.celebrate')) return
+    FI.PalEffects.pose(dock.firstElementChild,'grow')
+  }
   function sync(next) {
-    if (next.view!==context?.view || next.phase!==context?.phase) {
+    const changed=next.view!==context?.view || next.phase!==context?.phase
+    if (changed) {
       wake=false
       clearTimeout(clickTimer)
       clickTimer=null
@@ -229,8 +269,13 @@
       dock.dataset.pal=signature
       dock.replaceChildren()
       actor(dock,pal)
+      dock.awaken()
+      requestAnimationFrame(greet)
+    }
+    if (changed && view==='learn' && ['result','complete'].includes(phase)) {
+      requestAnimationFrame(celebrate)
     }
     place()
   }
-  FI.PalDock={sync,open,settings,place,refresh:()=>sync(context),close:()=>dialog?.close()}
+  FI.PalDock={sync,open,settings,place,greet,celebrate,refresh:()=>sync(context),close:()=>dialog?.close()}
 })(window.FI)

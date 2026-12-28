@@ -2740,16 +2740,13 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 @media(min-width:760px){.pal-sheet{inset:0;margin:auto;border-radius:24px}.pal-sheet[style]{margin:0;bottom:auto;right:auto;max-height:88dvh}}
 @media(prefers-reduced-motion:reduce){.pal-dock,.pal-dock .pal-figure{transition:none}}
 .pal-settings{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.pal-head{touch-action:none;position:relative}
+.pal-head{touch-action:none;position:sticky;top:0;z-index:3;background:var(--surface)}
 .pal-head:before{content:"";position:absolute;top:-7px;left:calc(50% - 18px);width:36px;height:4px;border-radius:4px;background:var(--line)}
 .pal-head .btn{order:3;border:0;background:var(--bg);border-radius:50%;padding:0}
 .pal-credit{color:#86520a;background:#ffefc3;border-radius:20px;padding:6px 11px;font-size:14px;white-space:nowrap}
 .pal-body{grid-template-columns:minmax(0,1fr);gap:10px}
 .pal-glade{position:relative;isolation:isolate;display:grid;place-items:end center;height:clamp(142px,25dvh,225px);border-radius:20px;overflow:hidden;
- background:radial-gradient(circle at 73% 22%,#fff8cb 0 6%,#fff7be55 6.3%,transparent 24%),linear-gradient(#94d4ee,#f4f8dc 64%,#8ecdbf 64%,#79b7b5)}
-.pal-glade::before,.pal-glade::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none}
-.pal-glade::before{background:linear-gradient(#5aada9,#367d79);clip-path:polygon(0 24%,6% 41%,4% 41%,9% 51%,15% 29%,19% 45%,18% 45%,24% 59%,33% 55%,46% 63%,58% 58%,76% 60%,83% 45%,87% 55%,94% 28%,100% 49%,100% 69%,81% 65%,62% 64%,37% 67%,0 70%)}
-.pal-glade::after{background:radial-gradient(ellipse at 50% 88%,#2c645964 0 13%,transparent 16%),radial-gradient(ellipse 70% 27% at 50% 101%,#c5e888 0 88%,#90c176 91% 99%,transparent 100%)}
+ background:#a9dddc url(../assets/pals/lakeside.svg) center/100% 100% no-repeat}
 .pal-target{position:relative;width:clamp(130px,23dvh,208px);aspect-ratio:1;border:0;background:none;padding:0;margin-bottom:5px;border-radius:50%;touch-action:manipulation}
 .pal-target .pal-figure{width:100%;height:100%;pointer-events:none}
 .pal-target.hungry{background:#ffffff30;outline:2px dashed white}
@@ -2760,7 +2757,10 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .pal-rings div:nth-child(2){--ring:#d8993f}.pal-rings div:nth-child(3){--ring:#22ab8a}.pal-rings div:nth-child(4){--ring:#da7d9a}
 .pal-body small{font-size:12px;color:var(--muted)}
 .pal-level{font-size:12px;gap:10px;margin:8px 4px 0}
-.pal-level progress{flex:1;min-width:32px;height:10px;accent-color:var(--teal)}
+.pal-level progress{appearance:none;flex:1;min-width:32px;height:7px;accent-color:var(--teal);border:0;background:var(--line);border-radius:9px;overflow:hidden}
+.pal-level progress::-webkit-progress-bar{background:var(--line)}
+.pal-level progress::-webkit-progress-value{background:var(--teal);border-radius:9px}
+.pal-level progress::-moz-progress-bar{background:var(--teal);border-radius:9px}
 .pal-tabs{border-radius:15px;background:var(--bg);padding:4px}
 .pal-tabs .btn,.pal-tray>.btn{flex:1;min-height:44px;border:0;white-space:normal;padding:5px}
 .pal-tabs .btn{background:transparent;color:var(--muted)}
@@ -2779,4 +2779,15 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 @media(max-height:550px) and (min-width:565px){
  .pal-sheet{width:min(94vw,760px)}.pal-body{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
  .pal-head{grid-column:1/-1}.pal-glade{grid-row:2/4}.pal-info{grid-column:1;grid-row:4}.pal-tray{grid-row:3/5;grid-column:2}
+}
+
+.pal-head .pal-sound{order:2;position:relative}
+.pal-sound.muted:after{content:"";width:23px;height:2px;background:currentColor;position:absolute;rotate:45deg;box-shadow:0 2px var(--bg)}
+.pal-tray>.btn{flex:1 1 22%}
+.pal-tray>.btn:first-child{flex-basis:100%;color:var(--teal);background:var(--teal-soft)}
+.pal-dock .pal-figure{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .pal-dock[data-edge=left] .pal-figure{animation:pal-peek 14s ease-in-out infinite}
+ .pal-dock[data-edge=right] .pal-figure{animation:pal-peek 14s ease-in-out infinite;--peek-direction:-1}
+ @keyframes pal-peek{0%,85%,100%{transform:none}90%,95%{transform:translateX(calc(9px * var(--peek-direction,1))) rotate(5deg)}}
 }
