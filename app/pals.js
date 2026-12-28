@@ -28,15 +28,19 @@
       el.type = 'button'
       el.className = 'btn sm'
       el.onclick = action
+      return el
     }
-    function refresh(ok=true) {
+    function refresh(ok=true, feedback="") {
       if (!ok) {
         element('small',zh ? '保存失败，请检查浏览器存储或刷新重试。' : 'Unable to save. Check browser storage or refresh.')
         return
       }
       section.remove()
       mount(root, view, lang)
-      root.querySelector('.sisupals select')?.focus()
+      if (feedback) {
+        const status = root.querySelector('.sisupals [role="status"]')
+        if (status) status.textContent = feedback
+      } else root.querySelector('.sisupals select')?.focus()
     }
     if (pal) {
       const image = element('sisu-pal')
@@ -51,6 +55,67 @@
     if (view === 'today') {
       root.querySelector('.today-hero')?.after(section)
       return
+    }
+    if (pal && own?.id === pal.id) {
+      const date = FI.Streak.localDay()
+      const profile = connection.careProfile(date)
+      if (profile) {
+        const {pet} = profile
+        const plant = sdk.isPlant(pet.species)
+        const ledger = sdk.wallet(profile,date)
+        const stage = zh ? sdk.stageLabel(pet) :
+          (plant ? ['Seedling','Sprout','Growing','Forest guardian'] : ['New friend','Little pal','Growing','Forest guardian'])[sdk.stageIndex(pet.careCount)]
+        element('small',stage + (zh ? ' · 已照顾 ' + pet.careCount + ' 次' : ' · Care actions ' + pet.careCount))
+        const meters = element('div')
+        meters.className = 'pal-meters'
+        const stats = [
+          [zh ? '水分' : 'Water',pet.water],
+          [plant ? (zh ? '养分' : 'Nutrients') : (zh ? '饱腹' : 'Food'),pet.food],
+          [zh ? '心情' : 'Mood',pet.mood],
+          [zh ? '亲密度' : 'Bond',sdk.bondOf(pet)],
+        ]
+        for (const [label,value] of stats) {
+          const tile = document.createElement('label')
+          tile.textContent = label + ' · ' + value
+          const meter = document.createElement('progress')
+          meter.max = 100
+          meter.value = value
+          tile.append(meter)
+          meters.append(tile)
+        }
+        element('small',zh ? '今日获得 ' + ledger.earned + ' / ' + ledger.cap + ' 星 · 已花 ' + ledger.spent + ' 星' :
+          'Today · Earned ' + ledger.earned + ' / ' + ledger.cap + ' · Spent ' + ledger.spent)
+        if (own.offered) {
+          element('small',zh ? '等待家长确认，暂时不能消费或照顾。取消邀请即可继续。' :
+            'Care is paused during transfer. Cancel the invitation to continue.')
+        } else {
+          function act(id, label) {
+            const ok = connection.care(pal.id,id,FI.Streak.localDay())
+            refresh(true,ok ? label + (zh ? ' · 已完成' : ' · Done') :
+              (zh ? '未扣星，请检查当前状态和存储空间。' : 'No charge. Check the current status and device storage.'))
+          }
+          const played = (pet.lastPlayDate || '') >= date
+          const play = plant ? (zh ? '说说话' : 'Talk') : (zh ? '一起玩' : 'Play')
+          button(played ? (zh ? '今天已陪伴' : 'Time together today ✓') : play + (zh ? ' · 免费' : ' · Free'),
+            () => act('play',play)).disabled = played
+          const names = {water:'Water',milk:'Milk',apple:'Apple',sandwich:'Sandwich',fish:'Fish',cake:'Cake',
+            spray:'Water',soil:'Fertilizer',light:'Sunshine'}
+          for (const item of plant ? sdk.garden : sdk.provisions) {
+            const effect = sdk.carePreview(profile,item,date)
+            const name = zh ? item.name : names[item.id]
+            const price = item.price ? item.price + ' ★' : zh ? '免费' : 'Free'
+            const reason = effect.reason && (zh ? effect.reason : ledger.available < item.price ? 'Need stars' : 'Full')
+            const btn = button(name + ' · ' + price, () => act(item.id,name))
+            btn.disabled = Boolean(reason)
+            btn.title = reason || [effect.water && stats[0][0] + ' +' + effect.water,
+              effect.food && stats[1][0] + ' +' + effect.food,effect.mood && stats[2][0] + ' +' + effect.mood].filter(Boolean).join(' · ')
+          }
+        }
+        element('small').setAttribute('role','status')
+      }
+    } else if (pal) {
+      element('small',zh ? '这位伙伴由 Kids Learn 管理。请在「伙伴」页查看余额和照顾伙伴。' :
+        'Open the companion page in Kids Learn to check the balance and care for this pal.')
     }
     if (rows.length) {
       const picker = control('select',zh ? '学习伙伴' : 'Choose a learning companion')

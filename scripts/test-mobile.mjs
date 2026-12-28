@@ -178,6 +178,13 @@ async function smoke() {
     other.complete('test-1',date)
     other.complete('test-1',date)
     if (other.balance(date) !== 2) return false
+    host.querySelector('.sisupals').remove()
+    FI.Pals.mount(host,'me','zh')
+    const water = Array.from(host.querySelectorAll('button')).find(b => b.textContent.startsWith('清泉水'))
+    if (!water || water.disabled || host.querySelectorAll('progress').length !== 4) return false
+    water.click()
+    if (other.balance(date) !== 1 || other.careProfile(date).pet.water !== 100) return false
+    if (other.care(other.current().id,'water',date)) return false
     other.offer(other.current().id,true)
     if (sdk.offeredPal()?.name !== 'Orava') return false
     other.reset()
