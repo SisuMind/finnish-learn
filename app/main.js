@@ -593,6 +593,21 @@
     const label = r => 'v'+r.version+(rebuild && r.revision ? ' · '+r.revision.slice(0,7) : '')
     return {title:label(current)+' → '+label(next), notes:rebuild ? [] : next[uiLang()]}
   }
+  function updateStatusText() {
+    const {state, version} = FI.Offline.status
+    return [version && t('update.online',{version}), state && t('update.'+state)].filter(Boolean).join(' · ')
+  }
+  function updateButtonLabel() {
+    const {state} = FI.Offline.status
+    if (state==='incomplete' || state==='unreachable') return t('update.retry')
+    return t(FI.Offline.ready() ? 'update.now' : 'update.check')
+  }
+  function refreshUpdateStatus() {
+    const line = app.querySelector('[data-update-status]')
+    if (line) line.textContent = updateStatusText()
+    const button = app.querySelector('[data-act="check-update"]')
+    if (button) button.textContent = updateButtonLabel()
+  }
   async function offerUpdate() {
     const request = ++noticeRequest
     const info = updateDetails(await FI.Offline.nextRelease())
@@ -616,11 +631,19 @@
     if (button) button.textContent = t('update.now')
   }
   async function installUpdate() {
+    // Recheck deferred releases before asking for confirmation. A fully
+    // downloaded snapshot remains usable even without a network connection.
+    if (navigator.onLine) {
+      const result = await FI.Offline.check()
+      if (result!=='ready') return toast(t('update.'+result))
+    }
+    const target = FI.Offline.candidate()
+    if (!target) return toast(t('update.failed'))
     // The user may have deferred an earlier release. Re-read the waiting
     // version before confirming, including when launched from Settings.
     const info = updateDetails(await FI.Offline.nextRelease())
     const summary = info ? [info.title,...info.notes.map(note=>'• '+note),''].join('\n')+'\n' : ''
-    if (!window.confirm(summary+t('update.confirm')) || !persist()) return
+    if (target!==FI.Offline.candidate() || !window.confirm(summary+t('update.confirm')) || !persist()) return
     for (const button of document.querySelectorAll('.app-update button,[data-act="check-update"]')) {
       button.disabled = true
       if (!button.hasAttribute('data-later')) button.textContent = t('update.applying')
@@ -635,9 +658,9 @@
       button.textContent = t('update.check')
     }
     toast(t(reason==='download' ? 'update.download' : 'update.failed'))
-  })
+  }, refreshUpdateStatus)
   async function checkUpdate(button) {
-    if (FI.Offline.ready()) return installUpdate()
+    if (FI.Offline.ready() && FI.Offline.status.state==='ready') return installUpdate()
     button.disabled = true
     try {
       const result = await FI.Offline.check()
@@ -3183,12 +3206,13 @@
       <section class="card">
         <div class="card-title">${FI.icon('info')}<h3>${th('me.about.title')}</h3></div>
         ${SHELL?.releaseInfo?.() ?? ''}
+        ${FI.Offline?.supported ? `<p class="tip" data-update-status role="status">${esc(updateStatusText())}</p>` : ''}
         <p class="tip">${th('about.desc')}</p>
         <div class="card-title tight"><h4>${th('about.content.title')}</h4></div>
         <p class="tip">${th('about.content.status', contentReviewCounts())}</p>
         <p class="tip">${th('about.content.note')}</p>
         <div class="actions">
-          ${FI.Offline?.supported ? `<button class="btn sm" data-act="check-update">${th(FI.Offline.ready() ? 'update.now' : 'update.check')}</button>` : ''}
+          ${FI.Offline?.supported ? `<button class="btn sm" data-act="check-update">${esc(updateButtonLabel())}</button>` : ''}
           <button class="btn sm" data-act="me-github">${FI.icon('github')}<span>${th('about.title')}</span></button></div>
       </section>
     </div>`

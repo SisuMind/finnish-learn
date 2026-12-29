@@ -16,6 +16,18 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
   const startupRequests = []
   const server = createServer(async (req,res) => {
     const file = new URL(req.url,'http://localhost').pathname.slice('/demo/'.length) || 'index.html'
+    if (req.url==='/outside') {
+      res.writeHead(200,{'Content-Type':'text/html'}).end('<title>Outside app</title>')
+      return
+    }
+    if (file==='version.json') {
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(release))
+      return
+    }
+    if (release.revision==='broken' && file==='app/styles.css') {
+      res.writeHead(503).end()
+      return
+    }
     if (!/^(app\/|assets\/|index\.html$|sw\.js$|manifest\.webmanifest$)/.test(file) || file.includes('..')) {
       res.writeHead(404).end(); return
     }
@@ -423,6 +435,12 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await action('settings')
     const stars = await evaluate('FI.Study.availableStars(FI.Store.load())')
     assert.equal(await evaluate("document.querySelector('.release-info b').textContent"),'v0.9.9')
+    release = {...current,revision:'broken'}
+    await action('check-update')
+    await wait("FI.Offline.status.state==='incomplete'")
+    assert.equal(await evaluate("FI.Offline.ready()"),false)
+    assert.equal(await evaluate("document.querySelector('[data-act=check-update]').textContent"),'重试更新')
+    assert.ok((await evaluate("document.querySelector('[data-update-status]').textContent")).includes(current.version))
     release = {...current,revision:'second'}
     await evaluate('window.oldRelease=true;window.confirm=message=>{window.promptText=message;return false}')
     await action('check-update')
@@ -437,14 +455,32 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     assert.ok((await evaluate('window.promptText')).includes(versionLine))
     await click('.app-update [data-later]')
     assert.equal(await evaluate("window.oldRelease && FI.Offline.ready() && !document.querySelector('.app-update')"),true)
+    // A newer deployment must replace the deferred snapshot without a
+    // reload. The page still needs user approval after the download.
+    release = {...current,revision:'third'}
+    await evaluate("window.dispatchEvent(new Event('online'))")
+    await wait("FI.Offline.nextRelease().then(r=>r?.revision==='third')")
+    await wait("!!document.querySelector('.app-update')")
+    assert.equal(await evaluate('window.oldRelease'),true)
     await evaluate('window.confirm=()=>true')
     await action('check-update')
     await wait("!window.oldRelease && !!document.querySelector('.today-card') && !!navigator.serviceWorker.controller")
     assert.equal(await evaluate('FI.Study.availableStars(FI.Store.load())'),stars)
     assert.deepEqual(await evaluate('FI.Shell.release'),release)
     assert.equal(await evaluate("!!document.querySelector('.app-update')"),false)
-    assert.equal(await evaluate("caches.keys().then(keys=>keys.some(k=>k.endsWith('shell:second')) && !keys.some(k=>k.endsWith('shell:first')))"),true)
+    assert.equal(await evaluate("caches.keys().then(keys=>keys.some(k=>k.endsWith('shell:third')) && !keys.some(k=>k.endsWith('shell:first')))"),true)
     console.log('PASS manual release activation, dismissal, saved progress and snapshot cleanup')
+    // Leaving the scope releases the last client just like a full quit.
+    // A fresh launch should use the downloaded snapshot without a prompt.
+    release = {...current,revision:'fourth'}
+    await evaluate('FI.Offline.check()')
+    await wait("FI.Offline.nextRelease().then(r=>r?.revision==='fourth')")
+    await send('Page.navigate',{url:base.replace('/demo/','/outside')})
+    await wait("location.pathname==='/outside' && document.readyState==='complete'")
+    await send('Page.navigate',{url:base})
+    await wait("window.FI?.Shell?.release?.revision==='fourth' && !!document.querySelector('.today-card')")
+    assert.equal(await evaluate('FI.Study.availableStars(FI.Store.load())'),stars)
+    console.log('PASS failed download retry, superseded update and activation on relaunch')
     await evaluate("fetch('assets/ui/joulu.webp').then(r=>r.ok)")
     server.close()
     server.closeAllConnections()

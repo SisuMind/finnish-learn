@@ -34,10 +34,50 @@
       catch { finish(null) }
     })
   }
+  // The online release describes the server, not necessarily the snapshot
+  // installed locally. Never use it as permission to activate a worker.
+  let online, checking, onStatus, offered
+  const status = {state:'', version:''}
+  function report(state) {
+    status.state = state
+    status.version = online?.version || ''
+    onStatus?.()
+    return state
+  }
+  function announce() {
+    if (!ready() || registration?.installing) return
+    report('ready')
+    if (offered === candidate()) return
+    offered = candidate()
+    notify?.()
+  }
+  async function readRelease() {
+    if (!FI.Shell?.release?.revision) return null
+    const abort = new AbortController()
+    const timer = setTimeout(()=>abort.abort(),8000)
+    try {
+      const response = await fetch(new URL('version.json',root),{cache:'no-store',signal:abort.signal})
+      if (!response.ok) return null
+      const data = await response.json()
+      return data?.revision && /^\d+\.\d+\.\d+$/.test(data.version) ? data : null
+    } catch { return null }
+    finally { clearTimeout(timer) }
+  }
+  const observed = new WeakSet()
   function observe(worker) {
-    if (!worker) return
+    if (!worker || observed.has(worker)) return
+    observed.add(worker)
+    let installed = false
+    report('pending')
     worker.addEventListener('statechange', () => {
-      if (worker.state === 'installed' && ready()) notify?.()
+      if (worker.state === 'installed') {
+        installed = true
+        announce()
+      }
+      if (worker.state === 'activated' && !changed) report('')
+      // Replacing a previously waiting worker also makes it redundant.
+      // Only an unfinished install is a download failure.
+      if (worker.state === 'redundant' && !installed && !registration.installing) report('incomplete')
     })
   }
   function register() {
@@ -46,7 +86,6 @@
         registration = reg
         reg.addEventListener('updatefound', () => observe(reg.installing))
         observe(reg.installing)
-        if (ready()) notify?.()
         return reg
       }).catch(error => {
         registering = null
@@ -55,15 +94,42 @@
     }
     return registering
   }
-  async function check() {
-    lastCheck = Date.now()
-    const reg = await register()
-    if (!ready() && !reg.installing) await reg.update()
-    return ready() ? 'ready' : reg.installing ? 'pending' : 'current'
+  // Share one probe across focus, visibility, network and button events.
+  // Even a waiting snapshot can be several releases behind the server.
+  function check() {
+    if (!checking) checking = probe().finally(()=>{ checking = null })
+    return checking
   }
-  function startUpdates(onReady, onFailure) {
+  async function probe() {
+    lastCheck = Date.now()
+    online = null
+    report('checking')
+    try {
+      const reg = await register()
+      const metadata = readRelease()
+      const updated = !!reg.installing || await reg.update().then(()=>true,()=>false)
+      online = await metadata
+      if (reg.installing) return report('pending')
+      if (ready()) {
+        // A failed download may leave an older candidate intact. Do not
+        // advertise that candidate as the server release we just checked.
+        const next = online && await nextRelease()
+        if (reg.installing) return report('pending')
+        if (next?.revision && next.revision !== online.revision) return report('incomplete')
+        announce()
+        return 'ready'
+      }
+      if (!updated || (FI.Shell?.release?.revision && !online)) return report('unreachable')
+      if (online && online.revision !== FI.Shell.release.revision) return report('incomplete')
+      return report('current')
+    } catch {
+      return report('unreachable')
+    }
+  }
+  function startUpdates(onReady, onFailure, refreshStatus) {
     if (!supported) return
     notify = onReady
+    onStatus = refreshStatus
     let controlled = Boolean(sw.controller)
     sw.addEventListener('controllerchange', () => {
       if (!controlled) { controlled = true; return }
@@ -73,12 +139,11 @@
       if (applying) {
         clearTimeout(timeout)
         location.reload()
-      } else notify()
+      } else announce()
     })
     const warm = () => {
       lastCheck = Date.now()
-      if (sw.controller) check().catch(()=>{})
-      else register().catch(()=>{})
+      check()
     }
     if (document.readyState === 'complete') warm()
     else window.addEventListener('load',warm,{once:true})
@@ -86,6 +151,9 @@
       if (!document.hidden && navigator.onLine && Date.now()-lastCheck >= 60000) check().catch(()=>{})
     }
     document.addEventListener('visibilitychange',resume)
+    // A Dock window may regain focus without a visibility transition.
+    window.addEventListener('focus',resume)
+    window.addEventListener('pageshow',event=>{ if (event.persisted) resume() })
     window.addEventListener('online',()=>check().catch(()=>{}))
     // Also cover a desktop tab left open throughout a release.
     setInterval(resume, 30*60*1000)
@@ -206,5 +274,5 @@
       button.refreshStatus = refresh
     }
   }
-  FI.Offline = { bind, standalone, supported, startUpdates, check, ready, nextRelease }
+  FI.Offline = { bind, standalone, supported, startUpdates, check, ready, nextRelease, status, candidate }
 })(window.FI)

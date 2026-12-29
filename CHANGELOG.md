@@ -1,5 +1,17 @@
 # Finnish Learn 更新日志
 
+## v1.1.2 · 2026-12-29
+
+### 中文
+
+- 应用重新打开或回到前台时检查新版，已有待安装版本时也能继续获取后续更新。
+- 设置中可查看线上版本和下载状态，下载未完成时可重试。
+
+### English
+
+- Check for newer releases on startup and when returning to the app, even with an update waiting.
+- See the online version and download status in Settings and retry incomplete updates.
+
 ## v1.1.1 · 2026-12-29
 
 ### 中文
