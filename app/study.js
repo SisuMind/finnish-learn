@@ -288,15 +288,24 @@
         correct: result.correct, total: result.total, missed: missed.length, pending: missed, gained: 0,
       }
     } else {
-      // A padded companion is practice only. It cannot earn a missed
-      // item's credit, or take away credit earned on a previous try.
-      const corrected = new Set(session.round.answers.filter(a => a.correct).map(a => a.itemId))
-      round.pending = round.pending.filter(id => !corrected.has(id) || result.wrongIds.includes(id))
+      // Fix only items answered correctly, then reopen every miss, including
+      // a previously correct companion. A mismatch wins over a later match
+      // within the same attempt. Keep unresolved items outside this retry.
+      const pending = new Set(round.pending)
+      for (const answer of session.round.answers) {
+        if (answer.correct) pending.delete(answer.itemId)
+      }
+      for (const id of result.wrongIds) pending.add(id)
+      round.pending = [...pending]
     }
     // Compute from the original accuracy and the share of misses still open.
     // Rounding every retry separately would award stars for tiny improvements.
     const total = round.total * (round.missed || 1)
-    const errors = (round.total - round.correct) * (round.missed ? round.pending.length : 1)
+    // Two wrong answers on a padded retry can exceed the initial miss
+    // count. Keep both for correction but never charge more than the
+    // original error budget or change the first-attempt denominator.
+    const remaining = round.missed ? Math.min(round.missed, round.pending.length) : 1
+    const errors = (round.total - round.correct) * remaining
     round.score = starsFor(total - errors, total)
     group.stars ??= {}
     const best = group.stars[mode] ?? 0

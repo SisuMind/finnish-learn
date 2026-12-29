@@ -1182,7 +1182,21 @@
       `wrong=${JSON.stringify(retryWrong)} scope=${JSON.stringify(retryScope)}`)
     ok('retry: the filler comes from the same group',
       retryScope.every((id) => groupItemIds.includes(id)), JSON.stringify(retryScope))
-    const retryOrderFirst = retryScope.slice()
+    // Respond by item ID so the regression also covers a shuffled companion.
+    const companionId = retryScope.find(id => id !== retryWrong[0])
+    for (const q of FI.Store.load().session.round.questions) {
+      const slot = q.options.findIndex(o => o.id === q.itemId)
+      $$('.opt')[q.itemId === companionId ? (slot+1)%q.options.length : slot].click()
+      await wait(TICK)
+    }
+    const swappedRetry = FI.Store.load()
+    ok('choice retry: a missed companion blocks the final star in storage and the celebration',
+      swappedRetry.session.lastResult.starGain === 0 && swappedRetry.groups['A1-W-01'].stars.choice === 2 &&
+      swappedRetry.session.lastWrongIds.join() === companionId && swappedRetry.mistakes[companionId] &&
+      $$('.celebrate-stars .star-lit').length === 2 && !$('.celebrate-gain') && $('.focus-stars b').textContent === '5')
+    click('[data-act="result-retry"]')
+    ok('choice retry: the missed companion must be corrected next',
+      FI.Store.load().session.round.scopeIds.includes(companionId))
     cr = await driveSelect(2, () => zhToLemma($('.quiz-prompt .zh')?.textContent), '.opt', (o) => o.textContent, false)
     ok('choice retry: perfect hides retry button', $('.retry-summary')?.textContent.includes('2 / 2') && $('.first-score strong')?.textContent.includes('4 / 5') && FI.Store.load().session.results.choice.percent === 80 && !$('[data-act="result-retry"]'))
     ok('choice retry: only one new star, capped at three', $('.celebrate-gain')?.textContent.includes('+1') &&

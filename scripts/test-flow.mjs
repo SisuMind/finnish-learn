@@ -551,6 +551,39 @@ const grade = (mode, correct, total, wrongIds) => {
 }
 ok('five-question stages grant whole stars', [0, 1, 2, 3, 4, 5].map(n => FI.Study.starsFor(n, 5)).join() === '0,1,1,2,2,3')
 ok('an imperfect match cannot round up to full marks', FI.Study.starsFor(5, 6) === 2)
+// A one-item correction adds a second question. Its identity can change
+// between attempts, so exercise both ordering and persisted session state.
+for (const mode of ['choice','listen','findImage']) {
+  const state = {groups:{[run.groupId]:{}}}
+  let session = { groupId:run.groupId, round:{} }
+  function finish(ids,wrongIds) {
+    session.round = {isRetry:!!session.rewards, answers:ids.map(itemId=>({itemId,correct:!wrongIds.includes(itemId)}))}
+    const result = {mode,total:ids.length,correct:ids.length-wrongIds.length,wrongIds,retryIds:wrongIds}
+    FI.Study.reward(state,session,result)
+    FI.Study.trackResult(session,result)
+    session = JSON.parse(JSON.stringify(session))
+    return result
+  }
+  const ids = g(run.groupId).itemIds
+  const [a,b,c] = ids
+  finish(ids,[a])
+  const swapped = finish([a,b],[b])
+  ok(mode+': a missed companion blocks the third star after fixing the original',
+    swapped.stars===2 && swapped.starGain===0 && FI.Study.totalStars(state)===2 &&
+    session.rewards[mode].pending.join()===b && FI.Study.summary(session).pending.join()===b)
+  const again = finish([c,b],[c])
+  ok(mode+': a different companion can become the next pending item',
+    again.stars===2 && again.starGain===0 && session.rewards[mode].pending.join()===c)
+  const both = finish([c,a],[c,a])
+  ok(mode+': two misses are retained without deducting earned stars',
+    both.stars===2 && both.starGain===0 && session.rewards[mode].pending.length===2 && FI.Study.totalStars(state)===2)
+  const partial = finish([a,c],[c])
+  const perfect = finish([c,b],[])
+  ok(mode+': only a clean retry pays the final star and preserves first accuracy',
+    partial.stars===2 && partial.starGain===0 && perfect.stars===3 && perfect.starGain===1 &&
+    FI.Study.summary(session).accuracy===80 && FI.Study.totalStars(state)===3 &&
+    session.rewards[mode].gained===3)
+}
 ok('four out of five earns two stars', grade('choice', 4, 5, ['talo']).starGain === 2)
 run.round = { isRetry: true, answers: [{ itemId: 'kauppa', correct: true }, { itemId: 'talo', correct: false }] }
 ok('a correct filler does not earn the missed item', grade('choice', 1, 2, ['talo']).starGain === 0)

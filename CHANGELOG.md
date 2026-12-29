@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.1.1 · 2026-12-29
+
+### 中文
+
+- 修复选词、听选和找图重练中，答错陪练题仍能补满 3 星的问题。新错题会进入下一轮，已获得的星星保留。
+
+### English
+
+- Fixed full stars being awarded after a missed practice item in choice, listening and picture retries. New misses carry forward without removing earned stars.
+
 ## v1.1.0 · 2026-12-29
 
 ### 中文
