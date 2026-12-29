@@ -118,7 +118,7 @@
         answer:q.answer,options:FI.shuffle(q.options.slice(),seed)})
     }
     if (city) result.push({...city,label:pick('旅行情境','Travel'),options:FI.shuffle(city.options,seed)})
-    return result
+    return FI.balanceOptions(result, seed)
   }
 
   function challenge({questions,showModal,closeModal,esc,lang,speak,stopSound,onFinish}) {
@@ -155,7 +155,8 @@
       const q = questions[index]
       if (act === 'check-exit') {stopSound(); closeModal(); return}
       if (act === 'check-retry' && !q && misses.length) {
-        questions = misses.splice(0)
+        const previous = misses.splice(0)
+        questions = FI.balanceOptions(previous, FI.hash(previous.map(q => q.prompt).join('|')), { previous })
         index = 0
         retry = true
         draw()

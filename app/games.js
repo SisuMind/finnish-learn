@@ -154,7 +154,7 @@
           .map((o) => ({ id: o.id, image: o.image, zh: o.zh, en: o.en })),
       }
     })
-    return { game: 'soundPic', questions }
+    return { game: 'soundPic', questions: FI.balanceOptions(questions, seed, opts) }
   }
 
   /* ── sentence puzzle: only the 151 curated sentences are used ──── */
@@ -211,7 +211,7 @@
             .map((f) => ({ text: f.text, correct: f === target })),
         }
       })
-      return { game: 'paradigm', variant, questions }
+      return { game: 'paradigm', variant, questions: FI.balanceOptions(questions, seed, opts) }
     }
     const formsOf = (w) => uniqueByText((w.nominal?.caseForms ?? []).map((f) => ({
       text: f.form,
@@ -238,7 +238,7 @@
           .map((f) => ({ text: f.text, correct: f === target })),
       }
     })
-    return { game: 'paradigm', variant, questions }
+    return { game: 'paradigm', variant, questions: FI.balanceOptions(questions, seed, opts) }
   }
 
   /* ── flashcards: self-rated cards, mistake book first ──────

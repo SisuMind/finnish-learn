@@ -129,7 +129,7 @@
     })
   }
 
-  function exam(state, level, seed) {
+  function exam(state, level, seed, previous) {
     if (!courses(state).some(c => c.level === level && !c.sample && c.stage >= 2)) return []
     const questions = ['word', 'sentence'].flatMap((kind, i) => {
       const itemIds = groups.filter(g => g.level === level && g.kind === kind).flatMap(g => g.itemIds)
@@ -138,7 +138,9 @@
         seed: seed + i, scopeIds, optionCount: 4, meaningLang: 'both',
       }).map(q => ({ ...q, kind }))
     })
-    return questions.length === 10 ? FI.shuffle(questions, seed + 2) : []
+    // The word/sentence mix changes adjacency. Balance the final sequence.
+    return questions.length === 10
+      ? FI.balanceOptions(FI.shuffle(questions, seed + 2), seed + 3, { previous }) : []
   }
 
   const categories = ['course', 'vocab', 'habit', 'reading', 'recall', 'games', 'listening', 'culture']

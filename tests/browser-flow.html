@@ -1164,7 +1164,12 @@
       $('.outcome-actions small')?.textContent.includes('陪练') &&
       $('.correction small')?.textContent.includes('错词本') && !!$('.mixup .fi'))
     ok('result: the close control stays available', !!$('[data-act="focus-close"]'))
+    const initialSlots = new Map(window.FI.Store.load().session.round.questions.map(q =>
+      [q.itemId, q.options.findIndex(o => o.id === q.itemId)]))
     click('[data-act="result-retry"]')
+    ok('choice retry: answers move with respect to each original item',
+      window.FI.Store.load().session.round.questions.every(q =>
+        q.options.findIndex(o => o.id === q.itemId) !== initialSlots.get(q.itemId)))
     const retryScope = window.FI.Store.load().session.round.scopeIds
     const retryWrong = window.FI.Store.load().session.lastWrongIds
     ok('retry stays inside the same mode (choice)', headIs('选词模式') && $('.stage-head .pill')?.textContent.includes('1 / 2'))

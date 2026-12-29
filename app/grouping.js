@@ -479,6 +479,60 @@
     return kept
   }
 
+  // Resolve the existing answer contract without changing the payload:
+  // lessons use item IDs, inflection games use a flag, and checkpoints use
+  // strings. Never guess the answer for a malformed or non-choice question.
+  FI.answerSlot = function (q) {
+    return q.options?.findIndex(o => typeof o === 'string' ? o === q.answer :
+      o.correct === true || (o.id != null && o.id === q.itemId)) ?? -1
+  }
+
+  // Arrange only newly generated questions, never a stored round during
+  // rendering. Seeded tie-breaking preserves repeatability on pause/retry.
+  // A sliding window keeps consecutive five-question batches varied without
+  // forcing every column to appear or forbidding natural doubles.
+  FI.balanceOptions = function (questions, seed, { previous = [], history = [], last = [] } = {}) {
+    const prior = new Map(previous.map(q => [q.itemId ?? q, FI.answerSlot(q)]))
+    const recent = history.slice(-4)
+    const totals = new Map()
+    const key = o => typeof o === 'string' ? o : o.id ?? o.text
+    let before = last
+    return questions.map((q, i) => {
+      const correct = FI.answerSlot(q)
+      if (correct < 0 || q.options.length < 2) return q
+      const options = q.options.slice()
+      const count = options.length
+      const slots = FI.shuffle(options.map((_, j) => j), seed + i * 104729 + 17)
+      const allowed = slots.filter(j =>
+        !(recent.at(-1) === j && recent.at(-2) === j) &&
+        (count < 3 || recent.filter(x => x === j).length < 2))
+      // In a ten-question exam, prefer underused positions in the second
+      // half. Retry avoidance takes precedence over this soft preference.
+      const old = prior.get(q.itemId ?? q)
+      const fresh = allowed.filter(j => j !== old)
+      const pool = fresh.length ? fresh : allowed
+      const slot = i < 5 ? pool[0] : pool.reduce((a,b) =>
+        (totals.get(b) || 0) < (totals.get(a) || 0) ? b : a)
+      totals.set(slot, (totals.get(slot) || 0) + 1)
+      recent.push(slot)
+      if (recent.length > 4) recent.shift()
+
+      // Leave the answer fixed. Swap any repeated distractor with another
+      // distractor. Because each option is unique, this removes a collision
+      // without introducing another in the exchanged position.
+      const [target] = options.splice(correct, 1)
+      options.splice(slot, 0, target)
+      const others = slots.filter(j => j !== slot)
+      for (const j of others) {
+        if (key(options[j]) !== before[j]) continue
+        const k = others.find(k => k !== j)
+        if (k != null) [options[j], options[k]] = [options[k], options[j]]
+      }
+      before = options.map(key)
+      return { ...q, options }
+    })
+  }
+
   // Borrow only distractors, never extra questions or review dates. In a
   // mixed review the target determines the fallback level.
   function optionItems(group, source, item, options, seed) {
@@ -502,7 +556,7 @@
     const source = group.kind === 'word' ? maps.words : maps.sentences
     const toOption = item => ({ id: item.id, label: FI.itemLabel(item, group.kind) })
     const seed = options.seed ?? FI.hash(group.id)
-    return scope.map((itemId, i) => {
+    const questions = scope.map((itemId, i) => {
       const item = source.get(itemId)
       const meaning = FI.itemMeaning(item, group.kind)
       const choices = optionItems(group, source, item, options, seed + i * 7919)
@@ -514,9 +568,10 @@
         audioFile: FI.itemAudio(item),
         audioSec: FI.itemAudioSec(item),
         label: FI.itemLabel(item, group.kind),
-        options: FI.shuffle(choices, seed + i * 104729 + 17).map(toOption),
+        options: choices.map(toOption),
       }
     }).filter(playable)
+    return FI.balanceOptions(questions, seed, options)
   }
 
   /* ── cloze: letter-by-letter fill-in, not whole-word typing ──────
@@ -554,7 +609,7 @@
         en: meaning.en,
       }
     }
-    return scope.map((itemId, i) => {
+    const questions = scope.map((itemId, i) => {
       const item = source.get(itemId)
       const meaning = FI.itemMeaning(item, group.kind)
       const choices = optionItems(group, source, item, options, seed + i * 7919)
@@ -570,9 +625,10 @@
         audioFile: FI.itemAudio(item),
         audioSec: FI.itemAudioSec(item),
         image: FI.itemImage(item, group.kind),
-        options: FI.shuffle(choices, seed + i * 104729 + 17).map(toOption),
+        options: choices.map(toOption),
       }
     }).filter(playable)
+    return FI.balanceOptions(questions, seed, options)
   }
 
   /* ── 单词匹配: two independently shuffled rows ------------------ */

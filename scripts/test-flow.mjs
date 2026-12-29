@@ -240,6 +240,34 @@ ok('retry narrows questions but keeps a four-option pool', retryQs.length === 2 
 const sq = FI.buildChoiceQuestions(g('A1-S-01'), pack, {})
 ok('sentence groups use fiText as options', sq.every((q) => q.options.every((o) => o.label.includes(' '))))
 
+// Check the presentation order after mixing question types, without
+// relying on the slot resolver used by the production scheduler.
+function varied(questions, index) {
+  const slots = questions.map(index)
+  return slots.length >= 5 && slots.every((slot, i) => slot >= 0 &&
+    slots.slice(Math.max(0,i-4), i+1).filter(other => other === slot).length <= 2)
+}
+const idSlot = q => q.options.findIndex(o => o.id === q.itemId)
+{
+  const mixed = [{typed:true, answer:'talo'}, ...Array.from({length:5}, () =>
+    ({options:['a','b','c'],answer:'b'}))]
+  const arranged = FI.balanceOptions(mixed, 12)
+  ok('mixed checkpoint preserves spelling and balances string answers', arranged[0] === mixed[0] &&
+    varied(arranged.slice(1), q => q.options.indexOf(q.answer)))
+  const binary = FI.balanceOptions(Array(20).fill({options:['a','b'],answer:'a'}), 8)
+  ok('two choices never produce a three-answer run', binary.every((q,i) =>
+    i < 2 || q.options[0] !== binary[i-1].options[0] || q.options[0] !== binary[i-2].options[0]))
+  const batch = []
+  for (const id of wg.itemIds) {
+    const [q] = FI.buildSelectQuestions(wg,pack,{seed:7, scopeIds:[id], history:batch.map(idSlot)})
+    batch.push(q)
+  }
+  ok('quick review balances individually generated choices even with identical seeds', varied(batch,idSlot))
+  const saved = JSON.parse(JSON.stringify(batch))
+  const [again] = FI.buildSelectQuestions(wg,pack,{seed:7,scopeIds:[wg.itemIds.at(-1)],previous:saved,history:saved.map(idSlot)})
+  ok('a one-word quick correction moves its answer after resume', idSlot(again) !== idSlot(saved.at(-1)))
+}
+
 console.log('Unambiguous translations')
 {
   const maps = FI.itemMaps(pack)
@@ -703,6 +731,24 @@ ok('re-loading an already migrated session is stable',
   reloaded.session?.pipelineIndex === FIXED_WORD.split(',').indexOf('dictation'))
 FI.Store.reset()
 
+// Snapshot the actual option IDs, not just the item order. Regenerating a
+// paused question can move both the correct marker and the user's selection.
+for (const mode of ['choice','listen','findImage']) {
+  const current = FI.Store.load()
+  const build = mode === 'choice' ? FI.buildChoiceQuestions : FI.buildSelectQuestions
+  const questions = build(wg, pack, {seed:91, hideLabel:mode==='listen', textOnly:mode==='findImage'})
+  const correctIdx = idSlot(questions[2])
+  const round = { mode, questions, index:2, feedback:{idx:(correctIdx+1)%4, correctIdx, correct:false} }
+  FI.Store.activate(current, {groupId:wg.id, itemIds:wg.itemIds, kind:'word', phase:mode,
+    pipeline:['memorize',mode,'complete'], pipelineIndex:1, seed:91, round})
+  current.paused = true
+  const saved = FI.Store.save(current)
+  const resumed = FI.Store.load()
+  ok(mode + ': reload preserves each option and the feedback indices',
+    saved && resumed.paused && JSON.stringify(resumed.session?.round) === JSON.stringify(round))
+  FI.Store.reset()
+}
+
 console.log('Independent checkpoints and stale tabs')
 {
   const store = FI.Store
@@ -1071,6 +1117,7 @@ const memMean = FI.buildMemoryGame({ ...gameOpts, variant: 'meaning' })
 ok('memory: meaning variant carries zh + en',
   memMean.cards.filter((c) => c.side === 'meaning').every((c) => c.zh && c.en))
 const soundGame = FI.buildSoundPicGame(gameOpts)
+ok('soundPic: balanced positions', varied(soundGame.questions,idSlot))
 ok('soundPic: exactly four options per question', soundGame.questions.every((q) => q.options.length === 4))
 ok('soundPic: one correct item and no duplicate options', soundGame.questions.every((q) =>
   q.options.filter((o) => o.id === q.itemId).length === 1 &&
@@ -1085,6 +1132,7 @@ ok('sentencePuzzle: chunks are shuffled', puzzleGame.questions.some((q) =>
 ok('sentencePuzzle: curated sentences carry zh + en', puzzleGame.questions.every((q) => q.zh && q.en))
 for (const variant of ['case', 'verb']) {
   const para = FI.buildParadigmGame({ ...gameOpts, variant })
+  ok(`paradigm/${variant}: balanced positions`, varied(para.questions,q => q.options.findIndex(o => o.correct)))
   ok(`paradigm/${variant}: four options, one correct`, para.questions.every((q) =>
     q.options.length === 4 && q.options.filter((o) => o.correct).length === 1 &&
     new Set(q.options.map((o) => o.text.toLowerCase())).size === 4))
@@ -1465,6 +1513,7 @@ console.log('Long-term course evidence, level tests and growth')
       ok('samples stay samples: ' + level, steps(level).stage === 1 && !questions.length)
       continue
     }
+    ok('balanced final assessment order: ' + level, varied(questions,idSlot))
     ok('mixed assessment: ' + level, steps(level).stage === 2 &&
       questions.length === 10 && questions.filter(q => q.kind === 'sentence').length === 5 &&
       new Set(questions.map(q => q.itemId)).size === 10 &&

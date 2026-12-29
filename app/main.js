@@ -679,15 +679,20 @@
     return JSON.stringify([r.scopeIds, options, pairs])
   }
 
-  function selectionQuestions(group, mode, scopeIds, seed) {
+  function selectionQuestions(group, mode, scopeIds, seed, previous = []) {
     const build = mode === 'choice' ? FI.buildChoiceQuestions : FI.buildSelectQuestions
     return build(group, pack, {
+      // Quick reviews create just one question at a time. Keep a bounded
+      // history of graded choices so pause/resume never counts a render.
+      previous,
+      history: Array.isArray(session.quick?.slots) ? session.quick.slots : [],
+      last: session.quick ? session.round?.questions?.[0]?.options?.map(o => o.id) : undefined,
       scopeIds, seed, optionCount: 4, meaningLang: pref().meaningLang,
       textOnly: mode === 'findImage', hideLabel: mode === 'listen',
     })
   }
 
-  function buildRound(mode, scope, seed, previousOrder) {
+  function buildRound(mode, scope, seed, previousOrder, previousQuestions) {
     const g = currentGroup()
     // Every round gets its own item order. `previousOrder` stops two rounds
     // in a row from presenting the same five words in the same sequence; for
@@ -715,7 +720,7 @@
       pairs: null,
     }
     if (SELECT_MODES.includes(mode)) {
-      r.questions = selectionQuestions(g, mode, order, seed)
+      r.questions = selectionQuestions(g, mode, order, seed, previousQuestions)
       r.scopeIds = r.questions.map(q => q.itemId)
     } else if (mode === 'match') {
       r.pairs = FI.buildMatchPairs(g, pack, order, seed, pref().meaningLang)
@@ -747,9 +752,10 @@
     // options, two match rows) can land on the identical arrangement by
     // chance, so re-roll until the signature differs.
     const previous = isRetry ? roundSignature(session.round) : ''
-    let r = buildRound(mode, scope, seedFor(0), previousOrder)
+    const previousQuestions = isRetry ? session.round?.questions : undefined
+    let r = buildRound(mode, scope, seedFor(0), previousOrder, previousQuestions)
     for (let k = 1; k <= 8 && previous && roundSignature(r) === previous; k++) {
-      r = buildRound(mode, scope, seedFor(k), previousOrder)
+      r = buildRound(mode, scope, seedFor(k), previousOrder, previousQuestions)
     }
     r.isRetry = isRetry
     return r
@@ -864,6 +870,10 @@
     stopTimers()
     const correct = answer.correct && !answer.near && !answer.hintUsed
     r.feedback = { ...answer, correct }
+    if (SELECT_MODES.includes(r.mode)) {
+      const slots = session.quick.slots
+      session.quick.slots = [...(Array.isArray(slots) ? slots.slice(-3) : []), FI.answerSlot(r.questions[0])]
+    }
     FI.Store.recordQuickAnswer(state, session, answer)
     announce(correct ? 'answer.correct' : 'answer.incorrect', { answer: FI.itemLabel(source(session.kind).get(answer.itemId), session.kind) })
     sfx(correct ? 'correct' : answer.hintUsed ? 'tap' : 'wrong')
@@ -1425,17 +1435,18 @@
     const mistakeIds = weak.map(w => w.id)
     const words = FI.gamePool(level, learned, 'word')
     const sentences = FI.gamePool(level, learned, 'sentence')
-    const build = (game, variant, seed = 0) => FI.buildGame(game, {
+    const build = (game, variant, seed = 0, previous) => FI.buildGame(game, {
+      previous,
       level, seed, variant, meaningLang: pref().meaningLang, pack: { words, sentences },
       mistakeIds: game === 'weak' ? mistakeIds : [...mistakeIds, ...sentences.filter(s => state.mistakes[s.id]).map(s => s.id)],
     })
     return { level, levels, words, sentences, weak, build }
   }
 
-  function startGame(game, variant, level, focusIds) {
+  function startGame(game, variant, level, focusIds, previous) {
     const context = gameContext(level, focusIds)
     const seed = fixedItems() ? 0 : newSeed()
-    const data = context.build(game, variant, seed)
+    const data = context.build(game, variant, seed, previous)
     if (!FI.gameSize(data)) { toast(t('games.empty')); return }
     stopTimers()
     ui.transition = false
@@ -2859,8 +2870,8 @@
     uiLang, th, today, esc, modeShort, savedGroup, mistakeEntries, groupById, pack
   })
   let courseCheck = null
-  function startCourseCheck(level) {
-    const questions = FI.Progress.exam(state, level, Date.now() >>> 0)
+  function startCourseCheck(level, previous) {
+    const questions = FI.Progress.exam(state, level, Date.now() >>> 0, previous)
     if (!questions.length) return
     courseCheck = { level, questions, index: 0, score: 0, answer: null }
     renderCourseCheck()
@@ -4319,7 +4330,7 @@
       case 'game-suggestion':
       case 'start-game': startGame(el.dataset.game, el.dataset.variant || (FI.gameVariants(el.dataset.game)[0] ?? null)); break
       case 'game-exit': exitGame(); break
-      case 'game-retry': if (gameSession) startGame(gameSession.game, gameSession.variant); break
+      case 'game-retry': if (gameSession) startGame(gameSession.game, gameSession.variant, gameSession.level, undefined, gameSession.data.questions); break
       case 'game-result-back': gameSession = null; ui.view = 'games'; render(); break
       case 'memory-flip': memoryFlip(Number(el.dataset.i)); break
       case 'flash-flip': flashFlip(); break
@@ -4559,7 +4570,7 @@
       const run = courseCheck
       const question = run.questions[run.index]
       if (act === 'course-exit') { closeModal(); render(); return }
-      if (act === 'course-retry') { startCourseCheck(run.level); return }
+      if (act === 'course-retry') { startCourseCheck(run.level, run.questions); return }
       if (act === 'course-option' && run.answer === null && question) {
         run.answer = Number(el.dataset.i)
         if (question.options[run.answer].id === question.itemId) run.score++

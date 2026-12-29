@@ -46,7 +46,9 @@ jobs:
           test -z "$(git ls-files 'data/library/*' | grep -v '^data/library/arki.txt$')"
           ! grep -Ei 'mastari1|suomen m[ae]stari|assets/audio/library/' app/library.js
       - name: Check learning flow and progress store
-        run: node scripts/test-flow.mjs
+        run: |
+          node scripts/test-flow.mjs
+          node scripts/test-option-balance.mjs
       - name: Check startup recovery and critical browser flows
         run: node scripts/test-mobile.mjs --release
       - name: Check complete browser flow
