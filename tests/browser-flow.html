@@ -1803,8 +1803,14 @@
       requested?.src === privateCard?.src && requested?.name.endsWith('.png') && !!$('.share-preview img'))
     delete navigator.share
     delete navigator.canShare
+    // Compare actual IDs as well as counts: a stale thumbnail replacing a
+    // newly illustrated word would pass a count-only check.
+    const illustratedIds = pack.words.filter(w => w.senses[0]?.image?.path).map(w => w.id)
+    const embeddedArt = window.FI_CARD_THUMBS || {}
     ok('share: direct file launches load embedded art for the journey preview',
-      privateCard?.naturalWidth === 1080 && Object.keys(window.FI_CARD_THUMBS || {}).length === 980)
+      privateCard?.naturalWidth === 1080 && illustratedIds.length > 0 &&
+      Object.keys(embeddedArt).length === illustratedIds.length &&
+      illustratedIds.every(id => embeddedArt[id]?.startsWith('data:image/webp;base64,')))
     ok('share: filename follows group and date',
       /^finnish-learn-A1-W-01-\d{4}-\d{2}-\d{2}\.png$/.test(window.FI.ShareCard.fileName({ groupId: 'A1-W-01', date: '2026-12-10' })))
     click('[data-modal="cancel"]')
