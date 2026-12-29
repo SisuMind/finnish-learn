@@ -259,6 +259,14 @@ export function applyWordRow(base, row) {
   image.license = row.image_license || image.license || 'own'
   image.reviewStatus = row.image_reviewStatus || image.reviewStatus || 'pending'
   w.provenance = { ...(w.provenance ?? {}), reviewStatus: row.reviewStatus || 'auto-derived' }
+  // The new source supplies forms, not translations, frequency bands or
+  // CEFR levels. Preserve that distinction through import and pack rebuilds.
+  if (row.id.startsWith('ft-')) {
+    w.provenance.lemmaSource = 'finnish_word_table.csv'
+    w.provenance.glossSource = 'ai-derived'
+    w.provenance.gradingSignals = ['estimated-difficulty']
+    delete w.provenance.frequencyBand
+  }
   if (row.example_fi) {
     w.example = {
       fi: row.example_fi,

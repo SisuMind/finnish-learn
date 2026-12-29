@@ -1,5 +1,17 @@
 # Finnish Learn 更新日志
 
+## v1.2.0 · 2026-12-30
+
+### 中文
+
+- 新增 1,231 个 A1–B2 词条，配有芬兰语例句和中英文释义、译文。分级和例句为 AI 辅助编写，待人工复核。
+- 图鉴支持按新增词条的常见词形搜索。原有学习组的编号和内容保持不变。
+
+### English
+
+- Added 1,231 entries from A1 to B2 with Finnish examples, Chinese and English glosses and translations. AI-assisted grading and examples await human review.
+- Search common forms of the new words in the Codex. Existing groups retain their IDs and contents.
+
 ## v1.1.2 · 2026-12-29
 
 ### 中文

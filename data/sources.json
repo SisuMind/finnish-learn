@@ -1,7 +1,16 @@
 {
   "note": "CEFR defines can-do descriptors, not word lists. Finland's YKI/OPH publishes level descriptions and nine topic categories, not an official A1-C2 vocabulary. All levels in this project are derived in-house and must carry provenance.",
-  "contentVersion": "fi-a1b1-2026.11-xlsx",
+  "contentVersion": "fi-2026.12-vocabulary",
   "sources": [
+    {
+      "id": "finnish-word-table",
+      "name": "User-provided finnish_word_table.csv",
+      "sha256": "ceff45f9f1f9a761daa04879c424c836fe0c1100bdbef8a0c14aba80e13e68a8",
+      "provides": ["Finnish headword candidates and inflected forms"],
+      "editorialSource": "data/words.csv (ft- IDs)",
+      "added": {"A1": 183, "A2": 501, "B1": 466, "B2": 81},
+      "caveat": "Suggested levels, glosses, original example sentences and translations were authored with AI. Kotus and PyOmorfi assisted morphology checks. The source contains no CEFR levels. Manual example source protects text from regeneration. Review status is recorded separately."
+    },
     {
       "id": "word-review",
       "name": "Finnish learner vocabulary review",

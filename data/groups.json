@@ -1,38 +1,38 @@
 {
   "format": "finnish-learn-groups",
   "schema": 1,
-  "contentVersion": "fi-a1b1-2026.11-xlsx",
+  "contentVersion": "fi-2026.12-vocabulary",
   "groupSize": 5,
   "levels": [
     {
       "level": "A1",
-      "wordCount": 342,
+      "wordCount": 525,
       "sentenceCount": 70,
-      "wordGroups": 69,
+      "wordGroups": 106,
       "sentenceGroups": 14,
       "sentenceStatus": "ready"
     },
     {
       "level": "A2",
-      "wordCount": 274,
+      "wordCount": 775,
       "sentenceCount": 30,
-      "wordGroups": 55,
+      "wordGroups": 156,
       "sentenceGroups": 6,
       "sentenceStatus": "ready"
     },
     {
       "level": "B1",
-      "wordCount": 349,
+      "wordCount": 815,
       "sentenceCount": 36,
-      "wordGroups": 70,
+      "wordGroups": 164,
       "sentenceGroups": 8,
       "sentenceStatus": "ready"
     },
     {
       "level": "B2",
-      "wordCount": 5,
+      "wordCount": 86,
       "sentenceCount": 5,
-      "wordGroups": 1,
+      "wordGroups": 18,
       "sentenceGroups": 1,
       "sentenceStatus": "ready"
     },
@@ -1225,6 +1225,633 @@
       ]
     },
     {
+      "id": "A1-W-70",
+      "level": "A1",
+      "kind": "word",
+      "index": 70,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A1 第 70 组",
+      "titleEn": "Common verbs · A1 70",
+      "itemIds": [
+        "ft-mae",
+        "ft-sae",
+        "ft-sanoa",
+        "ft-taeytyae",
+        "ft-viedae"
+      ]
+    },
+    {
+      "id": "A1-W-71",
+      "level": "A1",
+      "kind": "word",
+      "index": 71,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A1 第 71 组",
+      "titleEn": "Common verbs · A1 71",
+      "itemIds": [
+        "ft-tuoda",
+        "ft-pyytaeae",
+        "ft-aikoa",
+        "ft-paeaestae",
+        "ft-alkaa"
+      ]
+    },
+    {
+      "id": "A1-W-72",
+      "level": "A1",
+      "kind": "word",
+      "index": 72,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A1 第 72 组",
+      "titleEn": "Common verbs · A1 72",
+      "itemIds": [
+        "ft-jaettaeae",
+        "ft-jaeaedae",
+        "ft-istua",
+        "ft-muuttaa",
+        "ft-laittaa"
+      ]
+    },
+    {
+      "id": "A1-W-73",
+      "level": "A1",
+      "kind": "word",
+      "index": 73,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A1 第 73 组",
+      "titleEn": "Common verbs · A1 73",
+      "itemIds": [
+        "ft-laehettaeae",
+        "ft-sopia",
+        "ft-ajaa",
+        "ft-nukkua",
+        "ft-hyvin"
+      ]
+    },
+    {
+      "id": "A1-W-74",
+      "level": "A1",
+      "kind": "word",
+      "index": 74,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A1 第 74 组",
+      "titleEn": "Common verbs · A1 74",
+      "itemIds": [
+        "ft-kaevellae",
+        "ft-juosta",
+        "ft-laulaa",
+        "ft-tanssia",
+        "ft-soida"
+      ]
+    },
+    {
+      "id": "A1-W-75",
+      "level": "A1",
+      "kind": "word",
+      "index": 75,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · A1 第 75 组",
+      "titleEn": "Communication · A1 75",
+      "itemIds": [
+        "ft-palata",
+        "ft-matkustaa",
+        "ft-kiitos",
+        "ft-hei",
+        "ft-moi"
+      ]
+    },
+    {
+      "id": "A1-W-76",
+      "level": "A1",
+      "kind": "word",
+      "index": 76,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · A1 第 76 组",
+      "titleEn": "Communication · A1 76",
+      "itemIds": [
+        "ft-heippa",
+        "ft-anteeksi",
+        "ft-vessa",
+        "ft-tervetuloa",
+        "ft-haloo"
+      ]
+    },
+    {
+      "id": "A1-W-77",
+      "level": "A1",
+      "kind": "word",
+      "index": 77,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · A1 第 77 组",
+      "titleEn": "Communication · A1 77",
+      "itemIds": [
+        "ft-okei",
+        "ft-entae",
+        "ft-hyvaesti",
+        "ft-kippis",
+        "ft-kirje"
+      ]
+    },
+    {
+      "id": "A1-W-78",
+      "level": "A1",
+      "kind": "word",
+      "index": 78,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · A1 第 78 组",
+      "titleEn": "Communication · A1 78",
+      "itemIds": [
+        "ft-huomen",
+        "ft-naekemiin",
+        "ft-paeivaenjatko",
+        "ft-jos",
+        "ft-kun"
+      ]
+    },
+    {
+      "id": "A1-W-79",
+      "level": "A1",
+      "kind": "word",
+      "index": 79,
+      "size": 5,
+      "partial": false,
+      "title": "抽象连接词 · A1 第 79 组",
+      "titleEn": "Abstract connectors · A1 79",
+      "itemIds": [
+        "ft-kuin",
+        "ft-niin",
+        "ft-ennen",
+        "ft-enaeae",
+        "ft-koskaan"
+      ]
+    },
+    {
+      "id": "A1-W-80",
+      "level": "A1",
+      "kind": "word",
+      "index": 80,
+      "size": 5,
+      "partial": false,
+      "title": "抽象连接词 · A1 第 80 组",
+      "titleEn": "Abstract connectors · A1 80",
+      "itemIds": [
+        "ft-aivan",
+        "ft-oikein",
+        "ft-no",
+        "ft-siis",
+        "ft-totta"
+      ]
+    },
+    {
+      "id": "A1-W-81",
+      "level": "A1",
+      "kind": "word",
+      "index": 81,
+      "size": 5,
+      "partial": false,
+      "title": "抽象连接词 · A1 第 81 组",
+      "titleEn": "Abstract connectors · A1 81",
+      "itemIds": [
+        "ft-mukaan",
+        "ft-ilman",
+        "ft-hieman",
+        "ft-hitaasti",
+        "ft-nopeasti"
+      ]
+    },
+    {
+      "id": "A1-W-82",
+      "level": "A1",
+      "kind": "word",
+      "index": 82,
+      "size": 5,
+      "partial": false,
+      "title": "抽象连接词 · A1 第 82 组",
+      "titleEn": "Abstract connectors · A1 82",
+      "itemIds": [
+        "ft-tosi",
+        "ft-yhtaeaen",
+        "ft-tietysti",
+        "ft-uudestaan",
+        "ft-paremmin"
+      ]
+    },
+    {
+      "id": "A1-W-83",
+      "level": "A1",
+      "kind": "word",
+      "index": 83,
+      "size": 5,
+      "partial": false,
+      "title": "抽象连接词 · A1 第 83 组",
+      "titleEn": "Abstract connectors · A1 83",
+      "itemIds": [
+        "ft-vaeaerin",
+        "ft-ai",
+        "ft-samoin",
+        "ft-hyvae",
+        "ft-paikka"
+      ]
+    },
+    {
+      "id": "A1-W-84",
+      "level": "A1",
+      "kind": "word",
+      "index": 84,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 84 组",
+      "titleEn": "Description & comparison · A1 84",
+      "itemIds": [
+        "ft-selvae",
+        "ft-oikea",
+        "ft-numero",
+        "ft-varma",
+        "ft-kello"
+      ]
+    },
+    {
+      "id": "A1-W-85",
+      "level": "A1",
+      "kind": "word",
+      "index": 85,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 85 组",
+      "titleEn": "Description & comparison · A1 85",
+      "itemIds": [
+        "ft-jo",
+        "ft-valmis",
+        "ft-sama",
+        "ft-peli",
+        "ft-iso"
+      ]
+    },
+    {
+      "id": "A1-W-86",
+      "level": "A1",
+      "kind": "word",
+      "index": 86,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 86 组",
+      "titleEn": "Description & comparison · A1 86",
+      "itemIds": [
+        "ft-kiltti",
+        "ft-oma",
+        "ft-hieno",
+        "ft-taenaeaen",
+        "ft-aina"
+      ]
+    },
+    {
+      "id": "A1-W-87",
+      "level": "A1",
+      "kind": "word",
+      "index": 87,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 87 组",
+      "titleEn": "Description & comparison · A1 87",
+      "itemIds": [
+        "ft-mukava",
+        "ft-hauska",
+        "ft-seuraava",
+        "ft-taeynnae",
+        "ft-viimeinen"
+      ]
+    },
+    {
+      "id": "A1-W-88",
+      "level": "A1",
+      "kind": "word",
+      "index": 88,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 88 组",
+      "titleEn": "Description & comparison · A1 88",
+      "itemIds": [
+        "ft-pala",
+        "ft-huono",
+        "ft-vielae",
+        "ft-vaeaerae",
+        "ft-kysymys"
+      ]
+    },
+    {
+      "id": "A1-W-89",
+      "level": "A1",
+      "kind": "word",
+      "index": 89,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 89 组",
+      "titleEn": "Description & comparison · A1 89",
+      "itemIds": [
+        "ft-helppo",
+        "ft-vaikea",
+        "ft-taerkeae",
+        "ft-tapaaminen",
+        "ft-kiva"
+      ]
+    },
+    {
+      "id": "A1-W-90",
+      "level": "A1",
+      "kind": "word",
+      "index": 90,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 90 组",
+      "titleEn": "Description & comparison · A1 90",
+      "itemIds": [
+        "ft-millainen",
+        "ft-asu",
+        "ft-terve",
+        "ft-sairas",
+        "ft-vapaa"
+      ]
+    },
+    {
+      "id": "A1-W-91",
+      "level": "A1",
+      "kind": "word",
+      "index": 91,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 91 组",
+      "titleEn": "Description & comparison · A1 91",
+      "itemIds": [
+        "ft-vaesynyt",
+        "ft-naelkaeinen",
+        "ft-kuuma",
+        "ft-kylmae",
+        "ft-laemmin"
+      ]
+    },
+    {
+      "id": "A1-W-92",
+      "level": "A1",
+      "kind": "word",
+      "index": 92,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 92 组",
+      "titleEn": "Description & comparison · A1 92",
+      "itemIds": [
+        "ft-ihana",
+        "ft-aeaeni",
+        "ft-kaunis",
+        "ft-kylae",
+        "ft-pullo"
+      ]
+    },
+    {
+      "id": "A1-W-93",
+      "level": "A1",
+      "kind": "word",
+      "index": 93,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A1 第 93 组",
+      "titleEn": "Description & comparison · A1 93",
+      "itemIds": [
+        "ft-tyhjae",
+        "ft-laukku",
+        "ft-raskas",
+        "ft-nopea",
+        "ft-hidas"
+      ]
+    },
+    {
+      "id": "A1-W-94",
+      "level": "A1",
+      "kind": "word",
+      "index": 94,
+      "size": 5,
+      "partial": false,
+      "title": "方向副词 · A1 第 94 组",
+      "titleEn": "Direction words · A1 94",
+      "itemIds": [
+        "ft-kenkae",
+        "ft-sopiva",
+        "ft-taenne",
+        "ft-taeaeltae",
+        "ft-sinne"
+      ]
+    },
+    {
+      "id": "A1-W-95",
+      "level": "A1",
+      "kind": "word",
+      "index": 95,
+      "size": 5,
+      "partial": false,
+      "title": "方向副词 · A1 第 95 组",
+      "titleEn": "Direction words · A1 95",
+      "itemIds": [
+        "ft-auki",
+        "ft-kiinni",
+        "ft-ulkona",
+        "ft-sisaellae",
+        "ft-sisaelle"
+      ]
+    },
+    {
+      "id": "A1-W-96",
+      "level": "A1",
+      "kind": "word",
+      "index": 96,
+      "size": 5,
+      "partial": false,
+      "title": "食物饮料 · A1 第 96 组",
+      "titleEn": "Food & drink · A1 96",
+      "itemIds": [
+        "ft-yksin",
+        "ft-kotoisin",
+        "ft-keksi",
+        "ft-kakku",
+        "ft-olut"
+      ]
+    },
+    {
+      "id": "A1-W-97",
+      "level": "A1",
+      "kind": "word",
+      "index": 97,
+      "size": 5,
+      "partial": false,
+      "title": "食物饮料 · A1 第 97 组",
+      "titleEn": "Food & drink · A1 97",
+      "itemIds": [
+        "ft-viini",
+        "ft-kilo",
+        "ft-illallinen",
+        "ft-apu",
+        "ft-herra"
+      ]
+    },
+    {
+      "id": "A1-W-98",
+      "level": "A1",
+      "kind": "word",
+      "index": 98,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · A1 第 98 组",
+      "titleEn": "People · A1 98",
+      "itemIds": [
+        "ft-rouva",
+        "ft-vaimo",
+        "ft-tytaer",
+        "ft-setae",
+        "ft-taeti"
+      ]
+    },
+    {
+      "id": "A1-W-99",
+      "level": "A1",
+      "kind": "word",
+      "index": 99,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · A1 第 99 组",
+      "titleEn": "People · A1 99",
+      "itemIds": [
+        "ft-isi",
+        "ft-kaveri",
+        "ft-sisar",
+        "ft-poikaystaevae",
+        "ft-tyttoeystaevae"
+      ]
+    },
+    {
+      "id": "A1-W-100",
+      "level": "A1",
+      "kind": "word",
+      "index": 100,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · A1 第 100 组",
+      "titleEn": "People · A1 100",
+      "itemIds": [
+        "ft-saksalainen",
+        "ft-aviomies",
+        "ft-amerikkalainen",
+        "ft-pomo",
+        "ft-ystaevaellinen"
+      ]
+    },
+    {
+      "id": "A1-W-101",
+      "level": "A1",
+      "kind": "word",
+      "index": 101,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · A1 第 101 组",
+      "titleEn": "People · A1 101",
+      "itemIds": [
+        "ft-tohtori",
+        "ft-tuttu",
+        "ft-poliisi",
+        "ft-tarjoilija",
+        "ft-rakas"
+      ]
+    },
+    {
+      "id": "A1-W-102",
+      "level": "A1",
+      "kind": "word",
+      "index": 102,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A1 第 102 组",
+      "titleEn": "Time & dates · A1 102",
+      "itemIds": [
+        "ft-nyt",
+        "ft-vuoro",
+        "ft-huomenna",
+        "ft-juhla",
+        "ft-eilen"
+      ]
+    },
+    {
+      "id": "A1-W-103",
+      "level": "A1",
+      "kind": "word",
+      "index": 103,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A1 第 103 组",
+      "titleEn": "Time & dates · A1 103",
+      "itemIds": [
+        "ft-joulu",
+        "ft-kerta",
+        "ft-hetkinen",
+        "ft-hetki",
+        "ft-kiire"
+      ]
+    },
+    {
+      "id": "A1-W-104",
+      "level": "A1",
+      "kind": "word",
+      "index": 104,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A1 第 104 组",
+      "titleEn": "Time & dates · A1 104",
+      "itemIds": [
+        "ft-heti",
+        "ft-pian",
+        "ft-ensin",
+        "ft-sitten",
+        "ft-taas"
+      ]
+    },
+    {
+      "id": "A1-W-105",
+      "level": "A1",
+      "kind": "word",
+      "index": 105,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A1 第 105 组",
+      "titleEn": "Time & dates · A1 105",
+      "itemIds": [
+        "ft-myoehemmin",
+        "ft-joskus",
+        "ft-aikaisin",
+        "ft-kauan",
+        "ft-usein"
+      ]
+    },
+    {
+      "id": "A1-W-106",
+      "level": "A1",
+      "kind": "word",
+      "index": 106,
+      "size": 3,
+      "partial": true,
+      "title": "时间日期 · A1 第 106 组",
+      "titleEn": "Time & dates · A1 106",
+      "itemIds": [
+        "ft-harvoin",
+        "ft-viikonloppu",
+        "ft-kilometri"
+      ]
+    },
+    {
       "id": "A1-S-01",
       "level": "A1",
       "kind": "sentence",
@@ -2394,6 +3021,1719 @@
         "xw-takia",
         "xw-etta",
         "xw-vai"
+      ]
+    },
+    {
+      "id": "A2-W-56",
+      "level": "A2",
+      "kind": "word",
+      "index": 56,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · A2 第 56 组",
+      "titleEn": "Actions · A2 56",
+      "itemIds": [
+        "ft-johtua",
+        "ft-luvata",
+        "ft-jaerjestyae",
+        "ft-kelvata",
+        "ft-puuttua"
+      ]
+    },
+    {
+      "id": "A2-W-57",
+      "level": "A2",
+      "kind": "word",
+      "index": 57,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · A2 第 57 组",
+      "titleEn": "Actions · A2 57",
+      "itemIds": [
+        "ft-jatkua",
+        "ft-tahtoa",
+        "ft-kulkea",
+        "ft-pahoitella",
+        "ft-maistua"
+      ]
+    },
+    {
+      "id": "A2-W-58",
+      "level": "A2",
+      "kind": "word",
+      "index": 58,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · A2 第 58 组",
+      "titleEn": "Actions · A2 58",
+      "itemIds": [
+        "ft-astua",
+        "ft-kiirehtiae",
+        "ft-maata",
+        "ft-poistua",
+        "ft-riisua"
+      ]
+    },
+    {
+      "id": "A2-W-59",
+      "level": "A2",
+      "kind": "word",
+      "index": 59,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · A2 第 59 组",
+      "titleEn": "Actions · A2 59",
+      "itemIds": [
+        "ft-koskea",
+        "ft-seistae",
+        "ft-esitellae",
+        "ft-vihata",
+        "ft-pyoeriae"
+      ]
+    },
+    {
+      "id": "A2-W-60",
+      "level": "A2",
+      "kind": "word",
+      "index": 60,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 60 组",
+      "titleEn": "Adverbs · A2 60",
+      "itemIds": [
+        "ft-haitata",
+        "ft-parata",
+        "ft-yhae",
+        "ft-tietenkin",
+        "ft-kai"
+      ]
+    },
+    {
+      "id": "A2-W-61",
+      "level": "A2",
+      "kind": "word",
+      "index": 61,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 61 组",
+      "titleEn": "Adverbs · A2 61",
+      "itemIds": [
+        "ft-varmasti",
+        "ft-luultavasti",
+        "ft-kuten",
+        "ft-melkein",
+        "ft-taeysin"
+      ]
+    },
+    {
+      "id": "A2-W-62",
+      "level": "A2",
+      "kind": "word",
+      "index": 62,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 62 组",
+      "titleEn": "Adverbs · A2 62",
+      "itemIds": [
+        "ft-kunnes",
+        "ft-irti",
+        "ft-vaan",
+        "ft-eikae",
+        "ft-ettei"
+      ]
+    },
+    {
+      "id": "A2-W-63",
+      "level": "A2",
+      "kind": "word",
+      "index": 63,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 63 组",
+      "titleEn": "Adverbs · A2 63",
+      "itemIds": [
+        "ft-edes",
+        "ft-muuten",
+        "ft-toivottavasti",
+        "ft-oikeasti",
+        "ft-jopa"
+      ]
+    },
+    {
+      "id": "A2-W-64",
+      "level": "A2",
+      "kind": "word",
+      "index": 64,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 64 组",
+      "titleEn": "Adverbs · A2 64",
+      "itemIds": [
+        "ft-paitsi",
+        "ft-kovin",
+        "ft-oikeastaan",
+        "ft-uudelleen",
+        "ft-rauhallisesti"
+      ]
+    },
+    {
+      "id": "A2-W-65",
+      "level": "A2",
+      "kind": "word",
+      "index": 65,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 65 组",
+      "titleEn": "Adverbs · A2 65",
+      "itemIds": [
+        "ft-toki",
+        "ft-eri",
+        "ft-naimisiin",
+        "ft-naimisissa",
+        "ft-joko"
+      ]
+    },
+    {
+      "id": "A2-W-66",
+      "level": "A2",
+      "kind": "word",
+      "index": 66,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 66 组",
+      "titleEn": "Adverbs · A2 66",
+      "itemIds": [
+        "ft-miksei",
+        "ft-seis",
+        "ft-selvaesti",
+        "ft-varovasti",
+        "ft-huonosti"
+      ]
+    },
+    {
+      "id": "A2-W-67",
+      "level": "A2",
+      "kind": "word",
+      "index": 67,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 67 组",
+      "titleEn": "Adverbs · A2 67",
+      "itemIds": [
+        "ft-yhtaekkiae",
+        "ft-helposti",
+        "ft-tasan",
+        "ft-ollenkaan",
+        "ft-aiemmin"
+      ]
+    },
+    {
+      "id": "A2-W-68",
+      "level": "A2",
+      "kind": "word",
+      "index": 68,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · A2 第 68 组",
+      "titleEn": "Adverbs · A2 68",
+      "itemIds": [
+        "ft-edelleen",
+        "ft-kovasti",
+        "ft-jaelleen",
+        "ft-valitettavasti",
+        "ft-kesken"
+      ]
+    },
+    {
+      "id": "A2-W-69",
+      "level": "A2",
+      "kind": "word",
+      "index": 69,
+      "size": 5,
+      "partial": false,
+      "title": "口语 · A2 第 69 组",
+      "titleEn": "Colloquial speech · A2 69",
+      "itemIds": [
+        "ft-jep",
+        "ft-taeae",
+        "ft-sori",
+        "ft-vau",
+        "ft-entaes"
+      ]
+    },
+    {
+      "id": "A2-W-70",
+      "level": "A2",
+      "kind": "word",
+      "index": 70,
+      "size": 5,
+      "partial": false,
+      "title": "口语 · A2 第 70 组",
+      "titleEn": "Colloquial speech · A2 70",
+      "itemIds": [
+        "ft-juu",
+        "ft-jee",
+        "ft-mut",
+        "ft-just",
+        "ft-kas"
+      ]
+    },
+    {
+      "id": "A2-W-71",
+      "level": "A2",
+      "kind": "word",
+      "index": 71,
+      "size": 5,
+      "partial": false,
+      "title": "口语 · A2 第 71 组",
+      "titleEn": "Colloquial speech · A2 71",
+      "itemIds": [
+        "ft-jaa",
+        "ft-entaepae",
+        "ft-huhuu",
+        "ft-ah",
+        "ft-oi"
+      ]
+    },
+    {
+      "id": "A2-W-72",
+      "level": "A2",
+      "kind": "word",
+      "index": 72,
+      "size": 5,
+      "partial": false,
+      "title": "口语 · A2 第 72 组",
+      "titleEn": "Colloquial speech · A2 72",
+      "itemIds": [
+        "ft-kappas",
+        "ft-hmm",
+        "ft-kiltisti",
+        "ft-iisisti",
+        "ft-bravo"
+      ]
+    },
+    {
+      "id": "A2-W-73",
+      "level": "A2",
+      "kind": "word",
+      "index": 73,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 73 组",
+      "titleEn": "Common verbs · A2 73",
+      "itemIds": [
+        "ft-jooko",
+        "ft-johan",
+        "ft-luulla",
+        "ft-yrittaeae",
+        "ft-naeyttaeae"
+      ]
+    },
+    {
+      "id": "A2-W-74",
+      "level": "A2",
+      "kind": "word",
+      "index": 74,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 74 组",
+      "titleEn": "Common verbs · A2 74",
+      "itemIds": [
+        "ft-tapahtua",
+        "ft-elaeae",
+        "ft-pysyae",
+        "ft-tuntua",
+        "ft-voittaa"
+      ]
+    },
+    {
+      "id": "A2-W-75",
+      "level": "A2",
+      "kind": "word",
+      "index": 75,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 75 组",
+      "titleEn": "Common verbs · A2 75",
+      "itemIds": [
+        "ft-pystyae",
+        "ft-hoitaa",
+        "ft-saattaa",
+        "ft-vaelittaeae",
+        "ft-riittaeae"
+      ]
+    },
+    {
+      "id": "A2-W-76",
+      "level": "A2",
+      "kind": "word",
+      "index": 76,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 76 组",
+      "titleEn": "Common verbs · A2 76",
+      "itemIds": [
+        "ft-kuulostaa",
+        "ft-rauhoittua",
+        "ft-levaetae",
+        "ft-toimia",
+        "ft-viitsiae"
+      ]
+    },
+    {
+      "id": "A2-W-77",
+      "level": "A2",
+      "kind": "word",
+      "index": 77,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 77 组",
+      "titleEn": "Common verbs · A2 77",
+      "itemIds": [
+        "ft-tuli",
+        "ft-palaa",
+        "ft-miettiae",
+        "ft-kestaeae",
+        "ft-sattua"
+      ]
+    },
+    {
+      "id": "A2-W-78",
+      "level": "A2",
+      "kind": "word",
+      "index": 78,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 78 组",
+      "titleEn": "Common verbs · A2 78",
+      "itemIds": [
+        "ft-kiittaeae",
+        "ft-joutua",
+        "ft-varoa",
+        "ft-muuttua",
+        "ft-johtaa"
+      ]
+    },
+    {
+      "id": "A2-W-79",
+      "level": "A2",
+      "kind": "word",
+      "index": 79,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 79 组",
+      "titleEn": "Common verbs · A2 79",
+      "itemIds": [
+        "ft-haista",
+        "ft-vetaeae",
+        "ft-tyoentaeae",
+        "ft-esittaeae",
+        "ft-jutella"
+      ]
+    },
+    {
+      "id": "A2-W-80",
+      "level": "A2",
+      "kind": "word",
+      "index": 80,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 80 组",
+      "titleEn": "Common verbs · A2 80",
+      "itemIds": [
+        "ft-hankkia",
+        "ft-heittaeae",
+        "ft-pudota",
+        "ft-loeytyae",
+        "ft-paeaestaeae"
+      ]
+    },
+    {
+      "id": "A2-W-81",
+      "level": "A2",
+      "kind": "word",
+      "index": 81,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 81 组",
+      "titleEn": "Common verbs · A2 81",
+      "itemIds": [
+        "ft-pysaeyttaeae",
+        "ft-kadota",
+        "ft-ehtiae",
+        "ft-lentaeae",
+        "ft-taitaa"
+      ]
+    },
+    {
+      "id": "A2-W-82",
+      "level": "A2",
+      "kind": "word",
+      "index": 82,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 82 组",
+      "titleEn": "Common verbs · A2 82",
+      "itemIds": [
+        "ft-seurata",
+        "ft-satuttaa",
+        "ft-syntyae",
+        "ft-laskea",
+        "ft-valittaa"
+      ]
+    },
+    {
+      "id": "A2-W-83",
+      "level": "A2",
+      "kind": "word",
+      "index": 83,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 83 组",
+      "titleEn": "Common verbs · A2 83",
+      "itemIds": [
+        "ft-kutsua",
+        "ft-kiinnostaa",
+        "ft-omistaa",
+        "ft-onnistua",
+        "ft-arvata"
+      ]
+    },
+    {
+      "id": "A2-W-84",
+      "level": "A2",
+      "kind": "word",
+      "index": 84,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 84 组",
+      "titleEn": "Common verbs · A2 84",
+      "itemIds": [
+        "ft-kokeilla",
+        "ft-viettaeae",
+        "ft-kaivata",
+        "ft-tutustua",
+        "ft-siirtaeae"
+      ]
+    },
+    {
+      "id": "A2-W-85",
+      "level": "A2",
+      "kind": "word",
+      "index": 85,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 85 组",
+      "titleEn": "Common verbs · A2 85",
+      "itemIds": [
+        "ft-loppua",
+        "ft-keskustella",
+        "ft-nostaa",
+        "ft-toistaa",
+        "ft-lainata"
+      ]
+    },
+    {
+      "id": "A2-W-86",
+      "level": "A2",
+      "kind": "word",
+      "index": 86,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 86 组",
+      "titleEn": "Common verbs · A2 86",
+      "itemIds": [
+        "ft-painaa",
+        "ft-heraetae",
+        "ft-heraettaeae",
+        "ft-inhota",
+        "ft-katsella"
+      ]
+    },
+    {
+      "id": "A2-W-87",
+      "level": "A2",
+      "kind": "word",
+      "index": 87,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 87 组",
+      "titleEn": "Common verbs · A2 87",
+      "itemIds": [
+        "ft-huutaa",
+        "ft-haeiritae",
+        "ft-suudella",
+        "ft-liikkua",
+        "ft-naekyae"
+      ]
+    },
+    {
+      "id": "A2-W-88",
+      "level": "A2",
+      "kind": "word",
+      "index": 88,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 88 组",
+      "titleEn": "Common verbs · A2 88",
+      "itemIds": [
+        "ft-leikata",
+        "ft-hypaetae",
+        "ft-maistaa",
+        "ft-jaksaa",
+        "ft-kaeaentyae"
+      ]
+    },
+    {
+      "id": "A2-W-89",
+      "level": "A2",
+      "kind": "word",
+      "index": 89,
+      "size": 5,
+      "partial": false,
+      "title": "常用动词 · A2 第 89 组",
+      "titleEn": "Common verbs · A2 89",
+      "itemIds": [
+        "ft-pysaehtyae",
+        "ft-sammuttaa",
+        "ft-kaatua",
+        "ft-sujua",
+        "ft-paeaettyae"
+      ]
+    },
+    {
+      "id": "A2-W-90",
+      "level": "A2",
+      "kind": "word",
+      "index": 90,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 90 组",
+      "titleEn": "Description & comparison · A2 90",
+      "itemIds": [
+        "ft-sekoittaa",
+        "ft-rentoutua",
+        "ft-sellainen",
+        "ft-elaemae",
+        "ft-taellainen"
+      ]
+    },
+    {
+      "id": "A2-W-91",
+      "level": "A2",
+      "kind": "word",
+      "index": 91,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 91 组",
+      "titleEn": "Description & comparison · A2 91",
+      "itemIds": [
+        "ft-kone",
+        "ft-tuollainen",
+        "ft-juttu",
+        "ft-outo",
+        "ft-muu"
+      ]
+    },
+    {
+      "id": "A2-W-92",
+      "level": "A2",
+      "kind": "word",
+      "index": 92,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 92 组",
+      "titleEn": "Description & comparison · A2 92",
+      "itemIds": [
+        "ft-ryhmae",
+        "ft-moni",
+        "ft-vieras",
+        "ft-muutama",
+        "ft-henkiloe"
+      ]
+    },
+    {
+      "id": "A2-W-93",
+      "level": "A2",
+      "kind": "word",
+      "index": 93,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 93 组",
+      "titleEn": "Description & comparison · A2 93",
+      "itemIds": [
+        "ft-usea",
+        "ft-ainoa",
+        "ft-mahtava",
+        "ft-idea",
+        "ft-loistava"
+      ]
+    },
+    {
+      "id": "A2-W-94",
+      "level": "A2",
+      "kind": "word",
+      "index": 94,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 94 组",
+      "titleEn": "Description & comparison · A2 94",
+      "itemIds": [
+        "ft-esitys",
+        "ft-upea",
+        "ft-tilaisuus",
+        "ft-taeydellinen",
+        "ft-lahja"
+      ]
+    },
+    {
+      "id": "A2-W-95",
+      "level": "A2",
+      "kind": "word",
+      "index": 95,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 95 组",
+      "titleEn": "Description & comparison · A2 95",
+      "itemIds": [
+        "ft-turvallinen",
+        "ft-reitti",
+        "ft-vaarallinen",
+        "ft-varovainen",
+        "ft-tyytyvaeinen"
+      ]
+    },
+    {
+      "id": "A2-W-96",
+      "level": "A2",
+      "kind": "word",
+      "index": 96,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 96 组",
+      "titleEn": "Description & comparison · A2 96",
+      "itemIds": [
+        "ft-hiljainen",
+        "ft-piha",
+        "ft-pikku",
+        "ft-pentu",
+        "ft-soepoe"
+      ]
+    },
+    {
+      "id": "A2-W-97",
+      "level": "A2",
+      "kind": "word",
+      "index": 97,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 97 组",
+      "titleEn": "Description & comparison · A2 97",
+      "itemIds": [
+        "ft-komea",
+        "ft-naeyttelijae",
+        "ft-naetti",
+        "ft-puku",
+        "ft-ruma"
+      ]
+    },
+    {
+      "id": "A2-W-98",
+      "level": "A2",
+      "kind": "word",
+      "index": 98,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 98 组",
+      "titleEn": "Description & comparison · A2 98",
+      "itemIds": [
+        "ft-tapetti",
+        "ft-tiukka",
+        "ft-rikas",
+        "ft-yksinaeinen",
+        "ft-ihan"
+      ]
+    },
+    {
+      "id": "A2-W-99",
+      "level": "A2",
+      "kind": "word",
+      "index": 99,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 99 组",
+      "titleEn": "Description & comparison · A2 99",
+      "itemIds": [
+        "ft-normaali",
+        "ft-kiireinen",
+        "ft-vasen",
+        "ft-suora",
+        "ft-kamala"
+      ]
+    },
+    {
+      "id": "A2-W-100",
+      "level": "A2",
+      "kind": "word",
+      "index": 100,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 100 组",
+      "titleEn": "Description & comparison · A2 100",
+      "itemIds": [
+        "ft-virhe",
+        "ft-kauhea",
+        "ft-haju",
+        "ft-hassu",
+        "ft-vitsi"
+      ]
+    },
+    {
+      "id": "A2-W-101",
+      "level": "A2",
+      "kind": "word",
+      "index": 101,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 101 组",
+      "titleEn": "Description & comparison · A2 101",
+      "itemIds": [
+        "ft-tylsae",
+        "ft-tarina",
+        "ft-mielenkiintoinen",
+        "ft-jaennittaevae",
+        "ft-pelottava"
+      ]
+    },
+    {
+      "id": "A2-W-102",
+      "level": "A2",
+      "kind": "word",
+      "index": 102,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 102 组",
+      "titleEn": "Description & comparison · A2 102",
+      "itemIds": [
+        "ft-tyhmae",
+        "ft-fiksu",
+        "ft-utelias",
+        "ft-viisas",
+        "ft-erinomainen"
+      ]
+    },
+    {
+      "id": "A2-W-103",
+      "level": "A2",
+      "kind": "word",
+      "index": 103,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 103 组",
+      "titleEn": "Description & comparison · A2 103",
+      "itemIds": [
+        "ft-vastaus",
+        "ft-kiinnostava",
+        "ft-erityinen",
+        "ft-erikoinen",
+        "ft-hullu"
+      ]
+    },
+    {
+      "id": "A2-W-104",
+      "level": "A2",
+      "kind": "word",
+      "index": 104,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 104 组",
+      "titleEn": "Description & comparison · A2 104",
+      "itemIds": [
+        "ft-kova",
+        "ft-tarkka",
+        "ft-turha",
+        "ft-hankala",
+        "ft-tapaus"
+      ]
+    },
+    {
+      "id": "A2-W-105",
+      "level": "A2",
+      "kind": "word",
+      "index": 105,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 105 组",
+      "titleEn": "Description & comparison · A2 105",
+      "itemIds": [
+        "ft-entinen",
+        "ft-reilu",
+        "ft-taeysi",
+        "ft-nolo",
+        "ft-tervetullut"
+      ]
+    },
+    {
+      "id": "A2-W-106",
+      "level": "A2",
+      "kind": "word",
+      "index": 106,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 106 组",
+      "titleEn": "Description & comparison · A2 106",
+      "itemIds": [
+        "ft-taitava",
+        "ft-kokenut",
+        "ft-aelykaes",
+        "ft-uskollinen",
+        "ft-suloinen"
+      ]
+    },
+    {
+      "id": "A2-W-107",
+      "level": "A2",
+      "kind": "word",
+      "index": 107,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 107 组",
+      "titleEn": "Description & comparison · A2 107",
+      "itemIds": [
+        "ft-pikkuinen",
+        "ft-ilkeae",
+        "ft-tuhma",
+        "ft-kultainen",
+        "ft-aito"
+      ]
+    },
+    {
+      "id": "A2-W-108",
+      "level": "A2",
+      "kind": "word",
+      "index": 108,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · A2 第 108 组",
+      "titleEn": "Description & comparison · A2 108",
+      "itemIds": [
+        "ft-valtava",
+        "ft-vakava",
+        "ft-onnettomuus",
+        "ft-minkaelainen",
+        "ft-eteenpaein"
+      ]
+    },
+    {
+      "id": "A2-W-109",
+      "level": "A2",
+      "kind": "word",
+      "index": 109,
+      "size": 5,
+      "partial": false,
+      "title": "方向副词 · A2 第 109 组",
+      "titleEn": "Direction words · A2 109",
+      "itemIds": [
+        "ft-askel",
+        "ft-taaksepaein",
+        "ft-paein",
+        "ft-laehelle",
+        "ft-laehemmaes"
+      ]
+    },
+    {
+      "id": "A2-W-110",
+      "level": "A2",
+      "kind": "word",
+      "index": 110,
+      "size": 5,
+      "partial": false,
+      "title": "方向副词 · A2 第 110 组",
+      "titleEn": "Direction words · A2 110",
+      "itemIds": [
+        "ft-laeheltae",
+        "ft-kaukaa",
+        "ft-kauas",
+        "ft-kauemmas",
+        "ft-taennepaein"
+      ]
+    },
+    {
+      "id": "A2-W-111",
+      "level": "A2",
+      "kind": "word",
+      "index": 111,
+      "size": 5,
+      "partial": false,
+      "title": "方向副词 · A2 第 111 组",
+      "titleEn": "Direction words · A2 111",
+      "itemIds": [
+        "ft-muualle",
+        "ft-muualla",
+        "ft-sisaeltae",
+        "ft-paikallaan",
+        "ft-vieressae"
+      ]
+    },
+    {
+      "id": "A2-W-112",
+      "level": "A2",
+      "kind": "word",
+      "index": 112,
+      "size": 5,
+      "partial": false,
+      "title": "情绪性格 · A2 第 112 组",
+      "titleEn": "Emotions & personality · A2 112",
+      "itemIds": [
+        "ft-viereen",
+        "ft-kotoa",
+        "ft-paha",
+        "ft-olo",
+        "ft-mieli"
+      ]
+    },
+    {
+      "id": "A2-W-113",
+      "level": "A2",
+      "kind": "word",
+      "index": 113,
+      "size": 5,
+      "partial": false,
+      "title": "情绪性格 · A2 第 113 组",
+      "titleEn": "Emotions & personality · A2 113",
+      "itemIds": [
+        "ft-ikaevae",
+        "ft-harmi",
+        "ft-onni",
+        "ft-onnekas",
+        "ft-kiitollinen"
+      ]
+    },
+    {
+      "id": "A2-W-114",
+      "level": "A2",
+      "kind": "word",
+      "index": 114,
+      "size": 5,
+      "partial": false,
+      "title": "情绪性格 · A2 第 114 组",
+      "titleEn": "Emotions & personality · A2 114",
+      "itemIds": [
+        "ft-rakkaus",
+        "ft-kateellinen",
+        "ft-huolissaan",
+        "ft-tosissaan",
+        "ft-pila"
+      ]
+    },
+    {
+      "id": "A2-W-115",
+      "level": "A2",
+      "kind": "word",
+      "index": 115,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 115 组",
+      "titleEn": "General · A2 115",
+      "itemIds": [
+        "ft-pelottaa",
+        "ft-musiikki",
+        "ft-osa",
+        "ft-maailma",
+        "ft-tapa"
+      ]
+    },
+    {
+      "id": "A2-W-116",
+      "level": "A2",
+      "kind": "word",
+      "index": 116,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 116 组",
+      "titleEn": "General · A2 116",
+      "itemIds": [
+        "ft-pari",
+        "ft-kohta",
+        "ft-juuri",
+        "ft-vasta",
+        "ft-naein"
+      ]
+    },
+    {
+      "id": "A2-W-117",
+      "level": "A2",
+      "kind": "word",
+      "index": 117,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 117 组",
+      "titleEn": "General · A2 117",
+      "itemIds": [
+        "ft-homma",
+        "ft-haetae",
+        "ft-vika",
+        "ft-kutsu",
+        "ft-puhelu"
+      ]
+    },
+    {
+      "id": "A2-W-118",
+      "level": "A2",
+      "kind": "word",
+      "index": 118,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 118 组",
+      "titleEn": "General · A2 118",
+      "itemIds": [
+        "ft-yhteys",
+        "ft-seura",
+        "ft-tyyppi",
+        "ft-kamu",
+        "ft-sotku"
+      ]
+    },
+    {
+      "id": "A2-W-119",
+      "level": "A2",
+      "kind": "word",
+      "index": 119,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 119 组",
+      "titleEn": "General · A2 119",
+      "itemIds": [
+        "ft-pakko",
+        "ft-vara",
+        "ft-palvelus",
+        "ft-ihme",
+        "ft-kaeynti"
+      ]
+    },
+    {
+      "id": "A2-W-120",
+      "level": "A2",
+      "kind": "word",
+      "index": 120,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 120 组",
+      "titleEn": "General · A2 120",
+      "itemIds": [
+        "ft-kaevely",
+        "ft-tanssi",
+        "ft-laulu",
+        "ft-leikki",
+        "ft-satu"
+      ]
+    },
+    {
+      "id": "A2-W-121",
+      "level": "A2",
+      "kind": "word",
+      "index": 121,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 121 组",
+      "titleEn": "General · A2 121",
+      "itemIds": [
+        "ft-kappale",
+        "ft-ranska",
+        "ft-saksa",
+        "ft-venaejae",
+        "ft-venaelaeinen"
+      ]
+    },
+    {
+      "id": "A2-W-122",
+      "level": "A2",
+      "kind": "word",
+      "index": 122,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 122 组",
+      "titleEn": "General · A2 122",
+      "itemIds": [
+        "ft-suku",
+        "ft-isaentae",
+        "ft-onnittelu",
+        "ft-tervehdys",
+        "ft-terveiset"
+      ]
+    },
+    {
+      "id": "A2-W-123",
+      "level": "A2",
+      "kind": "word",
+      "index": 123,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 123 组",
+      "titleEn": "General · A2 123",
+      "itemIds": [
+        "ft-haeaet",
+        "ft-treffit",
+        "ft-bileet",
+        "ft-hius",
+        "ft-juotava"
+      ]
+    },
+    {
+      "id": "A2-W-124",
+      "level": "A2",
+      "kind": "word",
+      "index": 124,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 124 组",
+      "titleEn": "General · A2 124",
+      "itemIds": [
+        "ft-syoetaevae",
+        "ft-muru",
+        "ft-sentti",
+        "ft-dollari",
+        "ft-punta"
+      ]
+    },
+    {
+      "id": "A2-W-125",
+      "level": "A2",
+      "kind": "word",
+      "index": 125,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 125 组",
+      "titleEn": "General · A2 125",
+      "itemIds": [
+        "ft-prosentti",
+        "ft-istuin",
+        "ft-lentaejae",
+        "ft-kapteeni",
+        "ft-yleisoe"
+      ]
+    },
+    {
+      "id": "A2-W-126",
+      "level": "A2",
+      "kind": "word",
+      "index": 126,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 126 组",
+      "titleEn": "General · A2 126",
+      "itemIds": [
+        "ft-robotti",
+        "ft-pimeys",
+        "ft-apina",
+        "ft-kaeaerme",
+        "ft-sika"
+      ]
+    },
+    {
+      "id": "A2-W-127",
+      "level": "A2",
+      "kind": "word",
+      "index": 127,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 127 组",
+      "titleEn": "General · A2 127",
+      "itemIds": [
+        "ft-rotta",
+        "ft-piste",
+        "ft-tuuri",
+        "ft-heraetys",
+        "ft-laehistoe"
+      ]
+    },
+    {
+      "id": "A2-W-128",
+      "level": "A2",
+      "kind": "word",
+      "index": 128,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 128 组",
+      "titleEn": "General · A2 128",
+      "itemIds": [
+        "ft-malja",
+        "ft-samppanja",
+        "ft-drinkki",
+        "ft-viski",
+        "ft-rock"
+      ]
+    },
+    {
+      "id": "A2-W-129",
+      "level": "A2",
+      "kind": "word",
+      "index": 129,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 129 组",
+      "titleEn": "General · A2 129",
+      "itemIds": [
+        "ft-kasa",
+        "ft-kerae",
+        "ft-kenttae",
+        "ft-potku",
+        "ft-mestari"
+      ]
+    },
+    {
+      "id": "A2-W-130",
+      "level": "A2",
+      "kind": "word",
+      "index": 130,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 130 组",
+      "titleEn": "General · A2 130",
+      "itemIds": [
+        "ft-temppu",
+        "ft-naama",
+        "ft-vaehae",
+        "ft-neljaes",
+        "ft-naeppi"
+      ]
+    },
+    {
+      "id": "A2-W-131",
+      "level": "A2",
+      "kind": "word",
+      "index": 131,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 131 组",
+      "titleEn": "General · A2 131",
+      "itemIds": [
+        "ft-kama",
+        "ft-hereillae",
+        "ft-kielletty",
+        "ft-show",
+        "ft-kuulu"
+      ]
+    },
+    {
+      "id": "A2-W-132",
+      "level": "A2",
+      "kind": "word",
+      "index": 132,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · A2 第 132 组",
+      "titleEn": "General · A2 132",
+      "itemIds": [
+        "ft-kaeyttoe",
+        "ft-luona",
+        "ft-peloissaan",
+        "ft-mahdollisimman",
+        "ft-potilas"
+      ]
+    },
+    {
+      "id": "A2-W-133",
+      "level": "A2",
+      "kind": "word",
+      "index": 133,
+      "size": 5,
+      "partial": false,
+      "title": "身体健康 · A2 第 133 组",
+      "titleEn": "Body & health · A2 133",
+      "itemIds": [
+        "ft-ambulanssi",
+        "ft-vanhus",
+        "ft-vaiva",
+        "ft-testi",
+        "ft-tulos"
+      ]
+    },
+    {
+      "id": "A2-W-134",
+      "level": "A2",
+      "kind": "word",
+      "index": 134,
+      "size": 5,
+      "partial": false,
+      "title": "身体健康 · A2 第 134 组",
+      "titleEn": "Body & health · A2 134",
+      "itemIds": [
+        "ft-tauti",
+        "ft-ilma",
+        "ft-aste",
+        "ft-ylaekerta",
+        "ft-alakerta"
+      ]
+    },
+    {
+      "id": "A2-W-135",
+      "level": "A2",
+      "kind": "word",
+      "index": 135,
+      "size": 5,
+      "partial": false,
+      "title": "住房家具 · A2 第 135 组",
+      "titleEn": "Housing & furniture · A2 135",
+      "itemIds": [
+        "ft-ulkopuolella",
+        "ft-ylaepuolella",
+        "ft-ulkopuolelle",
+        "ft-varattu",
+        "ft-suljettu"
+      ]
+    },
+    {
+      "id": "A2-W-136",
+      "level": "A2",
+      "kind": "word",
+      "index": 136,
+      "size": 5,
+      "partial": false,
+      "title": "物品 · A2 第 136 组",
+      "titleEn": "Objects · A2 136",
+      "itemIds": [
+        "ft-lukittu",
+        "ft-valo",
+        "ft-lista",
+        "ft-paketti",
+        "ft-laatikko"
+      ]
+    },
+    {
+      "id": "A2-W-137",
+      "level": "A2",
+      "kind": "word",
+      "index": 137,
+      "size": 5,
+      "partial": false,
+      "title": "物品 · A2 第 137 组",
+      "titleEn": "Objects · A2 137",
+      "itemIds": [
+        "ft-tavara",
+        "ft-lukko",
+        "ft-rikki",
+        "ft-laite",
+        "ft-sormus"
+      ]
+    },
+    {
+      "id": "A2-W-138",
+      "level": "A2",
+      "kind": "word",
+      "index": 138,
+      "size": 5,
+      "partial": false,
+      "title": "物品 · A2 第 138 组",
+      "titleEn": "Objects · A2 138",
+      "itemIds": [
+        "ft-kulta",
+        "ft-nappi",
+        "ft-kimppu",
+        "ft-pallo",
+        "ft-kivi"
+      ]
+    },
+    {
+      "id": "A2-W-139",
+      "level": "A2",
+      "kind": "word",
+      "index": 139,
+      "size": 5,
+      "partial": false,
+      "title": "物品 · A2 第 139 组",
+      "titleEn": "Objects · A2 139",
+      "itemIds": [
+        "ft-koodi",
+        "ft-sivu",
+        "ft-nauha",
+        "ft-alla",
+        "ft-takana"
+      ]
+    },
+    {
+      "id": "A2-W-140",
+      "level": "A2",
+      "kind": "word",
+      "index": 140,
+      "size": 5,
+      "partial": false,
+      "title": "后置词 · A2 第 140 组",
+      "titleEn": "Postpositions · A2 140",
+      "itemIds": [
+        "ft-alle",
+        "ft-taakse",
+        "ft-alta",
+        "ft-takaa",
+        "ft-eteen"
+      ]
+    },
+    {
+      "id": "A2-W-141",
+      "level": "A2",
+      "kind": "word",
+      "index": 141,
+      "size": 5,
+      "partial": false,
+      "title": "后置词 · A2 第 141 组",
+      "titleEn": "Postpositions · A2 141",
+      "itemIds": [
+        "ft-edessae",
+        "ft-edestae",
+        "ft-luo",
+        "ft-luokse",
+        "ft-yli"
+      ]
+    },
+    {
+      "id": "A2-W-142",
+      "level": "A2",
+      "kind": "word",
+      "index": 142,
+      "size": 5,
+      "partial": false,
+      "title": "后置词 · A2 第 142 组",
+      "titleEn": "Postpositions · A2 142",
+      "itemIds": [
+        "ft-laepi",
+        "ft-ohi",
+        "ft-kohti",
+        "ft-pitkin",
+        "ft-asti"
+      ]
+    },
+    {
+      "id": "A2-W-143",
+      "level": "A2",
+      "kind": "word",
+      "index": 143,
+      "size": 5,
+      "partial": false,
+      "title": "后置词 · A2 第 143 组",
+      "titleEn": "Postpositions · A2 143",
+      "itemIds": [
+        "ft-saakka",
+        "ft-laehtien",
+        "ft-mennessae",
+        "ft-keskellae",
+        "ft-ympaerillae"
+      ]
+    },
+    {
+      "id": "A2-W-144",
+      "level": "A2",
+      "kind": "word",
+      "index": 144,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A2 第 144 组",
+      "titleEn": "Time & dates · A2 144",
+      "itemIds": [
+        "ft-ympaeri",
+        "ft-vuoksi",
+        "ft-alku",
+        "ft-loppu",
+        "ft-paeivaeys"
+      ]
+    },
+    {
+      "id": "A2-W-145",
+      "level": "A2",
+      "kind": "word",
+      "index": 145,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A2 第 145 组",
+      "titleEn": "Time & dates · A2 145",
+      "itemIds": [
+        "ft-vaihe",
+        "ft-kausi",
+        "ft-myoehae",
+        "ft-paeivittaein",
+        "ft-oeisin"
+      ]
+    },
+    {
+      "id": "A2-W-146",
+      "level": "A2",
+      "kind": "word",
+      "index": 146,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A2 第 146 组",
+      "titleEn": "Time & dates · A2 146",
+      "itemIds": [
+        "ft-hiljaa",
+        "ft-kahdesti",
+        "ft-aesken",
+        "ft-viime",
+        "ft-eniten"
+      ]
+    },
+    {
+      "id": "A2-W-147",
+      "level": "A2",
+      "kind": "word",
+      "index": 147,
+      "size": 5,
+      "partial": false,
+      "title": "时间日期 · A2 第 147 组",
+      "titleEn": "Time & dates · A2 147",
+      "itemIds": [
+        "ft-viimeksi",
+        "ft-kuluttua",
+        "ft-pitkaeaen",
+        "ft-aikaisemmin",
+        "ft-vaehemmaen"
+      ]
+    },
+    {
+      "id": "A2-W-148",
+      "level": "A2",
+      "kind": "word",
+      "index": 148,
+      "size": 5,
+      "partial": false,
+      "title": "旅行住宿 · A2 第 148 组",
+      "titleEn": "Travel & accommodation · A2 148",
+      "itemIds": [
+        "ft-nykyaeaen",
+        "ft-mieluummin",
+        "ft-lento",
+        "ft-kyyti",
+        "ft-kirkko"
+      ]
+    },
+    {
+      "id": "A2-W-149",
+      "level": "A2",
+      "kind": "word",
+      "index": 149,
+      "size": 5,
+      "partial": false,
+      "title": "旅行住宿 · A2 第 149 组",
+      "titleEn": "Travel & accommodation · A2 149",
+      "itemIds": [
+        "ft-linna",
+        "ft-keskus",
+        "ft-rakennus",
+        "ft-kerros",
+        "ft-kortteli"
+      ]
+    },
+    {
+      "id": "A2-W-150",
+      "level": "A2",
+      "kind": "word",
+      "index": 150,
+      "size": 5,
+      "partial": false,
+      "title": "旅行住宿 · A2 第 150 组",
+      "titleEn": "Travel & accommodation · A2 150",
+      "itemIds": [
+        "ft-linja",
+        "ft-pohjoinen",
+        "ft-ylhaeaellae",
+        "ft-etelae",
+        "ft-alhaalla"
+      ]
+    },
+    {
+      "id": "A2-W-151",
+      "level": "A2",
+      "kind": "word",
+      "index": 151,
+      "size": 5,
+      "partial": false,
+      "title": "旅行住宿 · A2 第 151 组",
+      "titleEn": "Travel & accommodation · A2 151",
+      "itemIds": [
+        "ft-itae",
+        "ft-laensi",
+        "ft-vasemmalla",
+        "ft-alue",
+        "ft-kohde"
+      ]
+    },
+    {
+      "id": "A2-W-152",
+      "level": "A2",
+      "kind": "word",
+      "index": 152,
+      "size": 5,
+      "partial": false,
+      "title": "旅行住宿 · A2 第 152 组",
+      "titleEn": "Travel & accommodation · A2 152",
+      "itemIds": [
+        "ft-kumpi",
+        "ft-suunta",
+        "ft-vauhti",
+        "ft-moottori",
+        "ft-metri"
+      ]
+    },
+    {
+      "id": "A2-W-153",
+      "level": "A2",
+      "kind": "word",
+      "index": 153,
+      "size": 5,
+      "partial": false,
+      "title": "工作职业 · A2 第 153 组",
+      "titleEn": "Work & careers · A2 153",
+      "itemIds": [
+        "ft-rankka",
+        "ft-tiimi",
+        "ft-raportti",
+        "ft-suunnitelma",
+        "ft-ehdotus"
+      ]
+    },
+    {
+      "id": "A2-W-154",
+      "level": "A2",
+      "kind": "word",
+      "index": 154,
+      "size": 5,
+      "partial": false,
+      "title": "工作职业 · A2 第 154 组",
+      "titleEn": "Work & careers · A2 154",
+      "itemIds": [
+        "ft-ala",
+        "ft-osasto",
+        "ft-omistaja",
+        "ft-liike",
+        "ft-joukkue"
+      ]
+    },
+    {
+      "id": "A2-W-155",
+      "level": "A2",
+      "kind": "word",
+      "index": 155,
+      "size": 3,
+      "partial": true,
+      "title": "工作职业 · A2 第 155 组",
+      "titleEn": "Work & careers · A2 155",
+      "itemIds": [
+        "ft-jaesen",
+        "ft-valmentaja",
+        "ft-ottelu"
+      ]
+    },
+    {
+      "id": "A2-W-156",
+      "level": "A2",
+      "kind": "word",
+      "index": 156,
+      "size": 3,
+      "partial": true,
+      "title": "工作职业 · A2 第 156 组",
+      "titleEn": "Work & careers · A2 156",
+      "itemIds": [
+        "ft-voittaja",
+        "ft-keikka",
+        "ft-baari"
       ]
     },
     {
@@ -3688,6 +6028,1600 @@
       ]
     },
     {
+      "id": "B1-W-71",
+      "level": "B1",
+      "kind": "word",
+      "index": 71,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 71 组",
+      "titleEn": "Abstract concepts · B1 71",
+      "itemIds": [
+        "ft-arvoinen",
+        "ft-halu",
+        "ft-tahto",
+        "ft-jaelki",
+        "ft-lisae"
+      ]
+    },
+    {
+      "id": "B1-W-72",
+      "level": "B1",
+      "kind": "word",
+      "index": 72,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 72 组",
+      "titleEn": "Abstract concepts · B1 72",
+      "itemIds": [
+        "ft-vaeli",
+        "ft-tarve",
+        "ft-tieto",
+        "ft-kyse",
+        "ft-totuus"
+      ]
+    },
+    {
+      "id": "B1-W-73",
+      "level": "B1",
+      "kind": "word",
+      "index": 73,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 73 组",
+      "titleEn": "Abstract concepts · B1 73",
+      "itemIds": [
+        "ft-vale",
+        "ft-pelkkae",
+        "ft-huomio",
+        "ft-tila",
+        "ft-suhde"
+      ]
+    },
+    {
+      "id": "B1-W-74",
+      "level": "B1",
+      "kind": "word",
+      "index": 74,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 74 组",
+      "titleEn": "Abstract concepts · B1 74",
+      "itemIds": [
+        "ft-merkki",
+        "ft-tulevaisuus",
+        "ft-luku",
+        "ft-historia",
+        "ft-jaerki"
+      ]
+    },
+    {
+      "id": "B1-W-75",
+      "level": "B1",
+      "kind": "word",
+      "index": 75,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 75 组",
+      "titleEn": "Abstract concepts · B1 75",
+      "itemIds": [
+        "ft-keino",
+        "ft-hyoety",
+        "ft-haitta",
+        "ft-sija",
+        "ft-sanoma"
+      ]
+    },
+    {
+      "id": "B1-W-76",
+      "level": "B1",
+      "kind": "word",
+      "index": 76,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 76 组",
+      "titleEn": "Abstract concepts · B1 76",
+      "itemIds": [
+        "ft-piilo",
+        "ft-tekeminen",
+        "ft-meno",
+        "ft-pula",
+        "ft-aavistus"
+      ]
+    },
+    {
+      "id": "B1-W-77",
+      "level": "B1",
+      "kind": "word",
+      "index": 77,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 77 组",
+      "titleEn": "Abstract concepts · B1 77",
+      "itemIds": [
+        "ft-kunnioitus",
+        "ft-kanta",
+        "ft-riski",
+        "ft-tietty",
+        "ft-tuki"
+      ]
+    },
+    {
+      "id": "B1-W-78",
+      "level": "B1",
+      "kind": "word",
+      "index": 78,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 78 组",
+      "titleEn": "Abstract concepts · B1 78",
+      "itemIds": [
+        "ft-ansio",
+        "ft-saeaeli",
+        "ft-nero",
+        "ft-arvo",
+        "ft-rohkeus"
+      ]
+    },
+    {
+      "id": "B1-W-79",
+      "level": "B1",
+      "kind": "word",
+      "index": 79,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 79 组",
+      "titleEn": "Abstract concepts · B1 79",
+      "itemIds": [
+        "ft-arvokas",
+        "ft-muisto",
+        "ft-selitys",
+        "ft-kaeytaentoe",
+        "ft-urhea"
+      ]
+    },
+    {
+      "id": "B1-W-80",
+      "level": "B1",
+      "kind": "word",
+      "index": 80,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 80 组",
+      "titleEn": "Abstract concepts · B1 80",
+      "itemIds": [
+        "ft-teko",
+        "ft-kaeytoes",
+        "ft-katse",
+        "ft-huominen",
+        "ft-liika"
+      ]
+    },
+    {
+      "id": "B1-W-81",
+      "level": "B1",
+      "kind": "word",
+      "index": 81,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 81 组",
+      "titleEn": "Abstract concepts · B1 81",
+      "itemIds": [
+        "ft-eraes",
+        "ft-pystyssae",
+        "ft-toiminta",
+        "ft-johto",
+        "ft-hallinta"
+      ]
+    },
+    {
+      "id": "B1-W-82",
+      "level": "B1",
+      "kind": "word",
+      "index": 82,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 82 组",
+      "titleEn": "Abstract concepts · B1 82",
+      "itemIds": [
+        "ft-korkeus",
+        "ft-laiton",
+        "ft-jaerjetoen",
+        "ft-ihmiskunta",
+        "ft-energia"
+      ]
+    },
+    {
+      "id": "B1-W-83",
+      "level": "B1",
+      "kind": "word",
+      "index": 83,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 83 组",
+      "titleEn": "Abstract concepts · B1 83",
+      "itemIds": [
+        "ft-lukema",
+        "ft-yksikkoe",
+        "ft-tonni",
+        "ft-alusta",
+        "ft-hukka"
+      ]
+    },
+    {
+      "id": "B1-W-84",
+      "level": "B1",
+      "kind": "word",
+      "index": 84,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · B1 第 84 组",
+      "titleEn": "Abstract concepts · B1 84",
+      "itemIds": [
+        "ft-jumi",
+        "ft-veto",
+        "ft-hiukka",
+        "ft-kuvitella",
+        "ft-valmistautua"
+      ]
+    },
+    {
+      "id": "B1-W-85",
+      "level": "B1",
+      "kind": "word",
+      "index": 85,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · B1 第 85 组",
+      "titleEn": "Actions · B1 85",
+      "itemIds": [
+        "ft-peraeaentyae",
+        "ft-murehtia",
+        "ft-tarttua",
+        "ft-perustua",
+        "ft-pilailla"
+      ]
+    },
+    {
+      "id": "B1-W-86",
+      "level": "B1",
+      "kind": "word",
+      "index": 86,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · B1 第 86 组",
+      "titleEn": "Actions · B1 86",
+      "itemIds": [
+        "ft-jahdata",
+        "ft-pelleillae",
+        "ft-kaesittaeae",
+        "ft-uskaltaa",
+        "ft-totella"
+      ]
+    },
+    {
+      "id": "B1-W-87",
+      "level": "B1",
+      "kind": "word",
+      "index": 87,
+      "size": 5,
+      "partial": false,
+      "title": "动作 · B1 第 87 组",
+      "titleEn": "Actions · B1 87",
+      "itemIds": [
+        "ft-tuijottaa",
+        "ft-kaersiae",
+        "ft-piitata",
+        "ft-tuskin",
+        "ft-sentaeaen"
+      ]
+    },
+    {
+      "id": "B1-W-88",
+      "level": "B1",
+      "kind": "word",
+      "index": 88,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 88 组",
+      "titleEn": "Adverbs · B1 88",
+      "itemIds": [
+        "ft-tosiaan",
+        "ft-lopullisesti",
+        "ft-kuulemma",
+        "ft-tekeillae",
+        "ft-jotenkin"
+      ]
+    },
+    {
+      "id": "B1-W-89",
+      "level": "B1",
+      "kind": "word",
+      "index": 89,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 89 组",
+      "titleEn": "Adverbs · B1 89",
+      "itemIds": [
+        "ft-tietenkaeaen",
+        "ft-esiin",
+        "ft-ilmeisesti",
+        "ft-sekaisin",
+        "ft-aekkiae"
+      ]
+    },
+    {
+      "id": "B1-W-90",
+      "level": "B1",
+      "kind": "word",
+      "index": 90,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 90 组",
+      "titleEn": "Adverbs · B1 90",
+      "itemIds": [
+        "ft-ainakaan",
+        "ft-ikuisesti",
+        "ft-ainoastaan",
+        "ft-tavallaan",
+        "ft-laehes"
+      ]
+    },
+    {
+      "id": "B1-W-91",
+      "level": "B1",
+      "kind": "word",
+      "index": 91,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 91 组",
+      "titleEn": "Adverbs · B1 91",
+      "itemIds": [
+        "ft-vaelittoemaesti",
+        "ft-ehdottomasti",
+        "ft-kunpa",
+        "ft-toisin",
+        "ft-poikki"
+      ]
+    },
+    {
+      "id": "B1-W-92",
+      "level": "B1",
+      "kind": "word",
+      "index": 92,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 92 组",
+      "titleEn": "Adverbs · B1 92",
+      "itemIds": [
+        "ft-jolloin",
+        "ft-mitenkaeaen",
+        "ft-parhaillaan",
+        "ft-meneillaeaen",
+        "ft-kuitenkaan"
+      ]
+    },
+    {
+      "id": "B1-W-93",
+      "level": "B1",
+      "kind": "word",
+      "index": 93,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 93 组",
+      "titleEn": "Adverbs · B1 93",
+      "itemIds": [
+        "ft-pahasti",
+        "ft-muttei",
+        "ft-kenties",
+        "ft-kokonaan",
+        "ft-tosin"
+      ]
+    },
+    {
+      "id": "B1-W-94",
+      "level": "B1",
+      "kind": "word",
+      "index": 94,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 94 组",
+      "titleEn": "Adverbs · B1 94",
+      "itemIds": [
+        "ft-jatkuvasti",
+        "ft-huolimatta",
+        "ft-tarkalleen",
+        "ft-karkuun",
+        "ft-tavoin"
+      ]
+    },
+    {
+      "id": "B1-W-95",
+      "level": "B1",
+      "kind": "word",
+      "index": 95,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 95 组",
+      "titleEn": "Adverbs · B1 95",
+      "itemIds": [
+        "ft-verran",
+        "ft-itsestaeaen",
+        "ft-vakavasti",
+        "ft-pelkaestaeaen",
+        "ft-ympaeriinsae"
+      ]
+    },
+    {
+      "id": "B1-W-96",
+      "level": "B1",
+      "kind": "word",
+      "index": 96,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 96 组",
+      "titleEn": "Adverbs · B1 96",
+      "itemIds": [
+        "ft-vasten",
+        "ft-kaikkein",
+        "ft-naekoejaeaen",
+        "ft-mikaeli",
+        "ft-vaelttaemaettae"
+      ]
+    },
+    {
+      "id": "B1-W-97",
+      "level": "B1",
+      "kind": "word",
+      "index": 97,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 97 组",
+      "titleEn": "Adverbs · B1 97",
+      "itemIds": [
+        "ft-vihdoin",
+        "ft-viimein",
+        "ft-henkiloekohtaisesti",
+        "ft-ennemmin",
+        "ft-kaesin"
+      ]
+    },
+    {
+      "id": "B1-W-98",
+      "level": "B1",
+      "kind": "word",
+      "index": 98,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 98 组",
+      "titleEn": "Adverbs · B1 98",
+      "itemIds": [
+        "ft-jospa",
+        "ft-varsinkin",
+        "ft-kerrallaan",
+        "ft-yllae",
+        "ft-myoeskaeaen"
+      ]
+    },
+    {
+      "id": "B1-W-99",
+      "level": "B1",
+      "kind": "word",
+      "index": 99,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 99 组",
+      "titleEn": "Adverbs · B1 99",
+      "itemIds": [
+        "ft-alasti",
+        "ft-ensinnaekin",
+        "ft-rehellisesti",
+        "ft-etenkin",
+        "ft-esille"
+      ]
+    },
+    {
+      "id": "B1-W-100",
+      "level": "B1",
+      "kind": "word",
+      "index": 100,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 100 组",
+      "titleEn": "Adverbs · B1 100",
+      "itemIds": [
+        "ft-sittenkin",
+        "ft-kauemmin",
+        "ft-taesmaelleen",
+        "ft-virallisesti",
+        "ft-tarkemmin"
+      ]
+    },
+    {
+      "id": "B1-W-101",
+      "level": "B1",
+      "kind": "word",
+      "index": 101,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 101 组",
+      "titleEn": "Adverbs · B1 101",
+      "itemIds": [
+        "ft-ensiksi",
+        "ft-pahoin",
+        "ft-myoetae",
+        "ft-toisinaan",
+        "ft-taatusti"
+      ]
+    },
+    {
+      "id": "B1-W-102",
+      "level": "B1",
+      "kind": "word",
+      "index": 102,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 102 组",
+      "titleEn": "Adverbs · B1 102",
+      "itemIds": [
+        "ft-keskelle",
+        "ft-taeydellisesti",
+        "ft-kauaa",
+        "ft-ohitse",
+        "ft-edellae"
+      ]
+    },
+    {
+      "id": "B1-W-103",
+      "level": "B1",
+      "kind": "word",
+      "index": 103,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 103 组",
+      "titleEn": "Adverbs · B1 103",
+      "itemIds": [
+        "ft-vaehintaeaen",
+        "ft-parhaiten",
+        "ft-varsin",
+        "ft-ilmi",
+        "ft-kahdestaan"
+      ]
+    },
+    {
+      "id": "B1-W-104",
+      "level": "B1",
+      "kind": "word",
+      "index": 104,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 104 组",
+      "titleEn": "Adverbs · B1 104",
+      "itemIds": [
+        "ft-etukaeteen",
+        "ft-taelloein",
+        "ft-kaikkialta",
+        "ft-alkaen",
+        "ft-paeinvastoin"
+      ]
+    },
+    {
+      "id": "B1-W-105",
+      "level": "B1",
+      "kind": "word",
+      "index": 105,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 105 组",
+      "titleEn": "Adverbs · B1 105",
+      "itemIds": [
+        "ft-rennosti",
+        "ft-vapaasti",
+        "ft-loistavasti",
+        "ft-nimittaein",
+        "ft-riittaevaesti"
+      ]
+    },
+    {
+      "id": "B1-W-106",
+      "level": "B1",
+      "kind": "word",
+      "index": 106,
+      "size": 5,
+      "partial": false,
+      "title": "副词 · B1 第 106 组",
+      "titleEn": "Adverbs · B1 106",
+      "itemIds": [
+        "ft-yksinkertaisesti",
+        "ft-aikanaan",
+        "ft-halki",
+        "ft-vastoin",
+        "ft-ali"
+      ]
+    },
+    {
+      "id": "B1-W-107",
+      "level": "B1",
+      "kind": "word",
+      "index": 107,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · B1 第 107 组",
+      "titleEn": "Communication · B1 107",
+      "itemIds": [
+        "ft-keskustelu",
+        "ft-yhteistyoe",
+        "ft-kiinnostunut",
+        "ft-rakastunut",
+        "ft-sovittu"
+      ]
+    },
+    {
+      "id": "B1-W-108",
+      "level": "B1",
+      "kind": "word",
+      "index": 108,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · B1 第 108 组",
+      "titleEn": "Communication · B1 108",
+      "itemIds": [
+        "ft-huomaamatta",
+        "ft-tietaeaekseni",
+        "ft-nimeltaeaen",
+        "ft-todellakin",
+        "ft-todellakaan"
+      ]
+    },
+    {
+      "id": "B1-W-109",
+      "level": "B1",
+      "kind": "word",
+      "index": 109,
+      "size": 5,
+      "partial": false,
+      "title": "交流 · B1 第 109 组",
+      "titleEn": "Communication · B1 109",
+      "itemIds": [
+        "ft-kunhan",
+        "ft-tahansa",
+        "ft-muka",
+        "ft-siten",
+        "ft-toiste"
+      ]
+    },
+    {
+      "id": "B1-W-110",
+      "level": "B1",
+      "kind": "word",
+      "index": 110,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 110 组",
+      "titleEn": "Description & comparison · B1 110",
+      "itemIds": [
+        "ft-puolestaan",
+        "ft-kaltainen",
+        "ft-tietoinen",
+        "ft-henkiloekohtainen",
+        "ft-salainen"
+      ]
+    },
+    {
+      "id": "B1-W-111",
+      "level": "B1",
+      "kind": "word",
+      "index": 111,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 111 组",
+      "titleEn": "Description & comparison · B1 111",
+      "itemIds": [
+        "ft-lahjakas",
+        "ft-onnistunut",
+        "ft-vaikuttava",
+        "ft-naeyttaevae",
+        "ft-toimiva"
+      ]
+    },
+    {
+      "id": "B1-W-112",
+      "level": "B1",
+      "kind": "word",
+      "index": 112,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 112 组",
+      "titleEn": "Description & comparison · B1 112",
+      "itemIds": [
+        "ft-laeheinen",
+        "ft-mustasukkainen",
+        "ft-onneton",
+        "ft-kade",
+        "ft-uskomaton"
+      ]
+    },
+    {
+      "id": "B1-W-113",
+      "level": "B1",
+      "kind": "word",
+      "index": 113,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 113 组",
+      "titleEn": "Description & comparison · B1 113",
+      "itemIds": [
+        "ft-ihmeellinen",
+        "ft-hirveae",
+        "ft-surkea",
+        "ft-naurettava",
+        "ft-typerae"
+      ]
+    },
+    {
+      "id": "B1-W-114",
+      "level": "B1",
+      "kind": "word",
+      "index": 114,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 114 组",
+      "titleEn": "Description & comparison · B1 114",
+      "itemIds": [
+        "ft-melkoinen",
+        "ft-aikamoinen",
+        "ft-jonkinlainen",
+        "ft-kaikenlainen",
+        "ft-varsinainen"
+      ]
+    },
+    {
+      "id": "B1-W-115",
+      "level": "B1",
+      "kind": "word",
+      "index": 115,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 115 组",
+      "titleEn": "Description & comparison · B1 115",
+      "itemIds": [
+        "ft-vastaava",
+        "ft-naekoeinen",
+        "ft-tuleva",
+        "ft-mennyt",
+        "ft-myoehaeinen"
+      ]
+    },
+    {
+      "id": "B1-W-116",
+      "level": "B1",
+      "kind": "word",
+      "index": 116,
+      "size": 5,
+      "partial": false,
+      "title": "描述比较 · B1 第 116 组",
+      "titleEn": "Description & comparison · B1 116",
+      "itemIds": [
+        "ft-luja",
+        "ft-elaevae",
+        "ft-kuollut",
+        "ft-tappaa",
+        "ft-kuolla"
+      ]
+    },
+    {
+      "id": "B1-W-117",
+      "level": "B1",
+      "kind": "word",
+      "index": 117,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 117 组",
+      "titleEn": "Extended verbs · B1 117",
+      "itemIds": [
+        "ft-pelastaa",
+        "ft-menettaeae",
+        "ft-nimetae",
+        "ft-selvitae",
+        "ft-ampua"
+      ]
+    },
+    {
+      "id": "B1-W-118",
+      "level": "B1",
+      "kind": "word",
+      "index": 118,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 118 组",
+      "titleEn": "Extended verbs · B1 118",
+      "itemIds": [
+        "ft-kaeskeae",
+        "ft-siistiae",
+        "ft-lyoedae",
+        "ft-vannoa",
+        "ft-aiheuttaa"
+      ]
+    },
+    {
+      "id": "B1-W-119",
+      "level": "B1",
+      "kind": "word",
+      "index": 119,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 119 组",
+      "titleEn": "Extended verbs · B1 119",
+      "itemIds": [
+        "ft-vahinko",
+        "ft-tajuta",
+        "ft-varas",
+        "ft-paeta",
+        "ft-pistaeae"
+      ]
+    },
+    {
+      "id": "B1-W-120",
+      "level": "B1",
+      "kind": "word",
+      "index": 120,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 120 组",
+      "titleEn": "Extended verbs · B1 120",
+      "itemIds": [
+        "ft-varastaa",
+        "ft-tuhota",
+        "ft-pettaeae",
+        "ft-kuvittaa",
+        "ft-haeipyae"
+      ]
+    },
+    {
+      "id": "B1-W-121",
+      "level": "B1",
+      "kind": "word",
+      "index": 121,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 121 组",
+      "titleEn": "Extended verbs · B1 121",
+      "itemIds": [
+        "ft-raejaehtaeae",
+        "ft-taistella",
+        "ft-arvostaa",
+        "ft-pidaettaeae",
+        "ft-epaeilty"
+      ]
+    },
+    {
+      "id": "B1-W-122",
+      "level": "B1",
+      "kind": "word",
+      "index": 122,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 122 组",
+      "titleEn": "Extended verbs · B1 122",
+      "itemIds": [
+        "ft-panna",
+        "ft-tullata",
+        "ft-polttaa",
+        "ft-tupakka",
+        "ft-ilmoittaa"
+      ]
+    },
+    {
+      "id": "B1-W-123",
+      "level": "B1",
+      "kind": "word",
+      "index": 123,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 123 组",
+      "titleEn": "Extended verbs · B1 123",
+      "itemIds": [
+        "ft-iskeae",
+        "ft-valehdella",
+        "ft-muistuttaa",
+        "ft-osua",
+        "ft-varoittaa"
+      ]
+    },
+    {
+      "id": "B1-W-124",
+      "level": "B1",
+      "kind": "word",
+      "index": 124,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 124 组",
+      "titleEn": "Extended verbs · B1 124",
+      "itemIds": [
+        "ft-paerjaetae",
+        "ft-syyttaeae",
+        "ft-vakuuttaa",
+        "ft-kyllaestyae",
+        "ft-karata"
+      ]
+    },
+    {
+      "id": "B1-W-125",
+      "level": "B1",
+      "kind": "word",
+      "index": 125,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 125 组",
+      "titleEn": "Extended verbs · B1 125",
+      "itemIds": [
+        "ft-tarkastaa",
+        "ft-hyoekaetae",
+        "ft-osoittaa",
+        "ft-loukkaantua",
+        "ft-hallita"
+      ]
+    },
+    {
+      "id": "B1-W-126",
+      "level": "B1",
+      "kind": "word",
+      "index": 126,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 126 组",
+      "titleEn": "Extended verbs · B1 126",
+      "itemIds": [
+        "ft-olettaa",
+        "ft-laehestyae",
+        "ft-erottaa",
+        "ft-hyvaeksyae",
+        "ft-luovuttaa"
+      ]
+    },
+    {
+      "id": "B1-W-127",
+      "level": "B1",
+      "kind": "word",
+      "index": 127,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 127 组",
+      "titleEn": "Extended verbs · B1 127",
+      "itemIds": [
+        "ft-paljastaa",
+        "ft-salaisuus",
+        "ft-vapauttaa",
+        "ft-yhdistaeae",
+        "ft-tuottaa"
+      ]
+    },
+    {
+      "id": "B1-W-128",
+      "level": "B1",
+      "kind": "word",
+      "index": 128,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 128 组",
+      "titleEn": "Extended verbs · B1 128",
+      "itemIds": [
+        "ft-rukoilla",
+        "ft-pilata",
+        "ft-pakottaa",
+        "ft-painua",
+        "ft-tapella"
+      ]
+    },
+    {
+      "id": "B1-W-129",
+      "level": "B1",
+      "kind": "word",
+      "index": 129,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 129 组",
+      "titleEn": "Extended verbs · B1 129",
+      "itemIds": [
+        "ft-tottua",
+        "ft-huijata",
+        "ft-erota",
+        "ft-ilmestyae",
+        "ft-jaeljittaeae"
+      ]
+    },
+    {
+      "id": "B1-W-130",
+      "level": "B1",
+      "kind": "word",
+      "index": 130,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 130 组",
+      "titleEn": "Extended verbs · B1 130",
+      "itemIds": [
+        "ft-vahvistaa",
+        "ft-vastustaa",
+        "ft-koittaa",
+        "ft-keksiae",
+        "ft-kulua"
+      ]
+    },
+    {
+      "id": "B1-W-131",
+      "level": "B1",
+      "kind": "word",
+      "index": 131,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 131 组",
+      "titleEn": "Extended verbs · B1 131",
+      "itemIds": [
+        "ft-vahingoittaa",
+        "ft-kuulo",
+        "ft-siirtyae",
+        "ft-napata",
+        "ft-kostaa"
+      ]
+    },
+    {
+      "id": "B1-W-132",
+      "level": "B1",
+      "kind": "word",
+      "index": 132,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 132 组",
+      "titleEn": "Extended verbs · B1 132",
+      "itemIds": [
+        "ft-kiertaeae",
+        "ft-kunnioittaa",
+        "ft-ratkaista",
+        "ft-jaerkyttyae",
+        "ft-kohdata"
+      ]
+    },
+    {
+      "id": "B1-W-133",
+      "level": "B1",
+      "kind": "word",
+      "index": 133,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 133 组",
+      "titleEn": "Extended verbs · B1 133",
+      "itemIds": [
+        "ft-vaikeus",
+        "ft-kasvattaa",
+        "ft-haevitae",
+        "ft-seota",
+        "ft-mahtaa"
+      ]
+    },
+    {
+      "id": "B1-W-134",
+      "level": "B1",
+      "kind": "word",
+      "index": 134,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 134 组",
+      "titleEn": "Extended verbs · B1 134",
+      "itemIds": [
+        "ft-luopua",
+        "ft-ylittaeae",
+        "ft-loukata",
+        "ft-kaivaa",
+        "ft-korvata"
+      ]
+    },
+    {
+      "id": "B1-W-135",
+      "level": "B1",
+      "kind": "word",
+      "index": 135,
+      "size": 5,
+      "partial": false,
+      "title": "扩展动词 · B1 第 135 组",
+      "titleEn": "Extended verbs · B1 135",
+      "itemIds": [
+        "ft-murtua",
+        "ft-ryhtyae",
+        "ft-harkita",
+        "ft-purkaa",
+        "ft-kannattaa"
+      ]
+    },
+    {
+      "id": "B1-W-136",
+      "level": "B1",
+      "kind": "word",
+      "index": 136,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · B1 第 136 组",
+      "titleEn": "General · B1 136",
+      "itemIds": [
+        "ft-edusta",
+        "ft-laita",
+        "ft-perae",
+        "ft-laehetti",
+        "ft-toimi"
+      ]
+    },
+    {
+      "id": "B1-W-137",
+      "level": "B1",
+      "kind": "word",
+      "index": 137,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · B1 第 137 组",
+      "titleEn": "General · B1 137",
+      "itemIds": [
+        "ft-bisnes",
+        "ft-humala",
+        "ft-kaenni",
+        "ft-armo",
+        "ft-taeky"
+      ]
+    },
+    {
+      "id": "B1-W-138",
+      "level": "B1",
+      "kind": "word",
+      "index": 138,
+      "size": 5,
+      "partial": false,
+      "title": "通用 · B1 第 138 组",
+      "titleEn": "General · B1 138",
+      "itemIds": [
+        "ft-omia",
+        "ft-naida",
+        "ft-kirottu",
+        "ft-otettu",
+        "ft-sanottu"
+      ]
+    },
+    {
+      "id": "B1-W-139",
+      "level": "B1",
+      "kind": "word",
+      "index": 139,
+      "size": 5,
+      "partial": false,
+      "title": "身体健康 · B1 第 139 组",
+      "titleEn": "Body & health · B1 139",
+      "itemIds": [
+        "ft-kuolema",
+        "ft-virus",
+        "ft-syoepae",
+        "ft-aivot",
+        "ft-taju"
+      ]
+    },
+    {
+      "id": "B1-W-140",
+      "level": "B1",
+      "kind": "word",
+      "index": 140,
+      "size": 5,
+      "partial": false,
+      "title": "身体健康 · B1 第 140 组",
+      "titleEn": "Body & health · B1 140",
+      "itemIds": [
+        "ft-tuska",
+        "ft-haekae",
+        "ft-seksi",
+        "ft-usko",
+        "ft-jumala"
+      ]
+    },
+    {
+      "id": "B1-W-141",
+      "level": "B1",
+      "kind": "word",
+      "index": 141,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B1 第 141 组",
+      "titleEn": "Language · B1 141",
+      "itemIds": [
+        "ft-pyhae",
+        "ft-sielu",
+        "ft-henki",
+        "ft-luoja",
+        "ft-oppi"
+      ]
+    },
+    {
+      "id": "B1-W-142",
+      "level": "B1",
+      "kind": "word",
+      "index": 142,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B1 第 142 组",
+      "titleEn": "Language · B1 142",
+      "itemIds": [
+        "ft-kunnia",
+        "ft-kohtalo",
+        "ft-salassa",
+        "ft-ainut",
+        "ft-sanottava"
+      ]
+    },
+    {
+      "id": "B1-W-143",
+      "level": "B1",
+      "kind": "word",
+      "index": 143,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B1 第 143 组",
+      "titleEn": "Language · B1 143",
+      "itemIds": [
+        "ft-kerrottava",
+        "ft-menevae",
+        "ft-parka",
+        "ft-tekstitys",
+        "ft-suomennos"
+      ]
+    },
+    {
+      "id": "B1-W-144",
+      "level": "B1",
+      "kind": "word",
+      "index": 144,
+      "size": 5,
+      "partial": false,
+      "title": "媒体科技 · B1 第 144 组",
+      "titleEn": "Media & technology · B1 144",
+      "itemIds": [
+        "ft-oikoluku",
+        "ft-laehetys",
+        "ft-tv",
+        "ft-versio",
+        "ft-jaerjestelmae"
+      ]
+    },
+    {
+      "id": "B1-W-145",
+      "level": "B1",
+      "kind": "word",
+      "index": 145,
+      "size": 5,
+      "partial": false,
+      "title": "媒体科技 · B1 第 145 组",
+      "titleEn": "Media & technology · B1 145",
+      "itemIds": [
+        "ft-haelytys",
+        "ft-signaali",
+        "ft-tutka",
+        "ft-alus",
+        "ft-kuningas"
+      ]
+    },
+    {
+      "id": "B1-W-146",
+      "level": "B1",
+      "kind": "word",
+      "index": 146,
+      "size": 5,
+      "partial": false,
+      "title": "媒体科技 · B1 第 146 组",
+      "titleEn": "Media & technology · B1 146",
+      "itemIds": [
+        "ft-kuningatar",
+        "ft-prinssi",
+        "ft-prinsessa",
+        "ft-sankari",
+        "ft-hirvioe"
+      ]
+    },
+    {
+      "id": "B1-W-147",
+      "level": "B1",
+      "kind": "word",
+      "index": 147,
+      "size": 5,
+      "partial": false,
+      "title": "媒体科技 · B1 第 147 组",
+      "titleEn": "Media & technology · B1 147",
+      "itemIds": [
+        "ft-legenda",
+        "ft-soturi",
+        "ft-miekka",
+        "ft-keisari",
+        "ft-kaesky"
+      ]
+    },
+    {
+      "id": "B1-W-148",
+      "level": "B1",
+      "kind": "word",
+      "index": 148,
+      "size": 5,
+      "partial": false,
+      "title": "媒体科技 · B1 第 148 组",
+      "titleEn": "Media & technology · B1 148",
+      "itemIds": [
+        "ft-jaetti",
+        "ft-olento",
+        "ft-enkeli",
+        "ft-paholainen",
+        "ft-vampyyri"
+      ]
+    },
+    {
+      "id": "B1-W-149",
+      "level": "B1",
+      "kind": "word",
+      "index": 149,
+      "size": 5,
+      "partial": false,
+      "title": "媒体科技 · B1 第 149 组",
+      "titleEn": "Media & technology · B1 149",
+      "itemIds": [
+        "ft-agentti",
+        "ft-vakooja",
+        "ft-kosto",
+        "ft-versionumero",
+        "ft-professori"
+      ]
+    },
+    {
+      "id": "B1-W-150",
+      "level": "B1",
+      "kind": "word",
+      "index": 150,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · B1 第 150 组",
+      "titleEn": "People · B1 150",
+      "itemIds": [
+        "ft-paeaellikkoe",
+        "ft-vahti",
+        "ft-pappi",
+        "ft-pastori",
+        "ft-neiti"
+      ]
+    },
+    {
+      "id": "B1-W-151",
+      "level": "B1",
+      "kind": "word",
+      "index": 151,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · B1 第 151 组",
+      "titleEn": "People · B1 151",
+      "itemIds": [
+        "ft-vaeki",
+        "ft-joukko",
+        "ft-toveri",
+        "ft-sokea",
+        "ft-juutalainen"
+      ]
+    },
+    {
+      "id": "B1-W-152",
+      "level": "B1",
+      "kind": "word",
+      "index": 152,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · B1 第 152 组",
+      "titleEn": "People · B1 152",
+      "itemIds": [
+        "ft-homo",
+        "ft-jaetkae",
+        "ft-aeijae",
+        "ft-oppinut",
+        "ft-uskova"
+      ]
+    },
+    {
+      "id": "B1-W-153",
+      "level": "B1",
+      "kind": "word",
+      "index": 153,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · B1 第 153 组",
+      "titleEn": "People · B1 153",
+      "itemIds": [
+        "ft-valehtelija",
+        "ft-pelkuri",
+        "ft-petturi",
+        "ft-hoelmoe",
+        "ft-typerys"
+      ]
+    },
+    {
+      "id": "B1-W-154",
+      "level": "B1",
+      "kind": "word",
+      "index": 154,
+      "size": 5,
+      "partial": false,
+      "title": "人物 · B1 第 154 组",
+      "titleEn": "People · B1 154",
+      "itemIds": [
+        "ft-idiootti",
+        "ft-luuseri",
+        "ft-saeaelittaevae",
+        "ft-lihava",
+        "ft-sota"
+      ]
+    },
+    {
+      "id": "B1-W-155",
+      "level": "B1",
+      "kind": "word",
+      "index": 155,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 155 组",
+      "titleEn": "Society · B1 155",
+      "itemIds": [
+        "ft-armeija",
+        "ft-sotilas",
+        "ft-vartija",
+        "ft-vankila",
+        "ft-vanki"
+      ]
+    },
+    {
+      "id": "B1-W-156",
+      "level": "B1",
+      "kind": "word",
+      "index": 156,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 156 组",
+      "titleEn": "Society · B1 156",
+      "itemIds": [
+        "ft-pako",
+        "ft-tuomari",
+        "ft-todistaja",
+        "ft-asianajaja",
+        "ft-todiste"
+      ]
+    },
+    {
+      "id": "B1-W-157",
+      "level": "B1",
+      "kind": "word",
+      "index": 157,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 157 组",
+      "titleEn": "Society · B1 157",
+      "itemIds": [
+        "ft-syytoen",
+        "ft-syyllinen",
+        "ft-ase",
+        "ft-etsivae",
+        "ft-murha"
+      ]
+    },
+    {
+      "id": "B1-W-158",
+      "level": "B1",
+      "kind": "word",
+      "index": 158,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 158 组",
+      "titleEn": "Society · B1 158",
+      "itemIds": [
+        "ft-uhri",
+        "ft-rikollinen",
+        "ft-puheenjohtaja",
+        "ft-ministeri",
+        "ft-puhe"
+      ]
+    },
+    {
+      "id": "B1-W-159",
+      "level": "B1",
+      "kind": "word",
+      "index": 159,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 159 组",
+      "titleEn": "Society · B1 159",
+      "itemIds": [
+        "ft-pormestari",
+        "ft-valtio",
+        "ft-kansa",
+        "ft-valta",
+        "ft-vapaus"
+      ]
+    },
+    {
+      "id": "B1-W-160",
+      "level": "B1",
+      "kind": "word",
+      "index": 160,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 160 组",
+      "titleEn": "Society · B1 160",
+      "itemIds": [
+        "ft-raja",
+        "ft-elaeke",
+        "ft-yhtioe",
+        "ft-lakimies",
+        "ft-paeaesy"
+      ]
+    },
+    {
+      "id": "B1-W-161",
+      "level": "B1",
+      "kind": "word",
+      "index": 161,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 161 组",
+      "titleEn": "Society · B1 161",
+      "itemIds": [
+        "ft-vaara",
+        "ft-varoitus",
+        "ft-uhka",
+        "ft-suoja",
+        "ft-turva"
+      ]
+    },
+    {
+      "id": "B1-W-162",
+      "level": "B1",
+      "kind": "word",
+      "index": 162,
+      "size": 5,
+      "partial": false,
+      "title": "天气自然 · B1 第 162 组",
+      "titleEn": "Weather & nature · B1 162",
+      "itemIds": [
+        "ft-vaelein",
+        "ft-planeetta",
+        "ft-virta",
+        "ft-koski",
+        "ft-hanki"
+      ]
+    },
+    {
+      "id": "B1-W-163",
+      "level": "B1",
+      "kind": "word",
+      "index": 163,
+      "size": 3,
+      "partial": true,
+      "title": "天气自然 · B1 第 163 组",
+      "titleEn": "Weather & nature · B1 163",
+      "itemIds": [
+        "ft-suo",
+        "ft-lakka",
+        "ft-sato"
+      ]
+    },
+    {
+      "id": "B1-W-164",
+      "level": "B1",
+      "kind": "word",
+      "index": 164,
+      "size": 3,
+      "partial": true,
+      "title": "天气自然 · B1 第 164 组",
+      "titleEn": "Weather & nature · B1 164",
+      "itemIds": [
+        "ft-peto",
+        "ft-kaersae",
+        "ft-tuhka"
+      ]
+    },
+    {
       "id": "B1-S-01",
       "level": "B1",
       "kind": "sentence",
@@ -3834,6 +7768,291 @@
         "yhteiskunta",
         "vaikutus",
         "arvioida"
+      ]
+    },
+    {
+      "id": "B2-W-02",
+      "level": "B2",
+      "kind": "word",
+      "index": 2,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B2 第 2 组",
+      "titleEn": "Language · B2 2",
+      "itemIds": [
+        "ft-kera",
+        "ft-myoeten",
+        "ft-lukien",
+        "ft-kuoliaaksi",
+        "ft-niinku"
+      ]
+    },
+    {
+      "id": "B2-W-03",
+      "level": "B2",
+      "kind": "word",
+      "index": 3,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B2 第 3 组",
+      "titleEn": "Language · B2 3",
+      "itemIds": [
+        "ft-hyvaenen",
+        "ft-jestas",
+        "ft-aamen",
+        "ft-salaa",
+        "ft-poju"
+      ]
+    },
+    {
+      "id": "B2-W-04",
+      "level": "B2",
+      "kind": "word",
+      "index": 4,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B2 第 4 组",
+      "titleEn": "Language · B2 4",
+      "itemIds": [
+        "ft-syyni",
+        "ft-kato",
+        "ft-lasta",
+        "ft-lana",
+        "ft-tietaevae"
+      ]
+    },
+    {
+      "id": "B2-W-05",
+      "level": "B2",
+      "kind": "word",
+      "index": 5,
+      "size": 5,
+      "partial": false,
+      "title": "口语 · B2 第 5 组",
+      "titleEn": "Colloquial speech · B2 5",
+      "itemIds": [
+        "ft-neitsyt",
+        "ft-piru",
+        "ft-pahus",
+        "ft-hitto",
+        "ft-hemmetti"
+      ]
+    },
+    {
+      "id": "B2-W-06",
+      "level": "B2",
+      "kind": "word",
+      "index": 6,
+      "size": 5,
+      "partial": false,
+      "title": "口语 · B2 第 6 组",
+      "titleEn": "Colloquial speech · B2 6",
+      "itemIds": [
+        "ft-perhana",
+        "ft-helvetti",
+        "ft-kyttae",
+        "ft-aeaelioe",
+        "ft-seksikaes"
+      ]
+    },
+    {
+      "id": "B2-W-07",
+      "level": "B2",
+      "kind": "word",
+      "index": 7,
+      "size": 5,
+      "partial": false,
+      "title": "语言 · B2 第 7 组",
+      "titleEn": "Language · B2 7",
+      "itemIds": [
+        "ft-suoda",
+        "ft-toistaiseksi",
+        "ft-vuota",
+        "ft-sara",
+        "ft-normaalistaa"
+      ]
+    },
+    {
+      "id": "B2-W-08",
+      "level": "B2",
+      "kind": "word",
+      "index": 8,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 8 组",
+      "titleEn": "Society · B2 8",
+      "itemIds": [
+        "ft-kerroin",
+        "ft-senaattori",
+        "ft-kuvernoeoeri",
+        "ft-osavaltio",
+        "ft-liittovaltio"
+      ]
+    },
+    {
+      "id": "B2-W-09",
+      "level": "B2",
+      "kind": "word",
+      "index": 9,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 9 组",
+      "titleEn": "Society · B2 9",
+      "itemIds": [
+        "ft-syyttaejae",
+        "ft-konstaapeli",
+        "ft-komisario",
+        "ft-ylikonstaapeli",
+        "ft-huijari"
+      ]
+    },
+    {
+      "id": "B2-W-10",
+      "level": "B2",
+      "kind": "word",
+      "index": 10,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 10 组",
+      "titleEn": "Society · B2 10",
+      "itemIds": [
+        "ft-murhaaja",
+        "ft-murhata",
+        "ft-ruumis",
+        "ft-taistelu",
+        "ft-vihollinen"
+      ]
+    },
+    {
+      "id": "B2-W-11",
+      "level": "B2",
+      "kind": "word",
+      "index": 11,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 11 组",
+      "titleEn": "Society · B2 11",
+      "itemIds": [
+        "ft-hyoekkaeys",
+        "ft-tuho",
+        "ft-pommi",
+        "ft-ampuja",
+        "ft-luoti"
+      ]
+    },
+    {
+      "id": "B2-W-12",
+      "level": "B2",
+      "kind": "word",
+      "index": 12,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 12 组",
+      "titleEn": "Society · B2 12",
+      "itemIds": [
+        "ft-isku",
+        "ft-ansa",
+        "ft-upseeri",
+        "ft-operaatio",
+        "ft-kenraali"
+      ]
+    },
+    {
+      "id": "B2-W-13",
+      "level": "B2",
+      "kind": "word",
+      "index": 13,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 13 组",
+      "titleEn": "Society · B2 13",
+      "itemIds": [
+        "ft-eversti",
+        "ft-majuri",
+        "ft-luutnantti",
+        "ft-kersantti",
+        "ft-komentaja"
+      ]
+    },
+    {
+      "id": "B2-W-14",
+      "level": "B2",
+      "kind": "word",
+      "index": 14,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 14 组",
+      "titleEn": "Society · B2 14",
+      "itemIds": [
+        "ft-amiraali",
+        "ft-huume",
+        "ft-itsemurha",
+        "ft-majesteetti",
+        "ft-lordi"
+      ]
+    },
+    {
+      "id": "B2-W-15",
+      "level": "B2",
+      "kind": "word",
+      "index": 15,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 15 组",
+      "titleEn": "Society · B2 15",
+      "itemIds": [
+        "ft-seriffi",
+        "ft-tappaja",
+        "ft-demoni",
+        "ft-elo",
+        "ft-kate"
+      ]
+    },
+    {
+      "id": "B2-W-16",
+      "level": "B2",
+      "kind": "word",
+      "index": 16,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 16 组",
+      "titleEn": "Society · B2 16",
+      "itemIds": [
+        "ft-riitti",
+        "ft-narttu",
+        "ft-ohja",
+        "ft-senkki",
+        "ft-pieli"
+      ]
+    },
+    {
+      "id": "B2-W-17",
+      "level": "B2",
+      "kind": "word",
+      "index": 17,
+      "size": 3,
+      "partial": true,
+      "title": "社会 · B2 第 17 组",
+      "titleEn": "Society · B2 17",
+      "itemIds": [
+        "ft-turpa",
+        "ft-taala",
+        "ft-pitaevae"
+      ]
+    },
+    {
+      "id": "B2-W-18",
+      "level": "B2",
+      "kind": "word",
+      "index": 18,
+      "size": 3,
+      "partial": true,
+      "title": "社会 · B2 第 18 组",
+      "titleEn": "Society · B2 18",
+      "itemIds": [
+        "ft-puhuva",
+        "ft-kuuluva",
+        "ft-ylikomisario"
       ]
     },
     {

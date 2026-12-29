@@ -2046,18 +2046,21 @@
     tab('codex')
     ok('codex: grid opens with a search box', Boolean($('#codex-q')))
     ok('codex: every level gets a heading', $$('.codex-sec').length === 6, 'n=' + $$('.codex-sec').length)
-    ok('codex: A1 heading reports its full count', $$('.codex-sec')[0]?.textContent.includes('342'),
+    ok('codex: A1 heading reports its full count', $$('.codex-sec')[0]?.textContent.includes(String(pack.words.filter(w => w.cefr === 'A1').length)),
       $$('.codex-sec')[0]?.textContent)
     const codexCards = $$('.ccard')
     ok('codex: cards carry picture, lemma, meaning and level', codexCards.length > 0 &&
       codexCards.every((c) => c.querySelector('.ccard-pic') && c.querySelector('.ccard-lemma') &&
         c.querySelector('.ccard-meaning') && c.querySelector('.badge.blue')))
-    ok('codex: artwork is lazy-loaded WebP', codexCards.every((c) => {
+    const topicCount = new Set(pack.words.map(w => w.topicId)).size
+    ok('codex: lazy WebP or local SVG for pending artwork', codexCards.every((c) => {
       const img = c.querySelector('.ccard-pic')
+      const image = pack.words.find(w => w.id === c.dataset.id).senses[0].image
+      if (image.status === 'pending') return !!img?.querySelector('svg')
       return img?.tagName === 'IMG' && img.getAttribute('loading') === 'lazy' &&
         /\.webp$/.test(img.getAttribute('src') ?? '')
     }))
-    ok('codex: every topic in the pack is offered', $$('#codex-topic option').length === 48,
+    ok('codex: every topic in the pack is offered', $$('#codex-topic option').length === topicCount + 1,
       'n=' + $$('#codex-topic option').length)
 
     // Search folds the Finnish vowel letters, so an ASCII query still finds it.
@@ -2071,6 +2074,9 @@
     typeCodex('kaupasta')
     ok('codex: noun inflection names the base word and case',
       $('.ccard-lemma')?.textContent === 'kauppa' && $('.form-source')?.textContent.includes('kaupasta'))
+    typeCodex('kauniiseen')
+    ok('codex: the new vocabulary is searchable by inflected form',
+      $$('.ccard-lemma').some(el => el.textContent === 'kaunis'))
     typeCodex('olen')
     ok('codex: verb form finds the infinitive', $$('.ccard-lemma').some(el => el.textContent === 'olla'))
     typeCodex('syoda')
@@ -2090,9 +2096,9 @@
     ok('codex: clear restores the full grid', $$('.codex-sec').length === 6 && $('#codex-q').value === '')
 
     click('[data-act="codex-level"][data-level="B2"]')
-    ok('codex: sample size is visible on B2', $('.sample-note')?.textContent.includes('5 个词'))
+    ok('codex: sample size is visible on B2', $('.sample-note')?.textContent.includes(pack.words.filter(w => w.cefr === 'B2').length + ' 个词'))
     ok('codex: level filter narrows to that level',
-      $$('.ccard').length === 5 && $$('.ccard .badge.blue').every((b) => b.textContent === 'B2'),
+      $$('.ccard').length > 5 && $$('.ccard .badge.blue').every((b) => b.textContent === 'B2'),
       'n=' + $$('.ccard').length)
     click('[data-act="codex-level"][data-level="all"]')
     click('.codex-options summary')
@@ -2103,7 +2109,7 @@
     topicSel.value = 'all'
     topicSel.dispatchEvent(new Event('change', { bubbles: true }))
     click('[data-act="codex-group"][data-group="topic"]')
-    ok('codex: grouping by topic heads every topic', $$('.codex-sec').length === 47,
+    ok('codex: grouping by topic heads every topic', $$('.codex-sec').length === topicCount,
       'n=' + $$('.codex-sec').length)
     click('[data-act="codex-group"][data-group="none"]')
     ok('codex: ungrouped is one flat page', $$('.codex-sec').length === 0 && $$('.ccard').length === 60,

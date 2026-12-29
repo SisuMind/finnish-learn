@@ -347,7 +347,9 @@ function main() {
   }
 
   /* ── validate + write ──────────────────────────────────────────────── */
-  const wordRows = [...baseWords, ...newWords]
+  // Preserve the original workbook's position ahead of the later CSV extension.
+  const wordRows = [...baseWords.filter(r => !r.id.startsWith('ft-')), ...newWords,
+    ...baseWords.filter(r => r.id.startsWith('ft-'))]
   const sentenceRows = [...baseSentences, ...newSentences]
   const errors = validateCsv(wordRows, sentenceRows, WORD_COLS, SENTENCE_COLS)
   if (errors.length) {

@@ -54,6 +54,20 @@ function chunk(items, size) {
   return out
 }
 
+// Progress is keyed by group ID. Never fill a previously published partial
+// group with new words: a learner who finished it would skip those words.
+// Keep the extension separate even if a workbook import reorders CSV rows.
+function courseChunks(ids) {
+  const base = ids.filter(id => !id.startsWith('ft-'))
+  const extension = ids.filter(id => id.startsWith('ft-'))
+  const extra = chunk(extension, GROUP_SIZE)
+  // A single final item cannot provide a meaningful matching exercise.
+  if (extra.length > 1 && extra.at(-1).length === 1) {
+    extra.at(-1).unshift(...extra.at(-2).splice(3))
+  }
+  return [...chunk(base, GROUP_SIZE), ...extra]
+}
+
 const groups = []
 const levels = []
 const wordById = new Map(pack.words.map((w) => [w.id, w]))
@@ -64,7 +78,7 @@ for (const level of pack.levels) {
 
   for (const [kind, ids] of [['word', words], ['sentence', sentences]]) {
     const letter = kind === 'word' ? 'W' : 'S'
-    chunk(ids, GROUP_SIZE).forEach((itemIds, i) => {
+    courseChunks(ids).forEach((itemIds, i) => {
       const id = `${level}-${letter}-${String(i + 1).padStart(2, '0')}`
       const names = groupTitle(id, level, kind, i + 1, itemIds, wordById)
       groups.push({
@@ -85,7 +99,7 @@ for (const level of pack.levels) {
     level,
     wordCount: words.length,
     sentenceCount: sentences.length,
-    wordGroups: Math.ceil(words.length / GROUP_SIZE),
+    wordGroups: courseChunks(words).length,
     sentenceGroups: Math.ceil(sentences.length / GROUP_SIZE),
     sentenceStatus: sentences.length >= GROUP_SIZE ? 'ready' : 'pending',
   })

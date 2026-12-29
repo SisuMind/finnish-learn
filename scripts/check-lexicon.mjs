@@ -22,7 +22,20 @@ for (const [id, targets] of Object.entries(bundle.wordLinks)) {
 }
 assert.equal(kinds.size, 4)
 const rows = new Map(wordRows.map(row => [row.lemma, row]))
+// The source table contains both dictionary entries and inflected forms.
+// A spoken example can share a lesson with its standard-language equivalent,
+// but importing the exact same headword twice is always a regression.
+const uniqueLemmas = new Set(wordRows.map(r => r.lemma.trim().normalize('NFC').toLowerCase()))
+assert.equal(uniqueLemmas.size, wordRows.length, 'Duplicate dictionary headword')
 const words = new Map(pack.words.map(w => [w.id, w]))
+for (const group of bundle.groups.groups) {
+  if (!group.itemIds.some(id => id.startsWith('ft-'))) continue
+  assert.ok(group.itemIds.every(id => id.startsWith('ft-')), 'Mixed historical and extension group ' + group.id)
+  for (const language of ['zh', 'en']) {
+    const meanings = group.itemIds.map(id => words.get(id).senses[0][language].trim().toLowerCase())
+    assert.equal(new Set(meanings).size, meanings.length, 'Ambiguous ' + language + ' options in ' + group.id)
+  }
+}
 assert.equal(wordRows.length, words.size)
 const types = new Map()
 for (const line of read('data/import/kotus-sanalista-2024.tsv').split(/\r?\n/)) {
@@ -43,6 +56,11 @@ function expect(row, ok, reason) {
 function check(row) {
   const { lemma, pos, kotusType, example_token: token } = row
   const one = x => x && x !== '—'
+  if (row.id.startsWith('ft-')) {
+    const tokens = row.example_fi.toLowerCase().split(/[^\p{L}:'’-]+/u)
+    expect(row, tokens.includes(token.toLowerCase()), 'highlight must match a complete Finnish token')
+    expect(row, words.get(row.id).provenance.lemmaSource === 'finnish_word_table.csv', 'missing table provenance')
+  }
   const fi = row.example_fi.toLowerCase()
   expect(row, token && fi.includes(token.toLowerCase()) && row.example_en && row.example_zh, 'example or highlight')
   expect(row, /\p{Script=Han}/u.test(row.sense_zh) && /[A-Za-z]/.test(row.sense_en), 'gloss language')
@@ -54,12 +72,12 @@ function check(row) {
     }
     expect(row, row.sense_en.startsWith('to '), 'English verb gloss')
     expect(row, row.past3sg !== '—' && /[uy]t$/.test(row.nutParticiple.split(' ')[0]), 'past forms')
-    if (!['sataa', 'tuulla'].includes(lemma)) {
+    if (!['sataa', 'tuulla', 'täytyä', 'kannattaa', 'tapahtua', 'sattua'].includes(lemma)) {
       expect(row, row.present1sg.split(' ')[0] === row.presentStem.replace(/-$/, 'n'), 'present stem')
     }
     return
   }
-  if (['postposition', 'conjunction', 'adverb', 'particle'].includes(pos) || ['joka','kenen','monta'].includes(lemma)) {
+  if (['postposition', 'conjunction', 'adverb', 'particle'].includes(pos) || ['joka','kenen','monta','pikku','ainut','eri','kyse'].includes(lemma)) {
     expect(row, ['gen','par','ine','ela','ill'].every(c => row[c] === '—'), 'spurious cases')
     return
   }
@@ -85,6 +103,13 @@ for (const row of wordRows) {
 
 // These independent examples catch valid-looking forms belonging to a different sense.
 const fixtures = {
+  jutella: { present1sg:'juttelen', past3sg:'jutteli' }, suudella: { present1sg:'suutelen' },
+  tapella: { past3sg:'tappeli' }, vale: { gen:'valeen' }, vampyyri: { par:'vampyyriä' },
+  kilometri: { par:'kilometriä' }, viikonloppu: { gen:'viikonlopun' },
+  käyttö: { gen:'käytön' }, mä: { gen:'mun' }, sä: { gen:'sun' },
+  kaunis: { gen: 'kauniin', ill: 'kauniiseen' }, täysi: { gen:'täyden', par:'täyttä' },
+  häät: { singular:'—', plural:'häät', gen:'häiden' }, häkä: { par:'häkää' },
+  tuoda: { past3sg:'toi' }, aikoa: { present1sg:'aion' }, täytyä: { present1sg:'—' },
   suomi: { sense_zh: '芬兰语', sense_en: 'Finnish (language)' },
   kiina: { sense_zh: '中文；汉语', sense_en: 'Chinese (language)' },
   varaus: { pos: 'noun', sense_en: 'reservation, booking' },

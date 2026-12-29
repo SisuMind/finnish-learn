@@ -33,7 +33,7 @@
     return el
   })()
 
-  // Codex cards are rendered in pages. 980 words with 980 WebP illustrations
+  // Codex cards are rendered in pages. Large word lists with illustrations
   // would otherwise build one enormous DOM in a single innerHTML write.
   const CODEX_PAGE = 60
 
@@ -3352,9 +3352,12 @@
       <p>${th('mem.typeHint')}</p></details></dd>` : ''
     if (verb) {
       if (lemma === 'ei') return section('negative', `<p lang="fi">en · et · ei · emme · ette · eivät</p><p>${th('mem.negativeHelp')}</p>`)
+      // Match the displayed person to the sense taught on this card.
+      // For example, "kannatan" means "I support", not "it is worth".
       const weather = { sataa: 'sataa', tuulla: 'tuulee' }[lemma]
+      const third = weather || { täytyä:'täytyy', kannattaa:'kannattaa', tapahtua:'tapahtuu', sattua:'sattuu' }[lemma]
       return section('verbDetails', `<div class="vrow">
-        ${field('present1sg', verb.present1sg)}${field('present3sg', weather)}
+        ${field('present1sg', verb.present1sg)}${field('present3sg', third)}
         ${field('past3sg', verb.past3sg)}${field('nutParticiple', verb.nutParticiple)}
         ${field('infEnding', verb.infinitiveEnding)}${field('presentStem', verb.presentStem)}
       </div>${weather ? `<p>${th('mem.weather')}</p>` : ''}

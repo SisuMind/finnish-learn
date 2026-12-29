@@ -1232,7 +1232,9 @@ for (const variant of ['word', 'sentence']) {
 }
 const wordDeck = FI.buildFlashcards({ ...gameOpts, variant: 'word' })
 ok('flashcard/word: image and example ship with the card',
-  wordDeck.cards.every((c) => c.kind === 'word' && c.image?.path?.endsWith('.webp') && c.example?.fi))
+  wordDeck.cards.every((c) => c.kind === 'word' && (c.image?.status === 'pending'
+    ? c.image.motif && FI.motifSVG(c.image.motif, c.itemId).includes('<svg')
+    : c.image?.path?.endsWith('.webp')) && c.example?.fi))
 const sentenceDeck = FI.buildFlashcards({ ...gameOpts, variant: 'sentence' })
 ok('flashcard/sentence: the back holds the Finnish sentence',
   sentenceDeck.cards.every((c) => c.kind === 'sentence' && c.label && c.audioText === c.label))

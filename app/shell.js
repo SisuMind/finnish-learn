@@ -197,16 +197,20 @@
     const index = new Map()
     function add(w, token, nounCase, verb) {
       const key = fold(token)
-      if (!key || key === fold(w.lemma)) return
+      if (!key || token === '—' || key === fold(w.lemma)) return
       if (!index.has(key)) index.set(key, new Map())
       const hits = index.get(key)
       if (!hits.has(w.id) || nounCase || verb) hits.set(w.id, { token, nounCase, verb })
     }
     for (const w of words) {
       for (const sense of w.senses) senses.set(sense.id, w)
-      const example = w.example?.reviewStatus === 'human-reviewed' ? w.example.token : ''
+      // The extension stores an explicit target token and morphology on
+      // each card. Index those forms without changing their review status.
+      const extension = w.provenance?.lemmaSource === 'finnish_word_table.csv'
+      const example = extension || w.example?.reviewStatus === 'human-reviewed' ? w.example?.token : ''
       add(w, example)
-      const core = w.provenance?.lemmaSource === 'kotus'
+      if (extension && w.number) add(w, w.number.plural)
+      const core = extension || w.provenance?.lemmaSource === 'kotus'
       for (const f of w.nominal?.caseForms ?? []) {
         if (core || fold(example) === fold(f.form)) add(w, f.form, f.case)
       }
@@ -494,7 +498,7 @@
     const art = isLevel ? `<div class="lvgrid">${levelCardsHTML()}</div>
       <p class="tour-level-note" aria-live="polite">${th('level.' + intro.level + '.desc')}</p>
       ${hooks.startPicker(intro.level, intro.groupId, 'intro-start-group')}` : (hooks.tourArt?.(step) ?? '')
-    const title = isLevel ? t('intro.level.title') : t(`intro.step${step + 1}.title`)
+    const title = isLevel ? t('intro.level.title') : t(`intro.step${step + 1}.title`, { n: window.FI_DATA.pack.words.length })
     const desc = isLevel ? t('intro.level.desc') : t(`intro.step${step + 1}.desc`)
     return `<div class="intro tour" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="tour-top">
