@@ -141,6 +141,19 @@ async function smoke() {
   await evaluate(`document.querySelector('#load-help button').click()`)
   await waitFor(`document.querySelector('#load-help')?.hidden && !document.querySelector('#load-status') && !!document.querySelector('.today-card')`, 'retry to Today')
   check(await evaluate(`!!window.FI_LIBRARY && !!window.FI?.sentenceTarget`), 'retry restores the library and curriculum')
+  // Start with two existing groups. No pet existed while stars were earned.
+  await evaluate(`(() => {
+    const state=FI.Store.load()
+    state.onboarded=true
+    state.preferences.splash='off'
+    for (const g of FI_DATA.groups.groups.slice(0,2)) {
+      state.groups[g.id]={status:'completed',stars:Object.fromEntries(FI.PRACTICE_MODES.map(mode=>[mode,3]))}
+    }
+    FI.Store.logToday(state,FI_DATA.groups.groups[1].id)
+    return FI.Store.save(state)
+  })()`)
+  await send('Page.reload')
+  await waitFor(`document.querySelector('.star-balance b')?.textContent==='36'`, 'historical stars')
   // Real IndexedDB in the temporary Chrome profile. Never touch a user's database.
   check(await evaluate(`(async () => {
     const sdk = window.SisuPals
@@ -187,7 +200,7 @@ async function smoke() {
     if (!water || water.disabled || sheet.querySelectorAll('.pal-rings b').length!==4 || !water.querySelector('small')) return false
     water.click()
     const growth=sheet.querySelector('.pal-level progress')
-    if (growth.value!==1 || growth.max!==3 || other.balance(date)!==1 || other.careProfile(date).pet.water!==100) return false
+    if (FI.Pals.balance(date)!==32 || growth.value!==1 || growth.max!==3 || other.balance(date)!==1 || other.careProfile(date).pet.water!==100) return false
     if (other.care(other.current().id,'water',date)) return false
     FI.PalDock.close()
     for (let i=0;i<4;i++) other.complete('wardrobe-'+i,date)
@@ -204,7 +217,7 @@ async function smoke() {
     if (!save.disabled || other.current().outfit?.length) return false
     pick()
     save.click()
-    if (other.balance(date)!==1 || other.current().outfit.join(',')!=='cap,scarf' ||
+    if (FI.Pals.balance(date)!==24 || other.balance(date)!==1 || other.current().outfit.join(',')!=='cap,scarf' ||
         other.careProfile(date).pet.careCount!==1) return false
     FI.PalDock.close()
     other.offer(other.current().id,true)
@@ -230,9 +243,9 @@ async function smoke() {
   check(await evaluate(`(() => {
     FI.Pals.complete('dock-one',FI.Streak.localDay())
     FI.PalDock.open()
-    return document.querySelector('.pal-sheet[open] .pal-credit')?.textContent==='★ 2' &&
+    return document.querySelector('.pal-sheet[open] .pal-credit')?.textContent==='★ 24' &&
       document.querySelectorAll('.pal-rings b').length===4
-  })()`), 'Interactive companion sheet and separate wallet')
+  })()`), 'Interactive sheet uses remaining course stars after adoption change')
   const center = selector => evaluate(`(() => {
     const el=document.querySelector(${JSON.stringify(selector)})
     el.scrollIntoView({block:'nearest'})
@@ -253,9 +266,9 @@ async function smoke() {
   }
   const water=await center('[data-food=water]')
   await touch(water,{x:water.x+40,y:water.y})
-  check(await evaluate('FI.Pals.balance(FI.Streak.localDay())===2'), 'Cancelled drop is free')
+  check(await evaluate('FI.Pals.balance(FI.Streak.localDay())===24'), 'Cancelled drop is free')
   await touch(water,await center('.pal-target'))
-  check(await evaluate(`FI.Pals.balance(FI.Streak.localDay())===1 &&
+  check(await evaluate(`FI.Pals.balance(FI.Streak.localDay())===20 &&
     document.querySelector('[data-food=water]').disabled &&
     document.querySelector('.pal-level progress').value===1`),'Drag to feed once, update growth and disable full item')
   check(await evaluate(`(() => {
@@ -276,6 +289,18 @@ async function smoke() {
       return !calls.length && sound.getAttribute('aria-pressed')==='true'
     } finally { FI.Sfx.play=fx; FI.voiceActive=voice }
   })()`), 'Pet mute and pronunciation priority')
+  await sleep(560)
+  check(await evaluate(`(() => {
+    const sheet=document.querySelector('.pal-sheet[open]')
+    sheet.querySelectorAll('.pal-tabs button')[1].click()
+    const play=FI.Sfx.play
+    let heard=false
+    FI.Sfx.play=cue=>{heard=cue==='pal-yawn' && play(cue)}
+    try {
+      sheet.querySelector('.pal-tray button:last-child').click()
+      return heard
+    } finally { FI.Sfx.play=play }
+  })()`), 'Yawn reaches the shared audio mixer')
   await evaluate('FI.PalDock.close();FI.Shell.closeIntro()')
   await sleep(370)
   const startDock=await center('.pal-dock')
@@ -283,6 +308,54 @@ async function smoke() {
   await sleep(290)
   check(await evaluate(`document.querySelector('.pal-dock').dataset.edge==='left' &&
     !document.querySelector('.pal-sheet[open]')`),'Real touch drag tucks the companion without opening the sheet')
+  check(await evaluate(`(() => {
+    FI.PalDock.open()
+    const sheet=document.querySelector('.pal-sheet[open]')
+    const apple=sheet.querySelector('[data-food=apple]')
+    if (!apple.textContent.includes('★ 8')) return false
+    apple.click()
+    apple.click()
+    const id=FI.Pals.current().id
+    if (!FI.Pals.changeSpecies(id,'cat') || FI.Pals.current().name!=='Lumi' ||
+        FI.Pals.careProfile(FI.Streak.localDay()).pet.careCount!==2) return false
+    const state=FI.Store.load()
+    return FI.Study.totalStars(state)===36 && FI.Study.availableStars(state)===12 &&
+      document.querySelector('.star-balance b').textContent==='12'
+  })()`), 'Eight-star apple charged once, switch keeps growth, name and lifetime stars')
+  await send('Page.reload')
+  await waitFor(`document.querySelector('.star-balance b')?.textContent==='12'`, 'saved learning balance')
+  check(await evaluate(`(() => {
+    FI.PalDock.open(true)
+    const size=document.querySelector('.pal-options select:has(option[value="1.6"])')
+    if (!size) return false
+    size.value='1.6'
+    size.dispatchEvent(new Event('change'))
+    FI.PalDock.close()
+    FI.PalDock.open()
+    const helper=document.querySelector('.pal-sheet[open] .pal-assistant')
+    helper.open=true
+    helper.querySelector('input').value='切换到深色'
+    helper.querySelector('form').requestSubmit()
+    return document.documentElement.dataset.theme==='dark' &&
+      JSON.parse(localStorage.getItem('fi:pal-dock:v1')).size===1.6
+  })()`), 'XL companion and local theme command')
+  async function command(key) {
+    await evaluate(`FI.PalDock.open();document.querySelector('.pal-sheet[open] [data-intent="${key}"]').click()`)
+    await sleep(100)
+  }
+  const music=await evaluate('FI.Store.load().preferences.bgm')
+  await command('music')
+  check(await evaluate('FI.Store.load().preferences.bgm')!==music,'Helper controls music')
+  await command('music')
+  await command('share')
+  await waitFor(`!!document.querySelector('.share-preview button')`, 'today share preview')
+  await evaluate(`document.querySelector('.share-dialog [data-modal=cancel]').click()`)
+  await command('manage')
+  check(await evaluate(`!!document.querySelector('.pal-switch select')`),'Helper opens companion switcher')
+  await command('review')
+  check(await evaluate(`!!document.querySelector('.review-queue')`),'Helper opens review queue')
+  await command('study')
+  check(await evaluate(`!!document.querySelector('.focus-bar') && !!FI.Store.load().session`),'Helper starts next group')
   await evaluate('FI.Pals.reset();FI.PalDock.refresh()')
   // The SVGs ship with the app. Exercise actual browser decoding, the shadow
   // component, and the reduced-motion CSS, with an isolated temporary profile.

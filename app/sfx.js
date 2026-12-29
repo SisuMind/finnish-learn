@@ -51,6 +51,10 @@
     const ac = ensureCtx()
     if (!ac) return false
     try {
+      if (name.startsWith('pal-') && window.SisuPals?.playCompanionCue) {
+        window.SisuPals.playCompanionCue(name, ac)
+        return true
+      }
       const t0 = ac.currentTime + 0.01
       for (const [freq, at, len, wave, peak] of cue) {
         const osc = ac.createOscillator()

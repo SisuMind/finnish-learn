@@ -223,13 +223,30 @@
     return `<span class="star-meter" aria-hidden="true">${[1, 2, 3].map(i =>
       `<span class="${i <= n ? 'star-lit' : 'star-unlit'}">${starSvg()}</span>`).join('')}</span>`
   }
+  // The adoption contains the original receipt and the updated care snapshot
+  // in a single storage write. Mirror receipts into portable progress so they
+  // survive a transfer. Recover after a crash between the two writes.
+  FI.PalWallet = {
+    available: receipts => FI.Study.availableStars(state, receipts),
+    ready: () => !FI.Store.stale(state),
+    settled(receipts) {
+      if (!receipts || Object.keys(receipts).every(id => state.palSpending?.[id] !== undefined)) return
+      state.palSpending = {...state.palSpending,...receipts}
+      persist()
+      const balance = FI.Study.availableStars(state)
+      for (const el of document.querySelectorAll('.star-balance b, .focus-stars b')) el.textContent = balance
+      const badge = app.querySelector('.pal-balance')
+      if (badge) badge.textContent = '★ ' + balance + (uiLang()==='zh' ? ' 可用星' : ' available')
+    },
+  }
   function starBalance() {
-    return `<button class="star-balance" data-act="star-details" title="${th('stars.label')}">${starSvg()}<span class="sr-only">${th('stars.label')} </span><b>${FI.Study.totalStars(state)}</b></button>`
+    return `<button class="star-balance" data-act="star-details" title="${th('stars.label')}">${starSvg()}<span class="sr-only">${th('stars.label')} </span><b>${FI.Study.availableStars(state)}</b></button>`
   }
   function showStarDetails() {
     const full = Object.values(state.groups).reduce((n, g) =>
       n + Object.values(g.stars ?? {}).filter(score => score === 3).length, 0)
-    showModal(`<h3>${th('stars.label')} · ${FI.Study.totalStars(state)}</h3>
+    showModal(`<h3>${th('stars.label')} · ${FI.Study.availableStars(state)}</h3>
+      <p>${th('stars.account', { earned: FI.Study.totalStars(state), spent: FI.Study.spentStars(state) })}</p>
       <p class="pill amber">${th('stars.history', { n: full })}</p>
       <p>${th('stars.explain')}</p>
       <p>${th('lib.score')} · ${FI.Study.readingStars(state)} ★</p><p class="tip">${th('lib.starInfo')}</p><p class="tip">${th('stars.limit')}</p>
@@ -3652,36 +3669,37 @@
   }
 
   /* ── completed-group share card ─────────────────────────────── */
-  async function openSharePreview() {
+  async function openSharePreview(group = session) {
     const origin = session
+    const originView = ui.view
     if (!FI.SharePreview) {
       const button = app.querySelector('[data-act="share-card"]')
       if (button) button.disabled = true
       try { await FI.Coach.loadSharing() }
       catch { toast(uiLang() === 'zh' ? '分享工具加载失败，请重试' : 'Could not load sharing. Try again.'); return }
       finally { if (button) button.disabled = false }
-      if (origin !== session || !button?.isConnected) return
+      if (origin !== session || (group === origin && !button?.isConnected) || originView !== ui.view) return
     }
     // Sentences have no cover of their own. Use a linked sense from the
     // sentence, never an unrelated illustration selected by group position.
     const bySense = new Map()
-    if (session.kind !== 'word') {
+    if (group.kind !== 'word') {
       for (const word of maps.words.values()) {
         for (const sense of word.senses) {
           if (sense.image?.path) bySense.set(sense.id, { id: word.id, path: sense.image.path })
         }
       }
     }
-    const items = (session.itemIds ?? []).map((id) => {
-      const item = source(session.kind).get(id)
+    const items = (group.itemIds ?? []).map((id) => {
+      const item = source(group.kind).get(id)
       if (!item) return null
-      const meaning = FI.itemMeaning(item, session.kind)
-      const illustration = session.kind === 'word'
+      const meaning = FI.itemMeaning(item, group.kind)
+      const illustration = group.kind === 'word'
         ? { id, path: item.senses[0]?.image?.path }
         : item.gloss?.map(token => bySense.get(token.senseId)).find(Boolean)
       return {
         imageId: illustration?.id, imageSrc: illustration?.path,
-        label: FI.itemLabel(item, session.kind),
+        label: FI.itemLabel(item, group.kind),
         zh: meaning.zh, en: meaning.en,
       }
     }).filter(Boolean)
@@ -3689,7 +3707,7 @@
     FI.SharePreview.open({
       lakeCard: pref().lakeCard && chapters >= 2,
       auroraCard: pref().auroraCard && FI.Progress.growth(state).current.level >= 3,
-      groupId: session.groupId, kind: session.kind, date: today(), items,
+      groupId: group.groupId ?? group.id, kind: group.kind, date: today(), items,
       stop: current, scene: () => journey.sceneImage(current),
     }, { t, th, toast, showModal })
   }
@@ -3833,7 +3851,7 @@
     else if (p === 'match') stage = renderMatch(g)
     else if (LETTER_MODES.includes(p)) stage = renderLetters(g, p)
     else stage = renderComplete(g)
-    const stars = session.review ? null : FI.Study.totalStars(state)
+    const stars = session.review ? null : FI.Study.availableStars(state)
     app.innerHTML = `${focusBar({ ...learnProgress(), stars, closeAct: 'focus-close', closeLabel: t('focus.close') })}<div class="focus-wrap" data-practice="${esc(p)}"><div class="focus-col${p === 'complete' || p === 'result' ? ' outcome-col' : ''}">${learnContext(g)}${stage}</div></div>`
     // No automatic focus in letter modes: on a phone that opens the IME and
     // covers the letter keyboard. The active blank is marked by CSS instead.
@@ -3888,14 +3906,52 @@
     FI.Pals?.mount(app, ui.view, uiLang())
     syncPal()
   }
+  FI.PalWallet.settled(window.SisuPals?.localAdoption()?.care?.receipts)
+  FI.PalAssistant = (body,sheet) => {
+    const zh = uiLang()==='zh'
+    const done = FI.Store.todayGroups(state)
+    const count = mistakeEntries().length
+    const tip = zh ? `今天完成了 ${done.length} 组，复习清单有 ${count} 项。`
+      : `${done.length} groups finished today. ${count} items in your review list.`
+    FI.Pals.assistant(body,sheet,{
+      zh, tip, music:pref().bgm, themes:FI.themeOptions(state).map(id=>[id,themeName(id)]),
+      run(key,value) {
+        // Share the most recent completed group with the existing card
+        // preview. No native share is initiated by a text command.
+        const latest = groupById.get(FI.Store.todayGroups(state).at(-1))
+        if (key==='share' && !latest) return zh ? '今天完成一组学习后，就可以分享学习卡了。' :
+          'Finish a group today to share its card.'
+        if (key==='study' && ui.view==='learn' && session?.phase!=='complete') {
+          sheet.close()
+          return
+        }
+        sheet.close()
+        if (key==='share') return void openSharePreview(latest)
+        if (key==='manage') return managePal()
+        if (key==='music' || key==='theme') {
+          setPref(key==='music' ? 'bgm' : 'theme',value)
+          render()
+          toast(key==='music' ? t(value ? 'toast.bgmOn' : 'toast.bgmOff') : themeName(value))
+          return
+        }
+        // Going through normal navigation parks any active lesson and stops
+        // the reader before a review or the next group is opened.
+        navigate('today')
+        if (key==='review') return openReviews('all',true)
+        const group = todayTarget()?.group
+        if (group) startGroup(group.id)
+      },
+    })
+  }
+  function managePal() {
+    navigate('me')
+    requestAnimationFrame(() => app.querySelector('.sisupals')?.scrollIntoView({block:'center'}))
+  }
   function syncPal() {
     FI.PalDock?.sync({
       view:ui.view, phase:ui.view==='learn' ? session?.phase : null, lang:uiLang(),
       refresh:refreshPal,
-      manage() {
-        navigate('me')
-        requestAnimationFrame(() => app.querySelector('.sisupals')?.scrollIntoView({block:'center'}))
-      },
+      manage:managePal,
     })
   }
   window.addEventListener('storage', event => {

@@ -716,6 +716,7 @@
       todayLog: state.todayLog,
       onboarded: state.onboarded === true,
       starUnit: 'whole',
+      palSpending: state.palSpending ?? {},
       groups: state.groups,
       library: state.library ?? { read: {} },
       games: state.games ?? {},
@@ -803,6 +804,11 @@
     }
     if (unsafeKey(data.groups) || unsafeKey(data.mistakes)) return fail('import.err.invalid', '进度文件包含无效记录标识')
     if (data.starUnit != null && data.starUnit !== 'whole') return fail('import.err.invalid', '星星记录格式无效')
+    if (data.palSpending !== undefined && (!data.palSpending || typeof data.palSpending !== 'object' ||
+        Array.isArray(data.palSpending) || Object.entries(data.palSpending).some(([id,n]) =>
+          !/^[a-f0-9-]{36}$/.test(id) || !Number.isSafeInteger(n) || n<1 || n>16))) {
+      return fail('import.err.invalid', '星星消费记录无效')
+    }
     const maxStars = data.starUnit === 'whole' ? 3 : 300
     for (const group of Object.values(data.groups)) {
       if (group?.stars != null && (!isRecord(group.stars) ||
@@ -929,6 +935,9 @@
     // date after combining devices could suppress the next backup reminder.
     state.lastExportedAt = null
     const data = file.data
+    // Restoring an older course backup must not refund items still owned
+    // by the local companion. Re-importing the same receipt is idempotent.
+    state.palSpending = {...data.palSpending,...state.palSpending}
     for (const [id, g] of Object.entries(wholeStarGroups(data))) {
       const local = state.groups[id]
       if (!local) { state.groups[id] = { ...g }; continue }
@@ -1040,6 +1049,9 @@
   function overwrite(state, file) {
     state.lastExportedAt = null
     const data = file.data
+    // Restoring an older course backup must not refund items still owned
+    // by the local companion. Re-importing the same receipt is idempotent.
+    state.palSpending = {...data.palSpending,...state.palSpending}
     state.groups = JSON.parse(JSON.stringify(wholeStarGroups(data)))
     state.todayLog = importedToday(data)
     state.library = { ...(data.library ?? {}), read: { ...data.library?.read }, saved: savedExpressions(data) }

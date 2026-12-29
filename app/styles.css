@@ -2708,3 +2708,21 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 /* Reading and rewards take priority over the shared floating actor. */
 .intro-open .pal-dock,body:has(.modal-mask,.lib-read[data-study=false],.celebrate) .pal-dock{visibility:hidden;pointer-events:none}
 .pal-settings{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Keep the assistant inside the companion sheet's scroll area on small screens. */
+.pal-switch { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-weight:600 }
+.pal-switch select, .pal-assistant input {
+  border:var(--stroke); color:var(--text); background:var(--bg); border-radius:12px; padding:8px 12px;
+}
+.pal-assistant { grid-column:1/-1; min-width:0; border-top:var(--stroke) }
+.pal-assistant summary { padding:12px 0; min-height:44px; font-weight:700; cursor:pointer }
+.pal-assistant p { margin:0 0 10px; color:var(--muted); line-height:1.5; font-size:14px }
+.pal-assistant div, .pal-assistant form { display:flex; gap:8px; flex-wrap:wrap }
+.pal-assistant form { margin-top:12px }
+.pal-assistant input { min-width:0; flex:1; font-size:16px }
+.pal-assistant button { border:var(--stroke); background:var(--bg); color:var(--text); border-radius:14px; min-height:44px; padding:8px 12px; cursor:pointer }
+.pal-assistant form button { background:var(--text); color:var(--surface) }
+
+@media(max-height:550px) and (min-width:565px) {
+  .pal-assistant { grid-row:5 }
+}

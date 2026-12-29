@@ -432,7 +432,7 @@
   function welcomeBack() {
     const slot = FI.Study.greeting()
     const streak = FI.Streak.streakStats(state()).current
-    const stars = FI.Study.totalStars(state())
+    const stars = FI.Study.availableStars(state())
     // Use the existing dismissible splash, preserving onboarding, reload
     // suppression and session resumption. Never overlay a second dialog.
     const greeting = intro.holiday && FI.Holiday?.greeting(lang())

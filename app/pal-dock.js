@@ -11,6 +11,8 @@
     care: FI.Pals.care,
     paused: () => sdk.localAdoption()?.offered,
     sound: cue => FI.Sfx?.play(cue),
+    foods: FI.Pals.foods,
+    tools: (body,sheet) => FI.PalAssistant?.(body,sheet),
     soundEnabled: () => FI.Sfx?.isEnabled(),
     audioBusy: () => FI.voiceActive?.() || !!document.querySelector('[data-voice]'),
     peek: () => !!document.querySelector('.lib-read'),

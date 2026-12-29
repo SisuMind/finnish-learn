@@ -719,7 +719,8 @@
       $('.card-title h3')?.textContent === '学习状态' && !$('#me-level') && !$('.bgm-tracks') &&
       getComputedStyle($('.star-balance .star')).fill.includes('star-gold') && $('.star-balance b').textContent === '3')
     click('.star-balance')
-    ok('me: the balance opens its explanation', $('.modal')?.textContent.includes('累计星星'))
+    ok('me: the balance opens its explanation', $('.modal')?.textContent.includes('可用星星 · 3') &&
+      $('.modal').textContent.includes('累计获得 3 ★ · 伙伴消费 0 ★'))
     click('[data-modal="cancel"]')
     click('[data-act="journey"]')
     ok('journey: Helsinki is available on the first study day',

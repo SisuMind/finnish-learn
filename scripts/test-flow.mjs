@@ -559,6 +559,19 @@ ok('converted star points are never shown as a count of answers', FI.Study.summa
 const starBackup = await FI.Store.buildExport(starState)
 FI.Store.merge(starState, starBackup.file)
 ok('merging the same stars twice keeps the maximum per stage', FI.Study.totalStars(starState) === 5)
+{
+  const receipt = '12345678-1234-1234-1234-123456789abc'
+  const paid = {...starState,palSpending:{[receipt]:4}}
+  const backup = await FI.Store.buildExport(paid)
+  const restored = FI.Store.overwrite({},backup.file)
+  FI.Store.merge(restored,backup.file)
+  FI.Store.merge(restored,starBackup.file)
+  ok('companion receipts survive backup and deduplicate without changing best scores',
+    FI.Store.parseImport(backup.text).ok && FI.Study.totalStars(restored)===5 &&
+    FI.Study.availableStars(restored)===1 && FI.Study.availableStars(restored,paid.palSpending)===1)
+  backup.file.data.palSpending[receipt]=-4
+  ok('negative spending cannot mint stars on restore', !FI.Store.parseImport(JSON.stringify(backup.file)).ok)
+}
 const badStars = JSON.parse(starBackup.text)
 badStars.data.groups[run.groupId].stars.choice = 4
 ok('imports reject more than three stars per stage', !FI.Store.parseImport(JSON.stringify(badStars)).ok)

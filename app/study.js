@@ -315,6 +315,13 @@
   function totalStars(state) {
     return groups.reduce((sum, g) => sum + groupStars(state.groups[g.id]), readingStars(state))
   }
+  // Achievements depend on best scores. Spending only changes the balance.
+  function spentStars(state, receipts) {
+    return Object.values({...state.palSpending,...receipts}).reduce((sum,n)=>sum+n,0)
+  }
+  function availableStars(state, receipts) {
+    return Math.max(0,totalStars(state)-spentStars(state,receipts))
+  }
   function groupStars(group) {
     return FI.PRACTICE_MODES.reduce((sum, mode) => sum + (group?.stars?.[mode] ?? 0), 0)
   }
@@ -325,5 +332,5 @@
     }
     return merged
   }
-  FI.Study = { mastery, recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, groupStars, mergeStars }
+  FI.Study = { mastery, recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, spentStars, availableStars, groupStars, mergeStars }
 })()
