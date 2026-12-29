@@ -524,7 +524,8 @@ window.FI_LIBRARY = {
           "surface": "pihalla",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-piha"
         },
         {
           "id": "lib:kuppi:ovi:kassi",
@@ -1236,7 +1237,8 @@ window.FI_LIBRARY = {
           "surface": "laatikko",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-laatikko"
         },
         {
           "id": "lib:kuppi:laatikko:valokuva",
@@ -1257,7 +1259,8 @@ window.FI_LIBRARY = {
           "surface": "istuu",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-istua"
         },
         {
           "id": "lib:kuppi:laatikko:sukunimi",
@@ -1278,7 +1281,8 @@ window.FI_LIBRARY = {
           "surface": "kotoisin",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-kotoisin"
         },
         {
           "id": "lib:kuppi:laatikko:puhua",
@@ -1299,7 +1303,8 @@ window.FI_LIBRARY = {
           "surface": "hitaasti",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-hitaasti"
         },
         {
           "id": "lib:kuppi:laatikko:puu",
@@ -1331,7 +1336,8 @@ window.FI_LIBRARY = {
           "surface": "numero",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-numero"
         },
         {
           "id": "lib:kuppi:laatikko:ihminen",
@@ -1374,7 +1380,8 @@ window.FI_LIBRARY = {
           "surface": "kysymys",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-kysymys"
         },
         {
           "id": "lib:kuppi:laatikko:tietää",
@@ -1937,7 +1944,8 @@ window.FI_LIBRARY = {
           "surface": "tänään",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-taenaeaen"
         },
         {
           "id": "lib:kuppi:aika:kiire",
@@ -1947,7 +1955,8 @@ window.FI_LIBRARY = {
           "surface": "kiire",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-kiire"
         },
         {
           "id": "lib:kuppi:aika:huomenna",
@@ -1957,7 +1966,8 @@ window.FI_LIBRARY = {
           "surface": "huomenna",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-huomenna"
         },
         {
           "id": "lib:kuppi:aika:tiistai",
@@ -1978,7 +1988,8 @@ window.FI_LIBRARY = {
           "surface": "asti",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-asti"
         },
         {
           "id": "lib:kuppi:aika:puoli",
@@ -1999,7 +2010,8 @@ window.FI_LIBRARY = {
           "surface": "vasta",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-vasta"
         },
         {
           "id": "lib:kuppi:aika:vastapäätä",
@@ -2019,7 +2031,8 @@ window.FI_LIBRARY = {
           "surface": "mukaan",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-mukaan"
         }
       ]
     },
@@ -3192,7 +3205,8 @@ window.FI_LIBRARY = {
           "surface": "luona",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-luona"
         },
         {
           "id": "lib:kuppi:perhe:mies",
@@ -3245,7 +3259,8 @@ window.FI_LIBRARY = {
           "surface": "vasemmalla",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-vasemmalla"
         },
         {
           "id": "lib:kuppi:perhe:oikealla",
@@ -3309,7 +3324,8 @@ window.FI_LIBRARY = {
           "surface": "tyttäreni",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-tytaer"
         },
         {
           "id": "lib:kuppi:perhe:omenamehu",
@@ -3806,7 +3822,8 @@ window.FI_LIBRARY = {
           "surface": "kotoa",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-kotoa"
         },
         {
           "id": "lib:kuppi:reitti:keskusta",
@@ -4596,7 +4613,8 @@ window.FI_LIBRARY = {
           "surface": "kuuma",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-kuuma"
         },
         {
           "id": "lib:kuppi:ikkuna:syntymäpäivälahja",
@@ -5199,7 +5217,8 @@ window.FI_LIBRARY = {
           "surface": "riittää",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-riittaeae"
         },
         {
           "id": "lib:kuppi:kutsu:maito",
@@ -5322,7 +5341,8 @@ window.FI_LIBRARY = {
           "surface": "kutsun",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-kutsu"
         },
         {
           "id": "lib:kuppi:kutsu:oma",
@@ -5332,7 +5352,8 @@ window.FI_LIBRARY = {
           "surface": "oma",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-oma"
         },
         {
           "id": "lib:kuppi:kutsu:valokuvanäyttely",
@@ -6004,7 +6025,8 @@ window.FI_LIBRARY = {
           "surface": "tyhjä",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-tyhjae"
         },
         {
           "id": "lib:kuppi:juhlat:poika",
@@ -6046,7 +6068,8 @@ window.FI_LIBRARY = {
           "surface": "laukusta",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "ft-laukku"
         },
         {
           "id": "lib:kuppi:juhlat:lusikka",
@@ -6128,6 +6151,7 @@ window.FI_LIBRARY = {
   ],
   "wordForms": {
     "talo": "talo",
+    "pihalla": "ft-piha",
     "missä": "xw-missa",
     "tuolla": "xw-tuolla",
     "asun": "asua",
@@ -6139,20 +6163,32 @@ window.FI_LIBRARY = {
     "vanha": "xw-vanha",
     "kamera": "xw-kamera",
     "pöydällä": "xw-poyta",
+    "laatikko": "ft-laatikko",
     "valokuvia": "xw-valokuva",
+    "istuu": "ft-istua",
     "sukunimesi": "xw-sukunimi",
+    "kotoisin": "ft-kotoisin",
     "puhutko": "puhua",
+    "hitaasti": "ft-hitaasti",
     "puu": "xw-puu",
     "kesällä": "xw-kesa",
+    "numero": "ft-numero",
     "ihmistä": "ihminen",
     "neljä": "xw-nelja",
     "kuppia": "xw-kuppi",
+    "kysymys": "ft-kysymys",
     "tiedän": "xw-tietaa",
     "viestin": "xw-viesti",
     "soittaa": "xw-soittaa",
     "aikaa": "aika",
+    "tänään": "ft-taenaeaen",
+    "kiire": "ft-kiire",
+    "huomenna": "ft-huomenna",
     "tiistaina": "xw-tiistai",
+    "asti": "ft-asti",
     "puoli": "xw-puoli",
+    "vasta": "ft-vasta",
+    "mukaan": "ft-mukaan",
     "ikkunan": "xw-ikkuna",
     "lehteä": "xw-lehti",
     "tee": "xw-tee",
@@ -6168,15 +6204,19 @@ window.FI_LIBRARY = {
     "etsin": "xw-etsia",
     "veljeni": "xw-veli",
     "keittiön": "xw-keittio",
+    "luona": "ft-luona",
     "mies": "xw-mies",
     "musta": "xw-musta",
     "valkoinen": "xw-valkoinen",
+    "vasemmalla": "ft-vasemmalla",
     "äitimme": "xw-aiti",
     "isä": "xw-isa",
     "sinistä": "xw-sininen",
     "keltainen": "xw-keltainen",
+    "tyttäreni": "ft-tytaer",
     "lampun": "xw-lamppu",
     "sataa": "xw-sataa",
+    "kotoa": "ft-kotoa",
     "keskustaan": "xw-keskusta",
     "bussilla": "xw-bussi",
     "torilla": "xw-tori",
@@ -6186,19 +6226,25 @@ window.FI_LIBRARY = {
     "kyniä": "xw-kyna",
     "silloin": "xw-silloin",
     "muistatko": "muistaa",
+    "kuuma": "ft-kuuma",
     "siksi": "xw-siksi",
     "katso": "xw-katsoa",
     "paita": "xw-paita",
     "kättä": "xw-kasi",
     "peili": "xw-peili",
     "ostoslistaa": "xw-ostoslista",
+    "riittää": "ft-riittaeae",
     "maitoa": "maito",
     "hakea": "xw-hakea",
     "tuulee": "xw-tuulla",
+    "kutsun": "ft-kutsu",
+    "oma": "ft-oma",
     "ovesta": "xw-ovi",
     "seinälle": "xw-seina",
+    "tyhjä": "ft-tyhjae",
     "poikani": "xw-poika",
     "nauraa": "xw-nauraa",
+    "laukusta": "ft-laukku",
     "lusikoita": "xw-lusikka",
     "hyllylle": "xw-hylly",
     "sekuntia": "xw-sekunti",

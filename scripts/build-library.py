@@ -71,9 +71,10 @@ def build():
                          surface=form, standard='', colloquial=False, enReviewStatus='draft')
             # Avoid links to a different sense, e.g. glassware vs window glass.
             # The dictionary explicitly includes "fetch" and "back". Keep
-            # their contextual translations on reading cards. The four
-            # exclusions below still differ in sense or part of speech.
-            if lemma in words and lemma not in {'lasi', 'tunti', 'nuori', 'ottaa'}:
+            # their contextual translations on reading cards. In the bus dialogue
+            # "jäädä pois" means getting off, not staying. Keep this gloss
+            # independent of the new single-word card for "jäädä".
+            if lemma in words and lemma not in {'lasi', 'tunti', 'nuori', 'ottaa', 'jäädä'}:
                 entry['wordId'] = words[lemma]
                 if forms.setdefault(form, words[lemma]) != words[lemma]:
                     raise ValueError(form)

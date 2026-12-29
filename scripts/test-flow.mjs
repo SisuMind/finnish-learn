@@ -171,6 +171,11 @@ console.log('Course and reading links')
       t.lines.filter(l => l.scene?.fi && l.scene.zh && l.scene.en).length >= 3 &&
       ['goal','pattern','usage','exercise','solution'].every(key =>
         ['fi','zh','en'].every(lang => t.study[key][lang].trim()))))
+  // The bus scene teaches a phrase with a different sense from the lemma.
+  // Other glossary entries in the same book should gain direct card links.
+  ok('library links matching new senses and preserves the bus phrase',
+    wordForms.pihalla === 'ft-piha' && wordForms.istuu === 'ft-istua' &&
+    chapters.some(c => c.vocab.some(v => v.fi === 'jäädä' && v.en === 'to get off' && !v.wordId)))
   ok('attested forms resolve to course words', wordForms.talo === 'talo' &&
     Object.values(wordForms).every(id => byId.has(id)))
   ok('reading questions have evidence and unique options', texts.every(t => t.questions.length === 3 &&

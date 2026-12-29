@@ -148121,10 +148121,10 @@
             "reviewStatus": "pending",
             "note": "几何占位图，正式插画待生成",
             "altZh": "院子的情境示意图",
-            "altEn": "Illustration for yard"
+            "altEn": "Illustration for yard, courtyard"
           },
           "zh": "院子",
-          "en": "yard",
+          "en": "yard, courtyard",
           "posZh": "名词"
         }
       ],
@@ -159387,11 +159387,11 @@
             "license": "own",
             "reviewStatus": "pending",
             "note": "几何占位图，正式插画待生成",
-            "altZh": "才的情境示意图",
-            "altEn": "Illustration for only"
+            "altZh": "才；直到…才的情境示意图",
+            "altEn": "Illustration for only, not until"
           },
-          "zh": "才",
-          "en": "only",
+          "zh": "才；直到…才",
+          "en": "only, not until",
           "posZh": "副词"
         }
       ],
@@ -173928,11 +173928,11 @@
             "license": "own",
             "reviewStatus": "pending",
             "note": "几何占位图，正式插画待生成",
-            "altZh": "一直到的情境示意图",
-            "altEn": "Illustration for as far as"
+            "altZh": "直到；一直到的情境示意图",
+            "altEn": "Illustration for until, as far as"
           },
-          "zh": "一直到",
-          "en": "as far as",
+          "zh": "直到；一直到",
+          "en": "until, as far as",
           "posZh": "后置词"
         }
       ],
