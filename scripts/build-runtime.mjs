@@ -1,6 +1,7 @@
 // Generate the smaller Pages scripts without altering the editable bundle
 // consumed by the offline zip, authoring tools and domain tests. No third-party
 // decoder or asynchronous request is required to open a word card.
+import {current,stampHtml,stampWorker} from './release.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {join,resolve} from 'node:path'
@@ -75,7 +76,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(context.window.FI_DATA)),bundle)
 const size = [...files.values()].reduce((n,js)=>n+Buffer.byteLength(js),0)
 console.log('Catalogue raw bytes',Buffer.byteLength(original),'→',size)
 assert(size<Buffer.byteLength(original))
-const html = read('index.html')
+const revision = process.env.GITHUB_SHA || 'local'
+assert(revision==='local' || /^[0-9a-f]{40}$/.test(revision))
+const release = {...current,revision}
+const html = stampHtml(read('index.html'),release)
 const tag = '<script defer src="app/data.js"></script>'
 assert(html.includes(tag))
 // Group classic scripts in document order. Splitting at these boundaries
@@ -96,6 +100,9 @@ const tags = [asset('vocabulary',catalogue),
   entries.at(-1)[0]]
 files.set('index.html',html.replace(entries.map(match=>match[0]).join('\n'),tags.join('\n')))
 assert.equal([...files.get('index.html').matchAll(/<script defer src=/g)].length,3)
+// Generate all three representations from the same immutable release.
+files.set('sw.js',stampWorker(read('sw.js'),release))
+files.set('version.json',JSON.stringify(release,null,2)+'\n')
 export {files}
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
   const destination = resolve(process.argv[2])

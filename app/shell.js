@@ -28,6 +28,19 @@
   const t = (key, vars) => FI.tr(lang(), key, vars)
   const th = (key, vars) => FI.trHtml(lang(), key, vars)
 
+  // Read the version bundled with the current document. The active worker
+  // can already be newer if another tab has just requested activation.
+  const release = JSON.parse(document.getElementById('app-release')?.textContent || 'null')
+  function releaseInfo() {
+    if (!release) return ''
+    const build = release.revision ? ' · '+release.revision.slice(0,7) : ''
+    return `<details class="release-info">
+      <summary>${th('update.version')} <b>v${esc(release.version)}</b> · ${th('update.notes')}</summary>
+      <small>${esc(release.date+build)}</small>
+      <ul>${release[lang()].map(note=>`<li>${esc(note)}</li>`).join('')}</ul>
+    </details>`
+  }
+
   /** Fold the Finnish vowel letters so "syoda" finds "syödä". */
   function fold(s) {
     return String(s ?? '')
@@ -321,6 +334,7 @@
         <div><h3>${th('about.title')}</h3><p class="tip">${th('about.license')}</p></div>
         <button class="shell-ico" data-shell="modal-close" aria-label="${esc(t('common.close'))}">${FI.icon('close')}</button>
       </div>
+      ${releaseInfo()}
       <p>${th('about.desc')}</p>
       <a class="about-repo" href="${REPO}" target="_blank" rel="noopener noreferrer">
         ${FI.icon('github')}<span>${th('about.repo')}</span><em>${REPO.replace('https://', '')}</em>${FI.icon('external')}</a>
@@ -735,7 +749,7 @@
     },
     /** Replay from "Me": the splash first, then the whole tour. */
     replayIntro() { startSplash(() => startTour()) },
-    showAbout,
+    release, releaseInfo, showAbout,
     showSupport,
     closeAbout,
     isAboutOpen() { return Boolean(els?.modalRoot.firstChild) },

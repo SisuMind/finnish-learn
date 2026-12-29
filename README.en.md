@@ -199,6 +199,12 @@ node scripts/test-mobile.mjs                   # find-image on phones (needs Nod
 node scripts/test-webkit.mjs                   # all 6 modes + 8 game variants + tricky words + the mistake book in real WebKit (needs macOS + swiftc)
 ```
 
+### Versioning
+
+Open Me → Settings → About to see the app version and release notes. The vocabulary pack has a separate version. Use patch releases for fixes, minor releases for compatible features and major releases for breaking changes.
+
+Prepend a dated, bilingual entry to [CHANGELOG.md](CHANGELOG.md), then run `node scripts/release.mjs --write` and commit both the log and the updated local page. CI checks release ordering and generates the same version, notes and commit ID in the page, service worker and `version.json`. Tag the published commit after verifying deployment.
+
 GitHub Actions runs the morphology, content, CSV, example, library, learning-flow and Chrome release checks on pushes to `main`, pull requests targeting `main`, and manual dispatches (see `.github/workflows/quality.yml`).
 
 Reproducibility check: rerun `export-sheets.mjs -> build-en-glosses.mjs -> import-a1-b1.mjs -> import-atlas-images.mjs -> build-examples.mjs -> build-content.mjs -> build-groups.mjs`; `git diff` should be empty because no generated file contains a timestamp. Any diff means an input snapshot or derivation rule changed and needs review.

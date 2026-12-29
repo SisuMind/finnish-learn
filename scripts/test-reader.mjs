@@ -3,25 +3,28 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
+import {stampWorker,stampHtml,current} from './release.mjs'
 import {files as runtime} from './build-runtime.mjs'
 import assert from 'node:assert/strict'
 
 export async function testReader({ROOT,send,evaluate,sleep}) {
   const types = {'.webp':'image/webp','.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
     '.mp3':'audio/mpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
-  let revision = 'first'
+  const worker = await readFile(join(ROOT,'sw.js'),'utf8')
+  const initial = {...current,version:'0.9.9',revision:'first',zh:['旧版'],en:['Previous']}
+  let release = initial
   const startupRequests = []
   const server = createServer(async (req,res) => {
     const file = new URL(req.url,'http://localhost').pathname.slice('/demo/'.length) || 'index.html'
     if (!/^(app\/|assets\/|index\.html$|sw\.js$|manifest\.webmanifest$)/.test(file) || file.includes('..')) {
       res.writeHead(404).end(); return
     }
-    if (file==='index.html' || runtime.has(file) || ['app/main.js','app/styles.css','app/palette.css'].includes(file)) {
+    if (file==='index.html' || (runtime.has(file) && file!=='sw.js') || ['app/main.js','app/styles.css','app/palette.css'].includes(file)) {
       startupRequests.push(file)
     }
     try {
-      const data = file==='sw.js'
-        ? (await readFile(join(ROOT,file),'utf8')).replace('BUILD_REVISION',revision)
+      const data = file==='sw.js' ? stampWorker(worker,release)
+        : file==='index.html' ? stampHtml(runtime.get(file),release)
         : runtime.get(file) ?? await readFile(join(ROOT,file))
       res.writeHead(200,{'Content-Type':types[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'}).end(data)
     } catch { res.writeHead(404).end() }
@@ -404,18 +407,26 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await click('.shell-tabs [data-tab="me"]')
     await action('settings')
     const stars = await evaluate('FI.Study.availableStars(FI.Store.load())')
-    revision = 'second'
-    await evaluate('window.oldRelease=true;window.confirm=()=>false')
+    assert.equal(await evaluate("document.querySelector('.release-info b').textContent"),'v0.9.9')
+    release = {...current,revision:'second'}
+    await evaluate('window.oldRelease=true;window.confirm=message=>{window.promptText=message;return false}')
     await action('check-update')
     await wait("!!document.querySelector('.app-update [data-update]')")
     assert.equal(await evaluate("document.querySelectorAll('.app-update').length===1 && document.querySelector('.app-update').offsetHeight>0"),true)
+    const versionLine = 'v0.9.9 → v'+current.version
+    assert.equal(await evaluate("document.querySelector('.update-summary span').textContent"),versionLine)
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.update-summary li')].map(li=>li.textContent)"),current.zh)
+    assert.equal(await evaluate("document.querySelector('.app-update').scrollWidth<=innerWidth"),true)
     await click('.app-update [data-update]')
+    await wait('!!window.promptText')
+    assert.ok((await evaluate('window.promptText')).includes(versionLine))
     await click('.app-update [data-later]')
     assert.equal(await evaluate("window.oldRelease && FI.Offline.ready() && !document.querySelector('.app-update')"),true)
     await evaluate('window.confirm=()=>true')
     await action('check-update')
     await wait("!window.oldRelease && !!document.querySelector('.today-card') && !!navigator.serviceWorker.controller")
     assert.equal(await evaluate('FI.Study.availableStars(FI.Store.load())'),stars)
+    assert.deepEqual(await evaluate('FI.Shell.release'),release)
     assert.equal(await evaluate("!!document.querySelector('.app-update')"),false)
     assert.equal(await evaluate("caches.keys().then(keys=>keys.some(k=>k.endsWith('shell:second')) && !keys.some(k=>k.endsWith('shell:first')))"),true)
     console.log('PASS manual release activation, dismissal, saved progress and snapshot cleanup')

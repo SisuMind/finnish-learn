@@ -28,6 +28,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate version and bilingual release notes
+        run: node scripts/release.mjs
       - name: Check Finnish morphology rules
         run: node scripts/fi-morphology.mjs --self-test
       - name: Check content pack and groups
@@ -61,7 +63,7 @@ jobs:
           mkdir -p _site/data/import _site/articles _site/tools
           cp -R index.html preview.html LICENSE app assets _site/
           cp manifest.webmanifest _site/
-          sed "s/BUILD_REVISION/${GITHUB_SHA}/" sw.js > _site/sw.js
+          cp CHANGELOG.md _site/
           cp data/words.csv data/sentences.csv data/sources.json _site/data/
           cp data/import/*-NOTICE.txt _site/data/import/
           cp articles/*.html articles/*.png _site/articles/

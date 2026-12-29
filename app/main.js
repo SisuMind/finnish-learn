@@ -583,23 +583,44 @@
   }
   // Keep the notice outside the rendered view so a normal re-render never
   // removes it or steals focus. Dismissing it leaves Settings available.
-  let updateNotice
-  function offerUpdate() {
-    if (updateNotice?.isConnected) return
-    updateNotice = document.createElement('aside')
-    updateNotice.className = 'app-update'
-    updateNotice.setAttribute('aria-live','polite')
-    document.body.append(updateNotice)
-    updateNotice.innerHTML = `<strong>${th('update.title')}</strong>
+  let updateNotice, noticeRequest = 0
+  function updateDetails(next) {
+    const current = SHELL?.release
+    if (!next || !current) return null
+    // A deployment can rebuild the same public version. Show short build
+    // identifiers in that case instead of claiming identical versions differ.
+    const rebuild = current.version===next.version
+    const label = r => 'v'+r.version+(rebuild && r.revision ? ' · '+r.revision.slice(0,7) : '')
+    return {title:label(current)+' → '+label(next), notes:rebuild ? [] : next[uiLang()]}
+  }
+  async function offerUpdate() {
+    const request = ++noticeRequest
+    const info = updateDetails(await FI.Offline.nextRelease())
+    if (request!==noticeRequest || !FI.Offline.ready()) return
+    if (!updateNotice?.isConnected) {
+      updateNotice = document.createElement('aside')
+      updateNotice.className = 'app-update'
+      updateNotice.setAttribute('aria-live','polite')
+      document.body.append(updateNotice)
+    }
+    updateNotice.innerHTML = `<div class="update-summary">
+      <strong>${th('update.title')}</strong>
+      ${info ? `<span dir="ltr">${esc(info.title)}</span>` : ''}
+      ${info?.notes.length ? `<ul>${info.notes.map(note=>`<li>${esc(note)}</li>`).join('')}</ul>` : ''}
+      </div><div class="update-actions">
       <button class="btn sm ghost" data-later>${th('update.later')}</button>
-      <button class="btn sm primary" data-update>${th('update.now')}</button>`
-    updateNotice.querySelector('[data-later]').onclick = () => updateNotice.remove()
+      <button class="btn sm primary" data-update>${th('update.now')}</button></div>`
+    updateNotice.querySelector('[data-later]').onclick = () => { noticeRequest++; updateNotice.remove() }
     updateNotice.querySelector('[data-update]').onclick = installUpdate
     const button = app.querySelector('[data-act="check-update"]')
     if (button) button.textContent = t('update.now')
   }
-  function installUpdate() {
-    if (!window.confirm(t('update.confirm')) || !persist()) return
+  async function installUpdate() {
+    // The user may have deferred an earlier release. Re-read the waiting
+    // version before confirming, including when launched from Settings.
+    const info = updateDetails(await FI.Offline.nextRelease())
+    const summary = info ? [info.title,...info.notes.map(note=>'• '+note),''].join('\n')+'\n' : ''
+    if (!window.confirm(summary+t('update.confirm')) || !persist()) return
     for (const button of document.querySelectorAll('.app-update button,[data-act="check-update"]')) {
       button.disabled = true
       if (!button.hasAttribute('data-later')) button.textContent = t('update.applying')
@@ -3153,6 +3174,7 @@
 
       <section class="card">
         <div class="card-title">${FI.icon('info')}<h3>${th('me.about.title')}</h3></div>
+        ${SHELL?.releaseInfo?.() ?? ''}
         <p class="tip">${th('about.desc')}</p>
         <div class="card-title tight"><h4>${th('about.content.title')}</h4></div>
         <p class="tip">${th('about.content.status', contentReviewCounts())}</p>

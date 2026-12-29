@@ -13,6 +13,27 @@
   function ready() {
     return changed || Boolean(sw.controller && registration?.waiting)
   }
+  // Request metadata directly from the candidate, including while offline.
+  // A pre-versioning worker may ignore the message. Never block its update.
+  function candidate() {
+    return registration?.waiting || (changed ? sw.controller : null)
+  }
+  function nextRelease() {
+    const worker = candidate()
+    if (!worker || !window.MessageChannel) return Promise.resolve(null)
+    return new Promise(resolve => {
+      const {port1,port2} = new MessageChannel()
+      const timer = setTimeout(()=>finish(null),1200)
+      function finish(data) {
+        clearTimeout(timer)
+        port1.close()
+        resolve(worker===candidate() && data?.version && Array.isArray(data.zh) && Array.isArray(data.en) ? data : null)
+      }
+      port1.onmessage = event => finish(event.data)
+      try { worker.postMessage('release',[port2]) }
+      catch { finish(null) }
+    })
+  }
   function observe(worker) {
     if (!worker) return
     worker.addEventListener('statechange', () => {
@@ -75,7 +96,7 @@
     return () => {
       if (applying) return
       if (pending.size) return onFailure('download')
-      if (changed) return location.reload()
+      if (changed && !registration?.waiting) return location.reload()
       const worker = registration?.waiting
       if (!worker) return fail()
       applying = true
@@ -185,5 +206,5 @@
       button.refreshStatus = refresh
     }
   }
-  FI.Offline = { bind, standalone, supported, startUpdates, check, ready }
+  FI.Offline = { bind, standalone, supported, startUpdates, check, ready, nextRelease }
 })(window.FI)

@@ -1,5 +1,6 @@
 // Prepare a complete snapshot after page load, without blocking startup.
 // CI stamps a new snapshot on each deployment. Scope caches to this Pages path.
+const release = /* RELEASE_METADATA */ null
 const base = self.registration.scope
 const prefix = 'fi-learn:' + base
 const shell = prefix + 'shell:BUILD_REVISION'
@@ -12,6 +13,9 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   const home = await fetch(index, {cache:'reload'})
   if (!home.ok) throw new Error('Cannot cache the reader')
   const html = await home.clone().text()
+  if (release && !html.includes('"revision":"' + release.revision + '"')) {
+    throw new Error('Release metadata mismatch')
+  }
   const scripts = [...html.matchAll(/<script[^>]* src="(app\/[\w-]+\.js)"/g)].map(m => m[1])
   if (!scripts.includes('app/main.js')) throw new Error('Incomplete application')
   const cache = await caches.open(shell)
@@ -29,6 +33,9 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 // Only an explicit user request may replace a running release while tabs
 // are still open. The client waits for controllerchange before reloading.
 self.addEventListener('message', event => {
+  // Answer from this specific worker. Fetching version.json could describe
+  // a newer deployment than the one already waiting on this device.
+  if (event.data === 'release') event.ports[0]?.postMessage(release)
   if (event.data === 'activate') event.waitUntil(self.skipWaiting())
 })
 self.addEventListener('activate', event => event.waitUntil((async () => {

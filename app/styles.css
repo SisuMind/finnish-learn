@@ -2731,12 +2731,20 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
    release remains available when the learner returns to a browsing page. */
 .app-update {
   position:fixed; z-index:43; top:calc(env(safe-area-inset-top,0px) + 10px);
-  left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 24px);
-  display:flex; align-items:center; gap:6px; padding:8px 10px 8px 16px;
-  border:1px solid var(--teal-line); border-radius:20px; box-shadow:var(--shadow);
-  background:var(--surface); color:var(--text); font-size:14px;
+  left:50%; transform:translateX(-50%); width:min(26rem,calc(100% - 24px));
+  display:flex; flex-direction:column; max-height:calc(90dvh - env(safe-area-inset-top,0px));
+  padding:16px; border:1px solid var(--teal-line); border-radius:20px;
+  box-shadow:var(--shadow); background:var(--surface); color:var(--text); font-size:14px;
 }
-.app-update strong { min-width:0; line-height:1.35; margin-right:4px }
-.app-update button { flex:none; min-height:44px; padding-inline:10px }
+.update-summary { min-height:0; overflow:auto; overscroll-behavior:contain }
+.update-summary strong { display:block; font-size:17px }
+.update-summary span,.release-info b { color:var(--teal); font-weight:700 }
+.update-summary ul,.release-info ul { margin:8px 0 0; padding-left:1.25em; line-height:1.5 }
+.update-summary li+li,.release-info li+li { margin-top:5px }
+.update-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap }
+.app-update button { min-height:44px }
+.release-info { font-size:14px; padding:0 12px 10px; background:var(--bg); border-radius:14px }
+.release-info summary { cursor:pointer; min-height:44px; padding-top:10px }
+.release-info:not([open]) { padding-bottom:0 }
 body.shell-focus .app-update,
 body:has(.lib-read,.modal-mask,.save-alert:not([hidden]),.celebrate) .app-update { display:none }
