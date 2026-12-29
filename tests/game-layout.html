@@ -249,7 +249,16 @@ window.Audio = class {
     const typeWord = text => {
       for (const letter of text) click(`[data-act="slot-letter"][data-letter="${letter}"]`)
     }
-    click('[data-act="review-now"]')
+    click('.review-entry')
+    click('[data-id="talo"][data-act="mistake-toggle"]')
+    click('[data-id="a1-s01"][data-act="mistake-toggle"]')
+    ok('mixed: an incompatible tap leaves the selected word ready for review',
+      $$('.mistake-row.selected').length===1 && $('.mistake-row.selected input').dataset.id==='talo' &&
+      !$('[data-act="mistake-review"]').disabled)
+    click('[data-act="mistake-deselect"]')
+    click('[data-act="mistake-kind"][data-kind="word"]')
+    ok('mixed: the suggested review respects the active word filter', $$('.mistake-row').length===2)
+    click('[data-act="review-plan"]')
     const first = FI.Store.load().session
     ok('mixed: first review selects listening from previous mistake', first?.phase === 'listen' &&
       first.itemIds.length === 2 && !!$('.listen-hero'))
@@ -379,6 +388,11 @@ window.Audio = class {
       resumed.review && resumed.round.index === 1 && resumed.round.scopeIds.join() === review.round.scopeIds.join())
     click('[data-act="focus-close"]')
     click('.review-entry')
+    click('[data-act="review-plan"]')
+    ok('mistakes: queue resumes the same paused batch',FI.Store.load().session.round.index===1 &&
+      FI.Store.load().session.itemIds.join()===review.itemIds.join())
+    click('[data-act="focus-close"]')
+    click('.review-entry')
     const rows = $$('.mistake-row')
     ok('mistakes: seeded rows render', rows.length === 60, `got ${rows.length}`)
     ok('mistakes: no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1,
@@ -417,8 +431,9 @@ window.Audio = class {
       middle.isConnected && !middle.checked && Math.abs(window.scrollY - before) < 2 &&
       $$('.mistake-row.selected input:checked').length === FI.GROUP_SIZE && startVisible())
     middle.click()
-    ok('mistakes: exceeding the limit shows a warning above a disabled button',
-      !!$('.mistake-tools .tip') && $('.mistake-tools .primary').disabled && startVisible())
+    ok('mistakes: rejecting a sixth pick preserves a ready batch and the scroll position',
+      !middle.checked && $$('.mistake-row.selected input:checked').length===FI.GROUP_SIZE &&
+      !$('.mistake-tools .primary').disabled && Math.abs(window.scrollY-before)<2 && startVisible())
     click('[data-act="mistake-deselect"]')
     ok('mistakes: clearing the selection preserves position and removes the warning',
       !$('.mistake-tools .tip') && !$('.mistake-row.selected') && !middle.checked &&

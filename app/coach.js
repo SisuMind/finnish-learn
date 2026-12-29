@@ -96,11 +96,22 @@
     const pick = (zh,en) => lang === 'zh' ? zh : en
     for (const kind of ['word','sentence']) {
       const ids = completed.filter(g => g.kind === kind).flatMap(g => g.itemIds)
-      const pool = FI.shuffle([...new Set(ids)],seed).map(id => source(kind).get(id)).filter(Boolean)
+      const candidates = FI.shuffle([...new Set(ids)],seed).map(id => source(kind).get(id)).filter(Boolean)
+      // Reserve one target per kind for an unresolved mistake if possible.
+      // The other targets still sample the full completed curriculum.
+      const weak = candidates.findIndex(item=>state.mistakes?.[item.id] || state.reviews?.[item.id]?.relearning)
+      if (weak>0) [candidates[0],candidates[weak]] = [candidates[weak],candidates[0]]
+      // Distinct in the active language, even for near-duplicate glosses.
+      const pool = FI.distinctOptions(candidates,kind,lang)
       const labels = pool.map(item => FI.itemLabel(item,kind))
       const meanings = pool.map(item => FI.itemMeaning(item,kind)[lang])
       function choice(i, label, prompt, options, extra={}) {
-        const other = [...new Set(options)].filter(v => v && v !== options[i]).slice(0,3)
+        // Avoid revealing the listening or spelling target as a distractor
+        // in an earlier question when enough alternatives exist.
+        const reserve = kind==='word' ? 3 : 1
+        const alternatives = options.slice(reserve)
+        const other = [...new Set([...FI.shuffle(alternatives,seed+i*7919),...options.slice(0,reserve)])]
+          .filter(v => v && v !== options[i]).slice(0,3)
         if (options[i] && other.length >= 2) result.push({label,prompt,options:FI.shuffle([...other,options[i]],seed+i),answer:options[i],...extra})
       }
       if (pool.length < 3) continue
@@ -121,61 +132,122 @@
     return FI.balanceOptions(result, seed)
   }
 
-  function challenge({questions,showModal,closeModal,esc,lang,speak,stopSound,onFinish}) {
-    const pick = (zh,en) => lang === 'zh' ? zh : en
-    let index = 0, feedback = null
-    const misses = []
-    let retry = false
+  // Course exams and shorter checkpoints share presentation and interaction.
+  // Only the original round can write a score. A correction never replaces it.
+  function challenge({questions,showModal,closeModal,esc,th,speak,stopSound,onFinish,restart,level}) {
+    const prefix = level ? 'course' : 'check'
+    const title = level ? esc(level)+' · '+th('course.check') : th('stage.title')
+    let index = 0, responses = [], first = null, panel
+    const button = (act,text,style='',attrs='') =>
+      `<button class="btn ${style}" data-modal="${prefix}-${act}" ${attrs}>${text}</button>`
+    const optionLabel = option => typeof option==='string' ? option : option.label
+    const normalize = s => s.trim().normalize('NFC').toLocaleLowerCase('fi').replace(/\s+/g,' ')
+    const misses = () => responses.filter(r=>!r.correct)
+
+    function results() {
+      const wrong = misses()
+      const total = responses.length
+      const score = total-wrong.length
+      const summary = first && !wrong.length ? th('stage.fixed') : th('stage.score')
+      return `<section class="check-summary">
+        <div class="check-ring" style="--score:${100*score/total}%"><b>${score} / ${total}</b></div>
+        <div><h4>${summary}</h4>${first ? th('stage.first')+' · '+first : title}</div>
+      </section>
+      <p class="tip">${level ? th('course.rule') : th('stage.desc')}</p>
+      <div class="check-actions">
+        ${wrong.length ? button('retry',th('stage.retry'),'primary') : ''}
+        ${button('restart',th('stage.restart'),wrong.length ? '' : 'primary')}
+        ${button('exit',level ? th('course.return') : th('common.close'),'ghost')}
+      </div>
+      <div class="check-recap">${responses.map(({q,correct,value})=>`
+        <div data-ok="${correct}"><strong>${correct?'✓':'✕'} ${esc(q.label)}</strong>
+          <span>${esc(q.audio?.lemma ?? q.prompt)}</span>
+          ${correct ? '' : `<small>${th('stage.yours')} · ${esc(value)}</small>`}
+          <b>${esc(q.answer)}</b>
+        </div>`).join('')}</div>`
+    }
+    function question(q) {
+      const response = responses[index]
+      const options = q.typed ? (response ? '' :
+        `<div class="check-type"><input aria-label="${esc(q.label)}" lang="fi" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="done" required>
+        ${button('type',th('stage.answerCheck'),'primary')}</div>`) :
+        `<div class="check-options">${q.options.map((option,i)=>{
+          const hit = i===FI.answerSlot(q)
+          const mark = !response ? '' : hit ? 'hit' : response.slot===i ? 'miss' : ''
+          const letter = mark==='hit' ? '✓' : mark==='miss' ? '✕' : 'ABCD'[i]
+          return button('option',esc(optionLabel(option)),mark,
+            `data-i="${i}" data-letter="${letter}" ${response?'disabled':''} ${level?'lang="fi"':''}`)
+        }).join('')}</div>`
+      return `<div class="check-progress"><b>${esc(q.label)}</b><span>${index+1} / ${questions.length}</span></div>
+        <div class="check-steps" aria-hidden="true">${questions.map((_,i)=>`<i class="${responses[i] ? responses[i].correct?'hit':'miss' : i===index?'current':''}"></i>`).join('')}</div>
+        ${q.passage ? `<blockquote lang="fi">${esc(q.passage)}</blockquote>` : ''}
+        <h4>${esc(q.prompt)}</h4>
+        ${q.audio ? button('play',FI.icon('speaker')+th('stage.play'),'check-sound') : ''}
+        ${options}
+        ${response ? `<section role="status" class="check-feedback" data-ok="${response.correct}">
+          <strong>${response.correct?'✓ '+th('stage.hit'):'✕ '+th('stage.miss')}</strong>
+          ${q.audio ? `<b lang="fi">${esc(q.audio.lemma)}</b>` : ''}
+          ${q.typed && !response.correct ? `<span>${th('stage.yours')} · ${esc(response.value)}</span>` : ''}
+          <span>${th('stage.answer')} · <b>${esc(q.answer)}</b></span>
+        </section>${button('next',th(index+1===questions.length?'course.result':'course.next'),'primary')}` : ''}`
+    }
     function draw() {
       const q = questions[index]
-      const title = pick('阶段自测','Progress check')
-      const button = (action,label,extra='') => `<button class="btn" data-modal="check-${action}" ${extra}>${label}</button>`
-      const body = !q ? `<h3>${title} · ${index-misses.length} / ${index}</h3>
-        <p>${pick('仅用于练习，不代表 CEFR 等级。','Practice only. This is not a CEFR assessment.')}</p>
-        ${misses.map(m => `<p>${esc(m.label)} · ${esc(m.prompt)} → <b>${esc(m.answer)}</b></p>`).join('')}
-        ${misses.length ? button('retry',pick('只练错题','Practise missed questions')) : ''}
-        ${button('exit',pick('完成','Done'))}` :
-        `<h3>${esc(q.label)} · ${index+1} / ${questions.length}</h3>
-        ${q.passage ? `<p lang="fi">${esc(q.passage)}</p>` : ''}<b>${esc(q.prompt)}</b>
-        ${q.audio ? button('play',pick('播放发音','Play audio')) : ''}
-        ${feedback !== null ? `<p role="status">${feedback ? '✓' : '✕'} ${esc(q.answer)}</p>
-          ${button('next',index+1===questions.length ? pick('查看结果','Results') : pick('下一题','Next'))}` :
-          q.typed ? `<input aria-label="${esc(q.label)}" lang="fi" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off">
-            ${button('type',pick('检查','Check'))}` :
-          q.options.map((o,i) => button('option',esc(o),`data-i="${i}"`)).join('')}`
-      const panel = showModal(body + (q ? button('exit',pick('退出自测','Exit check')) : ''),'course-check')
+      const heading = first ? th('stage.retry') : title
+      const head = `<div class="info-head"><h3>${heading}</h3>
+        ${q ? `<button class="info-close" data-modal="${prefix}-exit" aria-label="${th('common.close')}">${FI.icon('close')}</button>` : ''}</div>`
+      panel = showModal(head+(q ? question(q) : results()),'course-check')
       const input = panel.querySelector('input')
-      input?.addEventListener('keydown',e => {
-        if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); panel.querySelector('[data-modal="check-type"]').click() }
+      input?.addEventListener('input',()=>input.setCustomValidity(''))
+      input?.addEventListener('keydown',e=>{
+        if (e.key==='Enter' && !e.isComposing) {
+          e.preventDefault()
+          panel.querySelector('[data-modal="check-type"]').click()
+        }
       })
-      ;(input ?? panel.querySelector('button'))?.focus()
+      const target = panel.querySelector('[data-modal$="-next"]') ?? panel.querySelector('input,.btn:enabled')
+      target?.focus({preventScroll:true})
+      if (responses[index]) target?.scrollIntoView({block:'nearest'})
     }
     draw()
     return function handle(act,el) {
+      // Ignore events from an old render, including a second tap after advance.
+      if (!panel.contains(el)) return
+      const action = act.slice(prefix.length+1)
       const q = questions[index]
-      if (act === 'check-exit') {stopSound(); closeModal(); return}
-      if (act === 'check-retry' && !q && misses.length) {
-        const previous = misses.splice(0)
-        questions = FI.balanceOptions(previous, FI.hash(previous.map(q => q.prompt).join('|')), { previous })
+      if (action==='exit') return closeModal()
+      if (!q && action==='restart') return restart()
+      if (!q && action==='retry' && misses().length) {
+        first ??= (responses.length-misses().length)+' / '+responses.length
+        const previous = misses().map(r=>r.q)
+        questions = FI.balanceOptions(previous,FI.hash(previous.map(q=>q.prompt).join('|')),{previous})
+        responses = []
         index = 0
-        retry = true
         draw()
         return
       }
       if (!q) return
-      if (act === 'check-play') {speak(q.audio.lemma,'normal',FI.itemAudio(q.audio),el);return}
-      stopSound()
-      if (act === 'check-next' && feedback !== null) {
+      if (action==='play' && q.audio) return speak(q.audio.lemma,'normal',FI.itemAudio(q.audio),el)
+      if (action==='next' && responses[index]) {
+        stopSound()
         index++
-        feedback = null
-        if (!retry && index === questions.length) onFinish(misses,questions.length)
-      } else if (feedback === null) {
-        const value = q.typed ? el.closest('.modal').querySelector('input').value.trim() : q.options[Number(el.dataset.i)]
-        if (!value) return
-        const normalize = s => s.normalize('NFC').toLocaleLowerCase('fi').replace(/\s+/g,' ')
-        feedback = normalize(value) === normalize(q.answer)
-        if (!feedback) misses.push(q)
+        draw()
+        return
       }
+      if (responses[index] || action!==(q.typed?'type':'option')) return
+      const input = panel.querySelector('input')
+      const slot = Number(el.dataset.i)
+      const value = q.typed ? input.value.trim() : optionLabel(q.options[slot])
+      if (!value) {
+        input.setCustomValidity(th('stage.empty'))
+        input.reportValidity()
+        return
+      }
+      stopSound()
+      const correct = q.typed ? normalize(value)===normalize(q.answer) : slot===FI.answerSlot(q)
+      responses.push({q,value,correct,slot})
+      // Commit on the last answer even if the user closes before Results.
+      if (!first && responses.length===questions.length) onFinish(misses().map(r=>r.q),questions.length)
       draw()
     }
   }

@@ -399,7 +399,7 @@ async function smoke() {
   })()`), 'All 32 growth SVGs and eight wardrobe layers decode and the actor respects reduced motion')
   await send('Emulation.setEmulatedMedia', {features:[]})
   const practice = ['memorize', 'choice', 'listen', 'findImage', 'match', 'cloze', 'dictation']
-  const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'codex', 'connections', 'rewards', ...practice,
+  const cases = ['welcome', 'placement', 'safeguards', 'quick', 'mixedReview', 'mistakes', 'codex', 'connections', 'rewards', ...practice,
     'memorize&large=word','memorize&large=sentence']
   for (const scenario of cases) {
     const mode = scenario.split('&')[0]

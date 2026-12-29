@@ -2748,3 +2748,100 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 .release-info:not([open]) { padding-bottom:0 }
 body.shell-focus .app-update,
 body:has(.lib-read,.modal-mask,.save-alert:not([hidden]),.celebrate) .app-update { display:none }
+
+/* Review planning and selection share the same filter and item order. */
+.review-plan,.stage-invite {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:clamp(14px,2vw,22px); border:1px solid var(--teal-line); border-radius:20px;
+  background:linear-gradient(115deg,var(--teal-soft),var(--surface));
+}
+.review-plan>div,.stage-invite>div:not(.stage-badge) { display:grid; flex:1 1 130px; min-width:0; gap:3px }
+.review-plan strong,.stage-invite strong { font-size:var(--title); line-height:1.35 }
+.review-plan span,.stage-invite span { color:var(--teal); font-weight:600; font-size:14px }
+.review-plan .btn,.stage-invite .btn { min-height:46px; white-space:normal }
+.review-help summary { display:flex;align-items:center;min-height:44px;gap:6px }
+.review-help summary::after { content:'+'; font-size:17px }
+.review-help[open] summary::after { content:'−' }
+.queue-filters { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; margin-bottom:10px }
+.queue-filters .mistake-tabs { margin:0; gap:5px }
+.queue-filters .leveltab { padding:6px 12px; font-size:14px }
+.queue-filters small { font-variant-numeric:tabular-nums; font-weight:600; opacity:.86 }
+.review-selection-count { color:var(--muted); font-size:13px }
+.queue-actions { display:flex; align-items:center; gap:8px; margin-left:auto }
+.mistake-row { padding:14px; border-radius:18px; min-width:0; gap:10px; box-shadow:0 2px 4px #162d4205 }
+.mistake-row.selected { box-shadow:inset 3px 0 var(--blue) }
+.mistake-main { flex:1; gap:5px; overflow-wrap:anywhere }
+.mistake-label { font-size:17px; line-height:1.35 }
+.mistake-meaning { font-size:14px; color:var(--text) }
+.mistake-meta { font-size:12px; line-height:1.7 }
+.mistake-meta .review-date { white-space:nowrap }
+.mistake-meta b { display:inline-block; font-weight:600; padding:1px 7px; border-radius:7px; color:var(--teal); background:var(--teal-soft) }
+.mistake-meta [data-reason=weak] { color:var(--amber); background:var(--amber-soft) }
+.mistake-meta [data-reason=sample],.mistake-meta [data-reason=new] { color:var(--blue);background:var(--blue-soft) }
+.mistake-row [data-act=mistake-remove] { font-size:12px; color:var(--muted); padding-inline:8px }
+.mistake-row [data-act=mistake-remove]:hover { color:var(--no-text); background:var(--no-bg) }
+@media(min-width:1120px) {
+  .mistake-list { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:860px) {
+  body.shell-browse:has(.mistake-tools) { --review-space:calc(var(--review-bottom) + 106px) }
+  .mistake-tools { grid-template-columns:minmax(0,1fr); gap:4px; padding-block:7px 9px }
+  .review-selection-count { text-align:center; font-size:12px }
+  .queue-actions { margin:0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+}
+@media(max-width:620px) {
+  .queue-filters .mistake-tabs { width:100%; flex-wrap:nowrap; overflow:auto }
+  .queue-filters .leveltab { flex:1 0 auto; padding-inline:7px; font-size:13px }
+  .review-plan { gap:10px }
+  .review-plan .btn { flex:1 0 auto; padding-inline:10px; max-width:100% }
+  .mistake-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 6px; padding:8px 10px }
+  .mistake-row .mistake-pick { grid-area:1/1/3/2; gap:10px; align-self:stretch }
+  .mistake-row .mistake-thumb { grid-area:1/2/3/3; justify-self:center; width:46px; height:46px }
+  .mistake-row:not(:has(.mistake-thumb)) .mistake-pick { grid-column:1/3 }
+  .mistake-row .btn[data-act=mistake-speak] { grid-column:3; grid-row:1; justify-self:center; width:44px; height:44px }
+  .mistake-row [data-act=mistake-remove] { grid-column:3; grid-row:2 }
+}
+
+/* Keep assessment prompts, options and corrections in a consistent order. */
+.stage-invite { margin-block:14px; gap:12px }
+.stage-invite small,.check-summary div+div,.check-recap small { color:var(--muted) }
+.stage-badge { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--surface); color:var(--teal) }
+.stage-badge .ico { width:25px; height:25px }
+.stage-invite progress { accent-color:var(--teal); max-width:100%; height:9px }
+.modal.course-check { max-width:580px; padding:clamp(14px,3vw,24px); border-radius:24px; min-width:0 }
+.course-check .info-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px }
+.course-check .info-head h3 { margin:0; font-size:18px }
+.check-progress { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums }
+.check-progress b { color:var(--blue) }
+.check-steps { display:flex; gap:5px; margin:8px 0 18px }
+.check-steps i { flex:1; height:6px; border-radius:5px; background:var(--line) }
+.check-steps .current { background:var(--blue) }
+.check-steps .hit { background:var(--ok-line) }
+.check-steps .miss { background:var(--no-line) }
+.course-check blockquote { margin:10px 0; padding:12px; border-left:3px solid var(--teal); background:var(--teal-soft); border-radius:0 12px 12px 0 }
+.course-check h4 { font-size:clamp(18px,2vw,22px); line-height:1.45; overflow-wrap:anywhere; margin:14px 0 }
+.course-check .btn { margin:0; min-height:48px; line-height:1.45; padding:11px 14px }
+.course-check .check-sound { display:flex; margin-bottom:12px; color:var(--blue); background:var(--blue-soft) }
+.check-options,.check-recap { display:grid; gap:9px; grid-template-columns:minmax(0,1fr) }
+.check-options .btn { display:flex; gap:12px; justify-content:flex-start; text-align:left; font-size:16px; border-radius:15px; font-weight:500 }
+.check-options .btn::before { content:attr(data-letter); display:grid; place-items:center; min-width:30px; height:30px; border-radius:10px; background:var(--bg); font-size:14px; font-weight:700 }
+.check-options .btn:disabled { opacity:1; cursor:default; color:var(--muted); transform:none }
+.check-options .btn.hit,.check-feedback[data-ok=true] { background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok-text) }
+.check-options .btn.miss,.check-feedback[data-ok=false] { background:var(--no-bg); border-color:var(--no-line); color:var(--no-text) }
+.check-type { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px }
+.check-type input { min-width:0; font-size:17px; background:var(--bg); padding-inline:14px }
+.check-feedback,.check-recap>div { display:grid; gap:4px; margin:12px 0; padding:12px 14px; font-size:14px; border-radius:14px }
+.check-summary { display:flex; align-items:center; gap:18px; margin:12px 0; padding:16px; background:var(--teal-soft); border-radius:18px; font-size:14px }
+.check-summary h4 { margin:0 0 4px; color:var(--text) }
+.check-ring { display:grid; place-items:center; flex:none; width:86px; height:86px; border-radius:50%; background:conic-gradient(var(--teal) var(--score),var(--surface) 0) }
+.check-ring b { display:grid; place-items:center; background:var(--surface); border-radius:50%; width:72px; height:72px; font-size:17px; font-variant-numeric:tabular-nums }
+.check-actions { display:flex; gap:7px; flex-wrap:wrap; margin:12px 0 }
+.check-actions .btn { flex:1 1 100px; padding-inline:7px }
+.check-recap>div { background:var(--bg); margin:0 }
+.check-recap strong { color:var(--ok-text); font-size:13px }
+.check-recap [data-ok=false] strong { color:var(--no-text) }
+@media(max-width:480px) {
+  .stage-invite>.btn,.stage-invite progress { width:100% }
+  .course-check .check-options .btn { padding:9px 10px; gap:9px }
+  .check-summary { padding:12px; gap:12px }
+}

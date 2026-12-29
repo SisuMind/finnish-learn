@@ -1,5 +1,19 @@
 # Finnish Learn 更新日志
 
+## v1.1.0 · 2026-12-29
+
+### 中文
+
+- 复习页可直接开始推荐练习或继续上次复习，手选时会保留已经选好的有效卡片。
+- 阶段测验优先抽取已学内容中的薄弱项，答完最后一题就保存首轮成绩。
+- 阶段测验和综合测验新增逐题反馈、答案对照与错题重练，订正不覆盖首轮成绩。
+
+### English
+
+- Start a suggested review or resume a paused one. Your valid selection stays intact if you pick an incompatible card.
+- Progress checks prioritise previously missed items and save the initial score on the final answer.
+- Both quizzes now show per-question feedback, answer comparisons and targeted retries that preserve the original score.
+
 ## v1.0.0 · 2026-12-29
 
 ### 中文

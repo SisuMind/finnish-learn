@@ -2538,6 +2538,10 @@
       (ui.mistakeKind === 'all' || x.kind === ui.mistakeKind) &&
       (ui.mistakeLevel === 'all' || x.level === ui.mistakeLevel))
   }
+  function reviewCount() {
+    const n = ui.mistakeSelected.length
+    return n ? t('review.selected',{n,size:FI.GROUP_SIZE}) : t('review.limit',{n:FI.GROUP_SIZE})
+  }
   function reviewTools() {
     const selected = ui.mistakeSelected
     const kinds = new Set(selected.map(id => courseKind(id) ?? 'library'))
@@ -2546,13 +2550,22 @@
 
   // Keep the list mounted. A single tap only updates that row and the controls.
   function updateReviewSelection(ids, changed) {
+    // Reject an incompatible addition without invalidating the current batch
+    // or re-rendering the list under the learner's finger.
+    const mixed = new Set(ids.map(id=>courseKind(id) ?? 'library')).size > 1
+    if (mixed || ids.length>FI.GROUP_SIZE) {
+      if (changed) changed.checked = false
+      toast(t(mixed ? 'mistake.sameKind' : 'review.full',{n:FI.GROUP_SIZE}))
+      return
+    }
     ui.mistakeSelected = ids
     const inputs = changed ? [changed] : app.querySelectorAll('[data-act="mistake-toggle"]')
     for (const input of inputs) {
       input.checked = ids.includes(input.dataset.id)
       input.closest('.mistake-row').classList.toggle('selected', input.checked)
     }
-    const bar = app.querySelector('.mistake-tools')
+    const bar = app.querySelector('.queue-actions')
+    app.querySelector('.review-selection-count').textContent = reviewCount()
     const hadFocus = bar.contains(document.activeElement)
     bar.innerHTML = reviewTools()
     if (hadFocus) bar.querySelector('button').focus({ preventScroll: true })
@@ -2564,10 +2577,12 @@
     const visible = new Set(filtered.map((x) => x.id))
     ui.mistakeSelected = ui.mistakeSelected.filter((id) => visible.has(id))
     app.innerHTML = FI.ReviewView.render({
-      all, filtered, selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
+      all, filtered, resume: Boolean(savedGroup(FI.Store.REVIEW_ID)), selected: ui.mistakeSelected, kind: ui.mistakeKind, level: ui.mistakeLevel,
       returnView: ui.reviewReturn, confirmClear: ui.confirmMistakeClear, controls: reviewTools(), t, th, esc, kindName,
       meaningInline, imageAlt, speechButton, uiLang: uiLang(),
     })
+    const count = app.querySelector('.review-selection-count')
+    if (count) count.textContent = reviewCount()
   }
 
   /* ── shared pieces of the tab views ───────────────────────── */
@@ -2951,30 +2966,20 @@
   const { weekPanel, backupScope } = FI.reportView({
     uiLang, th, today, esc, modeShort, savedGroup, mistakeEntries, groupById, pack
   })
-  let courseCheck = null
   function startCourseCheck(level, previous) {
-    const questions = FI.Progress.exam(state, level, Date.now() >>> 0, previous)
-    if (!questions.length) return
-    courseCheck = { level, questions, index: 0, score: 0, answer: null }
-    renderCourseCheck()
-  }
-  function renderCourseCheck() {
-    const { level, questions, index, score, answer } = courseCheck
-    const q = questions[index]
-    const head = progress.header('course.check')
-    const last = index === questions.length - 1
-    const content = !q ? `<h3>${level} · ${th('course.total',{n:score})}</h3>
-      <p>${th('course.rule')}</p><div class="actions">
-      <button class="btn" data-modal="course-retry">${th('course.retry')}</button>
-      <button class="btn primary" data-modal="course-exit">${th('course.return')}</button></div>` :
-      `<b>${level} · ${index + 1} / ${questions.length}</b>
-        <h4>${esc(uiLang() === 'zh' ? q.promptZh : q.promptEn)}</h4>
-        ${q.options.map((option,i) => `<button class="btn" lang="fi" data-modal="course-option" data-i="${i}" ${answer !== null ? 'disabled' : ''}>
-          ${answer !== null && option.id === q.itemId ? '✓ ' : answer === i ? '✕ ' : ''}${esc(option.label)}</button>`).join('')}
-        ${answer === null ? '' : `<p role="status">${th('course.correct')} · <span lang="fi">${esc(q.label)}</span></p>
-          <button class="btn primary" data-modal="course-next">${th(last ? 'course.result' : 'course.next')}</button>`}`
-    const panel = showModal(head + content, 'course-check')
-    panel.querySelector('button:not(:disabled):not(.info-close)')?.focus()
+    const exam = FI.Progress.exam(state, level, newSeed(), previous)
+    if (!exam.length) return
+    // Retain the original IDs for grading and answer-position balancing.
+    const questions = exam.map(q=>({...q,answer:q.label,label:kindName(q.kind),
+      prompt:uiLang()==='zh' ? q.promptZh : q.promptEn}))
+    handleCheck = FI.Coach.challenge({questions,level,showModal,closeModal,esc,th,speak,stopSound,
+      restart:()=>startCourseCheck(level,exam),
+      onFinish(misses,total) {
+        state.courseChecks[level] = Math.max(total-misses.length,state.courseChecks[level] || 0)
+        readingMilestone()
+        persist()
+        render()
+      }})
   }
   function progressByLevel() {
     return `<div class="progress-levels">${FI.Study.levelProgress(state).filter(row => row.total).map(({ level, done, total }) =>
@@ -2988,24 +2993,27 @@
   let handleCheck
   function stageLink() {
     const count = FI.Progress.counts(state).completed
-    if (count < 5) return ''
-    const last = state.eventLog.findLast(e => e.type === 'checkpoint')
     const current = Math.floor(count / 5)
-    const zh = uiLang() === 'zh'
-    return `<div class="coach-note"><span>${zh ? '阶段自测' : 'Progress check'} · ${current*5} ${zh ? '组里程碑' : 'group milestone'}
-      ${last?.payload?.stage === current ? ' · ' + (zh ? '上次 ' : 'Last ') + Number(last.payload.correct) + '/' + Number(last.payload.total) : ''}</span>
-      <button class="btn sm" data-act="checkpoint">${zh ? '用已学内容自测' : 'Test studied material'}</button></div>`
+    const last = state.eventLog.findLast(e=>e.type==='checkpoint' && e.payload?.stage===current)?.payload
+    return `<section class="stage-invite">
+      <div class="stage-badge">${FI.icon('target')}</div>
+      <div><strong>${th('stage.title')}</strong>
+        <span>${th('stage.done',{n:count})}${last ? ' · '+th('stage.last',{n:last.correct,total:last.total}) : ''}</span>
+        <small>${current ? th('stage.desc') : th('stage.unlock',{n:5-count})}</small></div>
+      ${current ? `<button class="btn primary sm" data-act="checkpoint">${th(last ? 'stage.restart':'stage.start')}${FI.icon('right')}</button>`
+        : `<progress max="5" value="${count}" aria-label="${th('stage.title')}"></progress>`}
+      </section>`
   }
   function beginCheck() {
     const questions = FI.Coach.checkpoint({ groups:groupIndex.groups, state, source, texts:reader.texts,
-      city:journey.cityCheck(FI.Progress.journey(state).current), lang:uiLang(), seed:Date.now() >>> 0 })
+      city:journey.cityCheck(FI.Progress.journey(state).current), lang:uiLang(), seed:newSeed() })
     if (!questions.length) return
-    handleCheck = FI.Coach.challenge({ questions, showModal, closeModal, esc, lang:uiLang(), speak, stopSound,
+    handleCheck = FI.Coach.challenge({questions,showModal,closeModal,esc,th,speak,stopSound,restart:beginCheck,
       onFinish(misses,total) {
         FI.Store.event(state,'checkpoint',{stage:Math.floor(FI.Progress.counts(state).completed/5),total,correct:total-misses.length})
         persist()
         render()
-      } })
+      }})
   }
   function renderMe() {
     const info = FI.Streak.streakStats(state)
@@ -4185,10 +4193,9 @@
     return dialog
   }
   function closeModal() {
-    courseCheck = null
     if (modalRoot.querySelector('.trip-card')) stopSound()
     if (modalRoot.querySelector('.lib-pop')) reader.stop()
-    if (modalRoot.querySelector('[data-modal="check-exit"]')) { stopSound(); handleCheck = null }
+    if (modalRoot.querySelector('.course-check')) { stopSound(); handleCheck = null }
     FI.Bgm?.endPreview?.()
     modalRoot.innerHTML = ''
     ui.modal = false
@@ -4361,6 +4368,13 @@
         break
       }
       case 'mistake-deselect': updateReviewSelection([]); break
+      case 'review-plan': {
+        if (savedGroup(FI.Store.REVIEW_ID)) { resumeSession(FI.Store.REVIEW_ID); break }
+        const batch = FI.Study.reviewBatch(visibleReviews())
+        if (batch) startReview(batch.ids,{quick:true})
+        else render()
+        break
+      }
       case 'mistake-pick-five': updateReviewSelection(FI.Study.reviewBatch(visibleReviews())?.ids ?? []); break
       case 'mistake-review': {
         if (!ui.mistakeSelected.length || ui.mistakeSelected.length > FI.GROUP_SIZE) break
@@ -4690,28 +4704,7 @@
       return
     }
     if (act === 'city-word') { closeModal(); openCodexDetail(el.dataset.id, pack.words); return }
-    if (act.startsWith('check-')) { handleCheck?.(act,el); return }
-    if (act.startsWith('course-') && courseCheck) {
-      const run = courseCheck
-      const question = run.questions[run.index]
-      if (act === 'course-exit') { closeModal(); render(); return }
-      if (act === 'course-retry') { startCourseCheck(run.level, run.questions); return }
-      if (act === 'course-option' && run.answer === null && question) {
-        run.answer = Number(el.dataset.i)
-        if (question.options[run.answer].id === question.itemId) run.score++
-        if (run.index === run.questions.length - 1) {
-          state.courseChecks[run.level] = Math.max(run.score, state.courseChecks[run.level] || 0)
-          readingMilestone()
-          persist()
-          render()
-        }
-      } else if (act === 'course-next' && run.answer !== null) {
-        run.index++
-        run.answer = null
-      } else return
-      renderCourseCheck()
-      return
-    }
+    if (act.startsWith('check-') || act.startsWith('course-')) { handleCheck?.(act,el); return }
     if (act === 'prize-filter') { filterBadges(el.dataset.category); return }
     if (act === 'prize') {
       const b = FI.Progress.series(FI.Progress.badges(state)).find(b => b.id === el.dataset.badge)

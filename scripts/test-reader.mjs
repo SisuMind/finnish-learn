@@ -256,16 +256,31 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await wait('!!document.querySelector(".me-summary")')
     await evaluate('history.forward()')
     await wait('!!document.querySelector("[data-act=checkpoint]")')
+    const checks = () => evaluate("FI.Store.load().eventLog.filter(e=>e.type==='checkpoint').length")
+    const initialChecks = await checks()
     await action('checkpoint')
     for (let i=0;i<6;i++) {
       if (await evaluate('!!document.querySelector(".course-check input")')) {
         await evaluate('document.querySelector(".course-check input").value="test"')
         await click('[data-modal="check-type"]')
       } else await click('[data-modal="check-option"]')
+      assert.equal(await evaluate("!!document.querySelector('.check-feedback') && !document.querySelector('.check-options button:enabled')"),true)
+      assert.equal(await checks(),initialChecks+Number(i===5),'Persist only when the last answer is submitted')
       await click('[data-modal="check-next"]')
     }
+    assert.equal(await evaluate("document.querySelectorAll('.check-recap>div').length"),6)
+    const retryCount = await evaluate("document.querySelectorAll('.check-recap [data-ok=false]').length")
     await click('[data-modal="check-retry"]')
+    assert.equal(await evaluate("document.querySelectorAll('.check-steps i').length"),retryCount)
     assert.equal(await evaluate('!!document.querySelector(".course-check input, [data-modal=check-option]")'),true)
+    for (let i=0;i<retryCount;i++) {
+      if (await evaluate('!!document.querySelector(".course-check input")')) {
+        await evaluate('document.querySelector(".course-check input").value="test"')
+        await click('[data-modal="check-type"]')
+      } else await click('[data-modal="check-option"]')
+      await click('[data-modal="check-next"]')
+    }
+    assert.equal(await checks(),initialChecks+1,'Corrections cannot credit a second check')
     await click('[data-modal="check-exit"]')
     assert.equal(await evaluate('FI.Store.load().eventLog.at(-1).payload.total'),6)
     // Compare the rendered controls, including their scroll-relative positions.

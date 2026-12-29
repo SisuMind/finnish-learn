@@ -268,6 +268,34 @@ const idSlot = q => q.options.findIndex(o => o.id === q.itemId)
   ok('a one-word quick correction moves its answer after resume', idSlot(again) !== idSlot(saved.at(-1)))
 }
 
+console.log('Stage checks and review planning')
+{
+  const studied = groups.groups.filter(g=>g.kind==='word').slice(0,5)
+  const maps = FI.itemMaps(pack)
+  const weak = studied[3].itemIds[0]
+  const state = {groups:Object.fromEntries(studied.map(g=>[g.id,{status:'completed'}])),
+    mistakes:{[weak]:{count:3}},library:{read:{}}}
+  const words = studied.flatMap(g=>g.itemIds).map(id=>maps.words.get(id))
+  for (const lang of ['zh','en']) {
+    const allowed = new Set(words.map(w=>FI.itemMeaning(w,'word')[lang]))
+    const rounds = Array.from({length:40},(_,seed)=>FI.Coach.checkpoint({
+      groups:groups.groups,state,source:()=>maps.words,texts:[],lang,seed,
+    }))
+    ok('checkpoint: weak item selected and unseen distractors excluded · '+lang, rounds.every(qs=>
+      qs.length===3 && qs[0].prompt===maps.words.get(weak).lemma &&
+      qs[0].audio===undefined && qs[1].audio && qs[2].typed &&
+      qs.slice(0,2).every(q=>q.options.length===4 && new Set(q.options).size===4 &&
+        q.options.includes(q.answer) && q.options.every(o=>allowed.has(o)))))
+  }
+  const rows = [
+    {id:'b',kind:'sentence',rec:{count:1}},
+    {id:'a',kind:'word',rec:{count:2}},
+    {id:'c',kind:'word',rec:{},schedule:{intervalDays:3}},
+  ].sort(FI.Study.compareReviews)
+  ok('review: suggested batch separates kinds and keeps weak cards ahead of due cards',
+    FI.Study.reviewBatch(rows).ids.join()==='a,c' && FI.Study.reviewReason(rows[2])==='due')
+}
+
 console.log('Unambiguous translations')
 {
   const maps = FI.itemMaps(pack)
