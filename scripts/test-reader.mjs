@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 export async function testReader({ROOT,send,evaluate,sleep}) {
   const types = {'.webp':'image/webp','.jpg':'image/jpeg','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
     '.mp3':'audio/mpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
+  let revision = 'first'
   const startupRequests = []
   const server = createServer(async (req,res) => {
     const file = new URL(req.url,'http://localhost').pathname.slice('/demo/'.length) || 'index.html'
@@ -19,7 +20,9 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
       startupRequests.push(file)
     }
     try {
-      const data = runtime.get(file) ?? await readFile(join(ROOT,file))
+      const data = file==='sw.js'
+        ? (await readFile(join(ROOT,file),'utf8')).replace('BUILD_REVISION',revision)
+        : runtime.get(file) ?? await readFile(join(ROOT,file))
       res.writeHead(200,{'Content-Type':types[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'}).end(data)
     } catch { res.writeHead(404).end() }
   })
@@ -395,6 +398,28 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await wait('document.querySelector(".lib-chapter [data-offline]").dataset.saved==="true"')
     await wait('!!navigator.serviceWorker.controller')
     assert.equal(await evaluate("fetch('assets/ui/joulu.webp').then(r=>r.ok)"),true)
+    // Deploy a second snapshot on the same scope. Cancellation and dismissal
+    // must keep the active page, and the settings action must activate once.
+    assert.equal(await evaluate("!!document.querySelector('.app-update')"),false)
+    await click('.shell-tabs [data-tab="me"]')
+    await action('settings')
+    const stars = await evaluate('FI.Study.availableStars(FI.Store.load())')
+    revision = 'second'
+    await evaluate('window.oldRelease=true;window.confirm=()=>false')
+    await action('check-update')
+    await wait("!!document.querySelector('.app-update [data-update]')")
+    assert.equal(await evaluate("document.querySelectorAll('.app-update').length===1 && document.querySelector('.app-update').offsetHeight>0"),true)
+    await click('.app-update [data-update]')
+    await click('.app-update [data-later]')
+    assert.equal(await evaluate("window.oldRelease && FI.Offline.ready() && !document.querySelector('.app-update')"),true)
+    await evaluate('window.confirm=()=>true')
+    await action('check-update')
+    await wait("!window.oldRelease && !!document.querySelector('.today-card') && !!navigator.serviceWorker.controller")
+    assert.equal(await evaluate('FI.Study.availableStars(FI.Store.load())'),stars)
+    assert.equal(await evaluate("!!document.querySelector('.app-update')"),false)
+    assert.equal(await evaluate("caches.keys().then(keys=>keys.some(k=>k.endsWith('shell:second')) && !keys.some(k=>k.endsWith('shell:first')))"),true)
+    console.log('PASS manual release activation, dismissal, saved progress and snapshot cleanup')
+    await evaluate("fetch('assets/ui/joulu.webp').then(r=>r.ok)")
     server.close()
     server.closeAllConnections()
     await evaluate('window.wasOnline=true')

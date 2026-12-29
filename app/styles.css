@@ -2726,3 +2726,17 @@ kbd{border:var(--stroke);border-bottom-width:2px;border-radius:6px;background:va
 @media(max-height:550px) and (min-width:565px) {
   .pal-assistant { grid-row:5 }
 }
+
+/* Leave practice, reading and modal controls unobstructed. The waiting
+   release remains available when the learner returns to a browsing page. */
+.app-update {
+  position:fixed; z-index:43; top:calc(env(safe-area-inset-top,0px) + 10px);
+  left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 24px);
+  display:flex; align-items:center; gap:6px; padding:8px 10px 8px 16px;
+  border:1px solid var(--teal-line); border-radius:20px; box-shadow:var(--shadow);
+  background:var(--surface); color:var(--text); font-size:14px;
+}
+.app-update strong { min-width:0; line-height:1.35; margin-right:4px }
+.app-update button { flex:none; min-height:44px; padding-inline:10px }
+body.shell-focus .app-update,
+body:has(.lib-read,.modal-mask,.save-alert:not([hidden]),.celebrate) .app-update { display:none }

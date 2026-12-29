@@ -1,4 +1,4 @@
-// Installed after a home-screen launch or an explicit chapter download.
+// Prepare a complete snapshot after page load, without blocking startup.
 // CI stamps a new snapshot on each deployment. Scope caches to this Pages path.
 const base = self.registration.scope
 const prefix = 'fi-learn:' + base
@@ -26,6 +26,11 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   await cache.addAll(requests)
   await cache.put(index, home)
 })()))
+// Only an explicit user request may replace a running release while tabs
+// are still open. The client waits for controllerchange before reloading.
+self.addEventListener('message', event => {
+  if (event.data === 'activate') event.waitUntil(self.skipWaiting())
+})
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
     if (!key.startsWith(prefix+'shell:') || key === shell) continue
@@ -59,7 +64,7 @@ async function recording(request, id) {
 }
 // Each worker owns one complete deployment snapshot. Serve its HTML and
 // scripts together immediately. Browser worker updates install the next
-// snapshot in the background and activate it after older clients close.
+// snapshot in the background. Activation normally waits for older tabs to close.
 async function fromSnapshot(request, key) {
   return await caches.match(key,{cacheName:shell}) || fetch(request)
 }

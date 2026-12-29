@@ -581,6 +581,50 @@
     else showSaveIssue()
     return saved
   }
+  // Keep the notice outside the rendered view so a normal re-render never
+  // removes it or steals focus. Dismissing it leaves Settings available.
+  let updateNotice
+  function offerUpdate() {
+    if (updateNotice?.isConnected) return
+    updateNotice = document.createElement('aside')
+    updateNotice.className = 'app-update'
+    updateNotice.setAttribute('aria-live','polite')
+    document.body.append(updateNotice)
+    updateNotice.innerHTML = `<strong>${th('update.title')}</strong>
+      <button class="btn sm ghost" data-later>${th('update.later')}</button>
+      <button class="btn sm primary" data-update>${th('update.now')}</button>`
+    updateNotice.querySelector('[data-later]').onclick = () => updateNotice.remove()
+    updateNotice.querySelector('[data-update]').onclick = installUpdate
+    const button = app.querySelector('[data-act="check-update"]')
+    if (button) button.textContent = t('update.now')
+  }
+  function installUpdate() {
+    if (!window.confirm(t('update.confirm')) || !persist()) return
+    for (const button of document.querySelectorAll('.app-update button,[data-act="check-update"]')) {
+      button.disabled = true
+      if (!button.hasAttribute('data-later')) button.textContent = t('update.applying')
+    }
+    activateUpdate()
+  }
+  const activateUpdate = FI.Offline?.startUpdates?.(offerUpdate, reason => {
+    updateNotice?.remove()
+    const button = app.querySelector('[data-act="check-update"]')
+    if (button) {
+      button.disabled = false
+      button.textContent = t('update.check')
+    }
+    toast(t(reason==='download' ? 'update.download' : 'update.failed'))
+  })
+  async function checkUpdate(button) {
+    if (FI.Offline.ready()) return installUpdate()
+    button.disabled = true
+    try {
+      const result = await FI.Offline.check()
+      if (result==='ready') offerUpdate()
+      else toast(t('update.'+result))
+    } catch { toast(t('update.failed')) }
+    finally { button.disabled = false }
+  }
   function toast(msg) {
     toastEl.textContent = msg
     toastEl.classList.add('show')
@@ -3113,7 +3157,9 @@
         <div class="card-title tight"><h4>${th('about.content.title')}</h4></div>
         <p class="tip">${th('about.content.status', contentReviewCounts())}</p>
         <p class="tip">${th('about.content.note')}</p>
-        <div class="actions"><button class="btn sm" data-act="me-github">${FI.icon('github')}<span>${th('about.title')}</span></button></div>
+        <div class="actions">
+          ${FI.Offline?.supported ? `<button class="btn sm" data-act="check-update">${th(FI.Offline.ready() ? 'update.now' : 'update.check')}</button>` : ''}
+          <button class="btn sm" data-act="me-github">${FI.icon('github')}<span>${th('about.title')}</span></button></div>
       </section>
     </div>`
   }
@@ -4488,6 +4534,7 @@
       case 'me-import': document.getElementById('import-file')?.click(); break
       case 'me-clear': confirmClear(); break
       case 'me-support': SHELL?.showSupport(); break
+      case 'check-update': checkUpdate(el); break
       case 'me-github': SHELL?.showAbout(); break
       case 'speak': {
         const speed = el.dataset.speed === 'slow' ? 'slow' : 'normal'

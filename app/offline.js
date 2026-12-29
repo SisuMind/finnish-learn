@@ -3,13 +3,86 @@
   const root = new URL('../',document.currentScript.src).href
   const supported = location.href.startsWith(root) && window.isSecureContext &&
     'serviceWorker' in navigator && 'caches' in window && /^https?:/.test(location.protocol)
-  // Prepare the next home-screen launch after the first page has loaded.
-  // The offline reader uses the same worker and retains chapter-level opt-in.
   const standalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true
-  if (supported && standalone) {
-    const warm = () => navigator.serviceWorker.register(new URL('sw.js',root), {scope:root}).catch(()=>{})
+  let registration, registering, notify, applying = false, changed = false
+  let timeout, lastCheck = 0
+  const sw = supported && navigator.serviceWorker
+
+  // A waiting worker has already cached the entire release. Never offer an
+  // installing worker, a failed download, or the site's first installation.
+  function ready() {
+    return changed || Boolean(sw.controller && registration?.waiting)
+  }
+  function observe(worker) {
+    if (!worker) return
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed' && ready()) notify?.()
+    })
+  }
+  function register() {
+    if (!registering) {
+      registering = sw.register(new URL('sw.js',root), {scope:root, updateViaCache:'none'}).then(reg => {
+        registration = reg
+        reg.addEventListener('updatefound', () => observe(reg.installing))
+        observe(reg.installing)
+        if (ready()) notify?.()
+        return reg
+      }).catch(error => {
+        registering = null
+        throw error
+      })
+    }
+    return registering
+  }
+  async function check() {
+    lastCheck = Date.now()
+    const reg = await register()
+    if (!ready() && !reg.installing) await reg.update()
+    return ready() ? 'ready' : reg.installing ? 'pending' : 'current'
+  }
+  function startUpdates(onReady, onFailure) {
+    if (!supported) return
+    notify = onReady
+    let controlled = Boolean(sw.controller)
+    sw.addEventListener('controllerchange', () => {
+      if (!controlled) { controlled = true; return }
+      changed = true
+      // Other tabs may have an unfinished lesson. Only the tab that explicitly
+      // requested activation can reload without another user gesture.
+      if (applying) {
+        clearTimeout(timeout)
+        location.reload()
+      } else notify()
+    })
+    const warm = () => {
+      lastCheck = Date.now()
+      if (sw.controller) check().catch(()=>{})
+      else register().catch(()=>{})
+    }
     if (document.readyState === 'complete') warm()
     else window.addEventListener('load',warm,{once:true})
+    const resume = () => {
+      if (!document.hidden && navigator.onLine && Date.now()-lastCheck >= 60000) check().catch(()=>{})
+    }
+    document.addEventListener('visibilitychange',resume)
+    window.addEventListener('online',()=>check().catch(()=>{}))
+    // Also cover a desktop tab left open throughout a release.
+    setInterval(resume, 30*60*1000)
+    function fail() {
+      applying = false
+      onFailure()
+    }
+    return () => {
+      if (applying) return
+      if (pending.size) return onFailure('download')
+      if (changed) return location.reload()
+      const worker = registration?.waiting
+      if (!worker) return fail()
+      applying = true
+      timeout = setTimeout(fail,15000)
+      try { worker.postMessage('activate') }
+      catch { clearTimeout(timeout); fail() }
+    }
   }
   const key = id => 'fi-learn:' + root + 'audio:' + id
   const pending = new Set()
@@ -23,7 +96,7 @@
     return files(text).every(url => urls.has(url))
   }
   async function save(text) {
-    const registration = await navigator.serviceWorker.register(new URL('sw.js',root), {scope:root})
+    const registration = await register()
     if (!registration.active) {
       const worker = registration.installing || registration.waiting
       if (!worker) throw new Error('No offline worker')
@@ -112,5 +185,5 @@
       button.refreshStatus = refresh
     }
   }
-  FI.Offline = { bind, standalone }
+  FI.Offline = { bind, standalone, supported, startUpdates, check, ready }
 })(window.FI)

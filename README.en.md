@@ -99,6 +99,7 @@ A reminder appears after three study days without an export or after seven days 
 ### Reading and maintaining the Library
 
 - Each chapter offers a grammar example and a key-word self-test. Familiarity estimates cover the chapter vocabulary list. Line-by-line listening waits for both variants in parallel mode. Use the arrow keys for adjacent lines, Space for playback outside controls and Escape to return.
+- Supported browsers and home-screen apps check for updates after load, on resume and reconnection, and every 30 minutes while visible. When the download is ready, choose **Update now** to save progress and reload this tab. Unsubmitted input may be lost. Choose **Later** to keep studying or check manually under **Me → Settings → About**. Browsers can also activate the waiting release once all old tabs close.
 - On HTTPS or localhost, save a chapter in the contents list or Aa menu. The first download stores the app shell and illustrations. Standard and spoken recordings are saved per chapter. Reopen the site offline after the success message. Supported browsers can add the site to the home screen. Removing audio keeps the reader and study records.
 - Full dictionary artwork, other audio and sharing tools are outside the offline package. Browser storage can be evicted. Clearing site data also removes local progress. For local files, open the extracted package directly.
 
