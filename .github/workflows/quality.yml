@@ -36,6 +36,8 @@ jobs:
         run: node scripts/validate-content.mjs --self-test
       - name: Check vocabulary and published forms
         run: node scripts/check-lexicon.mjs
+      - name: Check speech retry and pacing without credentials
+        run: python3 scripts/test-tts.py
       - name: Check CSV bridge
         run: node scripts/csv-pack.mjs --self-test
       - name: Check generated examples

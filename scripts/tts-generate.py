@@ -47,6 +47,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from threading import Lock
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -309,8 +310,34 @@ def synthesize(client, job: dict, voice_name: str, speaking_rate: float, encodin
         raise RuntimeError(f"unusable audio for {job['id']!r}: {defect}")
 
 
+class RequestPacer:
+    """Space request starts across the whole pool, including retries.
+
+    Limit only network starts. Decoding and writing the previous response can
+    overlap the next request, and cached clips never consume a time slot.
+    """
+
+    def __init__(self, per_minute: int):
+        self.interval = 60 / per_minute if per_minute else 0
+        self.next_start = 0.0
+        self.lock = Lock()
+
+    def wait(self):
+        with self.lock:
+            delay = self.next_start - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            self.next_start = time.monotonic() + self.interval
+
+    def pause(self, seconds: float):
+        # Quota is shared by the workers. A single 429 must also slow down
+        # new jobs so they do not keep consuming the exhausted quota.
+        with self.lock:
+            self.next_start = max(self.next_start, time.monotonic() + seconds)
+
+
 def run_job(client, job: dict, voice_name: str, speaking_rate: float, encoding, force: bool, retries: int,
-            use_ssml: bool) -> dict:
+            use_ssml: bool, pacer: RequestPacer) -> dict:
     if job["abs"].exists() and job["abs"].stat().st_size > 0 and not force:
         defect = clip_defect(job["abs"])
         if defect is None:
@@ -319,11 +346,14 @@ def run_job(client, job: dict, voice_name: str, speaking_rate: float, encoding, 
     last_error = None
     for attempt in range(retries + 1):
         try:
+            pacer.wait()
             synthesize(client, job, voice_name, speaking_rate, encoding, use_ssml)
             return {**job, "status": "created"}
         except Exception as exc:  # noqa: BLE001 - surfaced in the summary below
             last_error = exc
-            if attempt < retries:
+            if getattr(exc, "code", None) == 429:
+                pacer.pause(min(60, 10 * (attempt + 1)))
+            elif attempt < retries:
                 time.sleep(1.5 * (attempt + 1))
     return {**job, "status": "failed", "error": f"{type(last_error).__name__}: {last_error}"}
 
@@ -372,11 +402,12 @@ def review_status_lookup(jobs: list[dict]) -> dict[tuple[str, str], str]:
 
 
 def write_manifest(results: list[dict], jobs: list[dict], todo: list[dict], args, manifest_path: Path) -> None:
-    """Manifest lists the clips this run touched or found on disk.
+    """Update the selected batch without orphaning the other published clips.
 
-    It is scoped to the jobs that were built, so a filtered run (--kind /
-    --level / --id) rewrites the manifest with only that slice. Use
-    --manifest-only to rebuild it from every clip present on disk."""
+    A full rebuild (including --manifest-only) remains authoritative. Only
+    merge when voice and speaking settings agree: those fields are shared
+    by all entries, not available per clip.
+    """
     lookup = review_status_lookup(jobs)
     manifest = {
         "voice": args.voice,
@@ -399,6 +430,16 @@ def write_manifest(results: list[dict], jobs: list[dict], todo: list[dict], args
             if r.get("status") != "failed"
         ],
     }
+    filtered = not args.manifest_only and (args.kind or args.level or args.id or args.limit is not None)
+    if filtered and manifest_path.exists():
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        selected = {(j["kind"], j["id"]) for j in jobs}
+        untouched = [c for c in previous["clips"] if (c["kind"], c["id"]) not in selected]
+        if untouched:
+            for key in ("voice", "speakingRate", "languageCode", "ssmlKinds"):
+                if previous[key] != manifest[key]:
+                    raise ValueError(f"Cannot mix {key} settings. Choose a separate --out-dir.")
+            manifest["clips"] = untouched + manifest["clips"]
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"manifest {manifest_path} ({len(manifest['clips'])} clips)")
@@ -419,6 +460,8 @@ def main() -> int:
                         help="send every kind as plain text (no punctuation pauses)")
     parser.set_defaults(ssml=True)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--requests-per-minute", type=int, default=180,
+                        help="shared synthesis request limit (default 180, 0 disables pacing)")
     parser.add_argument("--retries", type=int, default=2)
     parser.add_argument("--force", action="store_true", help="re-synthesize clips that already exist")
     parser.add_argument("--dry-run", action="store_true", help="list the work and character count, call no API")
@@ -428,11 +471,16 @@ def main() -> int:
                         help="rebuild manifest.json from every clip already on disk; calls no API "
                              "and ignores --kind/--level/--id so a filtered run cannot leave the "
                              "manifest describing only part of the library")
+    # HTTPS proxies may support REST but reject the HTTP/2 handshake used
+    # by gRPC. Both transports use the same Google credentials and voice.
+    parser.add_argument("--transport", choices=("grpc", "rest"), default="grpc")
     args = parser.parse_args()
 
+    if args.requests_per_minute < 0:
+        parser.error("--requests-per-minute must be non-negative")
     if args.list_voices:
         from google.cloud import texttospeech
-        client = texttospeech.TextToSpeechClient()
+        client = texttospeech.TextToSpeechClient(transport=args.transport)
         for v in client.list_voices(language_code=LANGUAGE_CODE).voices:
             print(f"{v.name:24} {','.join(v.ssml_gender.name for _ in [0]):8} {v.natural_sample_rate_hertz} Hz")
         return 0
@@ -486,15 +534,16 @@ def main() -> int:
         return 2
 
     from google.cloud import texttospeech
-    client = texttospeech.TextToSpeechClient()
+    client = texttospeech.TextToSpeechClient(transport=args.transport)
     encoding = texttospeech.AudioEncoding.MP3
 
     results: list[dict] = []
     started = time.time()
+    pacer = RequestPacer(args.requests_per_minute)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {
             pool.submit(run_job, client, j, args.voice, args.rate, encoding, args.force, args.retries,
-                        args.ssml): j
+                        args.ssml, pacer): j
             for j in todo
         }
         for done in as_completed(futures):
@@ -512,7 +561,10 @@ def main() -> int:
     write_manifest(results, jobs, todo, args, manifest_path)
 
     if args.write_csv:
-        apply_to_csv(jobs)
+        # Only successful syntheses and pre-existing healthy clips may be
+        # linked. A failed response has no file and must retain device TTS.
+        failed_keys = {(r["kind"], r["id"]) for r in failed}
+        apply_to_csv([j for j in jobs if (j["kind"], j["id"]) not in failed_keys])
 
     return 1 if failed else 0
 

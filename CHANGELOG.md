@@ -1,5 +1,17 @@
 # Finnish Learn 更新日志
 
+## v1.2.1 · 2026-12-30
+
+### 中文
+
+- 为新增的 1,231 个词条补齐芬兰语单词发音，例句没有录音时继续使用设备朗读。
+- 修订 26 个词条的释义，补充 68 张 Word Atlas 插画和分享卡缩略图。
+
+### English
+
+- Added Finnish pronunciation audio for 1,231 headwords. Examples without recordings still use device speech.
+- Refined 26 vocabulary entries and added 68 Word Atlas illustrations with matching share card thumbnails.
+
 ## v1.2.0 · 2026-12-30
 
 ### 中文

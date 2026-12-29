@@ -13,7 +13,7 @@
  *   4. motif fallback
  *   5. Chinese gloss -> exact Word Atlas Chinese sense -> its English id
  *
- * All 980 words receive a distinct WebP (function words, numerals and
+ * The original 980 words receive a distinct WebP (function words, numerals and
  * grammatical terms use the closest available image), each file is copied to
  * assets/illustrations/<word-id>.webp so the runtime path pattern is stable,
  * and words.csv is rewritten with the new provenance columns.
@@ -365,7 +365,7 @@ input{flex:1;min-width:220px}
 .meta{font-size:10px;color:var(--muted);margin-top:4px;word-break:break-word}
 </style></head><body>
 <h1>WebP 插画审阅 / Illustration review</h1>
-<p class="note">980 张图全部来自 <b>Word Atlas</b> (<code>word-atlas-main/public/atlas/img</code>)，512×512 WebP，按词义匹配芬兰语词条。许可：<b>CC BY 4.0</b>，署名 Word Atlas contributors；原图复制并按芬兰语词 id 重命名，未做视觉修改。每个词条一张、互不重复；数字 / 功能词使用最接近的近似图。图片以 base64 内嵌，本页完全自包含，可离线 / <code>file://</code> 打开。匹配统计：${esc(JSON.stringify(counts))}。</p>
+<p class="note">${wordRows.length} 张图全部来自 <b>Word Atlas</b> (<code>word-atlas-main/public/atlas/img</code>)，512×512 WebP，按词义匹配芬兰语词条。许可：<b>CC BY 4.0</b>，署名 Word Atlas contributors；原图复制并按芬兰语词 id 重命名，未做视觉修改。每个词条一张、互不重复；数字 / 功能词使用最接近的近似图。图片以 base64 内嵌，本页完全自包含，可离线 / <code>file://</code> 打开。匹配统计：${esc(JSON.stringify(counts))}。</p>
 <div class="bar"><input id="q" type="search" placeholder="搜索芬兰语 / 中文 / English / 源图名…" aria-label="search">
 <select id="m"><option value="">全部匹配方式</option></select><span class="count" id="c"></span></div>
 <div class="grid" id="grid"></div>
@@ -388,18 +388,41 @@ if (!existsSync(ATLAS_IMG) || !existsSync(ATLAS_DATA)) {
   console.error('Word Atlas source not found:', ATLAS_IMG, ATLAS_DATA)
   process.exit(1)
 }
-const { wordRows } = readCsvFiles()
+// A generic fallback may turn a homonym into a misleading image question
+// (e.g. "suit" as clothing vs. the verb sopia). Require a curated source
+// for each extension word and keep all other rows in the exported CSV.
+const { wordRows: allRows } = readCsvFiles()
+const extension = new Map(Object.entries(JSON.parse(
+  readFileSync(join(root, 'data', 'import', 'atlas-extension.json'), 'utf8')
+)))
+const wordRows = allRows.filter(r => !r.id.startsWith('ft-') || extension.has(r.id))
+const ids = new Set(wordRows.map(r => r.id))
+for (const id of extension.keys()) {
+  if (!id.startsWith('ft-') || !ids.has(id)) throw new Error('Unknown extension word: ' + id)
+}
 const atlas = JSON.parse(readFileSync(ATLAS_DATA, 'utf8'))
 const sourceNames = readdirSync(ATLAS_IMG).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort()
 const index = buildIndex(sourceNames, atlas)
 /* Deterministic greedy assignment: primary match wins, then curated
    alternates in order; a name is handed out only once. Word order is the CSV
    order, so the result is byte-stable across runs. */
+// Gloss corrections must never reshuffle cards that learners already know.
+// Keep published assignments, including their original resolution methods.
+const published = new Map((existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, 'utf8')).words : [])
+  .filter(row => !row.id.startsWith('ft-'))
+  .map(row => [row.id, { name: row.source.replace(/\.webp$/, ''), method: row.method }]))
 const mappings = new Map()
 const usedNames = new Set()
 const shared = []
 for (const r of wordRows) {
-  const primary = resolve(r, index)
+  if (extension.has(r.id)) {
+    const name = extension.get(r.id)
+    if (!index.enNames.has(name) || usedNames.has(name)) throw new Error('Invalid or reused artwork: ' + name)
+    mappings.set(r.id, { name, method: 'override' })
+    usedNames.add(name)
+    continue
+  }
+  const primary = published.get(r.id) ?? resolve(r, index)
   let chosen = primary
   if (usedNames.has(primary.name)) {
     const alternates = ALTERNATES[primary.name] ?? []
@@ -474,6 +497,7 @@ if (CHECK_ONLY) {
   for (const p of [...stats.problems, ...drift.map((d) => `drift ${d}`)]) console.log('  ERROR ' + p)
   if (stats.problems.length || drift.length) process.exitCode = 1
 } else {
+  if (stats.problems.length) throw new Error(stats.problems.join('\n'))
   mkdirSync(OUT_DIR, { recursive: true })
   mkdirSync(dirname(REPORT), { recursive: true })
   for (const r of wordRows) {
@@ -486,7 +510,7 @@ if (CHECK_ONLY) {
     // motif is an INPUT to matching (enCandidates), so it must never be
     // overwritten here — otherwise a second run resolves different images.
   }
-  writeFileSync(WORDS_CSV, serializeCSV(WORD_COLS, wordRows.map((r) => WORD_COLS.map((c) => r[c] ?? ''))), 'utf8')
+  writeFileSync(WORDS_CSV, serializeCSV(WORD_COLS, allRows.map((r) => WORD_COLS.map((c) => r[c] ?? ''))), 'utf8')
   writeFileSync(REPORT, reportText, 'utf8')
   writeFileSync(REVIEW, renderReview(wordRows, mappings), 'utf8')
   console.log(`Imported ${stats.count} unique WebP illustrations for ${wordRows.length} words`)

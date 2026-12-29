@@ -11,6 +11,30 @@ const pack = JSON.parse(read('data/packs/a1-core.json'))
 const bundle = JSON.parse(read('app/data.js').split('window.FI_DATA = ')[1].trim().replace(/;$/, ''))
 assert.deepEqual(bundle.pack, pack, 'Rebuild app/data.js after changing the pack')
 assert.deepEqual(bundle.wordLinks, wordLinks(pack.words), 'Rebuild word links')
+// Filtered speech runs can accidentally replace the entire manifest with
+// one batch. Check every published path against its actual Finnish prompt,
+// even when the audio file itself is still present from an earlier build.
+const clips = JSON.parse(read('assets/audio/manifest.json')).clips
+const prompts = new Map(clips.map(clip => [clip.path, clip]))
+assert.equal(prompts.size, clips.length, 'Duplicate recording path')
+const thumbSource = read('app/card-thumbs.js').split('window.FI_CARD_THUMBS = ')[1]
+const thumbnails = JSON.parse(thumbSource.trim().replace(/;$/, ''))
+const atlas = JSON.parse(read('data/import/atlas-extension.json'))
+for (const row of wordRows) {
+  for (const [kind, path, text] of [
+    ['word', row.audio_file, row.lemma],
+    ['example', row.example_audio_file, row.example_fi],
+  ]) {
+    if (!path) continue // New, unrecorded material uses device speech.
+    const clip = prompts.get(path)
+    assert.ok(clip && clip.kind === kind && clip.id === row.id && clip.text === text,
+      'Missing or outdated recording metadata: ' + path)
+  }
+  if (row.image_source === 'word-atlas') {
+    assert.ok(thumbnails[row.id]?.startsWith('data:image/webp;base64,'), 'Missing share thumbnail: ' + row.id)
+    if (row.id.startsWith('ft-')) assert.ok(atlas[row.id], 'Unmapped Atlas image: ' + row.id)
+  }
+}
 const kinds = new Set()
 for (const [id, targets] of Object.entries(bundle.wordLinks)) {
   assert.equal(new Set(targets.map(x => x.id)).size, targets.length)
