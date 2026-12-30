@@ -2225,7 +2225,8 @@
   function sectionSize() {
     const c = ui.codex
     if (c.q || c.topic !== 'all' || c.level !== 'all') return CODEX_PAGE
-    return c.group === 'topic' ? 4 : 12
+    // Share the initial card budget across all six levels, including previews.
+    return c.group === 'topic' ? 4 : Math.floor(CODEX_PAGE / FI.CEFR.length)
   }
 
   /** Topic ids present in the pack, ordered by how many words they hold so the

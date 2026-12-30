@@ -232,8 +232,10 @@ window.Audio = class {
     click('[data-act="settings"]')
     ok('backup: notice counts paused sessions', $('.backup-paused')?.textContent.includes('2'))
     click('[data-act="me-level"][data-level="C2"]')
+    // Count actual entries independently of the grouped settings summary.
+    const sampleCount = FI_DATA.pack.words.filter(w => w.cefr === 'C2').length
     ok('course: sample scope is explained in settings',
-      $('.sample-note')?.textContent.includes('5 个词') && document.documentElement.scrollWidth <= innerWidth + 1)
+      sampleCount > 0 && $('.sample-note')?.textContent.includes(sampleCount + ' 个词') && document.documentElement.scrollWidth <= innerWidth + 1)
     const newer = FI.Store.load()
     newer.preferences.dailyGoal = 3
     FI.Store.save(newer)
