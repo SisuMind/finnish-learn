@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.3.0 · 2026-12-30
+
+### 中文
+
+- 新增六组主题词及单词和例句录音。A2 和 B1 各新增一篇带对照译文和练习的短篇。
+
+### English
+
+- Six new vocabulary groups with recorded words and examples, plus two bilingual short reads with comprehension checks at A2 and B1.
+
 ## v1.2.6 · 2026-12-30
 
 ### 中文

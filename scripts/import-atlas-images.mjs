@@ -398,7 +398,7 @@ const extension = new Map(Object.entries(JSON.parse(
 // A previous importer assigned arbitrary topic leftovers to these words.
  // Keep them out of the gallery until an explicit replacement is supplied.
 const excluded = JSON.parse(readFileSync(join(root, 'data', 'import', 'atlas-excluded.json'), 'utf8'))
-const wordRows = allRows.filter(r => !(r.id in excluded) && (!r.id.startsWith('ft-') || extension.has(r.id)))
+const wordRows = allRows.filter(r => !r.id.startsWith('course-') && !(r.id in excluded) && (!r.id.startsWith('ft-') || extension.has(r.id)))
 const ids = new Set(wordRows.map(r => r.id))
 for (const id of extension.keys()) {
   if (!id.startsWith('ft-') || !ids.has(id)) throw new Error('Unknown extension word: ' + id)

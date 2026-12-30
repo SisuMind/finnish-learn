@@ -1892,7 +1892,8 @@ window.FI_LIBRARY = {
           "surface": "kahvilassa",
           "standard": "",
           "colloquial": false,
-          "enReviewStatus": "draft"
+          "enReviewStatus": "draft",
+          "wordId": "course-kahvila"
         },
         {
           "id": "lib:kuppi:aika:tunti",
@@ -6179,6 +6180,7 @@ window.FI_LIBRARY = {
     "kysymys": "ft-kysymys",
     "tiedän": "xw-tietaa",
     "viestin": "xw-viesti",
+    "kahvilassa": "course-kahvila",
     "soittaa": "xw-soittaa",
     "aikaa": "aika",
     "tänään": "ft-taenaeaen",

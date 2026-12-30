@@ -6,49 +6,49 @@
   "levels": [
     {
       "level": "A1",
-      "wordCount": 525,
+      "wordCount": 530,
       "sentenceCount": 70,
-      "wordGroups": 106,
+      "wordGroups": 107,
       "sentenceGroups": 14,
       "sentenceStatus": "ready"
     },
     {
       "level": "A2",
-      "wordCount": 775,
+      "wordCount": 780,
       "sentenceCount": 30,
-      "wordGroups": 156,
+      "wordGroups": 157,
       "sentenceGroups": 6,
       "sentenceStatus": "ready"
     },
     {
       "level": "B1",
-      "wordCount": 815,
+      "wordCount": 820,
       "sentenceCount": 36,
-      "wordGroups": 164,
+      "wordGroups": 165,
       "sentenceGroups": 8,
       "sentenceStatus": "ready"
     },
     {
       "level": "B2",
-      "wordCount": 86,
+      "wordCount": 91,
       "sentenceCount": 5,
-      "wordGroups": 18,
+      "wordGroups": 19,
       "sentenceGroups": 1,
       "sentenceStatus": "ready"
     },
     {
       "level": "C1",
-      "wordCount": 5,
+      "wordCount": 10,
       "sentenceCount": 5,
-      "wordGroups": 1,
+      "wordGroups": 2,
       "sentenceGroups": 1,
       "sentenceStatus": "ready"
     },
     {
       "level": "C2",
-      "wordCount": 5,
+      "wordCount": 10,
       "sentenceCount": 5,
-      "wordGroups": 1,
+      "wordGroups": 2,
       "sentenceGroups": 1,
       "sentenceStatus": "ready"
     }
@@ -1849,6 +1849,23 @@
         "ft-harvoin",
         "ft-viikonloppu",
         "ft-kilometri"
+      ]
+    },
+    {
+      "id": "A1-W-107",
+      "level": "A1",
+      "kind": "word",
+      "index": 107,
+      "size": 5,
+      "partial": false,
+      "title": "食物饮料 · A1 第 107 组",
+      "titleEn": "Food & drink · A1 107",
+      "itemIds": [
+        "course-kahvila",
+        "course-pannu",
+        "course-tarjotin",
+        "course-lautasliina",
+        "course-ruokalista"
       ]
     },
     {
@@ -4737,6 +4754,23 @@
       ]
     },
     {
+      "id": "A2-W-157",
+      "level": "A2",
+      "kind": "word",
+      "index": 157,
+      "size": 5,
+      "partial": false,
+      "title": "食物饮料 · A2 第 157 组",
+      "titleEn": "Food & drink · A2 157",
+      "itemIds": [
+        "course-leipomo",
+        "course-leipuri",
+        "course-saempylae",
+        "course-ruisleipae",
+        "course-korvapuusti"
+      ]
+    },
+    {
       "id": "A2-S-01",
       "level": "A2",
       "kind": "sentence",
@@ -7622,6 +7656,23 @@
       ]
     },
     {
+      "id": "B1-W-165",
+      "level": "B1",
+      "kind": "word",
+      "index": 165,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B1 第 165 组",
+      "titleEn": "Society · B1 165",
+      "itemIds": [
+        "course-taloyhtioe",
+        "course-huoltoyhtioe",
+        "course-ilmoitustaulu",
+        "course-lajittelu",
+        "course-biojaete"
+      ]
+    },
+    {
       "id": "B1-S-01",
       "level": "B1",
       "kind": "sentence",
@@ -8056,6 +8107,23 @@
       ]
     },
     {
+      "id": "B2-W-19",
+      "level": "B2",
+      "kind": "word",
+      "index": 19,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · B2 第 19 组",
+      "titleEn": "Society · B2 19",
+      "itemIds": [
+        "course-aloite",
+        "course-lausunto",
+        "course-esityslista",
+        "course-aeaenestys",
+        "course-poeytaekirja"
+      ]
+    },
+    {
       "id": "B2-S-01",
       "level": "B2",
       "kind": "sentence",
@@ -8090,6 +8158,23 @@
       ]
     },
     {
+      "id": "C1-W-02",
+      "level": "C1",
+      "kind": "word",
+      "index": 2,
+      "size": 5,
+      "partial": false,
+      "title": "社会 · C1 第 2 组",
+      "titleEn": "Society · C1 2",
+      "itemIds": [
+        "course-yhdenvertaisuus",
+        "course-saavutettavuus",
+        "course-esteettoemyys",
+        "course-osallisuus",
+        "course-edustavuus"
+      ]
+    },
+    {
       "id": "C1-S-01",
       "level": "C1",
       "kind": "sentence",
@@ -8121,6 +8206,23 @@
         "yhteisymmarrys",
         "kriittinen",
         "soveltaa"
+      ]
+    },
+    {
+      "id": "C2-W-02",
+      "level": "C2",
+      "kind": "word",
+      "index": 2,
+      "size": 5,
+      "partial": false,
+      "title": "抽象概念 · C2 第 2 组",
+      "titleEn": "Abstract concepts · C2 2",
+      "itemIds": [
+        "course-vivahde",
+        "course-kiertoilmaus",
+        "course-sanavalinta",
+        "course-rinnastus",
+        "course-monitulkintaisuus"
       ]
     },
     {

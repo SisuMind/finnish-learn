@@ -153,6 +153,11 @@ const fixtures = {
   kymmenen: { gen: 'kymmenen', par: 'kymmentä' }, yksitoista: { gen: 'yhdentoista' },
   kaksikymmentä: { gen: 'kahdenkymmenen', ill: 'kahteenkymmeneen' },
   lumi: { par: 'lunta' }, koe: { gen: 'kokeen' }, kauppa: { gen: 'kaupan', kotusType: '9' },
+  // Compound endings follow the final component, even after a back vowel.
+  ruisleipä: { gen:'ruisleivän', par:'ruisleipää' }, taloyhtiö: { par:'taloyhtiötä', ill:'taloyhtiöön' },
+  biojäte: { gen:'biojätteen', par:'biojätettä' }, aloite: { ill:'aloitteeseen' },
+  vivahde: { gen:'vivahteen' }, sanavalinta: { gen:'sanavalinnan' },
+  yhdenvertaisuus: { gen:'yhdenvertaisuuden' }, monitulkintaisuus: { par:'monitulkintaisuutta' },
   lentokenttä: { ine: 'lentokentässä' },
   tykätä: { present1sg: 'tykkään', past3sg: 'tykkäsi' }, pelätä: { present1sg: 'pelkään' },
   'maksaa takaisin': { past3sg: 'maksoi takaisin' },

@@ -254909,6 +254909,3786 @@
           }
         ]
       }
+    },
+    {
+      "id": "course-kahvila",
+      "lemma": "kahvila",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A1",
+      "ipa": "/ˈkɑhʋilɑ/",
+      "senses": [
+        {
+          "id": "course-kahvila-1",
+          "cefr": "A1",
+          "image": {
+            "id": "img-course-kahvila-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "咖啡馆的情境示意图",
+            "altEn": "Illustration for café"
+          },
+          "zh": "咖啡馆",
+          "en": "café",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Tämä kahvila on auki.",
+        "zh": "这家咖啡馆开着。",
+        "en": "This café is open.",
+        "cefr": "A1",
+        "token": "kahvila",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-kahvila.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 2.54,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-kahvila.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.01,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "kahvila",
+        "plural": "kahvilat",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "kahvila-",
+          "weak": "kahvila-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 12,
+        "declensionClass": "Kotus 12 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "kahvila",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "kahvilan",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "kahvilaa",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "kahvilassa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "kahvilasta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "kahvilaan",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-pannu",
+      "lemma": "pannu",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A1",
+      "ipa": "/ˈpɑnːu/",
+      "senses": [
+        {
+          "id": "course-pannu-1",
+          "cefr": "A1",
+          "image": {
+            "id": "img-course-pannu-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "锅的情境示意图",
+            "altEn": "Illustration for pan"
+          },
+          "zh": "锅",
+          "en": "pan",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Pannu on kuuma.",
+        "zh": "锅很烫。",
+        "en": "The pan is hot.",
+        "cefr": "A1",
+        "token": "Pannu",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-pannu.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 2.11,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-pannu.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 0.86,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "pannu",
+        "plural": "pannut",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "pannu-",
+          "weak": "pannu-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 1,
+        "declensionClass": "Kotus 1 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "pannu",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "pannun",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "pannua",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "pannussa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "pannusta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "pannuun",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-tarjotin",
+      "lemma": "tarjotin",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A1",
+      "ipa": "/ˈtɑrjotin/",
+      "senses": [
+        {
+          "id": "course-tarjotin-1",
+          "cefr": "A1",
+          "image": {
+            "id": "img-course-tarjotin-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "托盘的情境示意图",
+            "altEn": "Illustration for tray"
+          },
+          "zh": "托盘",
+          "en": "tray",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Missä tarjotin on?",
+        "zh": "托盘在哪儿？",
+        "en": "Where is the tray?",
+        "cefr": "A1",
+        "token": "tarjotin",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-tarjotin.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 2.26,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-tarjotin.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.06,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "tarjotin",
+        "plural": "tarjotimet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "tarjotime-",
+          "weak": "tarjotime-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 33,
+        "declensionClass": "Kotus 33 型（-in 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "tarjotin",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "tarjotimen",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "tarjotinta",
+            "suffix": "-ta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "tarjotimessa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "tarjotimesta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "tarjotimeen",
+            "suffix": "-en",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-lautasliina",
+      "lemma": "lautasliina",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A1",
+      "ipa": "/ˈlɑutɑsliːnɑ/",
+      "senses": [
+        {
+          "id": "course-lautasliina-1",
+          "cefr": "A1",
+          "image": {
+            "id": "img-course-lautasliina-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "餐巾纸的情境示意图",
+            "altEn": "Illustration for napkin"
+          },
+          "zh": "餐巾纸",
+          "en": "napkin",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Yksi lautasliina, kiitos.",
+        "zh": "请给我一张餐巾纸。",
+        "en": "One napkin, please.",
+        "cefr": "A1",
+        "token": "lautasliina",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-lautasliina.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3.55,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-lautasliina.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.56,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "lautasliina",
+        "plural": "lautasliinat",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "lautasliina-",
+          "weak": "lautasliina-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 9,
+        "declensionClass": "Kotus 9 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "lautasliina",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "lautasliinan",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "lautasliinaa",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "lautasliinassa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "lautasliinasta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "lautasliinaan",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-ruokalista",
+      "lemma": "ruokalista",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A1",
+      "ipa": "/ˈruokɑlistɑ/",
+      "senses": [
+        {
+          "id": "course-ruokalista-1",
+          "cefr": "A1",
+          "image": {
+            "id": "img-course-ruokalista-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "菜单的情境示意图",
+            "altEn": "Illustration for menu"
+          },
+          "zh": "菜单",
+          "en": "menu",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Onko teillä ruokalista?",
+        "zh": "你们有菜单吗？",
+        "en": "Do you have a menu?",
+        "cefr": "A1",
+        "token": "ruokalista",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-ruokalista.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 2.35,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-ruokalista.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.2,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "ruokalista",
+        "plural": "ruokalistat",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "ruokalista-",
+          "weak": "ruokalista-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 9,
+        "declensionClass": "Kotus 9 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "ruokalista",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "ruokalistan",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "ruokalistaa",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "ruokalistassa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "ruokalistasta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "ruokalistaan",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-leipomo",
+      "lemma": "leipomo",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A2",
+      "ipa": "/ˈleipomo/",
+      "senses": [
+        {
+          "id": "course-leipomo-1",
+          "cefr": "A2",
+          "image": {
+            "id": "img-course-leipomo-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "面包店的情境示意图",
+            "altEn": "Illustration for bakery"
+          },
+          "zh": "面包店",
+          "en": "bakery",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Kulman leipomo avataan kuudelta.",
+        "zh": "街角的面包店六点开门。",
+        "en": "The bakery on the corner opens at six.",
+        "cefr": "A2",
+        "token": "leipomo",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-leipomo.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3.14,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-leipomo.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 0.96,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "leipomo",
+        "plural": "leipomot",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "leipomo-",
+          "weak": "leipomo-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 2,
+        "declensionClass": "Kotus 2 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "leipomo",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "leipomon",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "leipomoa",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "leipomossa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "leipomosta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "leipomoon",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-leipuri",
+      "lemma": "leipuri",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A2",
+      "ipa": "/ˈleipuri/",
+      "senses": [
+        {
+          "id": "course-leipuri-1",
+          "cefr": "A2",
+          "image": {
+            "id": "img-course-leipuri-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "面包师的情境示意图",
+            "altEn": "Illustration for baker"
+          },
+          "zh": "面包师",
+          "en": "baker",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Leipuri herää jo neljältä.",
+        "zh": "面包师四点就起床了。",
+        "en": "The baker gets up at four.",
+        "cefr": "A2",
+        "token": "Leipuri",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-leipuri.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 2.95,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-leipuri.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 0.96,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "leipuri",
+        "plural": "leipurit",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "leipuri-",
+          "weak": "leipuri-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 6,
+        "declensionClass": "Kotus 6 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "leipuri",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "leipurin",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "leipuria",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "leipurissa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "leipurista",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "leipuriin",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-saempylae",
+      "lemma": "sämpylä",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A2",
+      "ipa": "/ˈsæmpylæ/",
+      "senses": [
+        {
+          "id": "course-saempylae-1",
+          "cefr": "A2",
+          "image": {
+            "id": "img-course-saempylae-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "小圆面包的情境示意图",
+            "altEn": "Illustration for bread roll"
+          },
+          "zh": "小圆面包",
+          "en": "bread roll",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Tämä sämpylä on vielä lämmin.",
+        "zh": "这个小圆面包还是热的。",
+        "en": "This roll is still warm.",
+        "cefr": "A2",
+        "token": "sämpylä",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-saempylae.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 2.9,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-saempylae.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.06,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "sämpylä",
+        "plural": "sämpylät",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "sämpylä-",
+          "weak": "sämpylä-"
+        },
+        "gradation": null,
+        "harmony": "front",
+        "kotusType": 12,
+        "declensionClass": "Kotus 12 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "sämpylä",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "sämpylän",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "sämpylää",
+            "suffix": "-ä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "sämpylässä",
+            "suffix": "-ssä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "sämpylästä",
+            "suffix": "-stä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "sämpylään",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-ruisleipae",
+      "lemma": "ruisleipä",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A2",
+      "ipa": "/ˈruisleipæ/",
+      "senses": [
+        {
+          "id": "course-ruisleipae-1",
+          "cefr": "A2",
+          "image": {
+            "id": "img-course-ruisleipae-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "黑麦面包的情境示意图",
+            "altEn": "Illustration for rye bread"
+          },
+          "zh": "黑麦面包",
+          "en": "rye bread",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Ruisleipä maistuu hyvältä voin kanssa.",
+        "zh": "黑麦面包配黄油很好吃。",
+        "en": "Rye bread tastes good with butter.",
+        "cefr": "A2",
+        "token": "Ruisleipä",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-ruisleipae.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3.65,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-ruisleipae.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.2,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "ruisleipä",
+        "plural": "ruisleivät",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "ruisleipä-",
+          "weak": "ruisleivä-"
+        },
+        "gradation": "p~v",
+        "harmony": "front",
+        "kotusType": 10,
+        "declensionClass": "Kotus 10 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "ruisleipä",
+            "suffix": "—",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "ruisleivän",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "ruisleipää",
+            "suffix": "-ä",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "ruisleivässä",
+            "suffix": "-ssä",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "ruisleivästä",
+            "suffix": "-stä",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "ruisleipään",
+            "suffix": "-Vn",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-korvapuusti",
+      "lemma": "korvapuusti",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "A2",
+      "ipa": "/ˈkorʋɑpuːsti/",
+      "senses": [
+        {
+          "id": "course-korvapuusti-1",
+          "cefr": "A2",
+          "image": {
+            "id": "img-course-korvapuusti-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "肉桂卷的情境示意图",
+            "altEn": "Illustration for Finnish cinnamon bun"
+          },
+          "zh": "肉桂卷",
+          "en": "Finnish cinnamon bun",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "food-drink",
+      "example": {
+        "fi": "Saanko vielä yhden korvapuustin?",
+        "zh": "能再给我一个肉桂卷吗？",
+        "en": "Could I have one more cinnamon bun?",
+        "cefr": "A2",
+        "token": "korvapuustin",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-korvapuusti.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-korvapuusti.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.42,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "korvapuusti",
+        "plural": "korvapuustit",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "korvapuusti-",
+          "weak": "korvapuusti-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 5,
+        "declensionClass": "Kotus 5 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "korvapuusti",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "korvapuustin",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "korvapuustia",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "korvapuustissa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "korvapuustista",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "korvapuustiin",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-taloyhtioe",
+      "lemma": "taloyhtiö",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B1",
+      "ipa": "/ˈtɑloyhtiø/",
+      "senses": [
+        {
+          "id": "course-taloyhtioe-1",
+          "cefr": "B1",
+          "image": {
+            "id": "img-course-taloyhtioe-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "住宅股份公司的情境示意图",
+            "altEn": "Illustration for housing company"
+          },
+          "zh": "住宅股份公司",
+          "en": "housing company",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Taloyhtiö päätti kunnostaa pihan.",
+        "zh": "住宅股份公司决定整修院子。",
+        "en": "The housing company decided to renovate the courtyard.",
+        "cefr": "B1",
+        "token": "Taloyhtiö",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-taloyhtioe.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3.31,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-taloyhtioe.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.25,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "taloyhtiö",
+        "plural": "taloyhtiöt",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "taloyhtiö-",
+          "weak": "taloyhtiö-"
+        },
+        "gradation": null,
+        "harmony": "front",
+        "kotusType": 3,
+        "declensionClass": "Kotus 3 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "taloyhtiö",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "taloyhtiön",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "taloyhtiötä",
+            "suffix": "-tä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "taloyhtiössä",
+            "suffix": "-ssä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "taloyhtiöstä",
+            "suffix": "-stä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "taloyhtiöön",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-huoltoyhtioe",
+      "lemma": "huoltoyhtiö",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B1",
+      "ipa": "/ˈhuoltoyhtiø/",
+      "senses": [
+        {
+          "id": "course-huoltoyhtioe-1",
+          "cefr": "B1",
+          "image": {
+            "id": "img-course-huoltoyhtioe-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "物业维修公司的情境示意图",
+            "altEn": "Illustration for property maintenance company"
+          },
+          "zh": "物业维修公司",
+          "en": "property maintenance company",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Huoltoyhtiö korjaa oven, joka ei mene kiinni.",
+        "zh": "物业维修公司会修好那扇关不上的门。",
+        "en": "The maintenance company will fix the door that won't close.",
+        "cefr": "B1",
+        "token": "Huoltoyhtiö",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-huoltoyhtioe.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 5.21,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-huoltoyhtioe.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.2,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "huoltoyhtiö",
+        "plural": "huoltoyhtiöt",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "huoltoyhtiö-",
+          "weak": "huoltoyhtiö-"
+        },
+        "gradation": null,
+        "harmony": "front",
+        "kotusType": 3,
+        "declensionClass": "Kotus 3 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "huoltoyhtiö",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "huoltoyhtiön",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "huoltoyhtiötä",
+            "suffix": "-tä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "huoltoyhtiössä",
+            "suffix": "-ssä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "huoltoyhtiöstä",
+            "suffix": "-stä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "huoltoyhtiöön",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-ilmoitustaulu",
+      "lemma": "ilmoitustaulu",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B1",
+      "ipa": "/ˈilmoitustɑulu/",
+      "senses": [
+        {
+          "id": "course-ilmoitustaulu-1",
+          "cefr": "B1",
+          "image": {
+            "id": "img-course-ilmoitustaulu-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "公告栏的情境示意图",
+            "altEn": "Illustration for noticeboard"
+          },
+          "zh": "公告栏",
+          "en": "noticeboard",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Rapun ilmoitustaululla on uusi tiedote.",
+        "zh": "楼道的公告栏上有一则新通知。",
+        "en": "There's a new notice on the stairwell noticeboard.",
+        "cefr": "B1",
+        "token": "ilmoitustaululla",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-ilmoitustaulu.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3.7,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-ilmoitustaulu.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.46,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "ilmoitustaulu",
+        "plural": "ilmoitustaulut",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "ilmoitustaulu-",
+          "weak": "ilmoitustaulu-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 1,
+        "declensionClass": "Kotus 1 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "ilmoitustaulu",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "ilmoitustaulun",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "ilmoitustaulua",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "ilmoitustaulussa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "ilmoitustaulusta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "ilmoitustauluun",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-lajittelu",
+      "lemma": "lajittelu",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B1",
+      "ipa": "/ˈlɑjitːelu/",
+      "senses": [
+        {
+          "id": "course-lajittelu-1",
+          "cefr": "B1",
+          "image": {
+            "id": "img-course-lajittelu-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "分类的情境示意图",
+            "altEn": "Illustration for sorting"
+          },
+          "zh": "分类",
+          "en": "sorting",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Jätteiden lajittelu helpottui, kun saimme uudet astiat.",
+        "zh": "有了新垃圾桶，垃圾分类方便了。",
+        "en": "Sorting waste became easier when we got new bins.",
+        "cefr": "B1",
+        "token": "lajittelu",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-lajittelu.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 5.81,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-lajittelu.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.1,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "lajittelu",
+        "plural": "lajittelut",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "lajittelu-",
+          "weak": "lajittelu-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 2,
+        "declensionClass": "Kotus 2 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "lajittelu",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "lajittelun",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "lajittelua",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "lajittelussa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "lajittelusta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "lajitteluun",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-biojaete",
+      "lemma": "biojäte",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B1",
+      "ipa": "/ˈbiojæte/",
+      "senses": [
+        {
+          "id": "course-biojaete-1",
+          "cefr": "B1",
+          "image": {
+            "id": "img-course-biojaete-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "厨余等生物垃圾的情境示意图",
+            "altEn": "Illustration for biowaste"
+          },
+          "zh": "厨余等生物垃圾",
+          "en": "biowaste",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Mihin biojäte viedään remontin aikana?",
+        "zh": "施工期间，生物垃圾送到哪里？",
+        "en": "Where should we take biowaste during the renovation?",
+        "cefr": "B1",
+        "token": "biojäte",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-biojaete.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 3.41,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-biojaete.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.1,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "biojäte",
+        "plural": "biojätteet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "biojättee-",
+          "weak": "biojättee-"
+        },
+        "gradation": "tt~t",
+        "harmony": "front",
+        "kotusType": 48,
+        "declensionClass": "Kotus 48 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "biojäte",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "biojätteen",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "biojätettä",
+            "suffix": "-ttä",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "biojätteessä",
+            "suffix": "-ssä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "biojätteestä",
+            "suffix": "-stä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "biojätteeseen",
+            "suffix": "-seen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-aloite",
+      "lemma": "aloite",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B2",
+      "ipa": "/ˈɑloite/",
+      "senses": [
+        {
+          "id": "course-aloite-1",
+          "cefr": "B2",
+          "image": {
+            "id": "img-course-aloite-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "倡议的情境示意图",
+            "altEn": "Illustration for initiative"
+          },
+          "zh": "倡议",
+          "en": "initiative",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Asukkaiden aloite johti uuden leikkipaikan rakentamiseen.",
+        "zh": "居民的倡议促成了新游乐场的建设。",
+        "en": "The residents' initiative led to a new playground being built.",
+        "cefr": "B2",
+        "token": "aloite",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-aloite.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 4.9,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-aloite.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.01,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "aloite",
+        "plural": "aloitteet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "aloittee-",
+          "weak": "aloittee-"
+        },
+        "gradation": "tt~t",
+        "harmony": "back",
+        "kotusType": 48,
+        "declensionClass": "Kotus 48 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "aloite",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "aloitteen",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "aloitetta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "aloitteessa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "aloitteesta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "aloitteeseen",
+            "suffix": "-seen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-lausunto",
+      "lemma": "lausunto",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B2",
+      "ipa": "/ˈlɑusunto/",
+      "senses": [
+        {
+          "id": "course-lausunto-1",
+          "cefr": "B2",
+          "image": {
+            "id": "img-course-lausunto-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "正式意见的情境示意图",
+            "altEn": "Illustration for formal opinion"
+          },
+          "zh": "正式意见",
+          "en": "formal opinion",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Lautakunta pyysi asiasta lausunnon ennen päätöstä.",
+        "zh": "委员会在作决定前征求了正式意见。",
+        "en": "The committee requested a formal opinion before making a decision.",
+        "cefr": "B2",
+        "token": "lausunnon",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-lausunto.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 4.85,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-lausunto.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.2,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "lausunto",
+        "plural": "lausunnot",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "lausunto-",
+          "weak": "lausunno-"
+        },
+        "gradation": "nt~nn",
+        "harmony": "back",
+        "kotusType": 1,
+        "declensionClass": "Kotus 1 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "lausunto",
+            "suffix": "—",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "lausunnon",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "lausuntoa",
+            "suffix": "-a",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "lausunnossa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "lausunnosta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "lausuntoon",
+            "suffix": "-Vn",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-esityslista",
+      "lemma": "esityslista",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B2",
+      "ipa": "/ˈesityslistɑ/",
+      "senses": [
+        {
+          "id": "course-esityslista-1",
+          "cefr": "B2",
+          "image": {
+            "id": "img-course-esityslista-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "议程的情境示意图",
+            "altEn": "Illustration for agenda"
+          },
+          "zh": "议程",
+          "en": "agenda",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Kokouksen esityslista lähetettiin osallistujille etukäteen.",
+        "zh": "会议议程提前发给了与会者。",
+        "en": "The agenda was sent to participants in advance.",
+        "cefr": "B2",
+        "token": "esityslista",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-esityslista.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 5.06,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-esityslista.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.1,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "esityslista",
+        "plural": "esityslistat",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "esityslista-",
+          "weak": "esityslista-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 9,
+        "declensionClass": "Kotus 9 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "esityslista",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "esityslistan",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "esityslistaa",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "esityslistassa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "esityslistasta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "esityslistaan",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-aeaenestys",
+      "lemma": "äänestys",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B2",
+      "ipa": "/ˈæːnestys/",
+      "senses": [
+        {
+          "id": "course-aeaenestys-1",
+          "cefr": "B2",
+          "image": {
+            "id": "img-course-aeaenestys-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "表决的情境示意图",
+            "altEn": "Illustration for vote"
+          },
+          "zh": "表决",
+          "en": "vote",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Äänestys järjestettiin, koska ehdotuksesta ei päästy yksimielisyyteen.",
+        "zh": "由于对提案未能达成一致，会议进行了表决。",
+        "en": "A vote was held because no agreement was reached on the proposal.",
+        "cefr": "B2",
+        "token": "Äänestys",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-aeaenestys.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 7.1,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-aeaenestys.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.06,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "äänestys",
+        "plural": "äänestykset",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "äänestykse-",
+          "weak": "äänestykse-"
+        },
+        "gradation": null,
+        "harmony": "front",
+        "kotusType": 39,
+        "declensionClass": "Kotus 39 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "äänestys",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "äänestyksen",
+            "suffix": "-ksen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "äänestystä",
+            "suffix": "-tä",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "äänestyksessä",
+            "suffix": "-ksessä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "äänestyksestä",
+            "suffix": "-ksestä",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "äänestykseen",
+            "suffix": "-kseen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-poeytaekirja",
+      "lemma": "pöytäkirja",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "B2",
+      "ipa": "/ˈpøytækirjɑ/",
+      "senses": [
+        {
+          "id": "course-poeytaekirja-1",
+          "cefr": "B2",
+          "image": {
+            "id": "img-course-poeytaekirja-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "会议记录的情境示意图",
+            "altEn": "Illustration for minutes"
+          },
+          "zh": "会议记录",
+          "en": "minutes",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Eriävä mielipide kirjattiin pöytäkirjaan.",
+        "zh": "不同意见被写入了会议记录。",
+        "en": "The dissenting opinion was recorded in the minutes.",
+        "cefr": "B2",
+        "token": "pöytäkirjaan",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-poeytaekirja.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 4.34,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-poeytaekirja.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.15,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "pöytäkirja",
+        "plural": "pöytäkirjat",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "pöytäkirja-",
+          "weak": "pöytäkirja-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 9,
+        "declensionClass": "Kotus 9 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "pöytäkirja",
+            "suffix": "—",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "pöytäkirjan",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "pöytäkirjaa",
+            "suffix": "-a",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "pöytäkirjassa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "pöytäkirjasta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "pöytäkirjaan",
+            "suffix": "-Vn",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-yhdenvertaisuus",
+      "lemma": "yhdenvertaisuus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C1",
+      "ipa": "/ˈyhdenʋertɑisuːs/",
+      "senses": [
+        {
+          "id": "course-yhdenvertaisuus-1",
+          "cefr": "C1",
+          "image": {
+            "id": "img-course-yhdenvertaisuus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "平等对待的情境示意图",
+            "altEn": "Illustration for equal treatment"
+          },
+          "zh": "平等对待",
+          "en": "equal treatment",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Yhdenvertaisuus ei aina toteudu, vaikka säännöt olisivat kaikille samat.",
+        "zh": "即便规则对所有人都一样，也不总能实现平等对待。",
+        "en": "Equal treatment is not always achieved even when the rules are the same for everyone.",
+        "cefr": "C1",
+        "token": "Yhdenvertaisuus",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-yhdenvertaisuus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 7.15,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-yhdenvertaisuus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.56,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "yhdenvertaisuus",
+        "plural": "yhdenvertaisuudet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "yhdenvertaisuute-",
+          "weak": "yhdenvertaisuude-"
+        },
+        "gradation": "t~d",
+        "harmony": "back",
+        "kotusType": 40,
+        "declensionClass": "Kotus 40 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "yhdenvertaisuus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "yhdenvertaisuuden",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "yhdenvertaisuutta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "yhdenvertaisuudessa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "yhdenvertaisuudesta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "yhdenvertaisuuteen",
+            "suffix": "-en",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-saavutettavuus",
+      "lemma": "saavutettavuus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C1",
+      "ipa": "/ˈsɑːʋutetːɑʋuːs/",
+      "senses": [
+        {
+          "id": "course-saavutettavuus-1",
+          "cefr": "C1",
+          "image": {
+            "id": "img-course-saavutettavuus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "可访问性的情境示意图",
+            "altEn": "Illustration for accessibility"
+          },
+          "zh": "可访问性",
+          "en": "accessibility",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Verkkopalvelun saavutettavuus otettiin huomioon jo suunnitteluvaiheessa.",
+        "zh": "这项网络服务在设计阶段就考虑了可访问性。",
+        "en": "Accessibility was considered from the design stage of the online service.",
+        "cefr": "C1",
+        "token": "saavutettavuus",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-saavutettavuus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 5.81,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-saavutettavuus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.51,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "saavutettavuus",
+        "plural": "saavutettavuudet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "saavutettavuute-",
+          "weak": "saavutettavuude-"
+        },
+        "gradation": "t~d",
+        "harmony": "back",
+        "kotusType": 40,
+        "declensionClass": "Kotus 40 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "saavutettavuus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "saavutettavuuden",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "saavutettavuutta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "saavutettavuudessa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "saavutettavuudesta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "saavutettavuuteen",
+            "suffix": "-en",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-esteettoemyys",
+      "lemma": "esteettömyys",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C1",
+      "ipa": "/ˈesteːtːømyːs/",
+      "senses": [
+        {
+          "id": "course-esteettoemyys-1",
+          "cefr": "C1",
+          "image": {
+            "id": "img-course-esteettoemyys-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "无障碍通行的情境示意图",
+            "altEn": "Illustration for barrier-free access"
+          },
+          "zh": "无障碍通行",
+          "en": "barrier-free access",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Rakennuksen esteettömyys on arvioitava myös käyttäjän näkökulmasta.",
+        "zh": "评估建筑的无障碍通行条件时也要考虑使用者的视角。",
+        "en": "Barrier-free access to the building must also be assessed from the user's perspective.",
+        "cefr": "C1",
+        "token": "esteettömyys",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-esteettoemyys.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 5.62,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-esteettoemyys.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.46,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "esteettömyys",
+        "plural": "esteettömyydet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "esteettömyyte-",
+          "weak": "esteettömyyde-"
+        },
+        "gradation": "t~d",
+        "harmony": "front",
+        "kotusType": 40,
+        "declensionClass": "Kotus 40 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "esteettömyys",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "esteettömyyden",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "esteettömyyttä",
+            "suffix": "-ttä",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "esteettömyydessä",
+            "suffix": "-ssä",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "esteettömyydestä",
+            "suffix": "-stä",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "esteettömyyteen",
+            "suffix": "-en",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-osallisuus",
+      "lemma": "osallisuus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C1",
+      "ipa": "/ˈosɑlːisuːs/",
+      "senses": [
+        {
+          "id": "course-osallisuus-1",
+          "cefr": "C1",
+          "image": {
+            "id": "img-course-osallisuus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "参与感的情境示意图",
+            "altEn": "Illustration for inclusion"
+          },
+          "zh": "参与感",
+          "en": "inclusion",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Kokemus siitä, että voi vaikuttaa päätöksiin, vahvistaa osallisuutta.",
+        "zh": "感到自己能影响决策，会增强参与感。",
+        "en": "Feeling able to influence decisions strengthens a sense of inclusion.",
+        "cefr": "C1",
+        "token": "osallisuutta",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-osallisuus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 7.46,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-osallisuus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.2,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "osallisuus",
+        "plural": "osallisuudet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "osallisuute-",
+          "weak": "osallisuude-"
+        },
+        "gradation": "t~d",
+        "harmony": "back",
+        "kotusType": 40,
+        "declensionClass": "Kotus 40 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "osallisuus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "osallisuuden",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "osallisuutta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "osallisuudessa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "osallisuudesta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "osallisuuteen",
+            "suffix": "-en",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-edustavuus",
+      "lemma": "edustavuus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C1",
+      "ipa": "/ˈedustɑʋuːs/",
+      "senses": [
+        {
+          "id": "course-edustavuus-1",
+          "cefr": "C1",
+          "image": {
+            "id": "img-course-edustavuus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "代表性的情境示意图",
+            "altEn": "Illustration for representativeness"
+          },
+          "zh": "代表性",
+          "en": "representativeness",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "society",
+      "example": {
+        "fi": "Otoksen edustavuus kärsi, sillä nuoret vastasivat harvoin.",
+        "zh": "由于年轻人很少作答，样本的代表性受到了影响。",
+        "en": "The sample was less representative because young people rarely responded.",
+        "cefr": "C1",
+        "token": "edustavuus",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-edustavuus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 5.66,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-edustavuus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.46,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "edustavuus",
+        "plural": "edustavuudet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "edustavuute-",
+          "weak": "edustavuude-"
+        },
+        "gradation": "t~d",
+        "harmony": "back",
+        "kotusType": 40,
+        "declensionClass": "Kotus 40 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "edustavuus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "edustavuuden",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "edustavuutta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "edustavuudessa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "edustavuudesta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "edustavuuteen",
+            "suffix": "-en",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-vivahde",
+      "lemma": "vivahde",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C2",
+      "ipa": "/ˈʋiʋɑhde/",
+      "senses": [
+        {
+          "id": "course-vivahde-1",
+          "cefr": "C2",
+          "image": {
+            "id": "img-course-vivahde-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "细微差别的情境示意图",
+            "altEn": "Illustration for nuance"
+          },
+          "zh": "细微差别",
+          "en": "nuance",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "abstract",
+      "example": {
+        "fi": "Käännöksestä katosi se ironinen vivahde, joka teki repliikistä niin osuvan.",
+        "zh": "译文丢失了让这句台词如此传神的那一丝讽刺意味。",
+        "en": "The translation lost the ironic nuance that made the line so apt.",
+        "cefr": "C2",
+        "token": "vivahde",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-vivahde.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 6.96,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-vivahde.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 0.96,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "vivahde",
+        "plural": "vivahteet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "vivahtee-",
+          "weak": "vivahtee-"
+        },
+        "gradation": "t~d",
+        "harmony": "back",
+        "kotusType": 48,
+        "declensionClass": "Kotus 48 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "vivahde",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "vivahteen",
+            "suffix": "-n",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "vivahdetta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "vivahteessa",
+            "suffix": "-ssa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "vivahteesta",
+            "suffix": "-sta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "vivahteeseen",
+            "suffix": "-seen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-kiertoilmaus",
+      "lemma": "kiertoilmaus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C2",
+      "ipa": "/ˈkiertoilmɑus/",
+      "senses": [
+        {
+          "id": "course-kiertoilmaus-1",
+          "cefr": "C2",
+          "image": {
+            "id": "img-course-kiertoilmaus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "委婉语的情境示意图",
+            "altEn": "Illustration for euphemism"
+          },
+          "zh": "委婉语",
+          "en": "euphemism",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "abstract",
+      "example": {
+        "fi": "Puhujan valitsema kiertoilmaus pikemminkin korosti kuin peitti asian arkaluonteisuutta.",
+        "zh": "发言人所选的委婉语反而凸显了事情的敏感性。",
+        "en": "The speaker's euphemism highlighted the sensitivity of the matter more than it concealed it.",
+        "cefr": "C2",
+        "token": "kiertoilmaus",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-kiertoilmaus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 6.74,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-kiertoilmaus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.51,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "kiertoilmaus",
+        "plural": "kiertoilmaukset",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "kiertoilmaukse-",
+          "weak": "kiertoilmaukse-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 39,
+        "declensionClass": "Kotus 39 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "kiertoilmaus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "kiertoilmauksen",
+            "suffix": "-ksen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "kiertoilmausta",
+            "suffix": "-ta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "kiertoilmauksessa",
+            "suffix": "-ksessa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "kiertoilmauksesta",
+            "suffix": "-ksesta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "kiertoilmaukseen",
+            "suffix": "-kseen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-sanavalinta",
+      "lemma": "sanavalinta",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C2",
+      "ipa": "/ˈsɑnɑʋɑlintɑ/",
+      "senses": [
+        {
+          "id": "course-sanavalinta-1",
+          "cefr": "C2",
+          "image": {
+            "id": "img-course-sanavalinta-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "措辞的情境示意图",
+            "altEn": "Illustration for choice of words"
+          },
+          "zh": "措辞",
+          "en": "choice of words",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "abstract",
+      "example": {
+        "fi": "Yksikin harkitsematon sanavalinta voi muuttaa sovittelevan viestin syyttäväksi.",
+        "zh": "一个欠考虑的用词就可能让调解性的消息听起来像是指责。",
+        "en": "One ill-chosen word can turn a conciliatory message into an accusation.",
+        "cefr": "C2",
+        "token": "sanavalinta",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-sanavalinta.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 6.26,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-sanavalinta.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.42,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "sanavalinta",
+        "plural": "sanavalinnat",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "sanavalinta-",
+          "weak": "sanavalinna-"
+        },
+        "gradation": "nt~nn",
+        "harmony": "back",
+        "kotusType": 9,
+        "declensionClass": "Kotus 9 型",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "sanavalinta",
+            "suffix": "—",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "sanavalinnan",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "sanavalintaa",
+            "suffix": "-a",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "sanavalinnassa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "sanavalinnasta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "sanavalintaan",
+            "suffix": "-Vn",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-rinnastus",
+      "lemma": "rinnastus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C2",
+      "ipa": "/ˈrinːɑstus/",
+      "senses": [
+        {
+          "id": "course-rinnastus-1",
+          "cefr": "C2",
+          "image": {
+            "id": "img-course-rinnastus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "并置对照的情境示意图",
+            "altEn": "Illustration for juxtaposition"
+          },
+          "zh": "并置对照",
+          "en": "juxtaposition",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "abstract",
+      "example": {
+        "fi": "Runon yllättävä rinnastus saa arkisen esineen näyttäytymään vieraana.",
+        "zh": "诗中出人意料的并置让日常物品显得陌生。",
+        "en": "The poem's unexpected juxtaposition makes an everyday object seem unfamiliar.",
+        "cefr": "C2",
+        "token": "rinnastus",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-rinnastus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 6.31,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-rinnastus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.34,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "rinnastus",
+        "plural": "rinnastukset",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "rinnastukse-",
+          "weak": "rinnastukse-"
+        },
+        "gradation": null,
+        "harmony": "back",
+        "kotusType": 39,
+        "declensionClass": "Kotus 39 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "rinnastus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "rinnastuksen",
+            "suffix": "-ksen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "rinnastusta",
+            "suffix": "-ta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "rinnastuksessa",
+            "suffix": "-ksessa",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "rinnastuksesta",
+            "suffix": "-ksesta",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "rinnastukseen",
+            "suffix": "-kseen",
+            "stemUsed": "shared",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "course-monitulkintaisuus",
+      "lemma": "monitulkintaisuus",
+      "pos": "noun",
+      "posZh": "名词",
+      "cefr": "C2",
+      "ipa": "/ˈmonitulkintɑisuːs/",
+      "senses": [
+        {
+          "id": "course-monitulkintaisuus-1",
+          "cefr": "C2",
+          "image": {
+            "id": "img-course-monitulkintaisuus-1",
+            "path": null,
+            "status": "pending",
+            "motif": "idea",
+            "source": "hand-drawn",
+            "license": "own",
+            "reviewStatus": "pending",
+            "note": "几何占位图，正式插画待生成",
+            "altZh": "多义性的情境示意图",
+            "altEn": "Illustration for ambiguity"
+          },
+          "zh": "多义性",
+          "en": "ambiguity",
+          "posZh": "名词"
+        }
+      ],
+      "provenance": {
+        "lemmaSource": "original-curriculum",
+        "glossSource": "ai-derived",
+        "gradingSignals": [
+          "estimated-difficulty"
+        ],
+        "reviewStatus": "auto-derived"
+      },
+      "topicId": "abstract",
+      "example": {
+        "fi": "Loppuratkaisun monitulkintaisuus pakottaa lukijan arvioimaan kertojan luotettavuutta uudelleen.",
+        "zh": "结局的多义性迫使读者重新审视叙述者的可信度。",
+        "en": "The ambiguity of the ending forces readers to reassess the narrator's reliability.",
+        "cefr": "C2",
+        "token": "monitulkintaisuus",
+        "source": "manual",
+        "reviewStatus": "auto-derived",
+        "audio": {
+          "path": "assets/audio/examples/course-monitulkintaisuus.mp3",
+          "source": "tts",
+          "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+          "durationSec": 7.66,
+          "reviewStatus": "pending"
+        }
+      },
+      "audio": {
+        "path": "assets/audio/words/course-monitulkintaisuus.mp3",
+        "source": "tts",
+        "license": "Google Cloud TTS output (see https://cloud.google.com/text-to-speech/docs/overview)",
+        "durationSec": 1.66,
+        "reviewStatus": "pending"
+      },
+      "number": {
+        "singular": "monitulkintaisuus",
+        "plural": "monitulkintaisuudet",
+        "note": "主格单复数；其他格另有复数形式，见完整变格表"
+      },
+      "nominal": {
+        "stems": {
+          "strong": "monitulkintaisuute-",
+          "weak": "monitulkintaisuude-"
+        },
+        "gradation": "t~d",
+        "harmony": "back",
+        "kotusType": 40,
+        "declensionClass": "Kotus 40 型（-s 词干）",
+        "caseForms": [
+          {
+            "case": "nom",
+            "form": "monitulkintaisuus",
+            "suffix": "—",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "主格 nominatiivi"
+          },
+          {
+            "case": "gen",
+            "form": "monitulkintaisuuden",
+            "suffix": "-n",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "属格 genetiivi"
+          },
+          {
+            "case": "par",
+            "form": "monitulkintaisuutta",
+            "suffix": "-tta",
+            "stemUsed": "other",
+            "cefr": "A1",
+            "label": "部分格 partitiivi"
+          },
+          {
+            "case": "ine",
+            "form": "monitulkintaisuudessa",
+            "suffix": "-ssa",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "内格 inessiivi"
+          },
+          {
+            "case": "ela",
+            "form": "monitulkintaisuudesta",
+            "suffix": "-sta",
+            "stemUsed": "weak",
+            "cefr": "A1",
+            "label": "出格 elatiivi"
+          },
+          {
+            "case": "ill",
+            "form": "monitulkintaisuuteen",
+            "suffix": "-en",
+            "stemUsed": "strong",
+            "cefr": "A1",
+            "label": "入格 illatiivi"
+          }
+        ]
+      }
     }
   ],
   "sentences": [

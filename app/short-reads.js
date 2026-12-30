@@ -109,10 +109,34 @@
       ["Oikeastaan kaikki oli alkanut siitä, että kaksi kättä oli yhtä aikaa kurottanut samaa rättiä kohti.", "其实一切都始于两只手同时伸向同一块抹布的那一刻。", "Really, it had all begun when two hands reached for the same dishcloth at once."]
     ], "kuvateksti tiesi kertoa", "把展签拟人化，语气带着对权威叙述的轻微调侃。", "Personifying the caption gently mocks its air of authority.",
     "Miten viimeinen virke muuttaa kuvatekstin tulkintaa?", ["Se kiistää tapaamisen.", "Se siirtää huomion esineistä yhteiseen eleeseen.", "Se osoittaa päiväyksen vääräksi."], 1],
+    ['a2-leipomo','A2','Yksi liikaa','多了一个','One too many',[
+      ['Kotimatkalla he pysähtyivät leipomon eteen.','回家路上，她们在面包店门口停了下来。','On the way home they stopped outside a bakery.'],
+      ['Elli meni sisään ja osti neljä korvapuustia.','埃莉进去买了四个肉桂卷。','Elli went in and bought four cinnamon buns.'],
+      ['– Meitä on vain kolme, Aino sanoi.','“我们只有三个人呀。”艾诺说。','“There are only three of us,” Aino said.'],
+      ['– Entä Sami? Kuka vaihtoi renkaan?','“那萨米呢？是谁换的轮胎呀？”','“What about Sami? Who changed the tyre?”'],
+      ['Aino hymyili ja pani neljännen pullan laukkuunsa.','艾诺笑着把第四个面包放进自己的包里。','Aino smiled and put the fourth bun in her bag.']
+    ],'Meitä on vain kolme','表示我们有几个人时，用部分格 meitä，动词用 on。','To count people in your group, use the partitive meitä with on.',
+    'Kenelle neljäs korvapuusti oli?', ['Noralle','Samille','Leipurille'],1],
+    ['b1-velka','B1','Velka on maksettu','还清了','Debt paid',[
+      ['Seuraavana aamuna Elli löysi keittiön pöydältä tutun kuitin.','第二天早晨，埃莉在厨房桌上发现了那张熟悉的收据。','The next morning Elli found the familiar receipt on the kitchen table.'],
+      ['Sen viereen oli ilmestynyt kuppi kuumaa kahvia ja tuore korvapuusti.','收据旁多了一杯热咖啡和一个新鲜的肉桂卷。','A cup of hot coffee and a fresh cinnamon bun had appeared beside it.'],
+      ['– Nyt olemme sujut, mies sanoi.','“这下咱们两清了。”丈夫说。','“Now we’re even,” her husband said.'],
+      ['– Entä pulla? En minä sitä silloin maksanut.','“那面包呢？当年我可没付面包钱。”','“What about the bun? I didn’t pay for that back then.”'],
+      ['– Se on korkoa, mies vastasi.','“那是利息。”丈夫答道。','“That’s the interest,” he replied.']
+    ],'oli ilmestynyt','过去完成时表示咖啡和面包在埃莉发现收据之前就出现了。','The pluperfect places the arrival of breakfast before Elli found the receipt.',
+    'Mitä mies tarkoitti korolla?', ['Pulla oli hyvitys pitkästä odotuksesta.','Kahvi oli liian kallista.','Elli oli hänelle velkaa.'],0],
   ]
   // Keep the exact surface form found in the story. These glosses teach
   // phrases in context and never inject inflected duplicates into the core deck.
   const phrases = {
+    'a2-leipomo': [
+      ['Kotimatkalla','回家路上','on the way home'],['leipomon eteen','到面包店门前','to the front of the bakery'],
+      ['neljä korvapuustia','四个肉桂卷','four cinnamon buns'],['neljännen pullan','第四个面包（宾语）','the fourth bun as object']
+    ],
+    'b1-velka': [
+      ['tutun kuitin','熟悉的收据','the familiar receipt'],['Sen viereen','到它旁边','next to it'],
+      ['olemme sujut','我们两清了','we are even'],['korkoa','利息','interest']
+    ],
     "a2-avain": [
       ["pihalla", "在院子里", "in the yard"],
       ["kellariin", "到地下室", "into the basement"],

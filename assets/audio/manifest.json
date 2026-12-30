@@ -6,7 +6,7 @@
     "example",
     "sentence"
   ],
-  "generatedAt": "2026-12-30T23:02:53+0800",
+  "generatedAt": "2026-12-30T23:21:38+0800",
   "clips": [
     {
       "kind": "word",
@@ -45736,6 +45736,606 @@
       "ssml": true,
       "path": "assets/audio/examples/xw-tai.mp3",
       "durationSec": 3.5,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-kahvila",
+      "cefr": "A1",
+      "text": "kahvila",
+      "ssml": false,
+      "path": "assets/audio/words/course-kahvila.mp3",
+      "durationSec": 1.01,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-tarjotin",
+      "cefr": "A1",
+      "text": "tarjotin",
+      "ssml": false,
+      "path": "assets/audio/words/course-tarjotin.mp3",
+      "durationSec": 1.06,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-leipomo",
+      "cefr": "A2",
+      "text": "leipomo",
+      "ssml": false,
+      "path": "assets/audio/words/course-leipomo.mp3",
+      "durationSec": 0.96,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-pannu",
+      "cefr": "A1",
+      "text": "pannu",
+      "ssml": false,
+      "path": "assets/audio/words/course-pannu.mp3",
+      "durationSec": 0.86,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-lautasliina",
+      "cefr": "A1",
+      "text": "lautasliina",
+      "ssml": false,
+      "path": "assets/audio/words/course-lautasliina.mp3",
+      "durationSec": 1.56,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-ruokalista",
+      "cefr": "A1",
+      "text": "ruokalista",
+      "ssml": false,
+      "path": "assets/audio/words/course-ruokalista.mp3",
+      "durationSec": 1.2,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-leipuri",
+      "cefr": "A2",
+      "text": "leipuri",
+      "ssml": false,
+      "path": "assets/audio/words/course-leipuri.mp3",
+      "durationSec": 0.96,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-saempylae",
+      "cefr": "A2",
+      "text": "sämpylä",
+      "ssml": false,
+      "path": "assets/audio/words/course-saempylae.mp3",
+      "durationSec": 1.06,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-ruisleipae",
+      "cefr": "A2",
+      "text": "ruisleipä",
+      "ssml": false,
+      "path": "assets/audio/words/course-ruisleipae.mp3",
+      "durationSec": 1.2,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-korvapuusti",
+      "cefr": "A2",
+      "text": "korvapuusti",
+      "ssml": false,
+      "path": "assets/audio/words/course-korvapuusti.mp3",
+      "durationSec": 1.42,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-huoltoyhtioe",
+      "cefr": "B1",
+      "text": "huoltoyhtiö",
+      "ssml": false,
+      "path": "assets/audio/words/course-huoltoyhtioe.mp3",
+      "durationSec": 1.2,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-taloyhtioe",
+      "cefr": "B1",
+      "text": "taloyhtiö",
+      "ssml": false,
+      "path": "assets/audio/words/course-taloyhtioe.mp3",
+      "durationSec": 1.25,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-ilmoitustaulu",
+      "cefr": "B1",
+      "text": "ilmoitustaulu",
+      "ssml": false,
+      "path": "assets/audio/words/course-ilmoitustaulu.mp3",
+      "durationSec": 1.46,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-lajittelu",
+      "cefr": "B1",
+      "text": "lajittelu",
+      "ssml": false,
+      "path": "assets/audio/words/course-lajittelu.mp3",
+      "durationSec": 1.1,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-biojaete",
+      "cefr": "B1",
+      "text": "biojäte",
+      "ssml": false,
+      "path": "assets/audio/words/course-biojaete.mp3",
+      "durationSec": 1.1,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-aloite",
+      "cefr": "B2",
+      "text": "aloite",
+      "ssml": false,
+      "path": "assets/audio/words/course-aloite.mp3",
+      "durationSec": 1.01,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-lausunto",
+      "cefr": "B2",
+      "text": "lausunto",
+      "ssml": false,
+      "path": "assets/audio/words/course-lausunto.mp3",
+      "durationSec": 1.2,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-esityslista",
+      "cefr": "B2",
+      "text": "esityslista",
+      "ssml": false,
+      "path": "assets/audio/words/course-esityslista.mp3",
+      "durationSec": 1.1,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-aeaenestys",
+      "cefr": "B2",
+      "text": "äänestys",
+      "ssml": false,
+      "path": "assets/audio/words/course-aeaenestys.mp3",
+      "durationSec": 1.06,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-poeytaekirja",
+      "cefr": "B2",
+      "text": "pöytäkirja",
+      "ssml": false,
+      "path": "assets/audio/words/course-poeytaekirja.mp3",
+      "durationSec": 1.15,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-yhdenvertaisuus",
+      "cefr": "C1",
+      "text": "yhdenvertaisuus",
+      "ssml": false,
+      "path": "assets/audio/words/course-yhdenvertaisuus.mp3",
+      "durationSec": 1.56,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-esteettoemyys",
+      "cefr": "C1",
+      "text": "esteettömyys",
+      "ssml": false,
+      "path": "assets/audio/words/course-esteettoemyys.mp3",
+      "durationSec": 1.46,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-saavutettavuus",
+      "cefr": "C1",
+      "text": "saavutettavuus",
+      "ssml": false,
+      "path": "assets/audio/words/course-saavutettavuus.mp3",
+      "durationSec": 1.51,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-osallisuus",
+      "cefr": "C1",
+      "text": "osallisuus",
+      "ssml": false,
+      "path": "assets/audio/words/course-osallisuus.mp3",
+      "durationSec": 1.2,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-edustavuus",
+      "cefr": "C1",
+      "text": "edustavuus",
+      "ssml": false,
+      "path": "assets/audio/words/course-edustavuus.mp3",
+      "durationSec": 1.46,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-vivahde",
+      "cefr": "C2",
+      "text": "vivahde",
+      "ssml": false,
+      "path": "assets/audio/words/course-vivahde.mp3",
+      "durationSec": 0.96,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-kiertoilmaus",
+      "cefr": "C2",
+      "text": "kiertoilmaus",
+      "ssml": false,
+      "path": "assets/audio/words/course-kiertoilmaus.mp3",
+      "durationSec": 1.51,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-sanavalinta",
+      "cefr": "C2",
+      "text": "sanavalinta",
+      "ssml": false,
+      "path": "assets/audio/words/course-sanavalinta.mp3",
+      "durationSec": 1.42,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-rinnastus",
+      "cefr": "C2",
+      "text": "rinnastus",
+      "ssml": false,
+      "path": "assets/audio/words/course-rinnastus.mp3",
+      "durationSec": 1.34,
+      "status": "pending"
+    },
+    {
+      "kind": "word",
+      "id": "course-monitulkintaisuus",
+      "cefr": "C2",
+      "text": "monitulkintaisuus",
+      "ssml": false,
+      "path": "assets/audio/words/course-monitulkintaisuus.mp3",
+      "durationSec": 1.66,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-kahvila",
+      "cefr": "A1",
+      "text": "Tämä kahvila on auki.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-kahvila.mp3",
+      "durationSec": 2.54,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-pannu",
+      "cefr": "A1",
+      "text": "Pannu on kuuma.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-pannu.mp3",
+      "durationSec": 2.11,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-tarjotin",
+      "cefr": "A1",
+      "text": "Missä tarjotin on?",
+      "ssml": true,
+      "path": "assets/audio/examples/course-tarjotin.mp3",
+      "durationSec": 2.26,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-lautasliina",
+      "cefr": "A1",
+      "text": "Yksi lautasliina, kiitos.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-lautasliina.mp3",
+      "durationSec": 3.55,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-ruokalista",
+      "cefr": "A1",
+      "text": "Onko teillä ruokalista?",
+      "ssml": true,
+      "path": "assets/audio/examples/course-ruokalista.mp3",
+      "durationSec": 2.35,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-leipomo",
+      "cefr": "A2",
+      "text": "Kulman leipomo avataan kuudelta.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-leipomo.mp3",
+      "durationSec": 3.14,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-leipuri",
+      "cefr": "A2",
+      "text": "Leipuri herää jo neljältä.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-leipuri.mp3",
+      "durationSec": 2.95,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-saempylae",
+      "cefr": "A2",
+      "text": "Tämä sämpylä on vielä lämmin.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-saempylae.mp3",
+      "durationSec": 2.9,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-ruisleipae",
+      "cefr": "A2",
+      "text": "Ruisleipä maistuu hyvältä voin kanssa.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-ruisleipae.mp3",
+      "durationSec": 3.65,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-korvapuusti",
+      "cefr": "A2",
+      "text": "Saanko vielä yhden korvapuustin?",
+      "ssml": true,
+      "path": "assets/audio/examples/course-korvapuusti.mp3",
+      "durationSec": 3.0,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-taloyhtioe",
+      "cefr": "B1",
+      "text": "Taloyhtiö päätti kunnostaa pihan.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-taloyhtioe.mp3",
+      "durationSec": 3.31,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-huoltoyhtioe",
+      "cefr": "B1",
+      "text": "Huoltoyhtiö korjaa oven, joka ei mene kiinni.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-huoltoyhtioe.mp3",
+      "durationSec": 5.21,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-ilmoitustaulu",
+      "cefr": "B1",
+      "text": "Rapun ilmoitustaululla on uusi tiedote.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-ilmoitustaulu.mp3",
+      "durationSec": 3.7,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-lajittelu",
+      "cefr": "B1",
+      "text": "Jätteiden lajittelu helpottui, kun saimme uudet astiat.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-lajittelu.mp3",
+      "durationSec": 5.81,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-biojaete",
+      "cefr": "B1",
+      "text": "Mihin biojäte viedään remontin aikana?",
+      "ssml": true,
+      "path": "assets/audio/examples/course-biojaete.mp3",
+      "durationSec": 3.41,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-aloite",
+      "cefr": "B2",
+      "text": "Asukkaiden aloite johti uuden leikkipaikan rakentamiseen.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-aloite.mp3",
+      "durationSec": 4.9,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-lausunto",
+      "cefr": "B2",
+      "text": "Lautakunta pyysi asiasta lausunnon ennen päätöstä.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-lausunto.mp3",
+      "durationSec": 4.85,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-poeytaekirja",
+      "cefr": "B2",
+      "text": "Eriävä mielipide kirjattiin pöytäkirjaan.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-poeytaekirja.mp3",
+      "durationSec": 4.34,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-esityslista",
+      "cefr": "B2",
+      "text": "Kokouksen esityslista lähetettiin osallistujille etukäteen.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-esityslista.mp3",
+      "durationSec": 5.06,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-aeaenestys",
+      "cefr": "B2",
+      "text": "Äänestys järjestettiin, koska ehdotuksesta ei päästy yksimielisyyteen.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-aeaenestys.mp3",
+      "durationSec": 7.1,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-saavutettavuus",
+      "cefr": "C1",
+      "text": "Verkkopalvelun saavutettavuus otettiin huomioon jo suunnitteluvaiheessa.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-saavutettavuus.mp3",
+      "durationSec": 5.81,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-esteettoemyys",
+      "cefr": "C1",
+      "text": "Rakennuksen esteettömyys on arvioitava myös käyttäjän näkökulmasta.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-esteettoemyys.mp3",
+      "durationSec": 5.62,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-yhdenvertaisuus",
+      "cefr": "C1",
+      "text": "Yhdenvertaisuus ei aina toteudu, vaikka säännöt olisivat kaikille samat.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-yhdenvertaisuus.mp3",
+      "durationSec": 7.15,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-osallisuus",
+      "cefr": "C1",
+      "text": "Kokemus siitä, että voi vaikuttaa päätöksiin, vahvistaa osallisuutta.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-osallisuus.mp3",
+      "durationSec": 7.46,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-edustavuus",
+      "cefr": "C1",
+      "text": "Otoksen edustavuus kärsi, sillä nuoret vastasivat harvoin.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-edustavuus.mp3",
+      "durationSec": 5.66,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-vivahde",
+      "cefr": "C2",
+      "text": "Käännöksestä katosi se ironinen vivahde, joka teki repliikistä niin osuvan.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-vivahde.mp3",
+      "durationSec": 6.96,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-kiertoilmaus",
+      "cefr": "C2",
+      "text": "Puhujan valitsema kiertoilmaus pikemminkin korosti kuin peitti asian arkaluonteisuutta.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-kiertoilmaus.mp3",
+      "durationSec": 6.74,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-sanavalinta",
+      "cefr": "C2",
+      "text": "Yksikin harkitsematon sanavalinta voi muuttaa sovittelevan viestin syyttäväksi.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-sanavalinta.mp3",
+      "durationSec": 6.26,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-rinnastus",
+      "cefr": "C2",
+      "text": "Runon yllättävä rinnastus saa arkisen esineen näyttäytymään vieraana.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-rinnastus.mp3",
+      "durationSec": 6.31,
+      "status": "pending"
+    },
+    {
+      "kind": "example",
+      "id": "course-monitulkintaisuus",
+      "cefr": "C2",
+      "text": "Loppuratkaisun monitulkintaisuus pakottaa lukijan arvioimaan kertojan luotettavuutta uudelleen.",
+      "ssml": true,
+      "path": "assets/audio/examples/course-monitulkintaisuus.mp3",
+      "durationSec": 7.66,
       "status": "pending"
     }
   ]

@@ -58,14 +58,16 @@ function chunk(items, size) {
 // group with new words: a learner who finished it would skip those words.
 // Keep the extension separate even if a workbook import reorders CSV rows.
 function courseChunks(ids) {
-  const base = ids.filter(id => !id.startsWith('ft-'))
+  // Keep previous partial groups intact so persisted lesson indices stay valid.
+  const original = ids.filter(id => id.startsWith('course-'))
+  const base = ids.filter(id => !id.startsWith('ft-') && !id.startsWith('course-'))
   const extension = ids.filter(id => id.startsWith('ft-'))
   const extra = chunk(extension, GROUP_SIZE)
   // A single final item cannot provide a meaningful matching exercise.
   if (extra.length > 1 && extra.at(-1).length === 1) {
     extra.at(-1).unshift(...extra.at(-2).splice(3))
   }
-  return [...chunk(base, GROUP_SIZE), ...extra]
+  return [...chunk(base, GROUP_SIZE), ...extra, ...chunk(original, GROUP_SIZE)]
 }
 
 const groups = []

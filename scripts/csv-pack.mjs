@@ -263,8 +263,8 @@ export function applyWordRow(base, row) {
   w.provenance = { ...(w.provenance ?? {}), reviewStatus: row.reviewStatus || 'auto-derived' }
   // The new source supplies forms, not translations, frequency bands or
   // CEFR levels. Preserve that distinction through import and pack rebuilds.
-  if (row.id.startsWith('ft-')) {
-    w.provenance.lemmaSource = 'finnish_word_table.csv'
+  if (row.id.startsWith('ft-') || row.id.startsWith('course-')) {
+    w.provenance.lemmaSource = row.id.startsWith('course-') ? 'original-curriculum' : 'finnish_word_table.csv'
     w.provenance.glossSource = 'ai-derived'
     w.provenance.gradingSignals = ['estimated-difficulty']
     delete w.provenance.frequencyBand
