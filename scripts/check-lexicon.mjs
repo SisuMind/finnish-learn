@@ -77,10 +77,17 @@ const errors = []
 function expect(row, ok, reason) {
   if (!ok) errors.push(row.lemma + ' · ' + reason)
 }
+const exampleLevels = new Map()
 function check(row) {
   const { lemma, pos, kotusType, example_token: token } = row
   const one = x => x && x !== '—'
   if (row.id.startsWith('ft-')) {
+    const level = words.get(row.id).example?.cefr
+    expect(row, level && level === row.example_cefr, 'missing sentence grade')
+    expect(row, !exampleLevels.has(row.example_fi) || exampleLevels.get(row.example_fi) === level,
+      'same sentence has different grades')
+    exampleLevels.set(row.example_fi, level)
+    expect(row, !/\bhanki cover\b/i.test(row.example_fi), 'mixed-language example')
     const tokens = row.example_fi.toLowerCase().split(/[^\p{L}:'’-]+/u)
     expect(row, tokens.includes(token.toLowerCase()), 'highlight must match a complete Finnish token')
     expect(row, words.get(row.id).provenance.lemmaSource === 'finnish_word_table.csv', 'missing table provenance')

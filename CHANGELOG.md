@@ -1,5 +1,17 @@
 # Finnish Learn 更新日志
 
+## v1.2.2 · 2026-12-30
+
+### 中文
+
+- 改写 152 张词卡的例句并更新中英文译文。新增的 1,231 张词卡分别标注例句阅读难度，原有课程分组保持不变。
+- 新增词卡均可点按播放芬兰语例句录音。补充 100 张插画及分享卡缩略图。
+
+### English
+
+- Revised examples and both translations on 152 cards. The 1,231 extension cards now show estimated reading levels for examples, with lesson groups preserved.
+- Added on-demand Finnish example audio for every extension card and 100 illustrations with matching share thumbnails.
+
 ## v1.2.1 · 2026-12-30
 
 ### 中文

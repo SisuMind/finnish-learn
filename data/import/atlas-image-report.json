@@ -7,15 +7,15 @@
     "modifications": "Images copied and renamed to <finnish-word-id>.webp; no visual edits."
   },
   "matching": {
-    "words": 1048,
+    "words": 1148,
     "sourceImages": 7298,
-    "mappedImages": 1048,
+    "mappedImages": 1148,
     "unique": true,
     "methods": {
       "en-gloss": 742,
       "alternate": 41,
       "zh-sense": 41,
-      "override": 143,
+      "override": 243,
       "topic": 27,
       "related": 54
     },
@@ -8844,6 +8844,15 @@
       "sha256": "afafc7eb9fac4b74840b5583dea7f0272d01c54a986da72bed2f9c74657de6ce"
     },
     {
+      "id": "ft-tuoda",
+      "lemma": "tuoda",
+      "zh": "带来",
+      "image": "assets/illustrations/ft-tuoda.webp",
+      "source": "bring.webp",
+      "method": "override",
+      "sha256": "83fb38792b158cb6995a7d8ff73ed953c4fd21fb98fea41f95c53ddacdbf4c5d"
+    },
+    {
       "id": "ft-istua",
       "lemma": "istua",
       "zh": "坐",
@@ -8853,6 +8862,15 @@
       "sha256": "4285b82c5474589172b42a1bd872cd1bce9f9dde4ed48805073529266c91468e"
     },
     {
+      "id": "ft-laehettaeae",
+      "lemma": "lähettää",
+      "zh": "寄送",
+      "image": "assets/illustrations/ft-laehettaeae.webp",
+      "source": "send.webp",
+      "method": "override",
+      "sha256": "bf9ba2c8a70bbda98adf8d05ffd183ddc5f647f35f470fd8cf736e76b9ecfbe4"
+    },
+    {
       "id": "ft-ajaa",
       "lemma": "ajaa",
       "zh": "驾驶",
@@ -8860,6 +8878,15 @@
       "source": "drive.webp",
       "method": "override",
       "sha256": "62a165f2d62c4d1350fb569a93aee9c7a48f7261c2a4cecceb873f3bca53a01c"
+    },
+    {
+      "id": "ft-nukkua",
+      "lemma": "nukkua",
+      "zh": "睡觉",
+      "image": "assets/illustrations/ft-nukkua.webp",
+      "source": "asleep.webp",
+      "method": "override",
+      "sha256": "aadc1b3b102d7ed91358128e2de25e7e264762ed7c6ead9f6c5b9752866e16be"
     },
     {
       "id": "ft-kaevellae",
@@ -8898,6 +8925,15 @@
       "sha256": "c411e7152fa1e0736f72a3b71bc24f3b001028ecfa6ab0bc0284242868610704"
     },
     {
+      "id": "ft-kirje",
+      "lemma": "kirje",
+      "zh": "信",
+      "image": "assets/illustrations/ft-kirje.webp",
+      "source": "envelope.webp",
+      "method": "override",
+      "sha256": "56c5f9621e742ad9c907421b8162afe1877f79dce0e5a38ca52946283f66a6fa"
+    },
+    {
       "id": "ft-kello",
       "lemma": "kello",
       "zh": "钟；表",
@@ -8907,6 +8943,42 @@
       "sha256": "8aa62bdf46010daee50ed63c4d2cb196be7722a0e38de0ccce2708ab90802f66"
     },
     {
+      "id": "ft-peli",
+      "lemma": "peli",
+      "zh": "游戏",
+      "image": "assets/illustrations/ft-peli.webp",
+      "source": "chess.webp",
+      "method": "override",
+      "sha256": "17051da775990d6051eca54495e308c36afecd95dcef170fc55bf033582e1024"
+    },
+    {
+      "id": "ft-taeynnae",
+      "lemma": "täynnä",
+      "zh": "满的",
+      "image": "assets/illustrations/ft-taeynnae.webp",
+      "source": "full.webp",
+      "method": "override",
+      "sha256": "ec54d3472eacdca3febf6c1bcc2ed6cbe0f0557d0fe23897d0fb2de136d4e7a9"
+    },
+    {
+      "id": "ft-pala",
+      "lemma": "pala",
+      "zh": "一块",
+      "image": "assets/illustrations/ft-pala.webp",
+      "source": "slice.webp",
+      "method": "override",
+      "sha256": "27ac5236c166f68388cb49a6d1f62d4e86a259b1d02759273c459c86026e9486"
+    },
+    {
+      "id": "ft-tapaaminen",
+      "lemma": "tapaaminen",
+      "zh": "会面",
+      "image": "assets/illustrations/ft-tapaaminen.webp",
+      "source": "appointment.webp",
+      "method": "override",
+      "sha256": "386eaa9ff5e65591c5024e3e7ce2a0bd28cc7a4b675905236f591a2f89ac446e"
+    },
+    {
       "id": "ft-asu",
       "lemma": "asu",
       "zh": "服装",
@@ -8914,6 +8986,15 @@
       "source": "outfit.webp",
       "method": "override",
       "sha256": "593a7bb68986a9591f8e31737a6e08430302867473166432c3124962c75d394b"
+    },
+    {
+      "id": "ft-sairas",
+      "lemma": "sairas",
+      "zh": "生病的",
+      "image": "assets/illustrations/ft-sairas.webp",
+      "source": "ill.webp",
+      "method": "override",
+      "sha256": "aca6b1e6c4c6d1e208492e92447ea5af394e45e11444281e880d4b5c5e17bd7b"
     },
     {
       "id": "ft-vaesynyt",
@@ -8932,6 +9013,24 @@
       "source": "hot.webp",
       "method": "override",
       "sha256": "cf7e5337516c544bfd83dcc582e6cc5332cd8b2ca307181859098b93fc2a7a38"
+    },
+    {
+      "id": "ft-kylmae",
+      "lemma": "kylmä",
+      "zh": "冷的",
+      "image": "assets/illustrations/ft-kylmae.webp",
+      "source": "freezing.webp",
+      "method": "override",
+      "sha256": "ac678d51319ac4b2a9952d5f07ba29e3d3df6d772ae1f7acf3f7888c3cb2632b"
+    },
+    {
+      "id": "ft-laemmin",
+      "lemma": "lämmin",
+      "zh": "温暖的",
+      "image": "assets/illustrations/ft-laemmin.webp",
+      "source": "warm.webp",
+      "method": "override",
+      "sha256": "58e6b37123cab392ba497130707c19f64cc92dabbb196c3521bba5a4a33863ef"
     },
     {
       "id": "ft-kylae",
@@ -8988,6 +9087,24 @@
       "sha256": "aa4751f3fc1e0f489b0d9b47c7dae60846ea7063075509578fbc3cd643d7831a"
     },
     {
+      "id": "ft-ulkona",
+      "lemma": "ulkona",
+      "zh": "在外面",
+      "image": "assets/illustrations/ft-ulkona.webp",
+      "source": "outdoors.webp",
+      "method": "override",
+      "sha256": "72c0d653c0dccd8633f20494f45a2e25fa0feb0054d00dc0a22155e7022ae849"
+    },
+    {
+      "id": "ft-yksin",
+      "lemma": "yksin",
+      "zh": "独自",
+      "image": "assets/illustrations/ft-yksin.webp",
+      "source": "alone.webp",
+      "method": "override",
+      "sha256": "49ee22cf10e3903aadd880c270eaab505a76615f327f5ceab6d6b4a4cf28bb53"
+    },
+    {
       "id": "ft-keksi",
       "lemma": "keksi",
       "zh": "饼干",
@@ -9015,6 +9132,42 @@
       "sha256": "3be22a9467894c68b51cc6ad72e06aa854ace016c5f39de3ce95ac48a95cb783"
     },
     {
+      "id": "ft-illallinen",
+      "lemma": "illallinen",
+      "zh": "晚餐",
+      "image": "assets/illustrations/ft-illallinen.webp",
+      "source": "supper.webp",
+      "method": "override",
+      "sha256": "245487c1ee58eed02095bb8f1eccf8b76231a1e30e2f8e76435c34e1e0e07070"
+    },
+    {
+      "id": "ft-apu",
+      "lemma": "apu",
+      "zh": "帮助",
+      "image": "assets/illustrations/ft-apu.webp",
+      "source": "assistance.webp",
+      "method": "override",
+      "sha256": "60254f16f7438b806a10db704dbedd71ab1fe2cbdff8a5afb6252bc8b9cbffde"
+    },
+    {
+      "id": "ft-tohtori",
+      "lemma": "tohtori",
+      "zh": "博士；医生（称呼）",
+      "image": "assets/illustrations/ft-tohtori.webp",
+      "source": "physician.webp",
+      "method": "override",
+      "sha256": "2bba03545d83e0d71f3b830d575d66f614a89363a1ca950e5b0814c2da0db042"
+    },
+    {
+      "id": "ft-poliisi",
+      "lemma": "poliisi",
+      "zh": "警察",
+      "image": "assets/illustrations/ft-poliisi.webp",
+      "source": "police.webp",
+      "method": "override",
+      "sha256": "557c77888e944bc0603ae9defc5192ea7a66bd2b51e5187f01bc1d0e48069e5b"
+    },
+    {
       "id": "ft-tarjoilija",
       "lemma": "tarjoilija",
       "zh": "服务员",
@@ -9024,6 +9177,15 @@
       "sha256": "ac73757eb6f099e836f7f13b8d8fe62ede2561eba5396df35791ddbeb017c5a9"
     },
     {
+      "id": "ft-juhla",
+      "lemma": "juhla",
+      "zh": "庆典",
+      "image": "assets/illustrations/ft-juhla.webp",
+      "source": "celebration.webp",
+      "method": "override",
+      "sha256": "d8e19ad5bdd8407d5c53d0a94100173cc11bbae98098ce1b08437f0ff1dd80a0"
+    },
+    {
       "id": "ft-joulu",
       "lemma": "joulu",
       "zh": "圣诞节",
@@ -9031,6 +9193,15 @@
       "source": "christmas.webp",
       "method": "override",
       "sha256": "444d48ff44313db3f2405e875bcf80e9b259c03a9f70272dc5619e1776e0b946"
+    },
+    {
+      "id": "ft-kiire",
+      "lemma": "kiire",
+      "zh": "匆忙；赶时间",
+      "image": "assets/illustrations/ft-kiire.webp",
+      "source": "hurry.webp",
+      "method": "override",
+      "sha256": "08fd9461277303901d6943baacedbf6e14507bc70d638fc7afa7c3c4f0a4c77c"
     },
     {
       "id": "ft-koskea",
@@ -9051,6 +9222,24 @@
       "sha256": "5a5623ae44f2336623c0bf94a6eef2c1cf3d2e224deac1919922e41c8050f0f9"
     },
     {
+      "id": "ft-pyoeriae",
+      "lemma": "pyöriä",
+      "zh": "旋转",
+      "image": "assets/illustrations/ft-pyoeriae.webp",
+      "source": "spin.webp",
+      "method": "override",
+      "sha256": "b025fdd76b4754d4974e92fbcf9876466e7644200311c9a0995805d62a38c2e0"
+    },
+    {
+      "id": "ft-voittaa",
+      "lemma": "voittaa",
+      "zh": "获胜",
+      "image": "assets/illustrations/ft-voittaa.webp",
+      "source": "win.webp",
+      "method": "override",
+      "sha256": "80e2523f45854693bda75817939d38e36d4f09233711a6580cdf9a0de29e2ae7"
+    },
+    {
       "id": "ft-levaetae",
       "lemma": "levätä",
       "zh": "休息",
@@ -9067,6 +9256,15 @@
       "source": "fire.webp",
       "method": "override",
       "sha256": "931e7ec1d07632f6a3d3180dafc2ab0dd72ab39eee5ca2960116e8103056bfe4"
+    },
+    {
+      "id": "ft-palaa",
+      "lemma": "palaa",
+      "zh": "燃烧",
+      "image": "assets/illustrations/ft-palaa.webp",
+      "source": "burn.webp",
+      "method": "override",
+      "sha256": "be6e724682972539742b91569ba20c872b1cf5450d7306808b24261401a9e298"
     },
     {
       "id": "ft-vetaeae",
@@ -9087,6 +9285,15 @@
       "sha256": "ba54f5d2d223e9a91b711eefd5547464cb89fa8f3a67b081afd8fd839f9611d2"
     },
     {
+      "id": "ft-jutella",
+      "lemma": "jutella",
+      "zh": "聊聊",
+      "image": "assets/illustrations/ft-jutella.webp",
+      "source": "chat.webp",
+      "method": "override",
+      "sha256": "9343999fbed058e2f890f452b2c9095827f71b848a7314fa621748e162910b68"
+    },
+    {
       "id": "ft-heittaeae",
       "lemma": "heittää",
       "zh": "扔",
@@ -9094,6 +9301,33 @@
       "source": "throw.webp",
       "method": "override",
       "sha256": "9b09615bab15dd36ed57fcf00627a3268fe44ee2ae97649e327d1a6e5eef7bf7"
+    },
+    {
+      "id": "ft-pudota",
+      "lemma": "pudota",
+      "zh": "掉落",
+      "image": "assets/illustrations/ft-pudota.webp",
+      "source": "fall.webp",
+      "method": "override",
+      "sha256": "017af9ee14cd4893b271e9972ee3c353c48b27ed3860d9ceec95f369ee598dc7"
+    },
+    {
+      "id": "ft-lentaeae",
+      "lemma": "lentää",
+      "zh": "飞",
+      "image": "assets/illustrations/ft-lentaeae.webp",
+      "source": "fly.webp",
+      "method": "override",
+      "sha256": "ee37e8caab055c656dbf1e5720c152055d53e1bb59de26177d5a4668580d67ef"
+    },
+    {
+      "id": "ft-nostaa",
+      "lemma": "nostaa",
+      "zh": "举起",
+      "image": "assets/illustrations/ft-nostaa.webp",
+      "source": "raise.webp",
+      "method": "override",
+      "sha256": "5de96b82fba8a93c7680e1669871bdbe6714a922823d739d3b40599447e086ff"
     },
     {
       "id": "ft-huutaa",
@@ -9132,6 +9366,24 @@
       "sha256": "4b80682e998ca2ad57b285f326e2d71cd0a9eb383dcc34f031cb7ff15f4253ec"
     },
     {
+      "id": "ft-maistaa",
+      "lemma": "maistaa",
+      "zh": "品尝",
+      "image": "assets/illustrations/ft-maistaa.webp",
+      "source": "taste.webp",
+      "method": "override",
+      "sha256": "5b8a1ac94b2440bc9101b384dfd7305b031fe030a8a9261689e08c409e66d9fb"
+    },
+    {
+      "id": "ft-kaatua",
+      "lemma": "kaatua",
+      "zh": "摔倒",
+      "image": "assets/illustrations/ft-kaatua.webp",
+      "source": "slip.webp",
+      "method": "override",
+      "sha256": "d6230668af28e507f81856d57f38124529fcab64bd33ab3f0599b59ba247a4a6"
+    },
+    {
       "id": "ft-sekoittaa",
       "lemma": "sekoittaa",
       "zh": "搅拌",
@@ -9139,6 +9391,51 @@
       "source": "stir.webp",
       "method": "override",
       "sha256": "d7360c5a6e98579a16ec8f3dc1e3d3ec9502284e771126030673e4e2f93c09f0"
+    },
+    {
+      "id": "ft-rentoutua",
+      "lemma": "rentoutua",
+      "zh": "放松",
+      "image": "assets/illustrations/ft-rentoutua.webp",
+      "source": "relax.webp",
+      "method": "override",
+      "sha256": "501a7de58a2915c9baf1742c6c52f8ae07c135d483c5b16b8cf000dc48bf57f9"
+    },
+    {
+      "id": "ft-kone",
+      "lemma": "kone",
+      "zh": "机器",
+      "image": "assets/illustrations/ft-kone.webp",
+      "source": "machine.webp",
+      "method": "override",
+      "sha256": "c8b18b6d44763f509328b77c3f8680c72d68e3d466b996950b4670ce0f4068ca"
+    },
+    {
+      "id": "ft-ryhmae",
+      "lemma": "ryhmä",
+      "zh": "小组",
+      "image": "assets/illustrations/ft-ryhmae.webp",
+      "source": "group.webp",
+      "method": "override",
+      "sha256": "e076f48e8e92ddbf72457901ddb7ed698bc08b1c4a9957c6bb5241dcc1c8b9c5"
+    },
+    {
+      "id": "ft-vieras",
+      "lemma": "vieras",
+      "zh": "客人",
+      "image": "assets/illustrations/ft-vieras.webp",
+      "source": "guest.webp",
+      "method": "override",
+      "sha256": "253dbd9135ff18476c34c801b34c5ff6a8a42520dc23ff06ecd73de1b3a92508"
+    },
+    {
+      "id": "ft-esitys",
+      "lemma": "esitys",
+      "zh": "演出",
+      "image": "assets/illustrations/ft-esitys.webp",
+      "source": "performance.webp",
+      "method": "override",
+      "sha256": "4e0aa67032a7e5e5176ccbc528bc57e48b8592071f3f301372f086f1c87419fc"
     },
     {
       "id": "ft-lahja",
@@ -9150,6 +9447,15 @@
       "sha256": "6cd7f814ca57260fec344b9a2e3c2db5680b25b24da9dde7dec205d964a01f7e"
     },
     {
+      "id": "ft-piha",
+      "lemma": "piha",
+      "zh": "院子",
+      "image": "assets/illustrations/ft-piha.webp",
+      "source": "yard.webp",
+      "method": "override",
+      "sha256": "ab4a7646c9cd05296fccac6dcf161ebf9cb051f977e6aff5ce2a5dca09f73bb6"
+    },
+    {
       "id": "ft-pentu",
       "lemma": "pentu",
       "zh": "幼崽；小狗",
@@ -9157,6 +9463,15 @@
       "source": "puppy.webp",
       "method": "override",
       "sha256": "c6b0033ee88abf762c0567f9fdad61423641d48d15649eada79ce31c940668e2"
+    },
+    {
+      "id": "ft-naeyttelijae",
+      "lemma": "näyttelijä",
+      "zh": "演员",
+      "image": "assets/illustrations/ft-naeyttelijae.webp",
+      "source": "actor.webp",
+      "method": "override",
+      "sha256": "fe001c3d38de91b870d2e97c575624d913e9f89fcdfb40c550dd710f106655ba"
     },
     {
       "id": "ft-tapetti",
@@ -9168,6 +9483,42 @@
       "sha256": "39fbcd1539c4d40ee845bac561da3f8e7e846238896577cc6958f6145896ab40"
     },
     {
+      "id": "ft-onnettomuus",
+      "lemma": "onnettomuus",
+      "zh": "事故",
+      "image": "assets/illustrations/ft-onnettomuus.webp",
+      "source": "accident.webp",
+      "method": "override",
+      "sha256": "04e70b0fa18cb9477b7e0f1ea40856d1c5b62ff5c8cc746e6183dc0e17fabb66"
+    },
+    {
+      "id": "ft-musiikki",
+      "lemma": "musiikki",
+      "zh": "音乐",
+      "image": "assets/illustrations/ft-musiikki.webp",
+      "source": "music.webp",
+      "method": "override",
+      "sha256": "0881e349382fcb4fd96dad0889cbd26aaaf7ef96f90d66292f95789b0568cfbe"
+    },
+    {
+      "id": "ft-maailma",
+      "lemma": "maailma",
+      "zh": "世界",
+      "image": "assets/illustrations/ft-maailma.webp",
+      "source": "world.webp",
+      "method": "override",
+      "sha256": "a7e4a7663d7f322d1d54fc9027f330d0987d2af32755b283d379bc100c929657"
+    },
+    {
+      "id": "ft-pari",
+      "lemma": "pari",
+      "zh": "一对",
+      "image": "assets/illustrations/ft-pari.webp",
+      "source": "couple.webp",
+      "method": "override",
+      "sha256": "388dc5dc3fa4dbe6c4d190934d894b6d1930b96ea7b2fe9192a416e107244022"
+    },
+    {
       "id": "ft-kutsu",
       "lemma": "kutsu",
       "zh": "邀请",
@@ -9175,6 +9526,15 @@
       "source": "invitation.webp",
       "method": "override",
       "sha256": "69a67ccc70b4991056316e695edf32b9e7a1bb560d7b01e55bb533a9a073fb58"
+    },
+    {
+      "id": "ft-sotku",
+      "lemma": "sotku",
+      "zh": "一团糟",
+      "image": "assets/illustrations/ft-sotku.webp",
+      "source": "mess.webp",
+      "method": "override",
+      "sha256": "6463589b3477718139b62a800d28037a0ec71049461fe9fc5d888ef68873a453"
     },
     {
       "id": "ft-haeaet",
@@ -9193,6 +9553,15 @@
       "source": "party.webp",
       "method": "override",
       "sha256": "67e0fd2f7386cfa92b96f5072572468e4abc052decbef29713cf4fe4d8b71681"
+    },
+    {
+      "id": "ft-istuin",
+      "lemma": "istuin",
+      "zh": "座位",
+      "image": "assets/illustrations/ft-istuin.webp",
+      "source": "seat.webp",
+      "method": "override",
+      "sha256": "09bc29e4fac009557f49085fd7b10bb10d49455baaa4f09d47fd686880b1ccd1"
     },
     {
       "id": "ft-lentaejae",
@@ -9220,6 +9589,15 @@
       "source": "robot.webp",
       "method": "override",
       "sha256": "cc906a24abdd73f1be224f62cc064ca79bc9a0dcfcca6252a176c743b703ac1a"
+    },
+    {
+      "id": "ft-pimeys",
+      "lemma": "pimeys",
+      "zh": "黑暗",
+      "image": "assets/illustrations/ft-pimeys.webp",
+      "source": "darkness.webp",
+      "method": "override",
+      "sha256": "12180ff8f9a72dff38aacf87efe4ca7d17e75a5c71c63b3182813fb8f55b5bb0"
     },
     {
       "id": "ft-apina",
@@ -9265,6 +9643,42 @@
       "source": "whisky.webp",
       "method": "override",
       "sha256": "e8b48de451b35ca102546bea169e3fba6d1c03269fc51dfb2169bf48f566d561"
+    },
+    {
+      "id": "ft-kasa",
+      "lemma": "kasa",
+      "zh": "一堆",
+      "image": "assets/illustrations/ft-kasa.webp",
+      "source": "pile.webp",
+      "method": "override",
+      "sha256": "ecfd7f644277345c5d1f0e0e15cf9eb1c01c5bfa3e33562a8260272df3b53295"
+    },
+    {
+      "id": "ft-kerae",
+      "lemma": "kerä",
+      "zh": "一团",
+      "image": "assets/illustrations/ft-kerae.webp",
+      "source": "yarn.webp",
+      "method": "override",
+      "sha256": "e6fd7e42b4660d812deea5822400add72afd2dee15ae60d28fc7289fa4e9608f"
+    },
+    {
+      "id": "ft-potku",
+      "lemma": "potku",
+      "zh": "一脚",
+      "image": "assets/illustrations/ft-potku.webp",
+      "source": "kick.webp",
+      "method": "override",
+      "sha256": "aa499b8447900f5f1f1720636419460484c10905a0049ed274e65c4fc1438298"
+    },
+    {
+      "id": "ft-mestari",
+      "lemma": "mestari",
+      "zh": "冠军",
+      "image": "assets/illustrations/ft-mestari.webp",
+      "source": "champion.webp",
+      "method": "override",
+      "sha256": "642238d47081d32f2b5dafdd2681f9a79eee04c0ff7d141b2f8d85e62af330c3"
     },
     {
       "id": "ft-ambulanssi",
@@ -9339,6 +9753,15 @@
       "sha256": "17589902652de4222517e2dd6c7911ea1817d43a2a5c4660973d30da52d145f3"
     },
     {
+      "id": "ft-koodi",
+      "lemma": "koodi",
+      "zh": "代码",
+      "image": "assets/illustrations/ft-koodi.webp",
+      "source": "code.webp",
+      "method": "override",
+      "sha256": "395bd467fc9e6aa2fec197e6365357c44e12792090ab269f2152100631d8498b"
+    },
+    {
       "id": "ft-nauha",
       "lemma": "nauha",
       "zh": "丝带",
@@ -9346,6 +9769,15 @@
       "source": "ribbon.webp",
       "method": "override",
       "sha256": "ae9c895164b8c8704540bfc0a33a12c409b8e8e535c3befa6c7a4085a70079ad"
+    },
+    {
+      "id": "ft-lento",
+      "lemma": "lento",
+      "zh": "航班",
+      "image": "assets/illustrations/ft-lento.webp",
+      "source": "flight.webp",
+      "method": "override",
+      "sha256": "9d72399f9a9bd9860023d6a1a951e481f7b12084c861106bf1c84f4ac1eca7ca"
     },
     {
       "id": "ft-kirkko",
@@ -9366,6 +9798,15 @@
       "sha256": "6818456a87dceace74f7caef8e039f990e3acb737b8039c1a9acd9e0d673fcc2"
     },
     {
+      "id": "ft-rakennus",
+      "lemma": "rakennus",
+      "zh": "建筑",
+      "image": "assets/illustrations/ft-rakennus.webp",
+      "source": "building.webp",
+      "method": "override",
+      "sha256": "1263140e311e02accb013197e4ece962e0d7a5d5e8c8eb26f9a2b3df003e039d"
+    },
+    {
       "id": "ft-moottori",
       "lemma": "moottori",
       "zh": "发动机",
@@ -9384,6 +9825,78 @@
       "sha256": "6976ada79825d91eafdccaf1e145bc2cc3ac44258c70992a06656948156ba2ad"
     },
     {
+      "id": "ft-valmentaja",
+      "lemma": "valmentaja",
+      "zh": "教练",
+      "image": "assets/illustrations/ft-valmentaja.webp",
+      "source": "coach.webp",
+      "method": "override",
+      "sha256": "605db65420b375a10e37168785e3a71ce5249e35f1275b6d5b7fa18ff2d81a2c"
+    },
+    {
+      "id": "ft-ottelu",
+      "lemma": "ottelu",
+      "zh": "比赛",
+      "image": "assets/illustrations/ft-ottelu.webp",
+      "source": "match.webp",
+      "method": "override",
+      "sha256": "b20c0456d3aa952918a7017d16e0836f03b61d1d6fe2e1bd0a3409006b1bf998"
+    },
+    {
+      "id": "ft-voittaja",
+      "lemma": "voittaja",
+      "zh": "获胜者",
+      "image": "assets/illustrations/ft-voittaja.webp",
+      "source": "winner.webp",
+      "method": "override",
+      "sha256": "43cafada94da7d6b134293731ea18c981bd10c8c4386f73a94d0ed6f925ba984"
+    },
+    {
+      "id": "ft-keikka",
+      "lemma": "keikka",
+      "zh": "演出",
+      "image": "assets/illustrations/ft-keikka.webp",
+      "source": "concert.webp",
+      "method": "override",
+      "sha256": "b64580a1e09c8e286173997b17e303d6422674a953a71959296b93e746e5a737"
+    },
+    {
+      "id": "ft-jaelki",
+      "lemma": "jälki",
+      "zh": "痕迹",
+      "image": "assets/illustrations/ft-jaelki.webp",
+      "source": "mark.webp",
+      "method": "override",
+      "sha256": "a8e913aafba9c318c100d512fb207eadab75c7c60103a32937e3fe5e2dd6e8ca"
+    },
+    {
+      "id": "ft-riski",
+      "lemma": "riski",
+      "zh": "风险",
+      "image": "assets/illustrations/ft-riski.webp",
+      "source": "risk.webp",
+      "method": "override",
+      "sha256": "2c43b543f2a4f575cb4f8b16112394e9b46624767720c3f53702336a34638b12"
+    },
+    {
+      "id": "ft-rohkeus",
+      "lemma": "rohkeus",
+      "zh": "勇气",
+      "image": "assets/illustrations/ft-rohkeus.webp",
+      "source": "courage.webp",
+      "method": "override",
+      "sha256": "4d7862e1178fa99bf741e2a65af77979cae85cb98bf5be56e39e083a8a332f0d"
+    },
+    {
+      "id": "ft-muisto",
+      "lemma": "muisto",
+      "zh": "回忆",
+      "image": "assets/illustrations/ft-muisto.webp",
+      "source": "memory.webp",
+      "method": "override",
+      "sha256": "e8f02b8102ae90f7ad746e4559712c65fcc417bd14d26eab47c59aea8b510a92"
+    },
+    {
       "id": "ft-jahdata",
       "lemma": "jahdata",
       "zh": "追赶",
@@ -9391,6 +9904,33 @@
       "source": "chase.webp",
       "method": "override",
       "sha256": "ba116f513834384753813dc0613aa6316ba39a4caa939acac16fec97797b1d4f"
+    },
+    {
+      "id": "ft-tuijottaa",
+      "lemma": "tuijottaa",
+      "zh": "盯着",
+      "image": "assets/illustrations/ft-tuijottaa.webp",
+      "source": "stare.webp",
+      "method": "override",
+      "sha256": "e63f3e7234ddc280fc77613d307c453014d7d250c7af15549e3e211206bf0d89"
+    },
+    {
+      "id": "ft-keskustelu",
+      "lemma": "keskustelu",
+      "zh": "讨论",
+      "image": "assets/illustrations/ft-keskustelu.webp",
+      "source": "discussion.webp",
+      "method": "override",
+      "sha256": "1fb6db4712cb3b83164207b873f996ece431bb7046ea65f97c26b166dcdb5e02"
+    },
+    {
+      "id": "ft-yhteistyoe",
+      "lemma": "yhteistyö",
+      "zh": "合作",
+      "image": "assets/illustrations/ft-yhteistyoe.webp",
+      "source": "cooperation.webp",
+      "method": "override",
+      "sha256": "649efe63e330f52f09c3304084fbfd148bcff8a785fc0f67e314c96b66992a71"
     },
     {
       "id": "ft-pelastaa",
@@ -9402,6 +9942,15 @@
       "sha256": "f8fb6fa552e20fed32283c5f7e425965f4d5b6efea8ae0bb745af74aee25cc82"
     },
     {
+      "id": "ft-vahinko",
+      "lemma": "vahinko",
+      "zh": "损害",
+      "image": "assets/illustrations/ft-vahinko.webp",
+      "source": "damage.webp",
+      "method": "override",
+      "sha256": "a70b53b95b9db906ecfc4c9f8ef4ed4b6e5c9893a2acfb2c89476cc2213c7a89"
+    },
+    {
       "id": "ft-varas",
       "lemma": "varas",
       "zh": "小偷",
@@ -9411,6 +9960,78 @@
       "sha256": "810130c672e850fb8955a42dd75d71f0df4ab8de0affa7627eca7464e226278a"
     },
     {
+      "id": "ft-paeta",
+      "lemma": "paeta",
+      "zh": "逃跑",
+      "image": "assets/illustrations/ft-paeta.webp",
+      "source": "flee.webp",
+      "method": "override",
+      "sha256": "e1d93aa706c96e1b890868fa79f4c4c842fc29da64722854a4c7d79aa284f26c"
+    },
+    {
+      "id": "ft-pistaeae",
+      "lemma": "pistää",
+      "zh": "叮咬",
+      "image": "assets/illustrations/ft-pistaeae.webp",
+      "source": "sting.webp",
+      "method": "override",
+      "sha256": "f8231fb930b870ebe3fbeacd89f5fc6192dc219396003f7ebdf484594c7c4a5f"
+    },
+    {
+      "id": "ft-varastaa",
+      "lemma": "varastaa",
+      "zh": "偷",
+      "image": "assets/illustrations/ft-varastaa.webp",
+      "source": "steal.webp",
+      "method": "override",
+      "sha256": "399e1c3bc96c2f58742b6ae0dce95588c34a598258ab7a9bf4b8fac89cd6387a"
+    },
+    {
+      "id": "ft-taistella",
+      "lemma": "taistella",
+      "zh": "斗争",
+      "image": "assets/illustrations/ft-taistella.webp",
+      "source": "fight.webp",
+      "method": "override",
+      "sha256": "8c1ef96080ea798fc2c22853f456e94a7e5313eb98de22a0b0b873d1c9aee1d6"
+    },
+    {
+      "id": "ft-pidaettaeae",
+      "lemma": "pidättää",
+      "zh": "逮捕",
+      "image": "assets/illustrations/ft-pidaettaeae.webp",
+      "source": "arrest.webp",
+      "method": "override",
+      "sha256": "e96cb66ad74ca97d7b3cc1478a705e199dff3b7d646f3beba1b9bd8696406852"
+    },
+    {
+      "id": "ft-rukoilla",
+      "lemma": "rukoilla",
+      "zh": "祈祷",
+      "image": "assets/illustrations/ft-rukoilla.webp",
+      "source": "pray.webp",
+      "method": "override",
+      "sha256": "ad92ac21cf924c754d7fe6e30c74fd9251af1efe2cd7991ae750cacc65d6e64b"
+    },
+    {
+      "id": "ft-napata",
+      "lemma": "napata",
+      "zh": "抓住",
+      "image": "assets/illustrations/ft-napata.webp",
+      "source": "catch.webp",
+      "method": "override",
+      "sha256": "361b23ecbd6af99a3854fb71dda29694a2e2ff5f4aee6d444823c097d4231b40"
+    },
+    {
+      "id": "ft-ylittaeae",
+      "lemma": "ylittää",
+      "zh": "穿过",
+      "image": "assets/illustrations/ft-ylittaeae.webp",
+      "source": "cross.webp",
+      "method": "override",
+      "sha256": "115d446b5d1056b094c401995d17279b165ce3ffd8025cb5640b3bf3e7904425"
+    },
+    {
       "id": "ft-kaivaa",
       "lemma": "kaivaa",
       "zh": "挖",
@@ -9418,6 +10039,24 @@
       "source": "dig.webp",
       "method": "override",
       "sha256": "149af7e126c83c78a24310b86dd4e7278bf2317de1c452e1c8bb699556706c4f"
+    },
+    {
+      "id": "ft-purkaa",
+      "lemma": "purkaa",
+      "zh": "拆开",
+      "image": "assets/illustrations/ft-purkaa.webp",
+      "source": "unpack.webp",
+      "method": "override",
+      "sha256": "7f881a41c70e61bdc809da5a1f1f60b0eb125ae27d2fbc86975c7d6faeec2753"
+    },
+    {
+      "id": "ft-laita",
+      "lemma": "laita",
+      "zh": "边缘",
+      "image": "assets/illustrations/ft-laita.webp",
+      "source": "edge.webp",
+      "method": "override",
+      "sha256": "49e68689ef3658eb6206eb5b1318f4e58762a8b4095080a1dae742e01a36980b"
     },
     {
       "id": "ft-virus",
@@ -9438,6 +10077,15 @@
       "sha256": "0cab66aca32085b6636b91776df750ed2cbc1d56c0e6a5e468f401e374f2cc7e"
     },
     {
+      "id": "ft-laehetys",
+      "lemma": "lähetys",
+      "zh": "广播节目",
+      "image": "assets/illustrations/ft-laehetys.webp",
+      "source": "broadcast.webp",
+      "method": "override",
+      "sha256": "5aa5ca27aa5afdac32a29ce0ec9796c696ef5d7c973b47e1c16c84f8f789427c"
+    },
+    {
       "id": "ft-haelytys",
       "lemma": "hälytys",
       "zh": "警报",
@@ -9447,6 +10095,123 @@
       "sha256": "e71e9dbc6b23af5aa5b36329bd6f98e5fb297f09a9c77393b677eeee3debf25c"
     },
     {
+      "id": "ft-alus",
+      "lemma": "alus",
+      "zh": "船只",
+      "image": "assets/illustrations/ft-alus.webp",
+      "source": "vessel.webp",
+      "method": "override",
+      "sha256": "62cac71f9274d9f5ccc092257f4763c1f580ddf02c75d3b42f6117512b3fac60"
+    },
+    {
+      "id": "ft-kuningas",
+      "lemma": "kuningas",
+      "zh": "国王",
+      "image": "assets/illustrations/ft-kuningas.webp",
+      "source": "king.webp",
+      "method": "override",
+      "sha256": "57445e20f763a28a5b7d50f99cc6ceda457a83e28a50beb87e679880c13db1cd"
+    },
+    {
+      "id": "ft-kuningatar",
+      "lemma": "kuningatar",
+      "zh": "王后",
+      "image": "assets/illustrations/ft-kuningatar.webp",
+      "source": "queen.webp",
+      "method": "override",
+      "sha256": "edf3634c92f26790bd40126dd128631092f84630505c8289ad694dec601d34b1"
+    },
+    {
+      "id": "ft-prinssi",
+      "lemma": "prinssi",
+      "zh": "王子",
+      "image": "assets/illustrations/ft-prinssi.webp",
+      "source": "prince.webp",
+      "method": "override",
+      "sha256": "dc3503d750c55de236400f0c4144eb0c33bb57da0f4266e5c0f71ce87215ca63"
+    },
+    {
+      "id": "ft-hirvioe",
+      "lemma": "hirviö",
+      "zh": "怪物",
+      "image": "assets/illustrations/ft-hirvioe.webp",
+      "source": "monster.webp",
+      "method": "override",
+      "sha256": "f8f9655c00f6d4d8ad38ae0ad467dfd435241ea2cb44de4056c3469c1c27dbe6"
+    },
+    {
+      "id": "ft-soturi",
+      "lemma": "soturi",
+      "zh": "战士",
+      "image": "assets/illustrations/ft-soturi.webp",
+      "source": "warrior.webp",
+      "method": "override",
+      "sha256": "474e370bac3c3ddedd698ccec744d614a164740955e49d65de1f2d2709a78cc0"
+    },
+    {
+      "id": "ft-miekka",
+      "lemma": "miekka",
+      "zh": "剑",
+      "image": "assets/illustrations/ft-miekka.webp",
+      "source": "sword.webp",
+      "method": "override",
+      "sha256": "b363e95a201805de21655671549988baca42d541e6752b70b7889d32d444847f"
+    },
+    {
+      "id": "ft-enkeli",
+      "lemma": "enkeli",
+      "zh": "天使",
+      "image": "assets/illustrations/ft-enkeli.webp",
+      "source": "angel.webp",
+      "method": "override",
+      "sha256": "64a8bad4eed372eebe2bd0a40238345daed8c7f82ea56c590ff5f35384640dde"
+    },
+    {
+      "id": "ft-vakooja",
+      "lemma": "vakooja",
+      "zh": "间谍",
+      "image": "assets/illustrations/ft-vakooja.webp",
+      "source": "spy.webp",
+      "method": "override",
+      "sha256": "8a99ccae144f05cd71cb1df038a57ad75ffec0496df4acc0e252f88ebb884ee6"
+    },
+    {
+      "id": "ft-professori",
+      "lemma": "professori",
+      "zh": "教授",
+      "image": "assets/illustrations/ft-professori.webp",
+      "source": "professor.webp",
+      "method": "override",
+      "sha256": "4a10706279a4d3a29f0899485c97d35d3e93f1c003474a9d7d79f931eddca2c5"
+    },
+    {
+      "id": "ft-vahti",
+      "lemma": "vahti",
+      "zh": "守卫",
+      "image": "assets/illustrations/ft-vahti.webp",
+      "source": "guard.webp",
+      "method": "override",
+      "sha256": "f720e5ae86b3d6c1fb315374700351d286f19a613bcd2f1b4dcaddb2f37a2165"
+    },
+    {
+      "id": "ft-pappi",
+      "lemma": "pappi",
+      "zh": "神职人员；牧师",
+      "image": "assets/illustrations/ft-pappi.webp",
+      "source": "priest.webp",
+      "method": "override",
+      "sha256": "56f4c49f6d1c2a15842426b6afdcd52e485bebe9ec419655d5967d8cee82f1fb"
+    },
+    {
+      "id": "ft-vaeki",
+      "lemma": "väki",
+      "zh": "人群",
+      "image": "assets/illustrations/ft-vaeki.webp",
+      "source": "people.webp",
+      "method": "override",
+      "sha256": "80ac8e7eda5a72a2b37e7fffff72df74010bc4e7f0806aec339a016bcfea8fb7"
+    },
+    {
       "id": "ft-sokea",
       "lemma": "sokea",
       "zh": "失明的",
@@ -9454,6 +10219,141 @@
       "source": "blind.webp",
       "method": "override",
       "sha256": "331fddc19708c1d91e4ec6e24d007f353d263006b170f6572028940aa8578780"
+    },
+    {
+      "id": "ft-armeija",
+      "lemma": "armeija",
+      "zh": "军队",
+      "image": "assets/illustrations/ft-armeija.webp",
+      "source": "army.webp",
+      "method": "override",
+      "sha256": "29aba251f71c6e368558f59bb512e965f34baa427dbfb6340a4723130be9b4e8"
+    },
+    {
+      "id": "ft-sotilas",
+      "lemma": "sotilas",
+      "zh": "士兵",
+      "image": "assets/illustrations/ft-sotilas.webp",
+      "source": "soldier.webp",
+      "method": "override",
+      "sha256": "2a602d05889b4febc547293f9b100f797f9a6a665da1bc434573c95fcaf980fb"
+    },
+    {
+      "id": "ft-vankila",
+      "lemma": "vankila",
+      "zh": "监狱",
+      "image": "assets/illustrations/ft-vankila.webp",
+      "source": "prison.webp",
+      "method": "override",
+      "sha256": "461014e83f499b60ffb0a135a6e9b26a7845c50cb92628136ee7d9161038514e"
+    },
+    {
+      "id": "ft-vanki",
+      "lemma": "vanki",
+      "zh": "囚犯",
+      "image": "assets/illustrations/ft-vanki.webp",
+      "source": "prisoner.webp",
+      "method": "override",
+      "sha256": "c0eb17dc3744176aec1eea24e5d3eced6322fbb2d473387c60be8bd4dfc32049"
+    },
+    {
+      "id": "ft-etsivae",
+      "lemma": "etsivä",
+      "zh": "侦探",
+      "image": "assets/illustrations/ft-etsivae.webp",
+      "source": "detective.webp",
+      "method": "override",
+      "sha256": "98d03f37eacf8ffe15516bedf6c9a09d6aec950f4fd448a81e8ba541f82e35f6"
+    },
+    {
+      "id": "ft-rikollinen",
+      "lemma": "rikollinen",
+      "zh": "罪犯",
+      "image": "assets/illustrations/ft-rikollinen.webp",
+      "source": "criminal.webp",
+      "method": "override",
+      "sha256": "c001e0884e75b5fbcdd03265c126a2be56e151224bb61a32b2a6f80a5e182fdc"
+    },
+    {
+      "id": "ft-puhe",
+      "lemma": "puhe",
+      "zh": "演讲",
+      "image": "assets/illustrations/ft-puhe.webp",
+      "source": "speech.webp",
+      "method": "override",
+      "sha256": "30cb2b4fd831b7a36bd712f58580e87822e5974363088350ae49e850b1c01baa"
+    },
+    {
+      "id": "ft-raja",
+      "lemma": "raja",
+      "zh": "边界",
+      "image": "assets/illustrations/ft-raja.webp",
+      "source": "border.webp",
+      "method": "override",
+      "sha256": "255c4e8986ecbf0b16a07c2592e3f3bd61f0a83426c6b7737bc63f5c5ece35d4"
+    },
+    {
+      "id": "ft-vaara",
+      "lemma": "vaara",
+      "zh": "危险",
+      "image": "assets/illustrations/ft-vaara.webp",
+      "source": "danger.webp",
+      "method": "override",
+      "sha256": "d8c5ff10171190a5472fd8db8bc5606b62a1d077dab79cb039cdc49b43155683"
+    },
+    {
+      "id": "ft-planeetta",
+      "lemma": "planeetta",
+      "zh": "行星",
+      "image": "assets/illustrations/ft-planeetta.webp",
+      "source": "planet.webp",
+      "method": "override",
+      "sha256": "131e97ff9b8db0e9e82d4730a72d05608c2aecc2132877c2a2272e32529b6d3b"
+    },
+    {
+      "id": "ft-sato",
+      "lemma": "sato",
+      "zh": "收成",
+      "image": "assets/illustrations/ft-sato.webp",
+      "source": "harvest.webp",
+      "method": "override",
+      "sha256": "05a9d2a35c5467673f788602a9d8d33947ffd005f6a0f383a563b77cf7bb603d"
+    },
+    {
+      "id": "ft-taistelu",
+      "lemma": "taistelu",
+      "zh": "战斗",
+      "image": "assets/illustrations/ft-taistelu.webp",
+      "source": "battle.webp",
+      "method": "override",
+      "sha256": "8b767985c94016a0d61f39ffd8ad3850abb9c38624cc34885992eac153b93930"
+    },
+    {
+      "id": "ft-tuho",
+      "lemma": "tuho",
+      "zh": "破坏",
+      "image": "assets/illustrations/ft-tuho.webp",
+      "source": "destruction.webp",
+      "method": "override",
+      "sha256": "5139e416d36c546bcc8e2e7bb2de1d060b022a135d61d7310212573711af190f"
+    },
+    {
+      "id": "ft-ansa",
+      "lemma": "ansa",
+      "zh": "陷阱",
+      "image": "assets/illustrations/ft-ansa.webp",
+      "source": "trap.webp",
+      "method": "override",
+      "sha256": "fd10c89b47bfd9a7e318d4192a91df677a3406770079683eef5a531b0139dfc4"
+    },
+    {
+      "id": "ft-komentaja",
+      "lemma": "komentaja",
+      "zh": "指挥官",
+      "image": "assets/illustrations/ft-komentaja.webp",
+      "source": "commander.webp",
+      "method": "override",
+      "sha256": "b79f0f94d436dfb54297e1a8174e03cf5b59bb5f3053f7c238391b32122a6ea0"
     }
   ]
 }

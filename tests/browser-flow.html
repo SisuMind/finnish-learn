@@ -2196,6 +2196,22 @@
     await traverse(() => history.back())
     ok('codex: second browser Back returns to the previous tab',
       !$('#codex-q') && $('.shell-tabs .tab.active')?.dataset.tab === previousTab)
+
+    // A headword and its example can have different levels. Check the
+    // rendering and audio on a real extension card with an inflected token.
+    tab('codex')
+    const gradedWord = pack.words.find(w => w.id.startsWith('ft-') && w.example?.cefr &&
+      w.example.cefr !== w.cefr && w.example.token.toLowerCase() !== w.lemma && w.example.audio)
+    typeCodex(gradedWord.lemma)
+    click(`.ccard[data-id="${gradedWord.id}"]`)
+    ok('codex: example has its own reading level and highlight',
+      $('.example-head .badge')?.textContent === gradedWord.example.cefr &&
+      $('.example-fi .ex-word')?.textContent === gradedWord.example.token)
+    click('.example [data-act="speak"]')
+    ok('codex: graded example plays its own recording',
+      window.__audioCalls.at(-1)?.src === gradedWord.example.audio.path)
+    await traverse(() => click('[data-act="codex-detail-back"]'))
+    click('[data-act="codex-clear"]')
     const codexStateAfter = JSON.parse(localStorage.getItem('finnish-learn:v1'))
     ok('codex: group progress is never touched',
       JSON.stringify(codexStateAfter.groups) === JSON.stringify(codexStateBefore.groups))

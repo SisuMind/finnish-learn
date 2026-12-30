@@ -520,7 +520,12 @@
   function exampleSentence(ex) {
     const text = String(ex?.fi ?? '')
     const token = String(ex?.token ?? '')
-    const i = token ? text.toLocaleLowerCase('fi').indexOf(token.toLocaleLowerCase('fi')) : -1
+    // Match whole words before falling back to a substring for older
+    // examples. Short tokens can otherwise mark part of a preceding word.
+    const target = token.toLocaleLowerCase('fi')
+    const match = Array.from(text.matchAll(/[\p{L}:'’-]+/gu))
+      .find(part => part[0].toLocaleLowerCase('fi') === target)
+    const i = match?.index ?? (target ? text.toLocaleLowerCase('fi').indexOf(target) : -1)
     if (i < 0) return esc(text)
     return `${esc(text.slice(0, i))}<b class="ex-word">${esc(text.slice(i, i + token.length))}</b>${esc(text.slice(i + token.length))}`
   }
@@ -529,7 +534,7 @@
     // The example is never chained after the word: it stays opt-in behind the
     // speaker button. Provenance notes live in the ⓘ panel, not on the card.
     return `<div class="example">
-      <div class="example-head"><b>${th('mem.example')}</b></div>
+      <div class="example-head"><b>${th('mem.example')}</b>${ex.cefr ? `<span class="badge blue" title="${th('mem.exampleLevel')}">${esc(ex.cefr)}</span>` : ''}</div>
       <div class="example-fi fi">${exampleSentence(ex)} ${speechButton(ex.fi, ex.audio?.path, 'audio.example', 'ex-speak')}</div>
       <div class="example-meaning">${meaningLines(ex.zh, ex.en)}</div>
     </div>`

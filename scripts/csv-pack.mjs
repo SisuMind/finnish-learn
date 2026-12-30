@@ -77,7 +77,7 @@ export const WORD_COLS = [
   'stem_strong', 'stem_weak', 'gradation', 'harmony', 'kotusType', 'declensionClass',
   'verbType', 'infinitiveEnding', 'presentStem', 'present1sg', 'past3sg', 'nutParticiple', 'irregular',
   'reviewStatus',
-  'example_fi', 'example_zh', 'example_en', 'example_token', 'example_source', 'example_reviewStatus',
+  'example_fi', 'example_zh', 'example_en', 'example_token', 'example_cefr', 'example_source', 'example_reviewStatus',
   ...EXAMPLE_AUDIO_COLS,
   ...AUDIO_COLS,
 ]
@@ -167,7 +167,7 @@ export function wordToRow(w) {
     irregular: v.irregular === undefined ? '' : str(v.irregular),
     reviewStatus: w.provenance?.reviewStatus,
     example_fi: w.example?.fi, example_zh: w.example?.zh, example_en: w.example?.en,
-    example_token: w.example?.token, example_source: w.example?.source,
+    example_token: w.example?.token, example_cefr: w.example?.cefr, example_source: w.example?.source,
     example_reviewStatus: w.example?.reviewStatus,
     ...audioToRow(w.example?.audio, EXAMPLE_AUDIO_PREFIX),
     ...audioToRow(w.audio),
@@ -274,6 +274,9 @@ export function applyWordRow(base, row) {
       fi: row.example_fi,
       zh: row.example_zh,
       en: row.example_en,
+      // Reading difficulty belongs to this sentence, independently of the
+      // headword's lesson. Leave ungraded examples unlabelled.
+      ...(row.example_cefr ? { cefr: row.example_cefr } : {}),
       token: row.example_token || row.lemma,
       source: row.example_source || 'template',
       reviewStatus: row.example_reviewStatus || 'auto-derived',
@@ -389,6 +392,9 @@ export function validateCsv(wordRows, sentenceRows, wordHeader, sentenceHeader) 
     if (!r.ipa) errors.push(`${tag}: ipa missing`)
     if (!r.sense_zh || !r.sense_en) errors.push(`${tag}: Chinese/English gloss missing`)
     if (!REVIEW_STATES.includes(r.reviewStatus)) errors.push(`${tag}: reviewStatus must be ${REVIEW_STATES.join(' / ')}`)
+    if (r.example_cefr && (!r.example_fi || !LEVELS.includes(r.example_cefr))) {
+      errors.push(`${tag}: invalid example_cefr`)
+    }
     if (r.example_fi) {
       if (!r.example_zh || !r.example_en) errors.push(`${tag}: example needs zh + en translation`)
       if (!r.example_token) errors.push(`${tag}: example token missing`)
@@ -532,6 +538,7 @@ function selfTest() {
 
   try {
     const cases = [
+      ['invalid example level', (c) => { c.w[0].example_cefr = 'Z9' }, 'invalid example_cefr'],
       ['invalid cefr', (c) => { c.w[0].cefr = 'Z9' }, 'invalid cefr'],
       ['missing basic case', (c) => { c.w[0].ine = '' }, 'basic case ine'],
       ['verbType out of range', (c) => { c.w.find((r) => r.pos === 'verb').verbType = '9' }, 'verbType'],
