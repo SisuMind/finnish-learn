@@ -134,9 +134,9 @@
 
   // Course exams and shorter checkpoints share presentation and interaction.
   // Only the original round can write a score. A correction never replaces it.
-  function challenge({questions,showModal,closeModal,esc,th,speak,stopSound,onFinish,restart,level}) {
+  function challenge({questions,showModal,closeModal,esc,th,speak,stopSound,onFinish,restart,level,heading:customTitle}) {
     const prefix = level ? 'course' : 'check'
-    const title = level ? esc(level)+' · '+th('course.check') : th('stage.title')
+    const title = customTitle ? esc(customTitle) : level ? esc(level)+' · '+th('course.check') : th('stage.title')
     let index = 0, responses = [], first = null, panel
     const button = (act,text,style='',attrs='') =>
       `<button class="btn ${style}" data-modal="${prefix}-${act}" ${attrs}>${text}</button>`
@@ -153,7 +153,7 @@
         <div class="check-ring" style="--score:${100*score/total}%"><b>${score} / ${total}</b></div>
         <div><h4>${summary}</h4>${first ? th('stage.first')+' · '+first : title}</div>
       </section>
-      <p class="tip">${level ? th('course.rule') : th('stage.desc')}</p>
+      ${customTitle ? '' : `<p class="tip">${level ? th('course.rule') : th('stage.desc')}</p>`}
       <div class="check-actions">
         ${wrong.length ? button('retry',th('stage.retry'),'primary') : ''}
         ${button('restart',th('stage.restart'),wrong.length ? '' : 'primary')}

@@ -2185,6 +2185,7 @@
 
   function mistakeEntries() {
     const out = []
+    const now = Date.now()
     const earlier = new Set(FI.Study.sampleIds(state, today()))
     for (const id of FI.Store.reviewQueueIds(state)) {
       const libraryCard = reader.reviewEntry(id)
@@ -2197,6 +2198,8 @@
       out.push({
         id, rec, kind, item, schedule: state.reviews?.[id] ?? null,
         earlier: earlier.has(id),
+        overdueRatio: rec.count || !state.reviews[id]?.intervalDays ? 0 :
+          Math.max(0, now-Date.parse(state.reviews[id].dueAt))/(86400000*state.reviews[id].intervalDays),
         label: FI.itemLabel(item, kind),
         meaning,
         level: item.cefr ?? 'mixed',
@@ -2376,7 +2379,7 @@
   function masteryPanel(id) {
     const skills = FI.Study.mastery(state,id)
     const zh = uiLang() === 'zh'
-    const labels = zh ? ['识别','听力','拼写','到期回忆'] : ['Recognition','Listening','Spelling','Due recall']
+    const labels = zh ? ['识别','听力','拼写','词形运用','到期回忆'] : ['Recognition','Listening','Spelling','Usage','Due recall']
     if (!Object.values(skills).some(rows => rows.length)) return ''
     return `<section class="skill-panel"><h4>${zh ? '这个词的掌握情况' : 'Your progress with this word'}</h4>
       <div class="week-data">${Object.values(skills).map((rows,i) => {
@@ -4486,6 +4489,21 @@
       case 'go-today': ui.view = 'today'; stopTimers(); render(); break
       case 'open-word': openCodexDetail(el.dataset.id, pack.words); break
       case 'open-text': ui.view = 'articles'; stopTimers(); reader.open(el.dataset.id); break
+      case 'usage-drill': {
+        const zh = uiLang()==='zh'
+        const days=new Set(FI.Study.weekReport(state).week.map(r=>r.day).filter(d=>!ui.weekDay || d===ui.weekDay))
+        const {questions}=FI.Study.usagePlan(state,pack,days,zh)
+        if (!questions.length) break
+        const start=()=>{ handleCheck=FI.Coach.challenge({questions,showModal,closeModal:()=>{closeModal();render()},esc,th,speak,stopSound,
+          heading:zh?'词形运用':'Word forms', restart:start,
+          onFinish(misses) {
+            const ids=new Set(misses.map(w=>w.id))
+            FI.Store.event(state,'usage_round',{samples:questions.map(q=>({id:q.id,mode:'usage',ok:!ids.has(q.id)}))})
+            persist()
+          }}) }
+        start()
+        break
+      }
       case 'week-day':
         ui.weekDay = el.dataset.id && el.dataset.id !== ui.weekDay ? el.dataset.id : null
         render()

@@ -1813,5 +1813,16 @@ ok('content migration notice is shown only once',
     n.words.every(w=>pack.words.some(item=>item.lemma===w)) && n.terms.every(t=>t.length===3 && t.every(Boolean))))
   ok('usage: distinguish visits and destinations', FI.usage('mennä').terms.some(t=>t[0]==='käydä kaupassa'))
 }
+{
+  const state=FI.Store.load()
+  const day=new Set([FI.Streak.localDay()])
+  ok('usage drill excludes unlearned content', !FI.Study.usagePlan(state,pack,day,true).questions.length)
+  for (const g of groups.groups.filter(g=>g.kind==='word').slice(0,10)) state.groups[g.id]={status:'completed'}
+  for(let i=0;i<2;i++) FI.Store.event(state,'choice_round',{samples:[{id:'talo',ok:false,confusedWith:'kauppa'}]})
+  const plan=FI.Study.usagePlan(state,pack,day,true)
+  ok('context drill uses recorded forms and repeated pairs',plan.questions.length>0 &&
+    plan.questions.every(q=>q.passage.includes('____')) && plan.repeated[0][1]===2)
+  ok('selected date filters confusions',!FI.Study.usagePlan(state,pack,new Set(),true).repeated.length)
+}
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exitCode = 1

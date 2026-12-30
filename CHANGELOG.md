@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.2.6 · 2026-12-30
+
+### 中文
+
+- 周报展示反复混淆的已学词，加入例句词形专项练习，优先复习相对逾期较久的词。
+
+### English
+
+- See repeated word mix-ups, practise inflections in context and prioritise overdue recall relative to the planned interval.
+
 ## v1.2.5 · 2026-12-30
 
 ### 中文

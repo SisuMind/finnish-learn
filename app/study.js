@@ -77,7 +77,10 @@
   }
   const priority = { weak: 0, due: 1, new: 2, sample: 3 }
   function compareReviews(a, b) {
+    // Compare overdue fractions within the same queue class. A one-day
+    // item late by a day is more urgent than a 90-day item late by a day.
     return priority[reviewReason(a)] - priority[reviewReason(b)] ||
+      ((b.overdueRatio || 0) - (a.overdueRatio || 0)) ||
       (Number(b.rec.count) || 0) - (Number(a.rec.count) || 0) ||
       (Date.parse(a.schedule?.dueAt) || 0) - (Date.parse(b.schedule?.dueAt) || 0) ||
       (Date.parse(b.rec.lastWrongAt) || 0) - (Date.parse(a.rec.lastWrongAt) || 0)
@@ -91,10 +94,10 @@
   // Keep the last eight first attempts per ability. Rebuild from the event
   // log after import so a merge cannot double-count observations. Older
   // backups lack per-item outcomes; missing evidence must remain unknown.
-  const skillFor = {choice:'recognition',findImage:'recognition',match:'recognition',
+  const skillFor = {usage:'usage',choice:'recognition',findImage:'recognition',match:'recognition',
     listen:'listening',cloze:'spelling',dictation:'spelling'}
   function mastery(state, id) {
-    const skills = {recognition:[],listening:[],spelling:[],retention:[]}
+    const skills = {recognition:[],listening:[],spelling:[],usage:[],retention:[]}
     for (let i = state.eventLog.length - 1; i >= 0; i--) {
       const samples = state.eventLog[i]?.payload?.samples
       if (!Array.isArray(samples)) continue
@@ -341,5 +344,47 @@
     }
     return merged
   }
-  FI.Study = { mastery, recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, reviewReason, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, spentStars, availableStars, groupStars, mergeStars }
+  // Use evidence from the selected local days. Imported legacy entries
+  // have no chosen ID; never infer a particular confusion from a generic miss.
+  function usagePlan(state, pack, days, zh) {
+    const learned = FI.learnedPack(state,pack).words
+    const index = new Map(learned.map(w=>[w.id,w]))
+    const pairs = new Map(), priorityIds = new Set()
+    let attempts=0, hits=0
+    for (const e of state.eventLog) {
+      if (!Array.isArray(e.payload?.samples) || !Number.isFinite(Date.parse(e.createdAt)) ||
+          !days.has(FI.Streak.localDay(new Date(e.createdAt)))) continue
+      for (const s of e.payload.samples) {
+        if (!index.has(s?.id)) continue
+        if (s.mode==='usage') { attempts++; if (s.ok) hits++ }
+        if (s.ok!==false) continue
+        priorityIds.add(s.id)
+        if (!index.has(s.confusedWith) || s.confusedWith===s.id) continue
+        const pair=[index.get(s.id).lemma,index.get(s.confusedWith).lemma].sort().join(' ↔ ')
+        pairs.set(pair,(pairs.get(pair)||0)+1)
+      }
+    }
+    // Rotate eligible examples after a completed set, retaining missed words first.
+    const questions=[]
+    const offset = attempts % Math.max(1,learned.length)
+    const rotated = learned.slice(offset).concat(learned.slice(0,offset))
+    for (const w of rotated.sort((a,b)=>Number(priorityIds.has(b.id))-Number(priorityIds.has(a.id)))) {
+      const ex=w.example
+      if (!ex?.token || ex.token.toLowerCase()===w.lemma.toLowerCase()) continue
+      // Only ask for a documented form, never a compound or derived word
+      // that merely contains the lemma. Blank the full surface form.
+      const forms=w.verb ? [w.verb.present1sg,w.verb.past3sg,w.verb.nutParticiple] :
+        [...(w.nominal?.caseForms||[]).map(f=>f.form),w.number?.plural]
+      if (!forms.includes(ex.token.toLowerCase())) continue
+      const cue=FI.visualCue({...w,senses:[{image:null}]})
+      if (cue?.kind!=='context' || cue.line.split('____').length!==2) continue
+      questions.push({id:w.id,typed:true,label:w.lemma,passage:cue.line,
+        prompt:zh?ex.zh:ex.en,answer:ex.token})
+      if (questions.length===5) break
+    }
+    const repeated=[...pairs].filter(([,count])=>count>=2).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    return {questions,repeated,attempts,hits}
+  }
+
+  FI.Study = { usagePlan, mastery, recallMode, weekDrill, greeting, opening, start, assumed, next, setStart, refreshSample, sampleIds, reviewReason, compareReviews, reviewBatch, levelProgress, weekReport, trackResult, restoreResults, summary, starsFor, reward, readingStars, totalStars, spentStars, availableStars, groupStars, mergeStars }
 })()

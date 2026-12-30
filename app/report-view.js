@@ -19,6 +19,7 @@ window.FI.reportView = function ({ uiLang, th, today, esc, modeShort, savedGroup
   function weekInsights(state,rows) {
     const stats = FI.Coach.outcomes(state,new Set(rows.map(row => row.day)),groupById)
     const zh = uiLang()==='zh'
+    const usage = FI.Study.usagePlan(state,pack,new Set(rows.map(r=>r.day)),zh)
     const labels = zh ? ['听选','听写','快速复习首答','阅读理解','到期独立回忆','课文听力'] : ['Listening','Dictation','Quick review first try','Reading','Due recall','Story listening']
     const scores = Object.values(stats.totals).map(([correct,total],i) => ({label:labels[i],correct,total}))
     const focus = scores.filter(s => s.total>=3 && s.correct<s.total).sort((a,b) => a.correct/a.total-b.correct/b.total)[0]
@@ -27,6 +28,9 @@ window.FI.reportView = function ({ uiLang, th, today, esc, modeShort, savedGroup
       <div class="week-data">${scores.map(s=>`<div><span>${s.label}</span><b>${s.total ? Math.round(100*s.correct/s.total)+'%' : '—'}</b>
         ${s.total ? `<small>${s.correct} / ${s.total}</small>` : ''}</div>`).join('')}</div>
       <p class="tip">${zh ? '按本机保留的练习记录统计，缺少记录时显示 —。' : 'Based on retained practice records. A dash means no data.'}</p>
+      ${usage.repeated.map(([pair,n])=>`<p>${zh?'反复混淆':'Often confused'} · <b>${esc(pair)}</b> × ${n}</p>`).join('')}
+      ${usage.attempts ? `<p>${zh?'词形运用首答':'First-try forms'} · ${usage.hits} / ${usage.attempts}</p>` : ''}
+      ${usage.questions.length ? `<button class="btn sm" data-act="usage-drill">${zh?'根据例句写词形':'Practise forms in context'} · ${usage.questions.length}</button>` : ''}
       ${focus ? `<p>${zh ? '建议下一次优先练习' : 'Next time, focus on'} · <b>${focus.label}</b></p>` : ''}</div>`
   }
   function weekPanel(state,selectedDay) {

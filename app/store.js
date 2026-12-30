@@ -520,6 +520,9 @@
     // success after a mismatch, so wrongIds takes precedence over correct.
     const missed = new Set([...r.wrongIds,...(r.hintIds ?? []),...(r.nearIds ?? [])])
     const samples = session.round?.isRetry ? [] : (session.round?.answers ?? []).map(a => ({
+      // Retain a distractor ID only for a genuinely incorrect selection.
+      // Neither typed text nor the displayed answer is stored.
+      ...(a.chosenId && a.chosenId !== a.itemId && !a.correct ? {confusedWith:a.chosenId} : {}),
       id:a.itemId, mode:r.mode, ok:a.correct === true && !a.hintUsed && !a.near && !missed.has(a.itemId),
     }))
     event(state, `${r.mode}_round`, {
@@ -610,7 +613,7 @@
       // until there is evidence of recovery. Preserve the existing one-day
       // reset, and resume the normal ladder after two recent successes.
       const skills = id.startsWith('lib:') ? null : FI.Study.mastery(state,id)
-      const struggling = skills && ['recognition','listening','spelling'].some(key => {
+      const struggling = skills && ['recognition','listening','spelling','usage'].some(key => {
         const recent = skills[key].slice(0,3)
         return recent.filter(ok => !ok).length >= 2
       })
