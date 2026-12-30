@@ -175,12 +175,38 @@
     const box = make(body,'details')
     box.className = 'pal-assistant'
     body.querySelector('.pal-head').after(box)
-    make(box,'summary',tr('学习助手 · 本地指令','Study helper · Local commands'))
+    make(box,'summary',tr('学习助手 · 问答与指令','Study helper · Tutor and commands'))
     const reply = make(box,'p',tip)
     reply.setAttribute('role','status')
     const actions = make(box,'div')
+    let tutor = null
+    function consult(query) {
+      tutor ??= options.createTutor()
+      reply.textContent = tutor.ask(query)
+      reply.scrollTop = 0
+      input.placeholder = tr('输入芬兰语或提问','Enter Finnish or ask a question')
+      input.setAttribute('aria-label',input.placeholder)
+      input.lang = 'fi'
+      // Keep the answer next to the keyboard on narrow screens. Move the
+      // shortcuts rather than reparenting the focused input during replies.
+      if (actions.nextElementSibling===form) form.after(actions)
+      actions.replaceChildren()
+      if (options.hasCurrent) add(tr('解释当前词','Current word'),'ask','current')
+      add(tr('词义对比','Compare'),'ask','compare mennä tulla')
+      add(tr('拆解例句','Analyze'),'ask','analyze Minä menen kouluun.')
+      add(tr('试试纠错','Correction'),'ask','correct Pidän kahvi.')
+      add(tr('咖啡馆','Café'),'ask','cafe')
+      add(tr('公交','Bus'),'ask','bus')
+      add(tr('学习建议','Advice'),'ask','advice')
+      add(tr('返回指令','Commands'),'back')
+      reply.scrollIntoView({block:'nearest'})
+    }
     function execute(key,value) {
       if (!sheet.open) return
+      if (key === 'ask') {
+        tutor?.ask('help')
+        return consult(value)
+      }
       if (key === 'theme' && !value) {
         reply.textContent = tr('选一个已解锁的主题吧。','Choose an unlocked theme.')
         actions.replaceChildren()
@@ -189,6 +215,12 @@
         return
       }
       if (key === 'back') {
+        tutor = null
+        form.before(actions)
+        input.value = ''
+        input.removeAttribute('lang')
+        input.placeholder = tr('试试「切换到深色」','Try “dark mode”')
+        input.setAttribute('aria-label',tr('输入学习指令','Study command'))
         reply.textContent = tip
         return shortcuts()
       }
@@ -203,6 +235,7 @@
     }
     function shortcuts() {
       actions.replaceChildren()
+      add(tr('问芬兰语助教','Finnish tutor'),'ask','help')
       add(tr('今日学习','Study today'),'study')
       add(tr('去复习','Review'),'review')
       add(tr('换主题','Theme'),'theme')
@@ -222,9 +255,13 @@
       event.preventDefault()
       const text = input.value.trim().toLowerCase()
       input.value = ''
+      // Never run application commands from a language exercise, even
+      // when a Finnish word contains an English command (opettaja / pet).
+      if (tutor) return text ? consult(text) : undefined
+      if (/^(解释|分析|对比|纠错|学习建议|咖啡馆|公交|(?:explain|compare|analy[sz]e|correct|advice|cafe|bus)\b)/.test(text)) return consult(text)
       if (!text || /不要|别|取消|cancel|don't/.test(text)) return execute('back')
       if (/分享|share/.test(text)) return execute('share')
-      if (/伙伴|宠物|companion|pet/.test(text)) return execute('manage')
+      if (/伙伴|宠物|\b(?:companion|pet)\b/.test(text)) return execute('manage')
       if (/音乐|bgm|music/.test(text)) {
         if (/关|停|off|stop|mute/.test(text)) return execute('music',false)
         if (/开|放|on|play/.test(text)) return execute('music',true)

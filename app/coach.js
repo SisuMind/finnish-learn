@@ -252,5 +252,104 @@
     }
   }
 
-  FI.Coach = { outcomes, checkpoint, challenge, backupDue, loadSharing, minutes, plan }
+  // One instance per open companion sheet. Only curriculum data is indexed.
+  // The user's sentence never enters the store, event log or speech service.
+  function tutor({pack, zh, current, recommend}) {
+    const tr = (cn,en) => zh ? cn : en
+    const language = zh ? 'zh' : 'en'
+    const normalize = s => s.normalize('NFC').trim().toLowerCase().replace(/[.!?。！？]+$/u,'').replace(/\s+/g,' ')
+    const byLemma = new Map(pack.words.map(w => [normalize(w.lemma),w]))
+    const forms = new Map()
+    function add(text, word, label) {
+      if (!text || text==='—') return
+      const key = normalize(text)
+      if (!forms.has(key)) forms.set(key,[])
+      forms.get(key).push([word,label])
+    }
+    // Keep alternative analyses. A form may be a different word's headword.
+    for (const w of pack.words) {
+      add(w.lemma,w,tr('原形','lemma'))
+      for (const f of w.nominal?.caseForms || []) {
+        if (f.case!=='nom') add(f.form,w,FI.caseText(f,language))
+      }
+      add(w.verb?.present1sg,w,tr('现在时 · 我','present · I'))
+      add(w.verb?.past3sg,w,tr('过去时 · 他/她','past · he/she'))
+      add(w.verb?.nutParticiple,w,tr('主动过去分词','past active participle'))
+    }
+    const gloss = w => w.senses.map(s=>s[language]).join(' / ')
+    const card = w => [w.lemma+' · '+w.cefr+' · '+gloss(w),w.example.fi,w.example[language]].join('\n')
+    function explain(w) {
+      const group = FI.usage(w.lemma)
+      return card(w)+(group ? '\n'+group.tip[zh?0:1]+'\n'+group.formal+' → '+group.spoken : '')
+    }
+    function analyze(sentence) {
+      const tokens = sentence.match(/[a-zäöå]+(?:-[a-zäöå]+)*/gu) || []
+      if (!tokens.length) return help
+      const lines = [...new Set(tokens)].map(token=>{
+        const hits = forms.get(token)
+        if (!hits) return token+' · '+tr('未收录此形式','form not indexed')
+        return token+' → '+hits.slice(0,3).map(([w,label])=>w.lemma+' · '+label+' · '+gloss(w)).join(' / ')
+      })
+      return tr('词库中的可能词形','Possible dictionary matches')+'\n'+lines.join('\n')
+    }
+    // Match whole utterances only. For instance, "pidän kahvi..." could
+    // start a compound or have a different meaning in a longer sentence.
+    const fixes = new Map([
+      ['minä menee',['Minä menen.', 'minä 搭配第一人称单数 menen。','Use first-person singular menen with minä.']],
+      ['minä menee kouluun',['Minä menen kouluun.', 'minä 用 menen，kouluun 表示目的地。','Use menen with minä. Kouluun gives the destination.']],
+      ['pidän kahvi',['Pidän kahvista.', '表示喜欢某物时，pitää 搭配出格 -sta/-stä。','For liking something, pitää takes the elative -sta/-stä.']],
+      ['minä on',['Minä olen.', 'olla 的第一人称单数是 olen。','The first-person singular of olla is olen.']],
+      ['kaksi kahvi',['Kaksi kahvia.', '主格数词 kaksi 后用单数部分格。','Use the singular partitive after nominative kaksi.']],
+      ['minä ei tiedä',['Minä en tiedä.', '否定动词跟随人称变化，minä 用 en。','The negative verb agrees with minä, so use en.']]
+    ])
+    const help = tr('试试输入 mennä、对比 mennä tulla、分析 Minä menen 或纠错 Pidän kahvi。仅在本机匹配词库和少量纠错规则。','Try mennä, compare mennä tulla, analyze Minä menen or correct Pidän kahvi. Local dictionary and limited correction rules only.')
+    // A wrong reply keeps the same turn. No grades, stars or review records
+    // are changed by a rehearsal, including repeated attempts.
+    const scenes = {
+      cafe:[
+        ['Mitä saisi olla?', ['kahvi','kahvi kiitos','yksi kahvi kiitos','saisinko kahvin'],tr('点一杯咖啡','Order a coffee')],
+        ['Tuleeko maitoa?', ['ei kiitos','kyllä kiitos','joo kiitos'],tr('需要牛奶吗？','Any milk?')],
+        ['Tässä kahvisi. Ole hyvä!',tr('点单完成。','Order complete.')]
+      ],
+      bus:[
+        ['Mihin olet matkalla?', ['keskustaan','menen keskustaan'],tr('告诉司机你要去市中心','Tell the driver you are going downtown')],
+        ['Aikuinen vai lapsi?', ['aikuinen','yksi aikuinen'],tr('买一张成人票','Ask for an adult ticket')],
+        ['Ole hyvä. Hyvää matkaa!',tr('购票完成。','Ticket purchased.')]
+      ]
+    }
+    let scene, turn
+    function ask(input) {
+      const q = normalize(input)
+      if (q==='help' || q==='帮助') { scene=null; return help }
+      const start = q==='咖啡馆' || q==='cafe' ? 'cafe' : q==='公交' || q==='bus' ? 'bus' : null
+      if (start) { scene=scenes[start]; turn=0 }
+      if (scene) {
+        const row = scene[turn]
+        if (start) return row[0]+'\n'+row[2]
+        if (!row[1].includes(q.replace(/,/g,''))) return row[0]+'\n'+tr('可以试试 ','Try ')+row[1][1]+'.'
+        const next = scene[++turn]
+        if (turn===scene.length-1) { scene=null; return next.join('\n') }
+        return next[0]+'\n'+next[2]
+      }
+      if (q==='advice' || q==='学习建议') return recommend()
+      if (q==='current' || q==='当前词') return current ? explain(current) : help
+      const query = q.replace(/^(?:解释|分析|对比|纠错|(?:explain|analy[sz]e|compare|correct)\b)[：: ]*/u,'')
+      const fix = fixes.get(query)
+      if (fix) return fix[0]+'\n'+fix[zh?1:2]
+      if (/^(纠错|correct\b)/.test(q)) return tr('没有匹配的纠错规则，无法判断正误。','No matching rule. I cannot verify this sentence.')+'\n'+analyze(query)
+      if (/^(分析|analy[sz]e\b)/.test(q)) return analyze(query)
+      if (byLemma.has(query)) return explain(byLemma.get(query))
+      if (/^(对比|compare\b)/.test(q) || query.includes(' vs ')) {
+        const pair = query.split(/\s+vs\.?\s+|\s*和\s*|\s+/u).map(x=>byLemma.get(x))
+        if (pair.length!==2 || !pair.every(Boolean)) return help
+        const link = FI.usage(pair[0].lemma)
+        const tip = link?.words.includes(pair[1].lemma) ? link.tip[zh?0:1]+'\n' : ''
+        return tip+pair.map(card).join('\n\n')
+      }
+      return analyze(query)
+    }
+    return {ask,help}
+  }
+
+  FI.Coach = { tutor, outcomes, checkpoint, challenge, backupDue, loadSharing, minutes, plan }
 })(window.FI)

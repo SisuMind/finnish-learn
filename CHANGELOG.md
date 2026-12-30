@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.0 · 2026-12-30
+
+### 中文
+
+- 在宠物的学习助手中打开本地芬兰语助教。查词、对比用法、拆解常见词形，练习点单和购票。纠错仅支持部分常见句型。
+
+### English
+
+- Open the companion’s Finnish tutor for local word comparisons, form lookup, limited corrections, café and bus practice, and personal study tips.
+
 ## v1.3.0 · 2026-12-30
 
 ### 中文

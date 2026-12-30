@@ -1824,5 +1824,25 @@ ok('content migration notice is shown only once',
     plan.questions.every(q=>q.passage.includes('____')) && plan.repeated[0][1]===2)
   ok('selected date filters confusions',!FI.Study.usagePlan(state,pack,new Set(),true).repeated.length)
 }
+{
+  const current=pack.words.find(w=>w.lemma==='mennä')
+  const tutor=FI.Coach.tutor({pack,zh:true,current,recommend:()=> 'review talo'})
+  const {ask}=tutor
+  ok('tutor: current card has its attested example',ask('当前词').includes(current.example.fi))
+  ok('tutor: word plus register',ask('解释 MENNÄ').includes('Mä meen'))
+  ok('tutor: related contrast',ask('对比 mennä 和 tulla').includes('静态格') && ask('compare mennä tulla').includes('静态格'))
+  ok('tutor: case and verb lookup',ask('分析 Minä menen taloon.').includes('入格') && ask('menen').includes('mennä'))
+  ok('tutor: bounded correction',ask('纠错 Pidän kahvi!').includes('Pidän kahvista.'))
+  ok('tutor: no verdict for unknown sentence',ask('纠错 Pidän kahvi kädessä.').includes('无法判断'))
+  ok('tutor: personal recommendation',ask('学习建议')==='review talo')
+  ok('tutor: cafe retains turn',ask('咖啡馆').includes('Mitä') && ask('Terve').includes('试试') &&
+    ask('Kahvi, kiitos.').includes('maitoa') && ask('Ei, kiitos').includes('点单完成'))
+  const en=FI.Coach.tutor({pack,zh:false,recommend:()=>''})
+  ok('tutor: separate session and English explanations',en.ask('current')===en.help &&
+    en.ask('analyze talossa').includes('Inessive') && en.ask('correct minä on').includes('first-person'))
+  ok('tutor: bus conversation',en.ask('bus').includes('Mihin') && en.ask('Keskustaan.').includes('Aikuinen') &&
+    en.ask('Yksi aikuinen.').includes('Ticket purchased'))
+  ok('tutor: no prototype lookup',en.ask('__proto__').includes('not indexed'))
+}
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exitCode = 1

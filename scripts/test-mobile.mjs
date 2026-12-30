@@ -334,11 +334,24 @@ async function smoke() {
     FI.PalDock.open()
     const helper=document.querySelector('.pal-sheet[open] .pal-assistant')
     helper.open=true
+    const ask = text => {
+      helper.querySelector('input').value=text
+      helper.querySelector('form').requestSubmit()
+      return helper.querySelector('p').textContent
+    }
+    helper.querySelector('[data-intent="ask"]').click()
+    const theme=document.documentElement.dataset.theme
+    if (!ask('解释 mennä').includes('Mä meen') || !ask('纠错 Pidän kahvi.').includes('kahvista')) return false
+    ask('opettaja share 切换到深色')
+    if (!helper.closest('dialog')?.open || document.documentElement.dataset.theme!==theme ||
+        helper.scrollWidth > helper.clientWidth+1) return false
+    if (!ask('cafe').includes('Mitä') || !ask('Kahvi, kiitos.').includes('maitoa')) return false
+    helper.querySelector('[data-intent="back"]').click()
     helper.querySelector('input').value='切换到深色'
     helper.querySelector('form').requestSubmit()
     return document.documentElement.dataset.theme==='dark' &&
       JSON.parse(localStorage.getItem('fi:pal-dock:v1')).size===1.6
-  })()`), 'XL companion and local theme command')
+  })()`), 'XL companion, private tutor, command isolation and theme switch')
   async function command(key) {
     await evaluate(`FI.PalDock.open();document.querySelector('.pal-sheet[open] [data-intent="${key}"]').click()`)
     await sleep(100)

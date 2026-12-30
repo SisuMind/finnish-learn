@@ -4054,10 +4054,32 @@
   FI.PalAssistant = (body,sheet) => {
     const zh = uiLang()==='zh'
     const done = FI.Store.todayGroups(state)
-    const count = mistakeEntries().length
+    const reviews = mistakeEntries()
+    const count = reviews.length
+    // Offer the open word only on a study card. Never reveal the target
+    // of a choice, listening or dictation question via the current-word chip.
+    const round = ui.view==='learn' && session?.kind==='word' && session.phase==='memorize' && !ui.transition
+      ? session.round : null
+    const current = maps.words.get(round ? round.scopeIds[round.index] :
+      ui.view==='codex' ? ui.codex.detailId : null)
     const tip = zh ? `今天完成了 ${done.length} 组，复习清单有 ${count} 项。`
       : `${done.length} groups finished today. ${count} items in your review list.`
     FI.Pals.assistant(body,sheet,{
+      hasCurrent: !!current,
+      // Build the form index only on first use, never on the PWA startup path.
+      createTutor: () => FI.Coach.tutor({pack, zh, current, recommend() {
+        const drill = FI.Study.weekDrill(state, reviews.filter(r=>r.kind==='word'))
+        if (drill) {
+          const words = drill.ids.map(id=>maps.words.get(id)?.lemma).filter(Boolean).join(', ')
+          return zh ? '近七天答错过这些词，建议先练「'+modeLabel(drill.mode)+'」\n'+words :
+            'From your mistakes this week, try '+modeLabel(drill.mode)+' first.\n'+words
+        }
+        if (count) return zh ? '复习清单有 '+count+' 项。先复习一小组，再继续新词。' :
+          'You have '+count+' review items. Try one short review before new words.'
+        return done.length ? (zh ? '今天已经完成学习组了。试着用刚学的词造一句话。' :
+          'You finished a group today. Try a sentence with one of those words.') :
+          (zh ? '先开始今日学习，听一遍例句，再试着跟读。' : 'Start today’s lesson. Listen to one example and repeat it.')
+      }}),
       zh, tip, music:pref().bgm, themes:FI.themeOptions(state).map(id=>[id,themeName(id)]),
       run(key,value) {
         // Share the most recent completed group with the existing card
