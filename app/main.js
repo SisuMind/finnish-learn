@@ -3515,6 +3515,24 @@
     </div>`
   }
 
+  function findPrompt(q, feedback) {
+    const cue = FI.visualCue(maps.words.get(q.itemId))
+    const gloss = meaningLines(q.promptZh, q.promptEn)
+    if (!cue) return gloss
+    // A native disclosure works with keyboard and screen readers without
+    // touching answer state, timers, attempt counts or reward calculations.
+    let clue
+    if (cue.kind === 'art') clue = `<img alt="" class="cue-art" src="${esc(cue.path)}">`
+    if (cue.kind === 'context') clue = `<span lang="fi" class="cue-line">${esc(cue.line)}</span>`
+    if (cue.kind === 'position') clue = `<svg class="cue-art" viewBox="0 0 120 100" aria-hidden="true">
+      <rect x="36" y="30" width="48" height="40" rx="7" fill="#8bb8eb" fill-opacity=".25" stroke="#4682bb" stroke-width="3"/>
+      <circle cx="${cue.point[0]}" cy="${cue.point[1]}" r="10" fill="#e67823" stroke="#fff" stroke-width="2"/></svg>`
+    if (cue.kind === 'frequency') clue = `<div class="cue-dots" aria-hidden="true">${Array.from({length:5}, (_,i) =>
+      `<i class="${i < cue.count ? 'on' : ''}"></i>`).join('')}</div>`
+    return `${clue}<details class="cue-hint" ${feedback || cue.kind==='context' ? 'open' : ''}>
+      <summary>${th('find.hint')}</summary>${gloss}</details>`
+  }
+
   function renderSelectWithImages(g, mode) {
     const r = session.round
     const q = r.questions[r.index]
@@ -3570,7 +3588,7 @@
           ${speedButtons(q)}
         </div>`
       : `<div class="quiz-prompt find-prompt">
-          ${meaningLines(q.promptZh, q.promptEn)}
+          ${findPrompt(q, fb)}
         </div>`
     return `<div class="stage">
       ${stageHead(esc(modeLabel(mode)), mode, `<span class="pill">${r.index + 1} / ${r.questions.length}</span>`)}

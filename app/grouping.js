@@ -25,7 +25,7 @@
     memorize: { short: '背词', label: '背词模式', desc: '看词形、音标、词性、单复数与释义', word: true, sentence: true },
     choice: { short: '选词', label: '选词模式', desc: '看配图与释义，从 4 个词里选择', word: true, sentence: true },
     listen: { short: '听选', label: '听选模式', desc: '听发音，从 4 张「图片 + 释义」卡里选择；不显示芬兰语单词', word: true, sentence: true },
-    findImage: { short: '找图', label: '找图模式', desc: '题干只给释义，选项是 4 个纯文字单词；选对后卡片翻面显示配图并朗读一次', word: true, sentence: false },
+    findImage: { short: '找图', label: '找图模式', desc: '看图或根据例句选词，可展开释义提示', word: true, sentence: false },
     match: { short: '匹配', label: '单词匹配模式', desc: '两排打乱，配对成功即消失', word: true, sentence: true },
     cloze: { short: '填空', label: '填空模式', desc: '配图 + 释义，逐字母填空：随机露出若干字母', word: true, sentence: true },
     dictation: { short: '听写', label: '听写模式', desc: '听音（正常/慢速）+ 看图，每字母一个下划线，全对才算通过', word: true, sentence: false },
@@ -591,6 +591,30 @@
                  only the correctly picked card flips to that picture and
                  plays that word once. Options themselves stay picture-free,
                  otherwise the answer can be guessed by looking at the art. */
+  // A picture must be identifiable without a caption. Only use reviewed
+  // concrete cues; a WebP path alone is insufficient for abstract words.
+  const visualWords = new Set(('talo kauppa katu kirja auto bussi juna polkupyörä kissa koira hevonen kala lintu puu metsä järvi aurinko lumi kukka omena banaani leipä muna kahvi maito pöytä tuoli sänky sohva ovi ikkuna lamppu avain jääkaappi puhelin tietokone vene lentokone koulu sairaala kello pullo laukku kakku viini kirkko linna apina käärme sika rotta ambulanssi robotti kruunu sormus pallo miekka enkeli nukkua laulaa juosta uida kävellä tanssia hypätä leikata kaivaa lentää heittää työntää vetää itkeä').split(' '))
+  const positions = {yllä:[60,15], yläpuolella:[60,15], alla:[60,85], vieressä:[102,50],
+    keskellä:[60,50], vasemmalla:[16,50], oikealla:[104,50], sisällä:[60,50]}
+  const frequency = {aina:5, usein:4, joskus:2, harvoin:1, 'ei koskaan':0}
+  FI.visualCue = function (word) {
+    if (!word) return null
+    const {lemma, example} = word
+    if (Object.hasOwn(positions, lemma)) return {kind:'position', point:positions[lemma]}
+    if (Object.hasOwn(frequency, lemma)) return {kind:'frequency', count:frequency[lemma]}
+    const image = word.senses[0].image
+    if (visualWords.has(lemma) && image?.path && image.status === 'ready') return {kind:'art', path:image.path}
+    // Remove every occurrence of the target. If the lemma also appears in a
+    // different form, fall back to the gloss instead of exposing the answer.
+    if (!example?.token) return null
+    const target = example.token.toLowerCase()
+    const line = example.fi.replace(/[\p{L}'’-]+(?::[\p{L}]+)?/gu, token =>
+      token.toLowerCase() === target ? '____' : token)
+    if (!line.includes('____') || !/\p{L}/u.test(line) ||
+        line.toLowerCase().split(/[^\p{L}]+/u).includes(lemma.toLowerCase())) return null
+    return {kind:'context', line}
+  }
+
   FI.buildSelectQuestions = function (group, pack, options) {
     const maps = FI.itemMaps(pack)
     const source = group.kind === 'word' ? maps.words : maps.sentences

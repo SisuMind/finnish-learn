@@ -1799,5 +1799,13 @@ ok('content migration notice is shown only once',
   ok('scenes: skip is respected', !FI.nextScene(state))
 }
 
+{
+  const cue = lemma => FI.visualCue(pack.words.find(w => w.lemma === lemma))
+  ok('visual clues: only concrete art prompts', cue('talo').kind === 'art')
+  ok('visual clues: contrast spatial direction and frequency', cue('alla').point[1] > cue('yllä').point[1] &&
+    cue('usein').count > cue('harvoin').count)
+  ok('visual clues: hide inflected target', cue('täytyä').line === 'Minun ____ viedä lapsi kouluun.')
+  ok('visual clues: missing word uses plain meaning', FI.visualCue(null) === null)
+}
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exitCode = 1

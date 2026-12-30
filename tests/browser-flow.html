@@ -1274,7 +1274,10 @@
         faces.every((f) => Math.abs(f.offsetWidth / f.offsetHeight - 1) < 0.03) &&
         getComputedStyle(faces[0]).aspectRatio === '1 / 1'
     })(), JSON.stringify($$('.flip-face').map((f) => [f.offsetWidth, f.offsetHeight])))
-    ok('find-image: prompt shows ONE meaning and no picture', $$('.quiz-prompt .quiz-pic').length === 0 &&
+    ok('find-image: picture comes first and the meaning is optional',
+      !!$('.find-prompt .cue-art') && !$('.cue-hint').open)
+    click('.cue-hint summary')
+    ok('find-image: hint discloses one meaning', $('.cue-hint').open &&
       $$('.quiz-prompt .zh').length === 1 && $('.quiz-prompt .zh')?.textContent.length > 0 &&
       $('.quiz-prompt .en')?.textContent.length > 0)
     const findTarget = () => zhToLemma($('.quiz-prompt .zh')?.textContent)

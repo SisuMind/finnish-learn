@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.2.4 · 2026-12-30
+
+### 中文
+
+- 找图练习支持看图、方位和频率示意、例句提示，可随时查看释义。
+
+### English
+
+- Practise with pictures, spatial and frequency diagrams, context sentences and optional meaning hints.
+
 ## v1.2.3 · 2026-12-30
 
 ### 中文
