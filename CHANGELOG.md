@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.2.3 · 2026-12-30
+
+### 中文
+
+- 补齐 82 条例句录音，标注原有词卡的例句难度，完善词形高亮并撤下不可靠的配图。
+
+### English
+
+- Complete recorded examples, grade the original cards, highlight full forms and retire unrelated pictures.
+
 ## v1.2.2 · 2026-12-30
 
 ### 中文

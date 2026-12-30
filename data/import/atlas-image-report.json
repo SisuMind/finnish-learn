@@ -7,16 +7,15 @@
     "modifications": "Images copied and renamed to <finnish-word-id>.webp; no visual edits."
   },
   "matching": {
-    "words": 1148,
+    "words": 1121,
     "sourceImages": 7298,
-    "mappedImages": 1148,
+    "mappedImages": 1121,
     "unique": true,
     "methods": {
       "en-gloss": 742,
       "alternate": 41,
       "zh-sense": 41,
       "override": 243,
-      "topic": 27,
       "related": 54
     },
     "note": "English gloss exact/variant -> Word Atlas Chinese sense -> curated override. Function words and numerals use the closest available image."
@@ -3318,15 +3317,6 @@
       "sha256": "b1df4728605dbf15e88cf695a1ed66cfeaec7e7b5d972db8c45bbc5fc9023ee7"
     },
     {
-      "id": "xw-siella",
-      "lemma": "siellä",
-      "zh": "在那里",
-      "image": "assets/illustrations/xw-siella.webp",
-      "source": "library.webp",
-      "method": "topic",
-      "sha256": "0b6a44560ab018bc817dba39640f7ffacd6d0d5068af43bdacd6959fcb5e5a49"
-    },
-    {
       "id": "xw-ylos",
       "lemma": "ylös",
       "zh": "向上",
@@ -3361,15 +3351,6 @@
       "source": "outside.webp",
       "method": "override",
       "sha256": "65b84e1da49746b072bdb0b0b901bb7204d44ca335c9e090ddd51b29c86a7fce"
-    },
-    {
-      "id": "xw-pois",
-      "lemma": "pois",
-      "zh": "离开；去掉（方向副词）",
-      "image": "assets/illustrations/xw-pois.webp",
-      "source": "strong.webp",
-      "method": "topic",
-      "sha256": "a970e3f20bf646f9ff0f348005d547e1cf47912e881ef718ba5d062ad9bb1d20"
     },
     {
       "id": "xw-takaisin",
@@ -3858,15 +3839,6 @@
       "sha256": "b16f12e346ea50e44da78f7d521da4be8630af68045fdc72fc07aaa917e3d78d"
     },
     {
-      "id": "xw-palaveri",
-      "lemma": "palaveri",
-      "zh": "会议",
-      "image": "assets/illustrations/xw-palaveri.webp",
-      "source": "succeed.webp",
-      "method": "topic",
-      "sha256": "56b68c8637c2c81069a728bbf3263af4b2bc607eb7e4512a337ae527a0475dde"
-    },
-    {
       "id": "xw-projekti",
       "lemma": "projekti",
       "zh": "项目",
@@ -4290,15 +4262,6 @@
       "sha256": "d90c32cc6e96dfb6a51176d6f5b34868da300412594e4508d3f519424a9a2ca8"
     },
     {
-      "id": "xw-palautus",
-      "lemma": "palautus",
-      "zh": "退货",
-      "image": "assets/illustrations/xw-palautus.webp",
-      "source": "cloud.webp",
-      "method": "topic",
-      "sha256": "8ec4625c08caf9d294b020f204c56a54f0e28404095f99fec89f9fcf75aabefa"
-    },
-    {
       "id": "xw-vaihto",
       "lemma": "vaihto",
       "zh": "更换",
@@ -4387,15 +4350,6 @@
       "source": "coin.webp",
       "method": "en-gloss",
       "sha256": "bb6241a30c0882a5474e5e05ac3de5b4ae56062ef2a3c8c2792f949cea60fbd5"
-    },
-    {
-      "id": "xw-seteli",
-      "lemma": "seteli",
-      "zh": "纸币",
-      "image": "assets/illustrations/xw-seteli.webp",
-      "source": "alive.webp",
-      "method": "topic",
-      "sha256": "8bed8ec5994ee89acd47e3dc608407e91995058a5415b17955b5c87e05140d8d"
     },
     {
       "id": "xw-pankki",
@@ -5316,15 +5270,6 @@
       "sha256": "41f99d427861fd0e94b1755791b794e2132c09ee8866e616d2bb3c434f0706c6"
     },
     {
-      "id": "xw-pyykki",
-      "lemma": "pyykki",
-      "zh": "待洗衣物",
-      "image": "assets/illustrations/xw-pyykki.webp",
-      "source": "circle.webp",
-      "method": "topic",
-      "sha256": "5ef84e427fae5d2307bf0b3089181e94cd5756223cbd3eed608b271de78e2ecf"
-    },
-    {
       "id": "xw-pyyhe",
       "lemma": "pyyhe",
       "zh": "毛巾",
@@ -5658,15 +5603,6 @@
       "sha256": "7216f284c9ecc9c80cedce58711e0b44222f3a1c007b85434fa94fa9a590667a"
     },
     {
-      "id": "xw-itse",
-      "lemma": "itse",
-      "zh": "自己",
-      "image": "assets/illustrations/xw-itse.webp",
-      "source": "pardon.webp",
-      "method": "topic",
-      "sha256": "90d81f797b4f2fd7a2e38d72879b85fadc79f520d6f529023bd548decda5bc56"
-    },
-    {
       "id": "xw-molemmat",
       "lemma": "molemmat",
       "zh": "两者都",
@@ -5775,24 +5711,6 @@
       "sha256": "46b677c28a77dcc5f1e8e5bc02c9e7e133112647ae76c688d262a3a7947eda43"
     },
     {
-      "id": "xw-etta",
-      "lemma": "että",
-      "zh": "引导从句；与 sekä 连用表示“既…又…”",
-      "image": "assets/illustrations/xw-etta.webp",
-      "source": "easily.webp",
-      "method": "topic",
-      "sha256": "aabfea8eca7a21dd4a4ebd1ba06912c9c8e3895b15cf0c5a9f3d3017b5abca96"
-    },
-    {
-      "id": "xw-vai",
-      "lemma": "vai",
-      "zh": "还是",
-      "image": "assets/illustrations/xw-vai.webp",
-      "source": "bit.webp",
-      "method": "topic",
-      "sha256": "93f378a09cbf6265988ddc22a46c9f42343f41165633547b411348c240d7b990"
-    },
-    {
       "id": "xw-kansalainen",
       "lemma": "kansalainen",
       "zh": "公民",
@@ -5863,15 +5781,6 @@
       "source": "agency.webp",
       "method": "en-gloss",
       "sha256": "ac159bcd78601470cb25728b8a3e83a470b32bdd4eac453d01bb87a253ccaabf"
-    },
-    {
-      "id": "xw-kunta",
-      "lemma": "kunta",
-      "zh": "市镇",
-      "image": "assets/illustrations/xw-kunta.webp",
-      "source": "hut.webp",
-      "method": "topic",
-      "sha256": "413bea5dfcf858ffdd14e9edecd6a3ce95908d1ac858fb8f04c750d980c56327"
     },
     {
       "id": "xw-kaupunginosa",
@@ -6162,15 +6071,6 @@
       "sha256": "288abf3c80f383ae8c0e803ece17e371172d647dc35a160fb12318d193a56a3f"
     },
     {
-      "id": "xw-tarjota",
-      "lemma": "tarjota",
-      "zh": "提供",
-      "image": "assets/illustrations/xw-tarjota.webp",
-      "source": "sour.webp",
-      "method": "topic",
-      "sha256": "8f17322bcb45d85925772f21fecfcc4b2ff56921be08a6f7d9d51c1affc58da3"
-    },
-    {
       "id": "xw-talous",
       "lemma": "talous",
       "zh": "经济",
@@ -6295,15 +6195,6 @@
       "source": "taxpayer.webp",
       "method": "en-gloss",
       "sha256": "16eadc3529a23d0146b78fe4700ce36968275579c74d22e7729a115e6e600590"
-    },
-    {
-      "id": "xw-arvonlisavero",
-      "lemma": "arvonlisävero",
-      "zh": "增值税",
-      "image": "assets/illustrations/xw-arvonlisavero.webp",
-      "source": "currency.webp",
-      "method": "topic",
-      "sha256": "0c0ce002c3e94c834d0d7de683e607d1f3812d0be5c50d074e3a61514e10ac96"
     },
     {
       "id": "xw-tulo",
@@ -6531,15 +6422,6 @@
       "sha256": "8766896aafe8fab4e3ecf402218a49fba45b6372cf8125175e69a0605797de22"
     },
     {
-      "id": "xw-uutiset",
-      "lemma": "uutiset",
-      "zh": "新闻节目",
-      "image": "assets/illustrations/xw-uutiset.webp",
-      "source": "qualification.webp",
-      "method": "topic",
-      "sha256": "90d713e4a68baef612102a122563ea0ac9b88a92d4f5abfabc54f1498083bf95"
-    },
-    {
       "id": "xw-lehti",
       "lemma": "lehti",
       "zh": "报纸/杂志",
@@ -6547,15 +6429,6 @@
       "source": "newspaper.webp",
       "method": "en-gloss",
       "sha256": "444c35f99a10e0af2d59c0b189f29cb9fc2cea40addb6d909deadd81d4d040ba"
-    },
-    {
-      "id": "xw-sanomalehti",
-      "lemma": "sanomalehti",
-      "zh": "报纸",
-      "image": "assets/illustrations/xw-sanomalehti.webp",
-      "source": "issue.webp",
-      "method": "topic",
-      "sha256": "f9f1425b3128351a9677d0c59a7e11b9768cc844ca4084d7e91b61441bc97ad4"
     },
     {
       "id": "xw-aikakauslehti",
@@ -6583,15 +6456,6 @@
       "source": "headline.webp",
       "method": "en-gloss",
       "sha256": "e745576866c60905c2b2a4a74ce0793b537ee8880fa0176d7675de9fa64c5904"
-    },
-    {
-      "id": "xw-haastattelu",
-      "lemma": "haastattelu",
-      "zh": "采访",
-      "image": "assets/illustrations/xw-haastattelu.webp",
-      "source": "indoors.webp",
-      "method": "topic",
-      "sha256": "b10e64eac6e912afa59f29ea3144ee71a65920cd7b3b80b265b3fb43f5d40d1b"
     },
     {
       "id": "xw-toimittaja",
@@ -6729,15 +6593,6 @@
       "sha256": "7fe871e2472802bf40959c3eb4415c652b428dd0a1ffd63fca001da5f929f23b"
     },
     {
-      "id": "xw-internet",
-      "lemma": "internet",
-      "zh": "互联网",
-      "image": "assets/illustrations/xw-internet.webp",
-      "source": "amaze.webp",
-      "method": "topic",
-      "sha256": "a03e6e7c66cb41a2adf41f3cd40e5001a8ad16bd73567deefefecfe9de10d48e"
-    },
-    {
       "id": "xw-verkko",
       "lemma": "verkko",
       "zh": "网络",
@@ -6864,15 +6719,6 @@
       "sha256": "0f3164640b055108af0419b0a5faeeb3203ec9a34412ec678a591b7f3dd53a35"
     },
     {
-      "id": "xw-ladata",
-      "lemma": "ladata",
-      "zh": "下载/上传",
-      "image": "assets/illustrations/xw-ladata.webp",
-      "source": "maker.webp",
-      "method": "topic",
-      "sha256": "abd626506bc93e40f80bb77ea9a25b6338db46a3df468d286106e08300fe2957"
-    },
-    {
       "id": "xw-tallentaa",
       "lemma": "tallentaa",
       "zh": "保存",
@@ -6907,15 +6753,6 @@
       "source": "traveler.webp",
       "method": "en-gloss",
       "sha256": "6c9840de6c9419b0aff4e5e377583fdde9ee07c3bcb2229e0b605275b4ccbe0c"
-    },
-    {
-      "id": "xw-turisti",
-      "lemma": "turisti",
-      "zh": "游客",
-      "image": "assets/illustrations/xw-turisti.webp",
-      "source": "hostel.webp",
-      "method": "topic",
-      "sha256": "4df39bb660d973b7d836df1a798e25b8e1cad83110de51c14f58eef593150df3"
     },
     {
       "id": "xw-matkakohde",
@@ -6970,24 +6807,6 @@
       "source": "hotel.webp",
       "method": "en-gloss",
       "sha256": "dde81a60d469dd73eae7f461a5f687329d877a6578ef25c384af852c99d2fad4"
-    },
-    {
-      "id": "xw-hostelli",
-      "lemma": "hostelli",
-      "zh": "青年旅舍",
-      "image": "assets/illustrations/xw-hostelli.webp",
-      "source": "cab.webp",
-      "method": "topic",
-      "sha256": "33ae5892cac646eadd68fbcfb799853f020c7a29eed98b7cfba03b2907c7adaf"
-    },
-    {
-      "id": "xw-huonevaraus",
-      "lemma": "huonevaraus",
-      "zh": "房间预订",
-      "image": "assets/illustrations/xw-huonevaraus.webp",
-      "source": "vehicle.webp",
-      "method": "topic",
-      "sha256": "2077957e8d3b848eed1226563cebfb03cdc5142cc0a8a2c08dc3d8102feedaef"
     },
     {
       "id": "xw-vastaanotto",
@@ -7087,15 +6906,6 @@
       "source": "late.webp",
       "method": "override",
       "sha256": "c12cdc5fa52a791f205dbfebca2a2d4cc0af331ff3eb95af3d799a8e5b7d2c63"
-    },
-    {
-      "id": "xw-peruuttaa",
-      "lemma": "peruuttaa",
-      "zh": "取消",
-      "image": "assets/illustrations/xw-peruuttaa.webp",
-      "source": "lighthouse.webp",
-      "method": "topic",
-      "sha256": "703af34845e97e64e83fd26f48e0293b6c4ad9465939ac7155739527b0e4a291"
     },
     {
       "id": "xw-yopya",
@@ -7204,15 +7014,6 @@
       "source": "nutrition.webp",
       "method": "en-gloss",
       "sha256": "fe53b6caf019a4947cbe38279994ba7e866dfa3bb736e98e7485197d1ec4b069"
-    },
-    {
-      "id": "xw-ravitsemus",
-      "lemma": "ravitsemus",
-      "zh": "营养；营养摄取",
-      "image": "assets/illustrations/xw-ravitsemus.webp",
-      "source": "solution.webp",
-      "method": "topic",
-      "sha256": "725c9dbb560d8a1780402eab0370693c5e0d9cdd351bd94a8bc55baaf05f563e"
     },
     {
       "id": "xw-ruokavalio",
@@ -7447,15 +7248,6 @@
       "source": "unhealthy.webp",
       "method": "en-gloss",
       "sha256": "1196e84b7a64b047a1c647fe9f270dcf3330b8c8705799e9c7bff22fd0f27fd2"
-    },
-    {
-      "id": "xw-ravitseva",
-      "lemma": "ravitseva",
-      "zh": "有营养的",
-      "image": "assets/illustrations/xw-ravitseva.webp",
-      "source": "therefore.webp",
-      "method": "topic",
-      "sha256": "3a3ac5c918a5f7b1b57446b0b96c41cca53f855403fd743fba7aeba9ccacc367"
     },
     {
       "id": "xw-aktiivinen",
@@ -8448,15 +8240,6 @@
       "sha256": "99a7a7c69d6fd31b3a9c1015e4a177a93936d9245a7fa95afaae82145ef56b74"
     },
     {
-      "id": "xw-tarkoittaa",
-      "lemma": "tarkoittaa",
-      "zh": "意思是",
-      "image": "assets/illustrations/xw-tarkoittaa.webp",
-      "source": "confidence.webp",
-      "method": "topic",
-      "sha256": "d4f94fd6e8a6d9406545f25c043d5a59d37661587ff9c922adaa2eb7268b5fae"
-    },
-    {
       "id": "xw-sisaltaa",
       "lemma": "sisältää",
       "zh": "包含",
@@ -8473,15 +8256,6 @@
       "source": "belong.webp",
       "method": "zh-sense",
       "sha256": "55b70f449a982538242bf4ae17b160dbe725b58879bf393978d4735d408162ba"
-    },
-    {
-      "id": "xw-liittya",
-      "lemma": "liittyä",
-      "zh": "与…有关；加入",
-      "image": "assets/illustrations/xw-liittya.webp",
-      "source": "volunteer.webp",
-      "method": "topic",
-      "sha256": "1ee65f53a0679b74f940a3fc5319da88a8e08d516a1400a354a7c27e0ad7328a"
     },
     {
       "id": "xw-keskittya",
@@ -8763,15 +8537,6 @@
       "sha256": "4b12878da352cb04f09c9d235198fb3d4bbb28e1ebaed5bc19a67e797f506b6c"
     },
     {
-      "id": "xw-joka",
-      "lemma": "joka",
-      "zh": "每一；每个",
-      "image": "assets/illustrations/xw-joka.webp",
-      "source": "switch.webp",
-      "method": "topic",
-      "sha256": "24ecf1242ac910dfd7b9b2d292848ed6b6f03557dff16354454dd487ba2ed1c2"
-    },
-    {
       "id": "xw-kukaan",
       "lemma": "kukaan",
       "zh": "任何人（否定句）",
@@ -8833,15 +8598,6 @@
       "source": "definition.webp",
       "method": "override",
       "sha256": "6da0ec7be9e4d3c43df7974d688cb337317aa914ef64eb8135f6eae0b0e4b5a9"
-    },
-    {
-      "id": "xw-seka",
-      "lemma": "sekä",
-      "zh": "以及",
-      "image": "assets/illustrations/xw-seka.webp",
-      "source": "block.webp",
-      "method": "topic",
-      "sha256": "afafc7eb9fac4b74840b5583dea7f0272d01c54a986da72bed2f9c74657de6ce"
     },
     {
       "id": "ft-tuoda",

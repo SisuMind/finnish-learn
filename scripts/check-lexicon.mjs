@@ -81,16 +81,17 @@ const exampleLevels = new Map()
 function check(row) {
   const { lemma, pos, kotusType, example_token: token } = row
   const one = x => x && x !== '—'
-  if (row.id.startsWith('ft-')) {
+  expect(row, /^\/ˈ[^/]+\/$/.test(row.ipa), 'missing broad transcription')
+  {
     const level = words.get(row.id).example?.cefr
     expect(row, level && level === row.example_cefr, 'missing sentence grade')
     expect(row, !exampleLevels.has(row.example_fi) || exampleLevels.get(row.example_fi) === level,
       'same sentence has different grades')
     exampleLevels.set(row.example_fi, level)
     expect(row, !/\bhanki cover\b/i.test(row.example_fi), 'mixed-language example')
-    const tokens = row.example_fi.toLowerCase().split(/[^\p{L}:'’-]+/u)
-    expect(row, tokens.includes(token.toLowerCase()), 'highlight must match a complete Finnish token')
-    expect(row, words.get(row.id).provenance.lemmaSource === 'finnish_word_table.csv', 'missing table provenance')
+    const tokens = row.example_fi.toLowerCase().match(/[\p{L}'’-]+(?::[\p{L}]+)?/gu) ?? []
+    expect(row, (' ' + tokens.join(' ') + ' ').includes(' ' + token.toLowerCase() + ' '), 'highlight must match a complete Finnish token')
+    if (row.id.startsWith('ft-')) expect(row, words.get(row.id).provenance.lemmaSource === 'finnish_word_table.csv', 'missing table provenance')
   }
   const fi = row.example_fi.toLowerCase()
   expect(row, token && fi.includes(token.toLowerCase()) && row.example_en && row.example_zh, 'example or highlight')
