@@ -1807,5 +1807,11 @@ ok('content migration notice is shown only once',
   ok('visual clues: hide inflected target', cue('täytyä').line === 'Minun ____ viedä lapsi kouluun.')
   ok('visual clues: missing word uses plain meaning', FI.visualCue(null) === null)
 }
+{
+  const notes = new Set(pack.words.map(w=>FI.usage(w.lemma)).filter(Boolean))
+  ok('usage: every linked word exists', notes.size === 12 && [...notes].every(n =>
+    n.words.every(w=>pack.words.some(item=>item.lemma===w)) && n.terms.every(t=>t.length===3 && t.every(Boolean))))
+  ok('usage: distinguish visits and destinations', FI.usage('mennä').terms.some(t=>t[0]==='käydä kaupassa'))
+}
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exitCode = 1

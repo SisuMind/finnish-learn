@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.2.5 · 2026-12-30
+
+### 中文
+
+- 新增高频词搭配、易混词提示及书面语和口语对照，支持点按朗读。
+
+### English
+
+- Explore common collocations, usage contrasts and spoken Finnish alongside standard forms.
+
 ## v1.2.4 · 2026-12-30
 
 ### 中文

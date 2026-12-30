@@ -5,6 +5,400 @@
 
   FI.CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
   FI.isSampleLevel = level => ['B2', 'C1', 'C2'].includes(level)
+  // One editorial comparison per family. Spoken examples are authored pairs,
+  // never guessed by replacing letters in an arbitrary Finnish sentence.
+  const usageGroups = [
+  {
+    "words": [
+      "mennä",
+      "tulla",
+      "lähteä",
+      "käydä"
+    ],
+    "tip": [
+      "mennä 去，tulla 来，lähteä 强调出发。käydä 表示去一趟，地点用静态格。",
+      "Mennä means go, tulla means come and lähteä focuses on leaving. Käydä describes a visit and takes a location form."
+    ],
+    "formal": "Minä menen kotiin.",
+    "spoken": "Mä meen kotiin.",
+    "meaning": [
+      "我回家。",
+      "I'm going home."
+    ],
+    "terms": [
+      [
+        "mennä kouluun",
+        "去学校",
+        "go to school"
+      ],
+      [
+        "tulla kotiin",
+        "回到家",
+        "come home"
+      ],
+      [
+        "lähteä töihin",
+        "出发去上班",
+        "leave for work"
+      ],
+      [
+        "käydä kaupassa",
+        "去商店一趟",
+        "visit the shop"
+      ],
+      [
+        "mennä naimisiin",
+        "结婚",
+        "get married"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "koti",
+      "koulu",
+      "työ",
+      "kauppa"
+    ],
+    "tip": [
+      "问 missä 用所在格，问 mihin 用方向格。koti 的常用形式是 kotona 和 kotiin。",
+      "Use a location form for missä and a destination form for mihin. Compare kotona with kotiin."
+    ],
+    "formal": "Olen kotona.",
+    "spoken": "Mä oon kotona.",
+    "meaning": [
+      "我在家。",
+      "I'm at home."
+    ],
+    "terms": [
+      [
+        "olla kotona",
+        "在家",
+        "be at home"
+      ],
+      [
+        "olla koulussa",
+        "在学校",
+        "be at school"
+      ],
+      [
+        "olla töissä",
+        "在上班",
+        "be at work"
+      ],
+      [
+        "olla kaupassa",
+        "在商店",
+        "be at the shop"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "tietää",
+      "tuntea",
+      "osata"
+    ],
+    "tip": [
+      "知道事实用 tietää，熟悉人用 tuntea，掌握技能用 osata 加动词原形。",
+      "Use tietää for facts, tuntea for familiarity and osata with an infinitive for skills."
+    ],
+    "formal": "Osaatko uida?",
+    "spoken": "Osaatko sä uida?",
+    "meaning": [
+      "你会游泳吗？",
+      "Can you swim?"
+    ],
+    "terms": [
+      [
+        "tietää vastaus",
+        "知道答案",
+        "know the answer"
+      ],
+      [
+        "tuntea naapuri",
+        "认识邻居",
+        "know the neighbour"
+      ],
+      [
+        "osata ajaa",
+        "会开车",
+        "know how to drive"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "pitää",
+      "tykätä"
+    ],
+    "tip": [
+      "表示喜欢时，两个动词都可以接以 -sta 或 -stä 结尾的出格形式。",
+      "Both verbs can express liking with the elative ending -sta or -stä."
+    ],
+    "formal": "Pidän kahvista.",
+    "spoken": "Mä tykkään kahvista.",
+    "meaning": [
+      "我喜欢咖啡。",
+      "I like coffee."
+    ],
+    "terms": [
+      [
+        "pitää musiikista",
+        "喜欢音乐",
+        "like music"
+      ],
+      [
+        "tykätä tästä",
+        "喜欢这个",
+        "like this"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "nähdä",
+      "katsoa"
+    ],
+    "tip": [
+      "nähdä 强调看见，katsoa 强调把目光投向某处。",
+      "Nähdä means to see. Katsoa describes looking or watching."
+    ],
+    "formal": "Näetkö minut?",
+    "spoken": "Näätkö sä mut?",
+    "meaning": [
+      "你看得见我吗？",
+      "Can you see me?"
+    ],
+    "terms": [
+      [
+        "nähdä unta",
+        "做梦",
+        "dream"
+      ],
+      [
+        "katsoa televisiota",
+        "看电视",
+        "watch TV"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "kuulla",
+      "kuunnella"
+    ],
+    "tip": [
+      "kuulla 是听见，kuunnella 是主动听。持续听音乐时用部分格。",
+      "Kuulla means hear. Kuunnella means listen. Use the partitive for ongoing listening."
+    ],
+    "formal": "Kuuletko minut?",
+    "spoken": "Kuuletko sä mut?",
+    "meaning": [
+      "你听得见我吗？",
+      "Can you hear me?"
+    ],
+    "terms": [
+      [
+        "kuulla ääni",
+        "听见声音",
+        "hear a sound"
+      ],
+      [
+        "kuunnella musiikkia",
+        "听音乐",
+        "listen to music"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "oppia",
+      "opiskella",
+      "opettaa"
+    ],
+    "tip": [
+      "opiskella 强调学习过程，oppia 强调学会，opettaa 表示教别人。",
+      "Opiskella focuses on studying, oppia on learning and opettaa on teaching."
+    ],
+    "formal": "Opiskelen suomea.",
+    "spoken": "Mä opiskelen suomee.",
+    "meaning": [
+      "我在学芬兰语。",
+      "I'm studying Finnish."
+    ],
+    "terms": [
+      [
+        "oppia uimaan",
+        "学会游泳",
+        "learn to swim"
+      ],
+      [
+        "opiskella suomea",
+        "学习芬兰语",
+        "study Finnish"
+      ],
+      [
+        "opettaa lapsia",
+        "教孩子",
+        "teach children"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "haluta",
+      "voida",
+      "saada"
+    ],
+    "tip": [
+      "后接动词原形。haluta 表示想做，voida 表示可以做，saada 可以表示获准。",
+      "Use an infinitive for wishes, possibilities and permission respectively."
+    ],
+    "formal": "Voinko tulla mukaan?",
+    "spoken": "Voinks mä tulla mukaan?",
+    "meaning": [
+      "我可以一起去吗？",
+      "Can I come along?"
+    ],
+    "terms": [
+      [
+        "haluta lähteä",
+        "想离开",
+        "want to leave"
+      ],
+      [
+        "voida auttaa",
+        "可以帮忙",
+        "be able to help"
+      ],
+      [
+        "saada tulla",
+        "获准前来",
+        "be allowed to come"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "naimisiin",
+      "naimisissa"
+    ],
+    "tip": [
+      "结婚是变化，已婚是状态。注意搭配的动词。",
+      "Distinguish the change of status from the state of being married."
+    ],
+    "formal": "Olemme naimisissa.",
+    "spoken": "Me ollaan naimisissa.",
+    "meaning": [
+      "我们已婚。",
+      "We're married."
+    ],
+    "terms": [
+      [
+        "mennä naimisiin",
+        "结婚",
+        "get married"
+      ],
+      [
+        "olla naimisissa",
+        "已婚",
+        "be married"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "syödä",
+      "juoda"
+    ],
+    "tip": [
+      "部分格表示不定量。完整吃掉一个可数物品时，宾语形式会变化。",
+      "The partitive expresses an unspecified amount. A whole item takes a different object form."
+    ],
+    "formal": "Juon vettä.",
+    "spoken": "Mä juon vettä.",
+    "meaning": [
+      "我喝水。",
+      "I'm drinking water."
+    ],
+    "terms": [
+      [
+        "syödä leipää",
+        "吃些面包",
+        "eat some bread"
+      ],
+      [
+        "syödä omena",
+        "吃一个苹果",
+        "eat an apple"
+      ],
+      [
+        "juoda kahvia",
+        "喝咖啡",
+        "drink coffee"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "olla",
+      "asua"
+    ],
+    "tip": [
+      "临时所在用 olla，居住用 asua。城市名称有不同的地点格搭配。",
+      "Olla can indicate present location. Asua means to live somewhere. City names use different local cases."
+    ],
+    "formal": "Asun Helsingissä.",
+    "spoken": "Mä asun Helsingissä.",
+    "meaning": [
+      "我住在赫尔辛基。",
+      "I live in Helsinki."
+    ],
+    "terms": [
+      [
+        "olla täällä",
+        "在这里",
+        "be here"
+      ],
+      [
+        "asua Tampereella",
+        "住在坦佩雷",
+        "live in Tampere"
+      ]
+    ]
+  },
+  {
+    "words": [
+      "ostaa",
+      "maksaa"
+    ],
+    "tip": [
+      "问价格时物品作主语。说付款方式时常用 -lla 或 -llä。",
+      "The item is the subject in a price question. Payment methods often take -lla or -llä."
+    ],
+    "formal": "Paljonko tämä maksaa?",
+    "spoken": "Paljonks tää maksaa?",
+    "meaning": [
+      "这个多少钱？",
+      "How much is this?"
+    ],
+    "terms": [
+      [
+        "ostaa lippu",
+        "买票",
+        "buy a ticket"
+      ],
+      [
+        "maksaa kortilla",
+        "刷卡付款",
+        "pay by card"
+      ]
+    ]
+  }
+]
+  const usageIndex = new Map(usageGroups.flatMap(group => group.words.map(word => [word, group])))
+  FI.usage = lemma => usageIndex.get(lemma)
   FI.GROUP_SIZE = 5
   FI.DAILY_GOALS = [1, 2, 3]
 

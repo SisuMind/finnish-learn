@@ -27,7 +27,7 @@ const groups = {
   contrast: [
     'talo koti asunto', 'kauppa kauppias', 'opiskella oppia opettaa', 'kuulla kuunnella',
     'nähdä katsoa', 'tietää tuntea osata', 'voida osata', 'lukea lausua',
-    'tulla mennä käydä', 'tehdä työ työskennellä', 'pelata leikkiä soittaa',
+    'tulla mennä käydä lähteä', 'naimisiin naimisissa', 'pitää tykätä', 'tehdä työ työskennellä', 'pelata leikkiä soittaa',
     'asema bussipysäkki', 'lehti sanomalehti aikakauslehti', 'ruoka ravinto ravitsemus',
     'hän he', 'tämä tuo se', 'tuolla siellä', 'missä mistä mihin', 'tai vai',
     'että eli', 'mikä kuka', 'joka jokainen', 'sää sade sataa',

@@ -2854,3 +2854,10 @@ body:has(.lib-read,.modal-mask,.save-alert:not([hidden]),.celebrate) .app-update
 .cue-dots{display:flex;gap:.5rem;padding:.6rem}
 .cue-dots i{width:1.1rem;height:1.1rem;border:2px solid currentColor;border-radius:50%}
 .cue-dots .on{background:currentColor}
+
+.usage-note p{line-height:1.6;margin-block:10px}
+.usage-row,.usage-fi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.usage-row{justify-content:space-between;padding-block:6px;border-top:1px solid var(--line)}
+.usage-row span,.usage-pair small{font-size:.86rem;color:var(--muted)}
+.usage-pair{margin-top:8px;background:var(--blue-soft);border-radius:14px;padding:12px;line-height:1.55}
+.usage-fi{overflow-wrap:anywhere}

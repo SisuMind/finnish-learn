@@ -3409,6 +3409,19 @@
       }).join('')}</details>`
   }
 
+  function wordUsage(item) {
+    const note = FI.usage(item.lemma)
+    if (!note) return ''
+    const zh = uiLang() === 'zh'
+    const phrase = fi => `<div class="usage-fi"><b lang="fi">${esc(fi)}</b>${speechButton(fi, null, 'audio.example')}</div>`
+    return `<details class="more usage-note"><summary>${FI.icon('right')}${zh ? '搭配与口语' : 'Phrases and spoken Finnish'}</summary>
+      <p>${esc(note.tip[zh ? 0 : 1])}</p>
+      ${note.terms.map(([fi,cn,en])=>`<div class="usage-row">${phrase(fi)}<span>${meaningInline(cn,en)}</span></div>`).join('')}
+      <div class="usage-pair"><small>${zh ? '书面语' : 'Standard'}</small>${phrase(note.formal)}
+      <small>${zh ? '口语示例' : 'Spoken example'}</small>${phrase(note.spoken)}
+      ${meaningLines(...note.meaning)}</div></details>`
+  }
+
   function memorizeWord(item) {
     const s = item.senses[0]
     const verbBadge = item.verb?.verbType
@@ -3421,6 +3434,7 @@
         <div class="badges"><span class="badge blue">${esc(item.cefr)}</span><span class="badge">${esc(FI.posText(item, uiLang()))}</span>${verbBadge}</div>
         <div class="gloss-box">${meaningLines(s.zh, s.en)}</div>
         ${exampleBlock(item.example)}
+        ${wordUsage(item)}
         ${wordGrammar(item)}
         ${relatedWords(item)}
       </div>
