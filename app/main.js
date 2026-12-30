@@ -699,7 +699,7 @@
   function imageAlt(image) {
     return uiLang() === 'en' ? (image?.altEn ?? image?.altZh) : (image?.altZh ?? image?.altEn)
   }
-  /* Illustrations are full-colour WebP paintings from Word Atlas. They are
+  /* Illustrations are full-colour WebP paintings from multiple sources. They are
      shown as-is in both light and dark themes (the art carries its own
      background), so no theme-dependent src rewrite is needed. Any other
      format kept for reference is also displayed unchanged. */
@@ -3843,6 +3843,7 @@
         : item.gloss?.map(token => bySense.get(token.senseId)).find(Boolean)
       return {
         imageId: illustration?.id, imageSrc: illustration?.path,
+        imageSource: maps.words.get(illustration?.id)?.senses[0]?.image?.source,
         label: FI.itemLabel(item, group.kind),
         zh: meaning.zh, en: meaning.en,
       }

@@ -1,4 +1,5 @@
 /** Regressions for the learner lexicon. No network or morphology engine required. */
+import { createHash } from 'node:crypto'
 import { WORD_SEED } from '../data/content-source.mjs'
 import { wordLinks } from '../data/word-links.mjs'
 import assert from 'node:assert/strict'
@@ -20,6 +21,11 @@ assert.equal(prompts.size, clips.length, 'Duplicate recording path')
 const thumbSource = read('app/card-thumbs.js').split('window.FI_CARD_THUMBS = ')[1]
 const thumbnails = JSON.parse(thumbSource.trim().replace(/;$/, ''))
 const atlas = JSON.parse(read('data/import/atlas-extension.json'))
+// Enforce one image per meaning across both the borrowed and original
+// catalogues. CI has no sibling Atlas checkout, so use our committed report.
+const art = new Map(JSON.parse(read('data/import/atlas-image-report.json')).words.map(r=>[r.id,r]))
+const originals = JSON.parse(read('data/import/original-illustrations.json')).illustrations
+const hashes = new Set()
 for (const row of wordRows) {
   for (const [kind, path, text] of [
     ['word', row.audio_file, row.lemma],
@@ -30,8 +36,23 @@ for (const row of wordRows) {
     assert.ok(clip && clip.kind === kind && clip.id === row.id && clip.text === text,
       'Missing or outdated recording metadata: ' + path)
   }
-  if (row.image_source === 'word-atlas') {
-    assert.ok(thumbnails[row.id]?.startsWith('data:image/webp;base64,'), 'Missing share thumbnail: ' + row.id)
+  if (row.image_status !== 'ready') continue
+  assert.equal(row.image_path, 'assets/illustrations/'+row.id+'.webp')
+  const bytes = readFileSync(new URL('../'+row.image_path, import.meta.url))
+  assert.equal(bytes.toString('ascii',0,4),'RIFF')
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
+  // Keep the Atlas report's existing convention of hashing base64 bytes.
+  const digest = createHash('sha256').update(bytes.toString('base64')).digest('hex')
+  assert.ok(!hashes.has(digest), 'Duplicate art: '+row.id)
+  hashes.add(digest)
+  assert.ok(thumbnails[row.id]?.startsWith('data:image/webp;base64,'), 'Missing share thumbnail: ' + row.id)
+  if (row.image_source === 'generated') {
+    assert.ok(originals[row.id]?.prompt, 'Missing image prompt: '+row.id)
+    assert.equal(row.image_license, 'own')
+  } else if (row.image_source === 'word-atlas') {
+    assert.equal(row.image_license, 'CC-BY-4.0')
+    assert.equal(art.get(row.id)?.sha256,digest,'Atlas image drift: '+row.id)
+    if (atlas[row.id]) assert.equal(art.get(row.id).source,atlas[row.id]+'.webp')
     if (row.id.startsWith('ft-')) assert.ok(atlas[row.id], 'Unmapped Atlas image: ' + row.id)
   }
 }

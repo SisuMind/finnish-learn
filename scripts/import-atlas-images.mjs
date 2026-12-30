@@ -396,12 +396,17 @@ const extension = new Map(Object.entries(JSON.parse(
   readFileSync(join(root, 'data', 'import', 'atlas-extension.json'), 'utf8')
 )))
 // A previous importer assigned arbitrary topic leftovers to these words.
- // Keep them out of the gallery until an explicit replacement is supplied.
+// Keep them out of the gallery until an explicit replacement is supplied.
 const excluded = JSON.parse(readFileSync(join(root, 'data', 'import', 'atlas-excluded.json'), 'utf8'))
-const wordRows = allRows.filter(r => !r.id.startsWith('course-') && !(r.id in excluded) && (!r.id.startsWith('ft-') || extension.has(r.id)))
+// An editorial match may replace a retired image, but must not reuse
+// that word's rejected source. Original art is maintained independently.
+const wordRows = allRows.filter(r => extension.has(r.id) ||
+  (r.image_source !== 'generated' && !r.id.startsWith('course-') &&
+   !(r.id in excluded) && !r.id.startsWith('ft-')))
 const ids = new Set(wordRows.map(r => r.id))
 for (const id of extension.keys()) {
-  if (!id.startsWith('ft-') || !ids.has(id)) throw new Error('Unknown extension word: ' + id)
+  if (excluded[id] === extension.get(id)+'.webp') throw new Error('Rejected artwork: ' + id)
+  if (!ids.has(id)) throw new Error('Unknown extension word: ' + id)
 }
 const atlas = JSON.parse(readFileSync(ATLAS_DATA, 'utf8'))
 const sourceNames = readdirSync(ATLAS_IMG).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort()
@@ -412,7 +417,7 @@ const index = buildIndex(sourceNames, atlas)
 // Gloss corrections must never reshuffle cards that learners already know.
 // Keep published assignments, including their original resolution methods.
 const published = new Map((existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, 'utf8')).words : [])
-  .filter(row => !row.id.startsWith('ft-'))
+  .filter(row => !extension.has(row.id))
   .map(row => [row.id, { name: row.source.replace(/\.webp$/, ''), method: row.method }]))
 const mappings = new Map()
 const usedNames = new Set()
@@ -426,6 +431,8 @@ for (const r of wordRows) {
     continue
   }
   const primary = published.get(r.id) ?? resolve(r, index)
+  // A new hand-picked assignment must never displace an existing card.
+  if (published.has(r.id) && usedNames.has(primary.name)) throw new Error('Reserved artwork: ' + primary.name)
   let chosen = primary
   if (usedNames.has(primary.name)) {
     const alternates = ALTERNATES[primary.name] ?? []
@@ -509,7 +516,7 @@ if (CHECK_ONLY) {
     r.image_status = 'ready'
     r.image_source = 'word-atlas'
     r.image_license = 'CC-BY-4.0'
-    r.image_reviewStatus = 'pending'
+    r.image_reviewStatus ||= 'pending'
     // motif is an INPUT to matching (enCandidates), so it must never be
     // overwritten here — otherwise a second run resolves different images.
   }

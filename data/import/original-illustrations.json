@@ -1,0 +1,21 @@
+{
+  "style": "Square full bleed vocabulary illustration, one instantly identifiable subject large in center, readable even at 80px. Midcentury Nordic cut-paper editorial gouache on warm cream paper with hand printed dry flecks, geometric two-dimensional flat shapes, navy blue and ochre, muted sage, terracotta and warm highlights, simple atmospheric light, sparse background. Absolutely no letters, text, numbers, border, logo or watermark. ",
+  "illustrations": {
+    "course-pannu": {
+      "prompt": "A close-up of a single hot black cast iron frying pan with long handle on a Finnish kitchen stove, a pat of yellow butter bubbling and melting inside with steam curling up. A sunlit window in background. Show entire circular pan with handle diagonally.",
+      "example": "Pannu on kuuma."
+    },
+    "course-saempylae": {
+      "prompt": "A single warm freshly baked small round wheat bread roll, Finnish sämpylä, split partly open so its white fluffy crumb and wisps of steam show, on a folded blue checked linen napkin on the breakfast table. A few oat flakes on top. No filling, no other foods.",
+      "example": "Tämä sämpylä on vielä lämmin."
+    },
+    "course-ruisleipae": {
+      "prompt": "A dark Finnish rye bread, ruisleipä, dense very dark brown rustic flat round rye loaf with the traditional round hole in the centre, and a thick wedge cut out, butter spread on the exposed slice, two stalks of rye on the side, wooden cutting board, emphasize dark wholegrain rye.",
+      "example": "Ruisleipä maistuu hyvältä voin kanssa."
+    },
+    "course-korvapuusti": {
+      "prompt": "A Finnish korvapuusti on a dark blue ceramic plate on a birch table, side three-quarter closeup, one freshly baked golden brown Finnish cinnamon bun, distinctive pinched butterfly ear shape compressed at centre with two raised cinnamon spiral ends, chunky white pearl sugar sprinkles. A cropped coffee cup in the distant background. Emphasize the bun.",
+      "example": "Saanko vielä yhden korvapuustin?"
+    }
+  }
+}

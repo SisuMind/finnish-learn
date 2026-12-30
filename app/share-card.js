@@ -108,7 +108,8 @@
     box(ctx, 74, bottom - 94, 58, 58, 16, '#155ba1')
     text(ctx, 'FI', 103, bottom - 54, 30, 'white', 800, 'center')
     text(ctx, 'Finnish Learn', 150, bottom - 55, 31, C.ink, 700)
-    text(ctx, atlas ? tr('share.attribution') : tr('brand.subtitle'), W - 74, bottom - 56, 23, C.muted, 500, 'right', 620)
+    text(ctx, atlas ? tr('share.attribution') : tr('brand.subtitle'), W - 74, bottom - (atlas ? 73 : 56), 23, C.muted, 500, 'right', 620)
+    if (atlas) text(ctx, 'creativecommons.org/licenses/by/4.0/ · resized', W - 74, bottom - 43, 20, C.muted, 500, 'right', 620)
   }
 
   function skyline(ctx, data, image) {
@@ -210,7 +211,10 @@
       }
       y += h
     }
-    footer(ctx, art, tr)
+    // Older share payloads only carried Atlas art. Preserve its credit
+    // while allowing cards made solely from original illustrations.
+    const atlas = images.some((image,i)=>image && data.items[i].imageSource !== 'generated')
+    footer(ctx, atlas, tr)
     winterFrame(ctx)
     return { canvas, hasArt: art, dataUrl: canvas.toDataURL('image/png') }
   }

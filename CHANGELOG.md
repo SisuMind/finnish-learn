@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.1 · 2026-12-31
+
+### 中文
+
+- 新增 250 张词卡插画，包括咖啡馆、面包店和芬兰特色食物。同步更新找图练习与分享卡缩略图。
+
+### English
+
+- Added 250 vocabulary illustrations, including café and bakery scenes and Finnish foods. Updated picture practice and sharing thumbnails.
+
 ## v1.4.0 · 2026-12-30
 
 ### 中文

@@ -93,7 +93,7 @@
       "localCopy": "assets/illustrations/<word-id>.webp",
       "attribution": "Word Atlas contributors — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
       "license": "CC BY 4.0",
-      "provides": ["1121 distinct 512x512 WebP illustrations, one per word, matched by meaning and renamed to the Finnish word id"],
+      "provides": ["1367 distinct 512x512 WebP illustrations, one per word, matched by meaning and renamed to the Finnish word id"],
       "caveat": "Images were copied and renamed only, with no visual edits. Numbers, pronouns, function words and grammatical terms use the closest available image; every source name, match method and SHA-256 is listed in data/import/atlas-image-report.json. All rows remain image_reviewStatus=pending until a person reviews them."
     },
     {
@@ -118,15 +118,15 @@
       "id": "own",
       "name": "In-house: 50 demo words / 35 demo sentences, rule-derived morphology",
       "license": "own",
-      "provides": ["reviewed demo rows", "scripts/fi-morphology.mjs paradigms", "IPA"],
-      "caveat": "Human QA is our responsibility. All illustrations are imported Word Atlas art and remain image_reviewStatus=pending until a person reviews them."
+      "provides": ["reviewed demo rows", "scripts/fi-morphology.mjs paradigms", "IPA", "Original generated vocabulary illustrations"],
+      "caveat": "Human QA is our responsibility. Original image prompts are in data/import/original-illustrations.json. All images remain image_reviewStatus=pending until a person reviews them."
     }
   ],
   "importPolicy": {
     "authoritativeEditingLayer": "data/words.csv + data/sentences.csv",
     "regenerate": "node scripts/export-sheets.mjs && node scripts/build-en-glosses.mjs && node scripts/import-a1-b1.mjs && node scripts/import-atlas-images.mjs && node scripts/build-content.mjs && node scripts/build-groups.mjs",
-    "reviewStatus": "every imported row is auto-derived; all 1121 Word Atlas WebP illustrations are pending human review, no audio is human-verified",
-    "imageStatus": "1121 ready illustrations: 1121 distinct 512x512 CC BY 4.0 Word Atlas WebP files, one per word; 1120 pending motif placeholders",
+    "reviewStatus": "every imported row is auto-derived; all 1367 Word Atlas WebP illustrations are pending human review, no audio is human-verified",
+    "imageStatus": "1371 ready illustrations: 4 original images plus 1367 distinct 512x512 CC BY 4.0 Word Atlas WebP files, one per word; 870 pending motif placeholders",
     "audioStatus": "4633 Google Cloud TTS clips referenced by the current pack (2241 words, 2241 examples, 151 sentences); every clip remains audio_reviewStatus=pending until listened to and reviewed; undeclared items fall back to browser TTS",
     "morphology": "IPA, case tables, stems and verb principal parts are derived from Kotus class + word shape by scripts/fi-morphology.mjs. Unresolved words show — and are labelled paradigm pending, never indeclinable unless they genuinely are.",
     "cefr": "suggested level copied from the workbook; treated as an in-house product convention only",

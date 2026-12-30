@@ -257,8 +257,8 @@ export function applyWordRow(base, row) {
   image.altEn = `Illustration for ${row.sense_en}`
   image.source = row.image_source || image.source || (image.status === 'ready' ? 'generated' : 'hand-drawn')
   image.license = row.image_license || image.license || 'own'
-  // A ready Atlas image must not inherit the template's placeholder note.
-  if (image.source === 'word-atlas' && image.status === 'ready') delete image.note
+  // A finished image must not inherit the template's placeholder note.
+  if (image.status === 'ready') delete image.note
   image.reviewStatus = row.image_reviewStatus || image.reviewStatus || 'pending'
   w.provenance = { ...(w.provenance ?? {}), reviewStatus: row.reviewStatus || 'auto-derived' }
   // The new source supplies forms, not translations, frequency bands or

@@ -1802,6 +1802,9 @@ ok('content migration notice is shown only once',
 {
   const cue = lemma => FI.visualCue(pack.words.find(w => w.lemma === lemma))
   ok('visual clues: only concrete art prompts', cue('talo').kind === 'art')
+  ok('visual clues: Finnish food illustrations appear alongside Atlas art',
+    ['korvapuusti','ruisleipä','sämpylä','pannu','leipomo','kahvila'].every(lemma=>
+      cue(lemma).kind==='art' && cue(lemma).path.endsWith('.webp')))
   ok('visual clues: contrast spatial direction and frequency', cue('alla').point[1] > cue('yllä').point[1] &&
     cue('usein').count > cue('harvoin').count)
   ok('visual clues: hide inflected target', cue('täytyä').line === 'Minun ____ viedä lapsi kouluun.')

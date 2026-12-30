@@ -477,6 +477,25 @@ export async function testReader({ROOT,send,evaluate,sleep}) {
     await wait("FI.Offline.nextRelease().then(r=>r?.revision==='fourth')")
     await send('Page.navigate',{url:base.replace('/demo/','/outside')})
     await wait("location.pathname==='/outside' && document.readyState==='complete'")
+    // Navigation commits before Chrome finishes releasing the old client.
+    // Reopening during that window creates another third-release client,
+    // preventing natural activation. Observe the worker from outside its
+    // scope without calling skipWaiting or reading the server's version.
+    await wait(`(async()=>{
+      const registration=await navigator.serviceWorker.getRegistration('/demo/')
+      const worker=registration?.active
+      if (!worker || worker.state!=='activated' || registration.waiting) return false
+      return new Promise(resolve=>{
+        const channel=new MessageChannel()
+        const timer=setTimeout(()=>{channel.port1.close();resolve(false)},500)
+        channel.port1.onmessage=event=>{
+          clearTimeout(timer)
+          channel.port1.close()
+          resolve(event.data?.revision==='fourth')
+        }
+        worker.postMessage('release',[channel.port2])
+      })
+    })()`)
     await send('Page.navigate',{url:base})
     await wait("window.FI?.Shell?.release?.revision==='fourth' && !!document.querySelector('.today-card')")
     assert.equal(await evaluate('FI.Study.availableStars(FI.Store.load())'),stars)

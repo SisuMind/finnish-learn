@@ -1308,7 +1308,7 @@
     'about.content.title': '内容核验状态',
     'about.content.status': '{{words}} 个词条；{{examplesReviewed}} 条部分例句仍待校对；{{autoDerived}} 个词条的词形/词源尚未人工核验；{{imagesPending}} 张插画、{{audioPending}} 条录音待人工复核。',
     'about.content.note': '词形和 IPA 由规则推导，人工复核标记不等于芬兰语专家背书。CEFR 等级为产品建议；插画与录音虽已生成并随站点提供，尚未逐项确认准确性。',
-    'about.credits': '单词插画来自 Word Atlas（CC-BY-4.0）；开屏与短文配图为 AI 生成；词条与例句录音由 Google Cloud TTS 生成；背景音乐由 Web Audio 实时合成。',
+    'about.credits': '词卡配图包括 Word Atlas contributors 的插画（CC BY 4.0）和 AI 生成的原创插画。开屏与短文配图为 AI 生成。词条与例句录音由 Google Cloud TTS 生成；背景音乐由 Web Audio 实时合成。',
     'about.open': '打开 GitHub',
   }
 
@@ -2608,7 +2608,7 @@
     'about.content.title': 'Content review status',
     'about.content.status': '{{words}} words; {{examplesReviewed}} examples marked human-reviewed; forms/provenance for {{autoDerived}} words have not been human-verified; {{imagesPending}} illustrations and {{audioPending}} audio clips are awaiting review.',
     'about.content.note': 'Forms and IPA are rule-derived; a human-reviewed label is not Finnish linguist endorsement. CEFR levels are product suggestions. Illustrations and audio are present in the app but have not been checked item by item.',
-    'about.credits': 'Word illustrations from Word Atlas (CC-BY-4.0); the splash and article artwork is AI-generated; word and example audio generated with Google Cloud TTS; background music synthesised live with Web Audio.',
+    'about.credits': 'Word illustrations include artwork by Word Atlas contributors (CC BY 4.0) and original AI illustrations. Splash and article artwork is AI-generated. word and example audio generated with Google Cloud TTS; background music synthesised live with Web Audio.',
     'about.open': 'Open GitHub',
   }
 
