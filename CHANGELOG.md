@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.6 · 2027-01-01
+
+### 中文
+
+- 补齐 A2 剩余的 194 张情境插画，780 个 A2 词条都有独立配图和离线缩略图。
+
+### English
+
+- Complete A2 with 194 new illustrations, giving all 780 entries distinct artwork and offline thumbnails.
+
 ## v1.4.5 · 2026-12-31
 
 ### 中文

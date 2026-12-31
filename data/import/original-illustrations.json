@@ -760,6 +760,782 @@
     "ft-parata": {
       "prompt": "Rain clouds parting to reveal sunset. Finnish \"parata\" (to improve). Scene: The weather will improve by evening. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
       "example": "Sää paranee illaksi."
+    },
+    "ft-pysaehtyae": {
+      "prompt": "Finnish \"pysähtyä\" (to stop). Scene: Turn right and stop. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Käänny oikealle ja pysähdy."
+    },
+    "ft-sammuttaa": {
+      "prompt": "SWITCH OFF. Close-up finger pressing the bottom of a wall light switch down as the ceiling light goes dark, window shows moonlit evening outside. Clear gesture, no electric cables.",
+      "example": "Muista sammuttaa valot."
+    },
+    "ft-sujua": {
+      "prompt": "Finnish \"sujua\" (to go). Scene: How's work going? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Miten työ sujuu?"
+    },
+    "ft-paeaettyae": {
+      "prompt": "Finnish \"päättyä\" (to finish). Scene: The course ends in May. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kurssi päättyy toukokuussa."
+    },
+    "ft-sellainen": {
+      "prompt": "Finnish \"sellainen\" (like that). Scene: That kind of life interests me. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Sellainen elämä kiinnostaa minua."
+    },
+    "ft-elaemae": {
+      "prompt": "Finnish \"elämä\" (life). Scene: That kind of life interests me. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Sellainen elämä kiinnostaa minua."
+    },
+    "ft-taellainen": {
+      "prompt": "Finnish \"tällainen\" (like this). Scene: A machine like this is handy. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tällainen kone on kätevä."
+    },
+    "ft-tuollainen": {
+      "prompt": "Finnish \"tuollainen\" (that kind of). Scene: That kind of thing is strange. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tuollainen juttu on outo."
+    },
+    "ft-usea": {
+      "prompt": "Finnish \"usea\" (several). Scene: Several families live here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Usea perhe asuu täällä."
+    },
+    "ft-ainoa": {
+      "prompt": "Finnish \"ainoa\" (only). Scene: You're the only one who knows. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olet ainoa, joka tietää."
+    },
+    "ft-mahtava": {
+      "prompt": "Finnish \"mahtava\" (great). Scene: That was a great idea. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Se oli mahtava idea."
+    },
+    "ft-idea": {
+      "prompt": "Finnish \"idea\" (idea). Scene: That was a great idea. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Se oli mahtava idea."
+    },
+    "ft-tilaisuus": {
+      "prompt": "An exciting job opportunity. A young designer clutching a portfolio joyfully accepts an invitation through a glowing open door to a Finnish design workshop. Emphasize the open door and welcoming gesture.",
+      "example": "Tämä on upea tilaisuus."
+    },
+    "ft-tyytyvaeinen": {
+      "prompt": "Finnish \"tyytyväinen\" (satisfied). Scene: I'm satisfied with the result. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olen tyytyväinen tulokseen."
+    },
+    "ft-ruma": {
+      "prompt": "Finnish \"ruma\" (ugly). Scene: I think this colour is ugly. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Minusta tämä väri on ruma."
+    },
+    "ft-ihan": {
+      "prompt": "Finnish \"ihan\" (quite). Scene: It's a perfectly normal working day. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä on ihan normaali työpäivä."
+    },
+    "ft-normaali": {
+      "prompt": "Finnish \"normaali\" (normal). Scene: It's a perfectly normal working day. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä on ihan normaali työpäivä."
+    },
+    "ft-kiireinen": {
+      "prompt": "Finnish \"kiireinen\" (busy). Scene: He's busy but kind. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hän on kiireinen mutta kiltti."
+    },
+    "ft-vasen": {
+      "prompt": "Finnish \"vasen\" (left). Scene: My left hand hurts. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Vasen käsi on kipeä."
+    },
+    "ft-kauhea": {
+      "prompt": "Finnish \"kauhea\" (terrible). Scene: There's a terrible smell coming from the kitchen. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Keittiöstä tulee kauhea haju."
+    },
+    "ft-mielenkiintoinen": {
+      "prompt": "Finnish \"mielenkiintoinen\" (interesting). Scene: The book is interesting and exciting. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kirja on mielenkiintoinen ja jännittävä."
+    },
+    "ft-tyhmae": {
+      "prompt": "Finnish \"tyhmä\" (stupid). Scene: That was a stupid question. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Se oli tyhmä kysymys."
+    },
+    "ft-fiksu": {
+      "prompt": "Finnish \"fiksu\" (smart). Scene: A smart child is curious. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Fiksu lapsi on utelias."
+    },
+    "ft-viisas": {
+      "prompt": "Finnish \"viisas\" (wise). Scene: A wise choice saves time. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Viisas valinta säästää aikaa."
+    },
+    "ft-erinomainen": {
+      "prompt": "Finnish \"erinomainen\" (excellent). Scene: That was an excellent answer. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Se oli erinomainen vastaus."
+    },
+    "ft-vastaus": {
+      "prompt": "Finnish \"vastaus\" (answer). Scene: That was an excellent answer. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Se oli erinomainen vastaus."
+    },
+    "ft-varmasti": {
+      "prompt": "Woman tapping temple confidently, reminder knot around finger. Finnish \"varmasti\" (for sure). Scene: I'll definitely remember it. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Muistan sen varmasti."
+    },
+    "ft-kiinnostava": {
+      "prompt": "Finnish \"kiinnostava\" (interesting). Scene: The meeting was short but interesting. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tapaaminen oli lyhyt mutta kiinnostava."
+    },
+    "ft-erityinen": {
+      "prompt": "Finnish \"erityinen\" (special). Scene: This is a special day. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä on erityinen päivä."
+    },
+    "ft-erikoinen": {
+      "prompt": "Finnish \"erikoinen\" (unusual). Scene: What an unusual name! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mikä erikoinen nimi!"
+    },
+    "ft-hullu": {
+      "prompt": "Finnish \"hullu\" (crazy). Scene: Are you crazy? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Oletko hullu?"
+    },
+    "ft-turha": {
+      "prompt": "Finnish \"turha\" (pointless). Scene: The trip was pointless. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Matka oli turha."
+    },
+    "ft-tapaus": {
+      "prompt": "Finnish \"tapaus\" (case). Scene: This is a tricky case. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä on hankala tapaus."
+    },
+    "ft-entinen": {
+      "prompt": "Finnish \"entinen\" (former). Scene: He's my former colleague. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hän on entinen työkaverini."
+    },
+    "ft-reilu": {
+      "prompt": "Finnish \"reilu\" (fair). Scene: Is that a fair price? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Onko se reilu hinta?"
+    },
+    "ft-taeysi": {
+      "prompt": "Finnish \"täysi\" (full). Scene: The bus was completely full. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Bussi oli aivan täysi."
+    },
+    "ft-tervetullut": {
+      "prompt": "Finnish \"tervetullut\" (welcome). Scene: You're always welcome here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olet aina tervetullut tänne."
+    },
+    "ft-luultavasti": {
+      "prompt": "Weather forecast thought bubble full of snowflakes. Finnish \"luultavasti\" (probably). Scene: It will probably snow tomorrow. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Huomenna sataa luultavasti lunta."
+    },
+    "ft-suloinen": {
+      "prompt": "Sweet and adorable smiling baby giggling with tiny dimples, hand reaching out to touch a soft teddy bear.",
+      "example": "Onpa suloinen pikkuinen!"
+    },
+    "ft-pikkuinen": {
+      "prompt": "So tiny! An extraordinarily small kitten comfortably asleep cupped in a pair of adult hands, to emphasize miniature scale.",
+      "example": "Onpa suloinen pikkuinen!"
+    },
+    "ft-tuhma": {
+      "prompt": "Finnish \"tuhma\" (naughty). Scene: The naughty dog took a sock. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tuhma koira vei sukan."
+    },
+    "ft-kultainen": {
+      "prompt": "A shining golden wedding ring resting on a dark blue velvet cushion. Brilliant yellow gold is the focal point.",
+      "example": "Sormus on kultainen."
+    },
+    "ft-aito": {
+      "prompt": "Finnish \"aito\" (genuine). Scene: Is this a genuine pearl? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Onko tämä aito helmi?"
+    },
+    "ft-minkaelainen": {
+      "prompt": "Finnish \"minkälainen\" (what sort of). Scene: What sort of work interests you? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Minkälainen työ sinua kiinnostaa?"
+    },
+    "ft-eteenpaein": {
+      "prompt": "Finnish \"eteenpäin\" (forward). Scene: Walk straight ahead. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kävele suoraan eteenpäin."
+    },
+    "ft-taaksepaein": {
+      "prompt": "Finnish \"taaksepäin\" (backwards). Scene: Take one step back. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Ota yksi askel taaksepäin."
+    },
+    "ft-paein": {
+      "prompt": "Finnish \"päin\" (direction). Scene: Which way are we going? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mihin päin menemme?"
+    },
+    "ft-kuten": {
+      "prompt": "Painter proudly showing nearly finished blue wall. Finnish \"kuten\" (as). Scene: As you can see, I'm almost ready. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kuten näet, olen melkein valmis."
+    },
+    "ft-kauas": {
+      "prompt": "Finnish \"kauas\" (far). Scene: Don't go far! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Älä mene kauas!"
+    },
+    "ft-kauemmas": {
+      "prompt": "Finnish \"kauemmas\" (farther away). Scene: Move a little farther away. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Siirry vähän kauemmas."
+    },
+    "ft-taennepaein": {
+      "prompt": "Finnish \"tännepäin\" (this way). Scene: Come this way! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tule tännepäin!"
+    },
+    "ft-muualle": {
+      "prompt": "Finnish \"muualle\" (to another place). Scene: Let's go somewhere else. It's too noisy here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mennään muualle. Täällä on liian meluisaa."
+    },
+    "ft-muualla": {
+      "prompt": "Finnish \"muualla\" (elsewhere). Scene: I live elsewhere now. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Asun nyt muualla."
+    },
+    "ft-sisaeltae": {
+      "prompt": "Finnish \"sisältä\" (from inside). Scene: I heard a sound from inside. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kuulin äänen sisältä."
+    },
+    "ft-paikallaan": {
+      "prompt": "Finnish \"paikallaan\" (still). Scene: Stay still! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Pysy paikallasi!"
+    },
+    "ft-taeysin": {
+      "prompt": "Person grimacing at cold coffee with snowflake icon by cup. Finnish \"täysin\" (completely). Scene: The coffee is completely cold. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kahvi on täysin kylmää."
+    },
+    "ft-vieressae": {
+      "prompt": "Finnish \"vieressä\" (beside, next to). Scene: Sit beside me. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Istu minun vieressäni."
+    },
+    "ft-viereen": {
+      "prompt": "Finnish \"viereen\" (to someone’s side). Scene: Come and sit next to me. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tule viereeni."
+    },
+    "ft-kotoa": {
+      "prompt": "Finnish \"kotoa\" (from home). Scene: I leave home at eight. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Lähden kotoa kahdeksalta."
+    },
+    "ft-paha": {
+      "prompt": "Finnish \"paha\" (bad). Scene: I feel sick. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Minulla on paha olo."
+    },
+    "ft-olo": {
+      "prompt": "Finnish \"olo\" (feeling). Scene: I feel sick. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Minulla on paha olo."
+    },
+    "ft-mieli": {
+      "prompt": "Finnish \"mieli\" (mood, mind). Scene: I'm in a good mood. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Minulla on hyvä mieli."
+    },
+    "ft-harmi": {
+      "prompt": "Finnish \"harmi\" (pity). Scene: What a pity you can't make it! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mikä harmi, ettet pääse!"
+    },
+    "ft-onni": {
+      "prompt": "Finnish \"onni\" (luck). Scene: Luck was on my side. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Onni oli puolellani."
+    },
+    "ft-onnekas": {
+      "prompt": "Finnish \"onnekas\" (lucky). Scene: He's lucky and grateful. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hän on onnekas ja kiitollinen."
+    },
+    "ft-kiitollinen": {
+      "prompt": "Finnish \"kiitollinen\" (grateful). Scene: He's lucky and grateful. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hän on onnekas ja kiitollinen."
+    },
+    "ft-kunnes": {
+      "prompt": "Guest waiting as chef puts finishing touch on dish. Finnish \"kunnes\" (until). Scene: Wait until I'm ready. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Odota, kunnes olen valmis."
+    },
+    "ft-tosissaan": {
+      "prompt": "Finnish \"tosissaan\" (serious). Scene: Are you serious or is this a prank? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Oletko tosissasi vai onko tämä pila?"
+    },
+    "ft-pelottaa": {
+      "prompt": "Finnish \"pelottaa\" (to frighten). Scene: The dark frightens me. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Pimeys pelottaa minua."
+    },
+    "ft-kohta": {
+      "prompt": "Finnish \"kohta\" (soon). Scene: The bus will be here soon. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Bussi tulee kohta."
+    },
+    "ft-juuri": {
+      "prompt": "Finnish \"juuri\" (just). Scene: I've just left work. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Lähdin juuri töistä."
+    },
+    "ft-vasta": {
+      "prompt": "Finnish \"vasta\" (only, not until). Scene: I've only been waiting for five minutes. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olen odottanut vasta viisi minuuttia."
+    },
+    "ft-naein": {
+      "prompt": "Finnish \"näin\" (like this). Scene: Are we leaving this early? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Lähdemmekö näin aikaisin?"
+    },
+    "ft-homma": {
+      "prompt": "Finnish \"homma\" (job). Scene: Is this your job? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Onko tämä sinun hommasi?"
+    },
+    "ft-vika": {
+      "prompt": "Finnish \"vika\" (fault). Scene: What's wrong with this? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mikä tässä on vikana?"
+    },
+    "ft-yhteys": {
+      "prompt": "Finnish \"yhteys\" (connection). Scene: We have a poor connection. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Meillä on huono yhteys."
+    },
+    "ft-tyyppi": {
+      "prompt": "Finnish \"tyyppi\" (guy). Scene: Who's that guy? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kuka tuo tyyppi on?"
+    },
+    "ft-irti": {
+      "prompt": "Two hands gripping climbing rope, one grip beginning to slip. Finnish \"irti\" (go). Scene: Hold on, don't let go. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Pidä kiinni, älä päästä irti."
+    },
+    "ft-ranska": {
+      "prompt": "A tourist speaking the local language to a friendly resident in Paris with Eiffel Tower, speech bubble containing only the French tricolor in vertical blue, white, red stripes. One flag only, no other symbols or words.",
+      "example": "Puhutko ranskaa, saksaa tai venäjää?"
+    },
+    "ft-saksa": {
+      "prompt": "A tourist speaking the local language to a friendly resident in Berlin with Brandenburg Gate, speech bubble containing only the German tricolor in horizontal black red gold stripes. One flag only, no other symbols or words.",
+      "example": "Puhutko ranskaa, saksaa tai venäjää?"
+    },
+    "ft-venaejae": {
+      "prompt": "A tourist speaking the local language to a friendly resident in Moscow with onion domes, speech bubble containing only the Russian flag in horizontal white blue red stripes. One flag only, no other symbols or words.",
+      "example": "Puhutko ranskaa, saksaa tai venäjää?"
+    },
+    "ft-vaan": {
+      "prompt": "One hand pushing away a cup of tea, other reaching for black coffee. Finnish \"vaan\" (but). Scene: I don't want tea but coffee. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "En halua teetä vaan kahvia."
+    },
+    "ft-prosentti": {
+      "prompt": "Finnish \"prosentti\" (per cent). Scene: One per cent is one hundredth. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Yksi prosentti on sadasosa."
+    },
+    "ft-kapteeni": {
+      "prompt": "Finnish \"kapteeni\" (captain). Scene: The ship's captain greeted the passengers. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Laivan kapteeni tervehti matkustajia."
+    },
+    "ft-piste": {
+      "prompt": "Finnish \"piste\" (point). Scene: The last point decided the match. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Viimeinen piste ratkaisi ottelun."
+    },
+    "ft-tuuri": {
+      "prompt": "Finnish \"tuuri\" (luck). Scene: What luck! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mikä tuuri!"
+    },
+    "ft-heraetys": {
+      "prompt": "Finnish \"herätys\" (wake-up, getting up). Scene: We have to get up early tomorrow. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Huomenna on aikainen herätys."
+    },
+    "ft-eikae": {
+      "prompt": "Vegetarian eating greens, crossed out fish and steak. Finnish \"eikä\" (nor). Scene: Liisa eats neither meat nor fish. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Liisa ei syö lihaa eikä kalaa."
+    },
+    "ft-luona": {
+      "prompt": "Finnish \"luona\" (at someone’s place, by). Scene: I'll wait for you by the library. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Odotan sinua kirjaston luona."
+    },
+    "ft-mahdollisimman": {
+      "prompt": "Finnish \"mahdollisimman\" (as ... as possible). Scene: Call me as soon as possible. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Soita mahdollisimman pian."
+    },
+    "ft-aste": {
+      "prompt": "Finnish \"aste\" (degree). Scene: It's five degrees above zero outside. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Ulkona on viisi astetta lämmintä."
+    },
+    "ft-alakerta": {
+      "prompt": "Finnish \"alakerta\" (downstairs). Scene: The bedroom is upstairs and the kitchen downstairs. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Makuuhuone on yläkerrassa ja keittiö alakerrassa."
+    },
+    "ft-ulkopuolella": {
+      "prompt": "Finnish \"ulkopuolella\" (outside). Scene: I'll wait outside the house. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Odotan talon ulkopuolella."
+    },
+    "ft-ulkopuolelle": {
+      "prompt": "Finnish \"ulkopuolelle\" (to the outside of). Scene: Leave the bike outside the gate. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Jätä pyörä portin ulkopuolelle."
+    },
+    "ft-varattu": {
+      "prompt": "Finnish \"varattu\" (reserved). Scene: This table is reserved. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä pöytä on varattu."
+    },
+    "ft-edes": {
+      "prompt": "Puzzled stranger looking at a blank name badge. Finnish \"edes\" (even (often with negation)). Scene: I don't even know his name. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "En tiedä edes hänen nimeään."
+    },
+    "ft-lukittu": {
+      "prompt": "Finnish \"lukittu\" (locked). Scene: The door is locked. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Ovi on lukittu."
+    },
+    "ft-lista": {
+      "prompt": "Finnish \"lista\" (list). Scene: I made a list before going to the shop. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kirjoitin listan ennen kauppaan lähtöä."
+    },
+    "ft-tavara": {
+      "prompt": "Finnish \"tavara\" (stuff). Scene: The box is full of stuff. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Laatikko on täynnä tavaraa."
+    },
+    "ft-rikki": {
+      "prompt": "Finnish \"rikki\" (broken). Scene: The door lock is broken. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Oven lukko on rikki."
+    },
+    "ft-kulta": {
+      "prompt": "Finnish \"kulta\" (gold). Scene: The ring is gold. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Sormus on kultaa."
+    },
+    "ft-sivu": {
+      "prompt": "Finnish \"sivu\" (page). Scene: The code is on the last page of the book. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Koodi on kirjan viimeisellä sivulla."
+    },
+    "ft-muuten": {
+      "prompt": "Commuter running to catch departing bus. Finnish \"muuten\" (otherwise). Scene: Leave now or you'll be late. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Lähde nyt, muuten myöhästyt."
+    },
+    "ft-toivottavasti": {
+      "prompt": "Woman crossing fingers for luck before an exam. Finnish \"toivottavasti\" (hopefully). Scene: Hopefully everything goes well. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Toivottavasti kaikki menee hyvin."
+    },
+    "ft-paeivittaein": {
+      "prompt": "Same coffee mug marked on every day of a seven-day calendar. Finnish \"päivittäin\" (daily). Scene: I'm here daily. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olen täällä päivittäin."
+    },
+    "ft-kahdesti": {
+      "prompt": "Exactly two red check marks on seven-day calendar row. Finnish \"kahdesti\" (twice). Scene: He comes here twice a week. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hän käy täällä kahdesti viikossa."
+    },
+    "ft-aesken": {
+      "prompt": "Person just outside front door with kettle still steaming through window. Finnish \"äsken\" (just now). Scene: I was home just now. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olin äsken kotona."
+    },
+    "ft-viime": {
+      "prompt": "Old calendar page curling back, last year remembered with travel souvenirs. Finnish \"viime\" (last). Scene: I travelled most last year. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Viime vuonna matkustin eniten."
+    },
+    "ft-eniten": {
+      "prompt": "One bulging tall suitcase covered in many travel stamps beside two small bags. Finnish \"eniten\" (most). Scene: I travelled most last year. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Viime vuonna matkustin eniten."
+    },
+    "ft-oikeasti": {
+      "prompt": "Disbelieving friend seeing traveler with bag at door. Finnish \"oikeasti\" (really). Scene: Do you really want to leave? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Haluatko oikeasti lähteä?"
+    },
+    "ft-viimeksi": {
+      "prompt": "Returning guest remembering previous visit to same cafe. Finnish \"viimeksi\" (last time). Scene: When were you here last? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Milloin kävit täällä viimeksi?"
+    },
+    "ft-kuluttua": {
+      "prompt": "Travelers beside packed suitcases and a one-hour kitchen timer. Finnish \"kuluttua\" (from now). Scene: We'll leave in an hour. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Lähdemme tunnin kuluttua."
+    },
+    "ft-pitkaeaen": {
+      "prompt": "Patient waiting, long beard and pile of old magazines under clock. Finnish \"pitkään\" (for a long time). Scene: I've waited a long time. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olen odottanut pitkään."
+    },
+    "ft-aikaisemmin": {
+      "prompt": "Begin work at sunrise as others still sleep. Finnish \"aikaisemmin\" (earlier). Scene: Start earlier and do less. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Aloita aikaisemmin ja tee vähemmän."
+    },
+    "ft-vaehemmaen": {
+      "prompt": "Two piles of tasks, green arrow drawing attention to smaller pile. Finnish \"vähemmän\" (less). Scene: Start earlier and do less. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Aloita aikaisemmin ja tee vähemmän."
+    },
+    "ft-nykyaeaen": {
+      "prompt": "Modern electric train in color with old steam engine as faded memory. Finnish \"nykyään\" (nowadays). Scene: Nowadays I prefer to travel by train. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Nykyään matkustan mieluummin junalla."
+    },
+    "ft-mieluummin": {
+      "prompt": "Traveler enthusiastically choosing train over bus. Finnish \"mieluummin\" (rather). Scene: Nowadays I prefer to travel by train. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Nykyään matkustan mieluummin junalla."
+    },
+    "ft-linja": {
+      "prompt": "Route from bus stop to harbor ferry, simple dotted bus line. Finnish \"linja\" (route). Scene: Which route goes to the harbour? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mikä linja vie satamaan?"
+    },
+    "ft-pohjoinen": {
+      "prompt": "One bold red compass needle pointing straight UP to snowy pine forest on map. Finnish \"pohjoinen\" (north). Scene: On the map north is at the top and south at the bottom. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kartassa pohjoinen on ylhäällä ja etelä alhaalla."
+    },
+    "ft-ylhaeaellae": {
+      "prompt": "Finger pointing at red dot at the very TOP of a wall map. Finnish \"ylhäällä\" (at the top). Scene: On the map north is at the top and south at the bottom. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kartassa pohjoinen on ylhäällä ja etelä alhaalla."
+    },
+    "ft-jopa": {
+      "prompt": "Small child easily solving shape sorter while adult looks surprised. Finnish \"jopa\" (even). Scene: Even a child can do this. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Jopa lapsi osaa tämän."
+    },
+    "ft-etelae": {
+      "prompt": "Compass with red arrow pointing straight DOWN to southern beach. Finnish \"etelä\" (south). Scene: On the map north is at the top and south at the bottom. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kartassa pohjoinen on ylhäällä ja etelä alhaalla."
+    },
+    "ft-alhaalla": {
+      "prompt": "Finger pointing at a dot at the very BOTTOM of a map. Finnish \"alhaalla\" (at the bottom). Scene: On the map north is at the top and south at the bottom. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kartassa pohjoinen on ylhäällä ja etelä alhaalla."
+    },
+    "ft-itae": {
+      "prompt": "One compass with bright red arrow pointing RIGHT towards rising sun. Finnish \"itä\" (east). Scene: East is on the right and west on the left. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Itä on oikealla ja länsi vasemmalla."
+    },
+    "ft-laensi": {
+      "prompt": "One compass with bright red arrow pointing LEFT towards setting sun. Finnish \"länsi\" (west). Scene: East is on the right and west on the left. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Itä on oikealla ja länsi vasemmalla."
+    },
+    "ft-vasemmalla": {
+      "prompt": "RED dot clearly at far LEFT of a landscape map and rest blank. Finnish \"vasemmalla\" (on the left). Scene: East is on the right and west on the left. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Itä on oikealla ja länsi vasemmalla."
+    },
+    "ft-kohde": {
+      "prompt": "Red destination pin over Tampere red brick factory chimneys by river. Finnish \"kohde\" (destination). Scene: The destination is Tampere. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Matkan kohde on Tampere."
+    },
+    "ft-kumpi": {
+      "prompt": "Which one of two? Dilemma. Hiker standing under exactly two contrasting sign arrows pointing in opposite directions, looking confused, hands raised. No writing.",
+      "example": "Kumpi suunta on oikea?"
+    },
+    "ft-suunta": {
+      "prompt": "Close up of a map with a single bold directional arrow pointing diagonally upper right, a hiker holding a small compass in his other hand.",
+      "example": "Mikä on oikea suunta?"
+    },
+    "ft-metri": {
+      "prompt": "Athletics sprint track from start to finish line. Finnish \"metri\" (metre). Scene: It's a hundred metres to this spot. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tähän on matkaa sata metriä."
+    },
+    "ft-ala": {
+      "prompt": "Skilled worker choosing career in carpentry workshop. Finnish \"ala\" (field). Scene: This field offers work. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä ala tarjoaa töitä."
+    },
+    "ft-kovin": {
+      "prompt": "Alert reader in pajamas at midnight. Finnish \"kovin\" (very). Scene: I'm not very tired. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "En ole kovin väsynyt."
+    },
+    "ft-omistaja": {
+      "prompt": "Shop owner turning key at closing time, shop clock at six. Finnish \"omistaja\" (owner). Scene: The owner closes the shop at six. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Omistaja sulkee liikkeen kuudelta."
+    },
+    "ft-oikeastaan": {
+      "prompt": "Listener leaning forward with questioning expression. Finnish \"oikeastaan\" (actually, really). Scene: What do you actually mean? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mitä oikeastaan tarkoitat?"
+    },
+    "ft-uudelleen": {
+      "prompt": "Cupped ear and curved repetition arrow between listener and speaker. Finnish \"uudelleen\" (again). Scene: Can you say that again? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Voitko sanoa sen uudelleen?"
+    },
+    "ft-toki": {
+      "prompt": "Neighbor happily lending hand with heavy groceries. Finnish \"toki\" (of course, certainly). Scene: Of course I can help. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Toki voin auttaa."
+    },
+    "ft-eri": {
+      "prompt": "Two friends calling each other from contrasting city skylines. Finnish \"eri\" (different). Scene: We live in different cities. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Asumme eri kaupungeissa."
+    },
+    "ft-joko": {
+      "prompt": "Tea with teabag and cup of coffee side by side, undecided hand between them. Finnish \"joko\" (either (… or)). Scene: Choose either tea or coffee. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Valitse joko tee tai kahvi."
+    },
+    "ft-miksei": {
+      "prompt": "Passenger checking watch at empty bus stop. Finnish \"miksei\" (why not). Scene: Why isn't the bus coming? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Miksei bussi tule?"
+    },
+    "ft-selvaesti": {
+      "prompt": "Teacher speaking slowly and clearly to listening pupil. Finnish \"selvästi\" (clearly). Scene: Speak slowly and clearly. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Puhu hitaasti ja selvästi."
+    },
+    "ft-varovasti": {
+      "prompt": "Driver slowing to let moose cross icy road. Finnish \"varovasti\" (carefully). Scene: Drive carefully! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Aja varovasti!"
+    },
+    "ft-yhtaekkiae": {
+      "prompt": "Family surprised as dining table lamp suddenly goes dark. Finnish \"yhtäkkiä\" (suddenly). Scene: The lights suddenly went out. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Valot sammuivat yhtäkkiä."
+    },
+    "ft-helposti": {
+      "prompt": "Child effortlessly lifting a large foam cube on one finger. Finnish \"helposti\" (easily). Scene: This can be done easily. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tämä onnistuu helposti."
+    },
+    "ft-tasan": {
+      "prompt": "Paying with one red ten euro note, numeral 10, no change. Finnish \"tasan\" (exactly). Scene: I'll pay exactly ten euros. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Maksan tasan kymmenen euroa."
+    },
+    "ft-ollenkaan": {
+      "prompt": "Puzzled person with entirely blank thought bubble. Finnish \"ollenkaan\" (at all). Scene: I don't remember at all. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "En muista ollenkaan."
+    },
+    "ft-aiemmin": {
+      "prompt": "Old photo of family home held up against present day house. Finnish \"aiemmin\" (previously). Scene: He used to live here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hän asui täällä aiemmin."
+    },
+    "ft-edelleen": {
+      "prompt": "Last person still sitting on park bench after autumn leaves fall. Finnish \"edelleen\" (still). Scene: I'm still here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olen edelleen täällä."
+    },
+    "ft-kovasti": {
+      "prompt": "Woman clasping hands to heart thanking neighbor who fixed her bike. Finnish \"kovasti\" (very much). Scene: Thank you very much for your help! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kiitos kovasti avusta!"
+    },
+    "ft-jaelleen": {
+      "prompt": "Joyful friends reunited at train station. Finnish \"jälleen\" (again). Scene: We're together again. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Olemme jälleen yhdessä."
+    },
+    "ft-valitettavasti": {
+      "prompt": "Disappointed carpenter with unfinished chair at sunset. Finnish \"valitettavasti\" (unfortunately). Scene: Unfortunately the work is unfinished. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Valitettavasti työ on kesken."
+    },
+    "ft-jep": {
+      "prompt": "Teen returning dropped mitten with a nod. Finnish \"jep\" (yep). Scene: Yep, this is yours. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Jep, tää on sun."
+    },
+    "ft-taeae": {
+      "prompt": "Child pointing to a specific red book in front of her. Finnish \"tää\" (this (spoken)). Scene: This is my book. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Tää on mun kirja."
+    },
+    "ft-vau": {
+      "prompt": "Hiker astonished by stunning Finnish archipelago. Finnish \"vau\" (wow). Scene: Wow, what a view! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Vau, mikä maisema!"
+    },
+    "ft-entaes": {
+      "prompt": "Friends rescheduling picnic for next sunny day. Finnish \"entäs\" (what about). Scene: What about tomorrow? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Entäs huomenna?"
+    },
+    "ft-juu": {
+      "prompt": "Nodding in agreement. Finnish \"juu\" (yes). Scene: Yes, that's right. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Juu, näin on."
+    },
+    "ft-jee": {
+      "prompt": "Vacationer leaping with suitcase by sunny lakeside. Finnish \"jee\" (yay). Scene: Yay, the holidays are starting! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Jee, loma alkaa!"
+    },
+    "ft-mut": {
+      "prompt": "Worker watching clock as friends leave for concert. Finnish \"mut\" (but (spoken)). Scene: I want to come, but I don't have time. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mä haluan tulla, mut en ehdi."
+    },
+    "ft-just": {
+      "prompt": "Instructor giving thumbs up to perfectly matching origami bird. Finnish \"just\" (just). Scene: That's exactly right! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Just niin!"
+    },
+    "ft-kas": {
+      "prompt": "Unexpected encounter, two close friends absolutely astonished to bump into each other while shopping for berries at a Finnish outdoor market, eyebrows raised and arms spread in joyful surprise. Focus on faces.",
+      "example": "Kas, sinäkin olet täällä!"
+    },
+    "ft-jaa": {
+      "prompt": "Aha, I see! A learner hearing new information from a friend across a cafe table, suddenly understanding, eyes wide in realization and little light bulb over head.",
+      "example": "Jaa, en tiennytkään."
+    },
+    "ft-entaepae": {
+      "prompt": "Finger pointing to next row of calendar while scheduling. Finnish \"entäpä\" (what about). Scene: What about next week? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Entäpä ensi viikko?"
+    },
+    "ft-ah": {
+      "prompt": "Woman sighing contentedly at beautiful lake. Finnish \"ah\" (ah). Scene: Ah, how beautiful! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Ah, miten kaunista!"
+    },
+    "ft-oi": {
+      "prompt": "Friends surprising someone with birthday cake. Finnish \"oi\" (oh). Scene: Oh, what a surprise! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Oi, mikä yllätys!"
+    },
+    "ft-hmm": {
+      "prompt": "Deep in thought with chin in hand. Finnish \"hmm\" (hmm). Scene: Hmm, I need to think. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hmm, pitää miettiä."
+    },
+    "ft-kiltisti": {
+      "prompt": "Child sitting politely waiting with hands folded. Finnish \"kiltisti\" (good). Scene: Be good and wait. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Ole kiltisti ja odota."
+    },
+    "ft-luulla": {
+      "prompt": "Finnish \"luulla\" (to think). Scene: I think he's trying to help. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Luulen, että hän yrittää auttaa."
+    },
+    "ft-elaeae": {
+      "prompt": "Finnish \"elää\" (to live). Scene: It's a good place to live. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Täällä on hyvä elää."
+    },
+    "ft-pysyae": {
+      "prompt": "Finnish \"pysyä\" (to stay). Scene: I want to stay healthy. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Haluan pysyä terveenä."
+    },
+    "ft-miettiae": {
+      "prompt": "Finnish \"miettiä\" (to think). Scene: Let me think for a moment. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Anna minun miettiä hetki."
+    },
+    "ft-kestaeae": {
+      "prompt": "Finnish \"kestää\" (to last). Scene: How long does the trip take? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kuinka kauan matka kestää?"
+    },
+    "ft-johtaa": {
+      "prompt": "Finnish \"johtaa\" (to lead). Scene: Where does this path lead? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Mihin tämä polku johtaa?"
+    },
+    "ft-esittaeae": {
+      "prompt": "Finnish \"esittää\" (to put forward). Scene: May I ask a question? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Saanko esittää kysymyksen?"
+    },
+    "ft-hankkia": {
+      "prompt": "Finnish \"hankkia\" (to get). Scene: I'm going to get a new bike. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Aion hankkia uuden pyörän."
+    },
+    "ft-loeytyae": {
+      "prompt": "Finnish \"löytyä\" (to be found). Scene: The key turned up under the sofa. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Avain löytyi sohvan alta."
+    },
+    "ft-paeaestaeae": {
+      "prompt": "Finnish \"päästää\" (to let in). Scene: Let the cat in! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Päästä kissa sisään!"
+    },
+    "ft-pysaeyttaeae": {
+      "prompt": "Finnish \"pysäyttää\" (to stop). Scene: Stop the car here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Pysäytä auto tähän."
+    },
+    "ft-kadota": {
+      "prompt": "Finnish \"kadota\" (to disappear). Scene: The wallet disappeared on the way. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Lompakko katosi matkalla."
+    },
+    "ft-ehtiae": {
+      "prompt": "Finnish \"ehtiä\" (to have time). Scene: Can you still catch the train? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Ehditkö vielä junaan?"
+    },
+    "ft-taitaa": {
+      "prompt": "Finnish \"taitaa\" (to be likely to, may). Scene: I think I'll leave. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Taidan lähteä."
+    },
+    "ft-seurata": {
+      "prompt": "Finnish \"seurata\" (to follow). Scene: Follow me to the gate. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Seuraa minua portille."
+    },
+    "ft-kutsua": {
+      "prompt": "Finnish \"kutsua\" (to invite). Scene: Who will you invite to the party? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kenet aiot kutsua juhliin?"
+    },
+    "ft-kiinnostaa": {
+      "prompt": "Finnish \"kiinnostaa\" (to interest). Scene: Music interests me. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Musiikki kiinnostaa minua."
+    },
+    "ft-omistaa": {
+      "prompt": "Finnish \"omistaa\" (to own). Scene: Who owns this house? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kuka omistaa tämän talon?"
+    },
+    "ft-onnistua": {
+      "prompt": "Finnish \"onnistua\" (to succeed). Scene: I finally succeeded. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Onnistuin viimein."
+    },
+    "ft-kaivata": {
+      "prompt": "Finnish \"kaivata\" (to miss). Scene: I miss you. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Kaipaan sinua."
+    },
+    "ft-tutustua": {
+      "prompt": "Finnish \"tutustua\" (to get acquainted). Scene: Nice to meet you! Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Hauska tutustua!"
+    },
+    "ft-loppua": {
+      "prompt": "Finnish \"loppua\" (to end). Scene: When does class end? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Milloin tunti loppuu?"
+    },
+    "ft-toistaa": {
+      "prompt": "Finnish \"toistaa\" (to repeat). Scene: Raise your hand and repeat the word. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Nosta käsi ja toista sana."
+    },
+    "ft-lainata": {
+      "prompt": "Finnish \"lainata\" (to borrow). Scene: May I borrow your pen? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Saanko lainata kynääsi?"
+    },
+    "ft-painaa": {
+      "prompt": "Finnish \"painaa\" (to press). Scene: Press here. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Paina tästä."
+    },
+    "ft-heraettaeae": {
+      "prompt": "Finnish \"herättää\" (to wake). Scene: Can you wake me at seven? Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Voitko herättää minut seitsemältä?"
+    },
+    "ft-katsella": {
+      "prompt": "Finnish \"katsella\" (to watch). Scene: I want to watch birds. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Haluan katsella lintuja."
+    },
+    "ft-naekyae": {
+      "prompt": "Finnish \"näkyä\" (to be visible). Scene: The lake is visible from the window. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "Järvi näkyy ikkunasta."
+    },
+    "ft-jaksaa": {
+      "prompt": "Finnish \"jaksaa\" (to have the energy). Scene: I don't have the energy to go on. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
+      "example": "En jaksa jatkaa."
     }
   }
 }
