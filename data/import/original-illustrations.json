@@ -300,6 +300,158 @@
     "ft-helppo": {
       "prompt": "EASY. A smiling child fitting a single big circle block effortlessly into the matching round hole of a wooden shape sorter. Simple visual.",
       "example": "Tämä kysymys on helppo."
+    },
+    "ft-poikaystaevae": {
+      "prompt": "BOYFRIEND. Young adult couple holding hands, woman proudly introducing the smiling young man beside her with a presenting hand gesture; small red heart.",
+      "example": "Tässä on Annan poikaystävä."
+    },
+    "ft-tyttoeystaevae": {
+      "prompt": "GIRLFRIEND. Young adult man proudly introducing the smiling young woman beside him with a small bouquet, she is the focus of the scene. Tiny red heart.",
+      "example": "Minun tyttöystäväni on saksalainen."
+    },
+    "ft-saksalainen": {
+      "prompt": "GERMAN. A young woman waving a correctly oriented horizontal German flag of equal black red and gold stripes from top to bottom, Berlin Brandenburg Gate behind.",
+      "example": "Minun tyttöystäväni on saksalainen."
+    },
+    "ft-aviomies": {
+      "prompt": "HUSBAND. Smiling adult groom in deep blue suit with boutonniere showing his golden wedding band, bride with bouquet leaning on his shoulder. Focus on groom.",
+      "example": "Hänen aviomiehensä on amerikkalainen."
+    },
+    "ft-amerikkalainen": {
+      "prompt": "AMERICAN. A man from the United States holding an American flag by New York Harbor with the Statue of Liberty visible behind him.",
+      "example": "Hänen aviomiehensä on amerikkalainen."
+    },
+    "ft-tuttu": {
+      "prompt": "FAMILIAR. Returning to an old familiar village, an adult smiles recognizing a red cottage and holds a childhood photograph of that same cottage.",
+      "example": "Tämä paikka on minulle tuttu."
+    },
+    "ft-nyt": {
+      "prompt": "RIGHT NOW. Focus on a large analog clock at a railway station. A commuter pointing at their watch just as the train arrives, doors opening.",
+      "example": "Nyt on minun vuoroni."
+    },
+    "ft-vuoro": {
+      "prompt": "MY TURN. Family board game at the dining table, one child holding a dice in the air and pointing to themselves excitedly as the others watch.",
+      "example": "Nyt on minun vuoroni."
+    },
+    "ft-huomenna": {
+      "prompt": "TOMORROW. Two adjacent calendar leaves, left has today's sun, an arrow leads to right leaf with festive party balloons, ribbons and a cake.",
+      "example": "Huomenna on juhla."
+    },
+    "ft-eilen": {
+      "prompt": "YESTERDAY. On a tear-off calendar the previous page with a golden sun has just been peeled off and lies to the left. A clear arrow curves back toward it.",
+      "example": "Eilen oli sunnuntai."
+    },
+    "ft-kerta": {
+      "prompt": "FIRST TIME. A child on their very first bicycle ride without training wheels, happy surprised expression, parent letting go of the seat just behind.",
+      "example": "Tämä on ensimmäinen kerta."
+    },
+    "ft-hetkinen": {
+      "prompt": "WAIT A MOMENT. A person holding up a single index finger to politely ask another person to wait, while finishing a telephone call.",
+      "example": "Odota hetkinen!"
+    },
+    "ft-hetki": {
+      "prompt": "MOMENT. A single small golden hourglass on a cafe table between two friends with coffee, precious sand falling through narrow middle.",
+      "example": "Onko sinulla hetki nyt?"
+    },
+    "ft-heti": {
+      "prompt": "IMMEDIATELY. A young woman dashing out of the doorway while pulling on her jacket to join a friend, dynamic swift motion, flying scarf.",
+      "example": "Tulen heti."
+    },
+    "ft-pian": {
+      "prompt": "SOON SUMMER. A patch of melting snow, first lush green foliage, warm sun, beach chairs about to be unfolded by a Nordic lake.",
+      "example": "Pian on kesä."
+    },
+    "ft-ensin": {
+      "prompt": "FIRST EAT. Breakfast bowls and family enjoying breakfast together in foreground, packed travel luggage ready by the door in background.",
+      "example": "Ensin syömme ja sitten lähdemme."
+    },
+    "ft-sitten": {
+      "prompt": "THEN SET OFF. Two travelers with backpacks stepping out the front door, empty breakfast plates left behind on kitchen table in foreground.",
+      "example": "Ensin syömme ja sitten lähdemme."
+    },
+    "ft-taas": {
+      "prompt": "AGAIN. A happy dog bringing a bright red ball back to its owner to play again, circular curved arrow showing return.",
+      "example": "Nähdään taas myöhemmin!"
+    },
+    "ft-myoehemmin": {
+      "prompt": "LATER. Friends agreeing to meet later at dusk; a woman pointing toward a small clock with the evening sun in a thought bubble.",
+      "example": "Nähdään taas myöhemmin!"
+    },
+    "ft-joskus": {
+      "prompt": "SOMETIMES. A small week calendar on an office wall, only two nonadjacent days out of seven marked with little sunrise symbols, the rest plain. A commuter opens the office early.",
+      "example": "Tulen joskus töihin aikaisin."
+    },
+    "ft-kauan": {
+      "prompt": "A LONG TIME. Tired traveler waiting at a railway bench resting cheek in hand by a large clock, several fallen autumn leaves around luggage.",
+      "example": "Kuinka kauan odotit?"
+    },
+    "ft-usein": {
+      "prompt": "OFTEN. A frequent library visitor carrying books beside a weekly tracker with five out of seven spaces filled with identical small book pictograms, remaining spaces empty.",
+      "example": "Käyn usein kirjastossa."
+    },
+    "ft-harvoin": {
+      "prompt": "RARELY. A simple row of seven plates on a Finnish kitchen table seen overhead, six filled with green vegetables and one single plate with a steak, visually one rare exception.",
+      "example": "Syön harvoin lihaa."
+    },
+    "ft-kilometri": {
+      "prompt": "KILOMETRE. A long straight Finnish country road to a small railway station in the distance. Two equally spaced milestone posts along the road, walking trail through forest.",
+      "example": "Asemalle on kaksi kilometriä."
+    },
+    "ft-mae": {
+      "prompt": "ME. A friendly Finnish young woman in a mustard jumper touches her own chest with her index finger and smiles, presenting herself, simple background. One person only.",
+      "example": "Mä oon täällä."
+    },
+    "ft-haloo": {
+      "prompt": "HELLO ON PHONE. A woman holding a classic telephone receiver to her ear, mouth open speaking and listening intently, her other hand cupped to her other ear. Receiver has a coiled cord.",
+      "example": "Haloo, kuuletko minua?"
+    },
+    "ft-okei": {
+      "prompt": "OKAY. Front portrait of a smiling man making a clear thumbs up sign, accepting an offer. Prominent positive gesture and cheerful expression.",
+      "example": "Okei, se sopii."
+    },
+    "ft-hyvaesti": {
+      "prompt": "FAREWELL. Two old friends, older men embracing tightly goodbye by a departing ferry, luggage beside them, one tearful face visible.",
+      "example": "Hyvästi, vanha ystävä!"
+    },
+    "ft-mukaan": {
+      "prompt": "TAKE ALONG. Dressed traveler at a door slinging a warm red coat over their forearm while carrying a travel case, clearly bringing the coat with them.",
+      "example": "Ota takki mukaan."
+    },
+    "ft-taerkeae": {
+      "prompt": "IMPORTANT. A businesswoman attentively highlighting a single appointment in her desk planner with a prominent red star. Simple uncluttered focus on this star.",
+      "example": "Minulla on tärkeä tapaaminen."
+    },
+    "ft-taenne": {
+      "prompt": "COME HERE. Person in foreground beckons toward themselves to a friend in distance with a curved arrow on the ground pointing toward the speaker.",
+      "example": "Tule tänne!"
+    },
+    "ft-taeaeltae": {
+      "prompt": "FROM HERE. At a lakeside footpath a person's boots at a large red starting dot in foreground, dotted line starts here and travels off toward a far village.",
+      "example": "Miten pääsen täältä sinne?"
+    },
+    "ft-sinne": {
+      "prompt": "TO THERE. A path with an arrow ending at a prominent red pin on a distant Finnish house, a pointing hand in the foreground directing us there.",
+      "example": "Miten pääsen täältä sinne?"
+    },
+    "ft-sisaelle": {
+      "prompt": "INTO THE ROOM. A guest stepping across the threshold into a warmly lit Finnish home, seen from behind, coat rack and rug visible inside.",
+      "example": "Tule sisälle!"
+    },
+    "ft-kotoisin": {
+      "prompt": "FROM OULU. A Finn holding a map shaped like Finland, a heart at the northern end of the Gulf of Bothnia; a small Nordic seaside town with wooden houses behind him.",
+      "example": "Olen kotoisin Oulusta."
+    },
+    "ft-rouva": {
+      "prompt": "MRS. A dignified Finnish woman teacher wearing glasses and a wedding ring, pointing to a simple flower drawing on a green chalkboard.",
+      "example": "Rouva Laine on opettaja."
+    },
+    "ft-setae": {
+      "prompt": "UNCLE. An adult man with his sister and small niece visiting, the girl running over to hug her smiling uncle who is the central figure, carrying a gift.",
+      "example": "Setä ja täti tulevat huomenna."
+    },
+    "ft-taeti": {
+      "prompt": "AUNT. A cheerful middle-aged woman arriving at her brother's home and offering flowers to her little nephew. Main subject is the visiting woman.",
+      "example": "Setä ja täti tulevat huomenna."
     }
   }
 }

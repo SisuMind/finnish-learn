@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.4 · 2026-12-31
+
+### 中文
+
+- 补齐 A1 剩余 38 张插画，530 个 A1 词条均已配图。
+
+### English
+
+- Add the final 38 illustrations for full coverage of all 530 A1 entries.
+
 ## v1.4.3 · 2026-12-31
 
 ### 中文
