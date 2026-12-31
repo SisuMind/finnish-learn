@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.5 · 2026-12-31
+
+### 中文
+
+- 新增 A2 情境插画，涵盖日常对话、方位和出行，更新离线词卡缩略图。
+
+### English
+
+- Add A2 illustrations for everyday conversations, directions and travel, with offline card thumbnails.
+
 ## v1.4.4 · 2026-12-31
 
 ### 中文

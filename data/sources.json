@@ -126,7 +126,7 @@
     "authoritativeEditingLayer": "data/words.csv + data/sentences.csv",
     "regenerate": "node scripts/export-sheets.mjs && node scripts/build-en-glosses.mjs && node scripts/import-a1-b1.mjs && node scripts/import-atlas-images.mjs && node scripts/build-content.mjs && node scripts/build-groups.mjs",
     "reviewStatus": "every imported row is auto-derived; all 1467 Word Atlas WebP illustrations are pending human review, no audio is human-verified",
-    "imageStatus": "1580 ready illustrations: 113 original images plus 1467 distinct 512x512 CC BY 4.0 Word Atlas WebP files, one per word; 661 pending motif placeholders",
+    "imageStatus": "1657 ready illustrations: 190 original images plus 1467 distinct 512x512 CC BY 4.0 Word Atlas WebP files, one per word; 584 pending motif placeholders",
     "audioStatus": "4633 Google Cloud TTS clips referenced by the current pack (2241 words, 2241 examples, 151 sentences); every clip remains audio_reviewStatus=pending until listened to and reviewed; undeclared items fall back to browser TTS",
     "morphology": "IPA, case tables, stems and verb principal parts are derived from Kotus class + word shape by scripts/fi-morphology.mjs. Unresolved words show — and are labelled paradigm pending, never indeclinable unless they genuinely are.",
     "cefr": "suggested level copied from the workbook; treated as an in-house product convention only",
