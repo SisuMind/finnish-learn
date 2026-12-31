@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.3 · 2026-12-31
+
+### 中文
+
+- 为 A1 词卡补充日常对话、时间和情绪场景插画，更新分享卡缩略图。
+
+### English
+
+- Add A1 illustrations for everyday conversations, time and emotions, and refresh sharing thumbnails.
+
 ## v1.4.2 · 2026-12-31
 
 ### 中文

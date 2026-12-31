@@ -156,6 +156,150 @@
     "ft-anteeksi": {
       "prompt": "EXCUSE ME. A visitor politely holding up one palm to get the attention of a cafe attendant, who points to the restroom door with simple restroom pictograms in the background.",
       "example": "Anteeksi, missä on vessa?"
+    },
+    "xw-pois": {
+      "prompt": "TAKE OFF. A person in striped wool socks at a Finnish front door is pulling a wet red rain boot off one foot with both hands, the other wet boot already off on the doormat. Close-up, visible water drops.",
+      "example": "Ota märät kengät pois eteisessä."
+    },
+    "ft-entae": {
+      "prompt": "AND YOU? A woman in conversation turns a palm up toward her companion, an inviting, questioning expression. Two people on opposite sides of a small cafe table.",
+      "example": "Entä sinä?"
+    },
+    "ft-huomen": {
+      "prompt": "GOOD MORNING. Smiling woman opening bedroom curtains wide with both arms to welcome a golden sunrise over pine trees. Half-disc rising sun and a bright window.",
+      "example": "Hyvää huomenta!"
+    },
+    "ft-naekemiin": {
+      "prompt": "GOODBYE SAFE TRAVELS. Train platform with a woman waving to a departing friend visible through a train window waving back. Finnish lakes behind.",
+      "example": "Näkemiin ja hyvää matkaa!"
+    },
+    "ft-paeivaenjatko": {
+      "prompt": "HAVE A NICE REST OF YOUR DAY. Smiling cafe worker waving to a customer leaving through a door into the sunny afternoon, customer carries a takeaway coffee.",
+      "example": "Hyvää päivänjatkoa!"
+    },
+    "ft-niin": {
+      "prompt": "SO HAPPY. A beaming Finnish girl in a yellow jacket jumping with both arms up on a sunny day, flowers around her. Radiant joy.",
+      "example": "Olen niin iloinen!"
+    },
+    "ft-ennen": {
+      "prompt": "BEFORE. A visitor knocking on a doorway, with a prominent round analogue clock on the wall, minute hand just before the hour and hour hand near six. No numerals on clock.",
+      "example": "Tule ennen kuutta."
+    },
+    "ft-enaeae": {
+      "prompt": "NO LONGER DRINKING COFFEE. A person refusing a steaming coffee cup with a raised palm and gently pushing it away. Another glass of water closer to them.",
+      "example": "En juo enää kahvia."
+    },
+    "ft-koskaan": {
+      "prompt": "NEVER LATE. Train station clock, commuter calmly waiting with a book on the platform well before the train arrives. Train far in the distance.",
+      "example": "En koskaan myöhästy."
+    },
+    "ft-aivan": {
+      "prompt": "EXACTLY. Two halves of the same intricately patterned ceramic plate perfectly aligned along a fine gold seam in the center, fingers bringing them together.",
+      "example": "Se on aivan oikein."
+    },
+    "ft-oikein": {
+      "prompt": "CORRECTLY. A teacher marking a child's drawing of a triangle matching the example triangle with a large green checkmark.",
+      "example": "Se on aivan oikein."
+    },
+    "ft-no": {
+      "prompt": "WELL, HOW ARE YOU? Two adults greeting at a street corner, one leaning forward smiling and open palms in a conversational gesture.",
+      "example": "No, mitä kuuluu?"
+    },
+    "ft-siis": {
+      "prompt": "SO, YOU ARE COMING TOMORROW? Two friends planning a gathering; woman points at a calendar and her companion nods, friendly anticipatory expressions.",
+      "example": "Tulet siis huomenna?"
+    },
+    "ft-totta": {
+      "prompt": "REALLY? A person listening to a friend telling a surprising story, raising one eyebrow in disbelief with hand on chest.",
+      "example": "Onko se totta?"
+    },
+    "ft-hieman": {
+      "prompt": "A LITTLE TIME. Hourglass held between finger and thumb, very little golden sand remains in the upper bulb. Strong contrast against navy background.",
+      "example": "Onko sinulla hieman aikaa?"
+    },
+    "ft-yhtaeaen": {
+      "prompt": "DO NOT UNDERSTAND AT ALL. A baffled student scratching their head, looking at a chalkboard full of tangled looping lines, open hands in a shrug.",
+      "example": "En ymmärrä yhtään."
+    },
+    "ft-tietysti": {
+      "prompt": "OF COURSE YOU CAN COME IN. Door held wide open, a host warmly ushering a guest in with a broad smile and welcoming arm.",
+      "example": "Tietysti saat tulla."
+    },
+    "ft-uudestaan": {
+      "prompt": "REPEAT. A listener cupping one ear beside someone speaking, a bold circular repeat arrow above them to indicate saying it again.",
+      "example": "Sano se uudestaan, kiitos."
+    },
+    "ft-ai": {
+      "prompt": "OH, YOU CAME TOO! A delighted woman with surprised eyes and wide smile covering her mouth as a friend appears at the party door.",
+      "example": "Ai, sinäkin tulet!"
+    },
+    "ft-samoin": {
+      "prompt": "LIKEWISE. Two friends facing each other in matching postures smiling and exchanging identical friendly waves on a sunny day.",
+      "example": "Kiitos samoin!"
+    },
+    "ft-hyvae": {
+      "prompt": "GOOD PLACE. A charming Finnish lakeside resting place with a wooden picnic bench and wildflowers in the sun, visitor in foreground giving a thumbs-up.",
+      "example": "Tämä on hyvä paikka."
+    },
+    "ft-selvae": {
+      "prompt": "CLEAR. A puzzled student's face lighting up as a glowing golden bulb appears above their head. An open exercise book on the table.",
+      "example": "Onko asia selvä?"
+    },
+    "ft-oikea": {
+      "prompt": "RIGHT ONE. A hand selecting the right key for a lock from several keys, matching gold key and lock with a little green checkmark above.",
+      "example": "Onko tämä oikea numero?"
+    },
+    "xw-vai": {
+      "prompt": "OR. A shopper choosing cash or card at checkout. Two hands from one person holding out two clear alternatives side by side, an unbranded navy bank card on one palm and stylised cash and coins on the other, balanced equal focus, checkout softly in background.",
+      "example": "Haluatko maksaa käteisellä vai kortilla?"
+    },
+    "ft-numero": {
+      "prompt": "NUMBER. Top down close-up of a fingertip dialing a blue rotary telephone, circle of individual finger holes and dots, simple plain background. Show dial dominating frame.",
+      "example": "Onko tämä oikea numero?"
+    },
+    "ft-varma": {
+      "prompt": "CERTAIN. Confident woman nodding with arms folded, a large green tick on a small plain document held in front of her.",
+      "example": "Oletko aivan varma?"
+    },
+    "ft-jo": {
+      "prompt": "ALREADY HOME. Child in socks already cosy on the sofa with a mug, mother opening front door in surprise with her key in hand.",
+      "example": "Oletko jo kotona?"
+    },
+    "ft-oma": {
+      "prompt": "MY OWN ROOM. Smiling child at doorway to their bedroom, proud hand on own chest, favorite teddy on bed and small personal drawings pinned to the wall.",
+      "example": "Minulla on oma huone."
+    },
+    "ft-hieno": {
+      "prompt": "FINE WEATHER. A beautiful bright Finnish summer day, blue sky with one delicate cloud, birch trees, red lakeside cottage, shimmering water, sunlight.",
+      "example": "Onpa hieno sää tänään!"
+    },
+    "ft-aina": {
+      "prompt": "ALWAYS. Neat row of five matching miniature red clocks all showing the same time, all five with identical green checkmarks, emphasizing always on time.",
+      "example": "Hän tulee aina ajoissa."
+    },
+    "ft-vielae": {
+      "prompt": "STILL WORKING. One lone office worker typing under a pool of desk light long after dark; empty desks, nighttime stars through the office window.",
+      "example": "Oletko vielä töissä?"
+    },
+    "ft-kiva": {
+      "prompt": "NICE MOVIE. Two friends smiling warmly at the cinema in red theater seats sharing a carton of popcorn. Soft projected glow on their faces.",
+      "example": "Elokuva oli kiva."
+    },
+    "ft-millainen": {
+      "prompt": "WHAT KIND? Person choosing between a formal dark dress and casual colorful top on hangers for a party, curious expression, subtle balloons behind.",
+      "example": "Millainen asu sopii juhlaan?"
+    },
+    "ft-vapaa": {
+      "prompt": "DAY OFF. Relaxed person enjoying a leisurely afternoon in a hammock with a book; closed work briefcase left beside a tree.",
+      "example": "Onko sinulla huomenna vapaata?"
+    },
+    "ft-ihana": {
+      "prompt": "WONDERFUL. An enraptured smiling listener with headphones, eyes closed surrounded by delicate golden floating music notes.",
+      "example": "Onpa ihana ääni!"
+    },
+    "ft-helppo": {
+      "prompt": "EASY. A smiling child fitting a single big circle block effortlessly into the matching round hole of a wooden shape sorter. Simple visual.",
+      "example": "Tämä kysymys on helppo."
     }
   }
 }
