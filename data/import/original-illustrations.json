@@ -1536,6 +1536,378 @@
     "ft-jaksaa": {
       "prompt": "Finnish \"jaksaa\" (to have the energy). Scene: I don't have the energy to go on. Visualize this with one instantly understandable concrete situation, gesture or metaphor, highlighting the keyword. Never print the example or any words.",
       "example": "En jaksa jatkaa."
+    },
+    "xw-arvonlisavero": {
+      "prompt": "Close up a supermarket receipt and tax slice of a price pie chart. Illustrate Finnish \"arvonlisävero\" (VAT (value-added tax)). Scene: The product price includes value-added tax. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tuotteen hinta sisältää arvonlisäveron."
+    },
+    "xw-seka": {
+      "prompt": "Illustrate Finnish \"sekä\" (and). Scene: This plan saves both time and money. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tämä ratkaisu säästää sekä aikaa että rahaa."
+    },
+    "ft-tavoin": {
+      "prompt": "Illustrate Finnish \"tavoin\" (like). Scene: He acts like his father. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän toimii isänsä tavoin."
+    },
+    "ft-verran": {
+      "prompt": "Illustrate Finnish \"verran\" (for the duration of). Scene: Wait a moment. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Odota hetken verran."
+    },
+    "ft-itsestaeaen": {
+      "prompt": "Illustrate Finnish \"itsestään\" (by itself). Scene: The door opened by itself. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Ovi aukesi itsestään."
+    },
+    "ft-vakavasti": {
+      "prompt": "Illustrate Finnish \"vakavasti\" (seriously). Scene: I take this seriously. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Otan tämän vakavasti."
+    },
+    "ft-pelkaestaeaen": {
+      "prompt": "Illustrate Finnish \"pelkästään\" (merely). Scene: It's merely a rumour. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Se on pelkästään huhu."
+    },
+    "ft-ympaeriinsae": {
+      "prompt": "Illustrate Finnish \"ympäriinsä\" (around). Scene: He looked around. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän katseli ympäriinsä."
+    },
+    "ft-aikanaan": {
+      "prompt": "Illustrate Finnish \"aikanaan\" (in due time). Scene: You'll understand in due time. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Ymmärrät sen aikanaan."
+    },
+    "ft-halki": {
+      "prompt": "Illustrate Finnish \"halki\" (through). Scene: We walked through the forest. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Kävelimme metsän halki."
+    },
+    "ft-vastoin": {
+      "prompt": "Illustrate Finnish \"vastoin\" (contrary to). Scene: He acted contrary to instructions. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän toimi vastoin ohjeita."
+    },
+    "ft-ali": {
+      "prompt": "Illustrate Finnish \"ali\" (under). Scene: We drove under the bridge. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Ajoimme sillan ali."
+    },
+    "ft-kiinnostunut": {
+      "prompt": "Illustrate Finnish \"kiinnostunut\" (interested). Scene: What are you interested in? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Mistä olet kiinnostunut?"
+    },
+    "ft-sovittu": {
+      "prompt": "Illustrate Finnish \"sovittu\" (agreed). Scene: Is this the agreed time? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Onko tämä sovittu aika?"
+    },
+    "ft-huomaamatta": {
+      "prompt": "Illustrate Finnish \"huomaamatta\" (unnoticed). Scene: It went unnoticed. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Se jäi huomaamatta."
+    },
+    "ft-tietaeaekseni": {
+      "prompt": "Illustrate Finnish \"tietääkseni\" (as far as I know). Scene: As far as I know he's at work. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tietääkseni hän on töissä."
+    },
+    "ft-nimeltaeaen": {
+      "prompt": "Illustrate Finnish \"nimeltään\" (named, by name). Scene: I know him only by name. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tunnen hänet vain nimeltään."
+    },
+    "ft-todellakin": {
+      "prompt": "Illustrate Finnish \"todellakin\" (indeed). Scene: This really is necessary. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tämä on todellakin tarpeen."
+    },
+    "ft-todellakaan": {
+      "prompt": "Illustrate Finnish \"todellakaan\" (definitely not). Scene: I really don't know. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "En todellakaan tiedä."
+    },
+    "ft-kunhan": {
+      "prompt": "Illustrate Finnish \"kunhan\" (provided that). Scene: You can come provided you let me know first. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Saat tulla, kunhan ilmoitat ensin."
+    },
+    "ft-tahansa": {
+      "prompt": "Illustrate Finnish \"tahansa\" (any, ever (after a question word)). Scene: Anyone can take part. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Kuka tahansa voi osallistua."
+    },
+    "ft-tappaa": {
+      "prompt": "Close up of a small wilted plant killed by overnight frost in a garden. Illustrate Finnish \"tappaa\" (to kill). Scene: Frost can kill a plant. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Pakkanen voi tappaa kasvin."
+    },
+    "ft-menettaeae": {
+      "prompt": "Illustrate Finnish \"menettää\" (to lose). Scene: I don't want to lose my friend. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "En halua menettää ystävääni."
+    },
+    "ft-selvitae": {
+      "prompt": "Illustrate Finnish \"selvitä\" (to get through). Scene: We got through the storm. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Selvisimme myrskystä."
+    },
+    "ft-ampua": {
+      "prompt": "Athletic race starting official in side view signaling a track race with a small starting pistol aimed vertically upward, runners at start line. Illustrate Finnish \"ampua\" (to shoot). Scene: Who fired the starting shot? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Kuka ampui lähtölaukauksen?"
+    },
+    "ft-kaeskeae": {
+      "prompt": "Illustrate Finnish \"käskeä\" (to order). Scene: He told me to wait. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän käski minua odottamaan."
+    },
+    "ft-siistiae": {
+      "prompt": "Illustrate Finnish \"siistiä\" (to tidy up). Scene: I tidy my room before the party. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Siistin huoneeni ennen juhlia."
+    },
+    "ft-lyoedae": {
+      "prompt": "Illustrate Finnish \"lyödä\" (to strike). Scene: Lightning struck the tree. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Salama löi puuhun."
+    },
+    "ft-vannoa": {
+      "prompt": "Illustrate Finnish \"vannoa\" (to swear). Scene: I swear I'm telling the truth. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Vannon puhuvani totta."
+    },
+    "ft-epaeilty": {
+      "prompt": "Illustrate Finnish \"epäilty\" (suspect). Scene: The police arrested the suspect. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Poliisi pidätti epäillyn."
+    },
+    "ft-panna": {
+      "prompt": "Illustrate Finnish \"panna\" (to put). Scene: You can hang up your coat. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Voit panna takin naulaan."
+    },
+    "ft-tullata": {
+      "prompt": "Illustrate Finnish \"tullata\" (to declare at customs). Scene: Does the parcel need customs clearance? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Pitääkö paketti tullata?"
+    },
+    "ft-huijata": {
+      "prompt": "Illustrate Finnish \"huijata\" (to trick). Scene: I'm not easy to fool. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Minua ei ole helppo huijata."
+    },
+    "ft-erota": {
+      "prompt": "Illustrate Finnish \"erota\" (to differ). Scene: How do these differ? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Miten nämä eroavat toisistaan?"
+    },
+    "ft-vahvistaa": {
+      "prompt": "Illustrate Finnish \"vahvistaa\" (to confirm). Scene: Confirm your booking. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Vahvista varauksesi."
+    },
+    "ft-kulua": {
+      "prompt": "Illustrate Finnish \"kulua\" (to elapse). Scene: An hour passed. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Aikaa kului tunti."
+    },
+    "ft-jaerkyttyae": {
+      "prompt": "Illustrate Finnish \"järkyttyä\" (to be shocked). Scene: I was shocked by the news. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Järkytyin uutisesta."
+    },
+    "ft-jumala": {
+      "prompt": "Illustrate Finnish \"jumala\" (god). Scene: Many people believe in a god. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Moni uskoo jumalaan."
+    },
+    "ft-oppi": {
+      "prompt": "Illustrate Finnish \"oppi\" (lesson). Scene: That was an important lesson. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Se oli tärkeä oppi."
+    },
+    "ft-kohtalo": {
+      "prompt": "Illustrate Finnish \"kohtalo\" (fate). Scene: Everyone has their own fate. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Jokaisella on oma kohtalo."
+    },
+    "ft-salassa": {
+      "prompt": "Illustrate Finnish \"salassa\" (in secret). Scene: The matter was kept secret. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Asia pidettiin salassa."
+    },
+    "ft-ainut": {
+      "prompt": "Illustrate Finnish \"ainut\" (sole). Scene: He was the sole witness. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän oli ainut todistaja."
+    },
+    "ft-sanottava": {
+      "prompt": "Illustrate Finnish \"sanottava\" (something to say). Scene: Do you have something to say? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Onko sinulla sanottavaa?"
+    },
+    "ft-kerrottava": {
+      "prompt": "Illustrate Finnish \"kerrottava\" (something to tell). Scene: I have something to tell you. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Minulla on sinulle kerrottavaa."
+    },
+    "ft-parka": {
+      "prompt": "Illustrate Finnish \"parka\" (poor fellow). Scene: The poor dog was left alone in the rain. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Koira parka jäi yksin sateeseen."
+    },
+    "ft-tekstitys": {
+      "prompt": "Illustrate Finnish \"tekstitys\" (subtitles). Scene: The subtitles are in Finnish. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tekstitys on suomeksi."
+    },
+    "ft-suomennos": {
+      "prompt": "Illustrate Finnish \"suomennos\" (Finnish translation). Scene: The Finnish translation of the book came out today. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Kirjan suomennos ilmestyi tänään."
+    },
+    "ft-versio": {
+      "prompt": "Illustrate Finnish \"versio\" (version). Scene: This version works well. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tämä versio toimii hyvin."
+    },
+    "ft-jaerjestelmae": {
+      "prompt": "Illustrate Finnish \"järjestelmä\" (system). Scene: The system sounds an alarm. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Järjestelmä antaa hälytyksen."
+    },
+    "ft-signaali": {
+      "prompt": "Illustrate Finnish \"signaali\" (signal). Scene: The signal is weak. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Signaali on heikko."
+    },
+    "ft-tutka": {
+      "prompt": "Illustrate Finnish \"tutka\" (radar). Scene: The radar detected a vessel. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tutka havaitsi aluksen."
+    },
+    "ft-kaesky": {
+      "prompt": "Illustrate Finnish \"käsky\" (order). Scene: The emperor gave an order. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Keisari antoi käskyn."
+    },
+    "ft-jaetti": {
+      "prompt": "Illustrate Finnish \"jätti\" (giant). Scene: The giant was a kind creature. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Jätti oli kiltti olento."
+    },
+    "ft-paholainen": {
+      "prompt": "Illustrate Finnish \"paholainen\" (devil). Scene: The picture shows an angel and a devil. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Enkeli ja paholainen näkyvät kuvassa."
+    },
+    "ft-vampyyri": {
+      "prompt": "Illustrate Finnish \"vampyyri\" (vampire). Scene: The vampire in the story fears light. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tarinan vampyyri pelkää valoa."
+    },
+    "ft-agentti": {
+      "prompt": "Illustrate Finnish \"agentti\" (agent). Scene: The agent and spy met in secret. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Agentti ja vakooja tapasivat salaa."
+    },
+    "ft-kosto": {
+      "prompt": "Illustrate Finnish \"kosto\" (revenge). Scene: Revenge is the theme of the film. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Kosto on elokuvan aihe."
+    },
+    "ft-versionumero": {
+      "prompt": "Illustrate Finnish \"versionumero\" (version number). Scene: Check the app's version number. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tarkista sovelluksen versionumero."
+    },
+    "ft-paeaellikkoe": {
+      "prompt": "Illustrate Finnish \"päällikkö\" (chief). Scene: The chief gave instructions. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Päällikkö antoi ohjeet."
+    },
+    "ft-neiti": {
+      "prompt": "Illustrate Finnish \"neiti\" (Miss). Scene: Miss Lehto is here. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Neiti Lehto on täällä."
+    },
+    "ft-joukko": {
+      "prompt": "Illustrate Finnish \"joukko\" (group). Scene: A group of children waited for the bus. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Joukko lapsia odotti bussia."
+    },
+    "ft-juutalainen": {
+      "prompt": "Contemporary Jewish artist painting an abstract star of David at a studio easel. Respectful ordinary clothing, no caricature. Illustrate Finnish \"juutalainen\" (Jewish). Scene: He's a Jewish artist. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän on juutalainen taiteilija."
+    },
+    "ft-homo": {
+      "prompt": "Adult man showing friends a loving photo of himself with his boyfriend. Warm supportive group of friends, small rainbow pin. Illustrate Finnish \"homo\" (gay man). Scene: He told his friends he was gay. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän kertoi ystävilleen olevansa homo."
+    },
+    "ft-jaetkae": {
+      "prompt": "Illustrate Finnish \"jätkä\" (guy). Scene: That guy is an old acquaintance. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tuo jätkä on vanha tuttu."
+    },
+    "ft-aeijae": {
+      "prompt": "Illustrate Finnish \"äijä\" (old man). Scene: The old man laughed. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Vanha äijä nauroi."
+    },
+    "ft-valehtelija": {
+      "prompt": "Dishonesty rejected: a man returning a lost wallet and all its money to owner. Illustrate Finnish \"valehtelija\" (liar). Scene: He's neither a liar nor a coward. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän ei ole valehtelija eikä pelkuri."
+    },
+    "ft-pelkuri": {
+      "prompt": "Cowardice rejected: scared hiker facing his fears on a swinging footbridge. Illustrate Finnish \"pelkuri\" (coward). Scene: He's neither a liar nor a coward. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Hän ei ole valehtelija eikä pelkuri."
+    },
+    "ft-petturi": {
+      "prompt": "Illustrate Finnish \"petturi\" (traitor). Scene: Who's the traitor in the story? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Kuka on tarinan petturi?"
+    },
+    "ft-murha": {
+      "prompt": "Illustrate Finnish \"murha\" (murder). Scene: The detective is investigating a murder. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Etsivä tutkii murhaa."
+    },
+    "ft-puheenjohtaja": {
+      "prompt": "Illustrate Finnish \"puheenjohtaja\" (chair). Scene: The chair opened the meeting. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Puheenjohtaja avasi kokouksen."
+    },
+    "ft-koski": {
+      "prompt": "Powerful whitewater rapids tumbling over boulders among Finnish pines. Illustrate Finnish \"koski\" (rapid). Scene: The river has a strong current and large rapids. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Joessa on vahva virta ja suuri koski."
+    },
+    "ft-suo": {
+      "prompt": "Misty autumn peat bog with sphagnum moss, cotton grass, bog pools, narrow duckboards. Illustrate Finnish \"suo\" (bog). Scene: The bog has a distinct scent in autumn. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Suo tuoksuu syksyllä."
+    },
+    "ft-lakka": {
+      "prompt": "Botanically accurate closeup of orange cloudberry, a single amber aggregate fruit on a slender stem with round lobed leaves in wet moss. Illustrate Finnish \"lakka\" (cloudberry). Scene: Cloudberries grow in bogs. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Lakka kasvaa suolla."
+    },
+    "ft-tuhka": {
+      "prompt": "Closeup grey ashes powder in hearth, a few burnt twigs; fire out. Illustrate Finnish \"tuhka\" (ash). Scene: Only ash was left. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Jäljelle jäi vain tuhkaa."
+    },
+    "course-taloyhtioe": {
+      "prompt": "Apartment block co-owners gathered around a courtyard renovation plan with playground in background. Illustrate Finnish \"taloyhtiö\" (housing company). Scene: The housing company decided to renovate the courtyard. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Taloyhtiö päätti kunnostaa pihan."
+    },
+    "course-huoltoyhtioe": {
+      "prompt": "Professional maintenance worker adjusting hinge of an apartment building entry door. Illustrate Finnish \"huoltoyhtiö\" (property maintenance company). Scene: The maintenance company will fix the door that won't close. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Huoltoyhtiö korjaa oven, joka ei mene kiinni."
+    },
+    "course-biojaete": {
+      "prompt": "Hand tipping banana peel and apple core into brown biowaste bin in apartment courtyard. Illustrate Finnish \"biojäte\" (biowaste). Scene: Where should we take biowaste during the renovation? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Mihin biojäte viedään remontin aikana?"
+    },
+    "xw-peruuttaa": {
+      "prompt": "Sick traveler under quilt, cancelling hotel room on phone. Illustrate Finnish \"peruuttaa\" (to cancel). Scene: We had to cancel the hotel booking because of illness. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Jouduimme perumaan hotellivarauksen sairastumisen vuoksi."
+    },
+    "ft-jaerjetoen": {
+      "prompt": "An inventor presenting a bicycle with square wheels to baffled friends. Illustrate Finnish \"järjetön\" (absurd). Scene: That's an absurd idea. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Se on järjetön ajatus."
+    },
+    "ft-lukema": {
+      "prompt": "A large round analog water meter with a clear pointer and person taking reading. Illustrate Finnish \"lukema\" (reading on a meter). Scene: What's the meter reading? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Mikä on mittarin lukema?"
+    },
+    "ft-yksikkoe": {
+      "prompt": "Close-up of an extended measuring tape alongside a plank. Illustrate Finnish \"yksikkö\" (unit). Scene: A metre is a unit of length. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Metri on pituuden yksikkö."
+    },
+    "ft-tonni": {
+      "prompt": "A great heavy block of stone lifted by a crane. Illustrate Finnish \"tonni\" (tonne). Scene: A tonne is a thousand kilograms. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tonni on tuhat kiloa."
+    },
+    "ft-alusta": {
+      "prompt": "Student at home with teacher on laptop and virtual classroom. Illustrate Finnish \"alusta\" (platform). Scene: The platform supports distance learning. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Alusta tukee etäopetusta."
+    },
+    "ft-hukka": {
+      "prompt": "Hourglass spilling sand unnoticed while someone lounges. Illustrate Finnish \"hukka\" (waste). Scene: Time goes to waste. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Aika menee hukkaan."
+    },
+    "ft-hiukka": {
+      "prompt": "Only a tiny pinch of sugar between fingers. Illustrate Finnish \"hiukka\" (a little). Scene: Take a little more. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Ota hiukka lisää."
+    },
+    "ft-peraeaentyae": {
+      "prompt": "Single car backing into a parking bay with arrow pointing backwards. Illustrate Finnish \"perääntyä\" (to back up). Scene: The car backed up slowly. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Auto perääntyi hitaasti."
+    },
+    "ft-tarttua": {
+      "prompt": "Hands catching a glowing golden ticket as it floats past. Illustrate Finnish \"tarttua\" (to grab). Scene: Seize the opportunity! Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tartu tilaisuuteen!"
+    },
+    "ft-perustua": {
+      "prompt": "An open printed book turning into a movie film reel. Illustrate Finnish \"perustua\" (to be based on). Scene: The film is based on a book. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Elokuva perustuu kirjaan."
+    },
+    "xw-ravitsemus": {
+      "prompt": "Illustrate Finnish \"ravitsemus\" (nutrition). Scene: The school’s nutrition course teaches how to read food labels. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Koulun ravitsemuskurssilla opetellaan lukemaan pakkausmerkintöjä."
+    },
+    "ft-pilailla": {
+      "prompt": "Prankster behind friend holding a party blower, questioning eyebrows. Illustrate Finnish \"pilailla\" (to joke). Scene: Are you joking or serious? Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Pilailetko vai oletko tosissasi?"
+    },
+    "xw-tarkoittaa": {
+      "prompt": "WHAT DOES THAT MEAN? Curious adult visitor with raised eyebrows pointing to an unfamiliar Finnish road sign showing the silhouette of a moose. One simple question mark above her head. Show the question about the meaning of the sign.",
+      "example": "Mitä tämä tarkoittaa?"
+    },
+    "xw-liittya": {
+      "prompt": "Illustrate Finnish \"liittyä\" (to relate to, to join). Scene: This question relates to next week’s schedule. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Tämä kysymys liittyy ensi viikon aikatauluun."
+    },
+    "xw-joka": {
+      "prompt": "Illustrate Finnish \"joka\" (every, each). Scene: I study Finnish every day. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Opiskelen suomea joka päivä."
     }
   }
 }

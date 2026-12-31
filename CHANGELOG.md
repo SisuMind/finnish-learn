@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.7 · 2027-01-01
+
+### 中文
+
+- 为 B1 词卡增加生活、自然与工作场景插画，并更新离线缩略图。
+
+### English
+
+- Illustrate B1 vocabulary in everyday, outdoor and workplace settings and refresh offline thumbnails.
+
 ## v1.4.6 · 2027-01-01
 
 ### 中文
