@@ -16,6 +16,146 @@
     "course-korvapuusti": {
       "prompt": "A Finnish korvapuusti on a dark blue ceramic plate on a birch table, side three-quarter closeup, one freshly baked golden brown Finnish cinnamon bun, distinctive pinched butterfly ear shape compressed at centre with two raised cinnamon spiral ends, chunky white pearl sugar sprinkles. A cropped coffee cup in the distant background. Emphasize the bun.",
       "example": "Saanko vielä yhden korvapuustin?"
+    },
+    "xw-siella": {
+      "prompt": "THERE. Seen over the shoulder of a woman on a path pointing to a small red bench with exactly two empty seats under a lakeside birch tree some distance away, warm sunlight emphasizing the bench over there.",
+      "example": "Siellä on tilaa kahdelle."
+    },
+    "ft-isi": {
+      "prompt": "DAD. Little girl joyfully finding her smiling father who is kneeling to embrace her. Father's face and child in warm close-up.",
+      "example": "Isi, missä olet?"
+    },
+    "ft-sae": {
+      "prompt": "YOU. Friendly Finnish young man in a navy jumper making direct eye contact pointing straight toward the viewer as if asking you where you are. Closeup, correct anatomy.",
+      "example": "Missä sä oot?"
+    },
+    "ft-taeytyae": {
+      "prompt": "MUST. At a hallway door a father in a rush looks at his wristwatch while his school-aged daughter waits ready with school backpack and coat. A large wall clock behind them. They have to leave for school.",
+      "example": "Minun täytyy viedä lapsi kouluun."
+    },
+    "ft-viedae": {
+      "prompt": "TAKE SOMEONE TO. Rear view of a parent leading a child by the hand to the open doors of a little red Finnish school. Large school backpack and path to the school. Morning light.",
+      "example": "Minun täytyy viedä lapsi kouluun."
+    },
+    "ft-pyytaeae": {
+      "prompt": "ASK FOR HELP. A student with an open workbook raises one hand politely, appealing to a teacher nearby for help. Teacher leans in to listen.",
+      "example": "Saanko pyytää apua?"
+    },
+    "ft-aikoa": {
+      "prompt": "INTEND TO. At a small desk a woman plans tomorrow's hike, studying a trail on a folded map. A thought bubble contains herself hiking on a ridge with a red backpack.",
+      "example": "Mitä aiot tehdä huomenna?"
+    },
+    "ft-paeaestae": {
+      "prompt": "GET TO. A traveller with a backpack hurries toward their warmly lit front door at dusk, almost home. House and traveller close, warm welcoming light.",
+      "example": "Haluan päästä kotiin ajoissa."
+    },
+    "ft-alkaa": {
+      "prompt": "BEGIN. A cheerful Finnish school teacher opening the classroom door as new pupils with backpacks come in for their first lesson on Monday morning. Blank chalkboard.",
+      "example": "Kurssi alkaa maanantaina."
+    },
+    "ft-jaettaeae": {
+      "prompt": "LEAVE BEHIND. Close up of a bright red bag left on a wooden bench in the foreground. The bag's owner walks away in background without the bag.",
+      "example": "Voinko jättää laukun tähän?"
+    },
+    "ft-jaeaedae": {
+      "prompt": "STAY. A relaxed woman reading under a blanket on the couch inside, looking at people walking outside her picture window in the rain. She chose to stay home.",
+      "example": "Haluan jäädä kotiin."
+    },
+    "ft-laittaa": {
+      "prompt": "PUT DOWN. Close up of a person's hand lowering a blue ceramic cup by its handle onto a wooden dining table. The base of the cup almost touches its shadow on the table. Subtle downward motion lines.",
+      "example": "Voitko laittaa kupin pöydälle?"
+    },
+    "ft-hyvin": {
+      "prompt": "SLEEP WELL. A child sleeps peacefully, smiling, head on a soft pillow, tucked under a patterned blue quilt covering shoulders. Moon and stars at a small window.",
+      "example": "Lapsi nukkuu hyvin."
+    },
+    "ft-soida": {
+      "prompt": "RINGING. A single old-fashioned red rotary telephone on a side table. Large expressive curved ringing lines around both sides of the handset vibrating on the cradle, bright sunny room.",
+      "example": "Puhelin soi taas."
+    },
+    "ft-palata": {
+      "prompt": "RETURN. A happy adult returning home through the open front door carrying a travel bag, their dog greeting them enthusiastically indoors. View from inside.",
+      "example": "Milloin palaat kotiin?"
+    },
+    "ft-kippis": {
+      "prompt": "CHEERS! Closeup on two hands from opposite sides clinking drinking glasses filled with golden sparkling apple juice in a toast. Small splash droplets at the contact point, warm celebratory feeling.",
+      "example": "Kippis, ystävät!"
+    },
+    "ft-jos": {
+      "prompt": "IF IT RAINS. A woman in an armchair indoors deciding to stay home because of heavy rain streaming down a big window; folded umbrella by the front door.",
+      "example": "Jos sataa, jään kotiin."
+    },
+    "ft-kun": {
+      "prompt": "WHEN YOU HAVE TIME, CALL. A young woman taking a coffee break, work bag put aside, lifting a telephone to her ear as she glances at a wall clock.",
+      "example": "Soita, kun ehdit."
+    },
+    "ft-kuin": {
+      "prompt": "BETTER THAN. Two apples side by side, one bright red flawless larger apple and one small shriveled brown apple. A hand chooses the good one.",
+      "example": "Tämä on parempi kuin tuo."
+    },
+    "ft-ilman": {
+      "prompt": "WITHOUT SUGAR. Cup of steaming black coffee on a saucer. Beside it a small white sugar cube crossed out with a single red prohibition stroke clearly separated from the cup.",
+      "example": "Kahvi ilman sokeria, kiitos."
+    },
+    "ft-tosi": {
+      "prompt": "REALLY COLD. Bundled up pedestrian shivering, frost on eyebrows, huge scarf, hands hugged to chest, breath cloud against deep blue snowy Helsinki winter.",
+      "example": "Täällä on tosi kylmä."
+    },
+    "ft-paikka": {
+      "prompt": "SEAT. One empty inviting red upholstered seat on a train highlighted by a sunbeam, nearby seat occupied, lake visible through window.",
+      "example": "Onko tämä paikka vapaa?"
+    },
+    "ft-taenaeaen": {
+      "prompt": "TODAY. Large tear-off desk calendar with one bright golden sun symbol marking the present day; sunny day outside window echoes the same sun.",
+      "example": "Onpa hieno sää tänään!"
+    },
+    "ft-seuraava": {
+      "prompt": "NEXT BUS. A person at the bus stop watching one bus leaving down the road as the next crowded bus full of passengers arrives, two buses clearly staggered.",
+      "example": "Seuraava bussi on täynnä."
+    },
+    "ft-viimeinen": {
+      "prompt": "LAST PIECE. One remaining small triangular slice of blueberry pie alone on a large otherwise empty round serving plate with crumbs and faint circular imprint of the whole pie.",
+      "example": "Tämä on viimeinen pala."
+    },
+    "ft-kysymys": {
+      "prompt": "QUESTION. An eager pupil with raised hand and a big dark blue question mark above their head, teacher in background. Only a question mark symbol.",
+      "example": "Saanko esittää kysymyksen?"
+    },
+    "ft-aeaeni": {
+      "prompt": "SOUND. A vintage wooden radio emitting bold rhythmic curved sound waves from its circular loudspeaker, on a simple shelf.",
+      "example": "Onpa ihana ääni!"
+    },
+    "ft-tyhjae": {
+      "prompt": "Meaning EMPTY. A single open transparent pale teal glass bottle, upright on an ochre kitchen table, unmistakably completely empty from lip to base, clearly visible background stripes passing through the clear glass, cork resting separately next to it, strong side light and simple cast shadow. No liquid whatsoever, no label.",
+      "example": "Tämä pullo on tyhjä."
+    },
+    "ft-sopiva": {
+      "prompt": "RIGHT SIZE. A smiling shopper inspecting the neat fit of a new jacket in a fitting room mirror, sleeves end exactly at wrists.",
+      "example": "Onko koko sopiva?"
+    },
+    "ft-auki": {
+      "prompt": "OPEN. The focal point is a bright red front door standing wide open with the garden visible beyond the threshold. Small closed window next to it. No people.",
+      "example": "Ovi on auki ja ikkuna on kiinni."
+    },
+    "ft-kilo": {
+      "prompt": "ONE KILOGRAM. A balanced market scale with several red apples in the left pan and a single classic heavy brass weight in the right pan.",
+      "example": "Kilo omenoita maksaa kaksi euroa."
+    },
+    "xw-sanomalehti": {
+      "prompt": "Finnish newspaper at breakfast. The central subject is an open broadsheet newspaper with neat illegible columns of soft ink lines and a photo of a ship, held in two hands above a breakfast table next to a hot cup of coffee. No readable print.",
+      "example": "Luen sanomalehteä aamukahvin kanssa."
+    },
+    "xw-seteli": {
+      "prompt": "BANKNOTE. A hand pulling a single clearly stylized red European paper banknote from the pocket of a navy wool coat; simple arch motif on note and cream guilloche pattern, no numbers, no authentic currency reproduction. Very close crop.",
+      "example": "Löysin takin taskusta kymmenen euron setelin."
+    },
+    "ft-sopia": {
+      "prompt": "SUIT BOTH. Two friends looking together at a weekly desk planner, smiling and pointing to the same green circled day in a single horizontal row of seven unlabeled boxes. No text.",
+      "example": "Sopiiko perjantai sinulle?"
+    },
+    "ft-anteeksi": {
+      "prompt": "EXCUSE ME. A visitor politely holding up one palm to get the attention of a cafe attendant, who points to the restroom door with simple restroom pictograms in the background.",
+      "example": "Anteeksi, missä on vessa?"
     }
   }
 }

@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.2 · 2026-12-31
+
+### 中文
+
+- 补充 A1 日常情景和动作插画，按例句补齐更多词卡配图，并更新找图练习和分享缩略图。
+
+### English
+
+- Added illustrated A1 scenes and actions, matched more vocabulary to contextual art and refreshed picture practice and sharing thumbnails.
+
 ## v1.4.1 · 2026-12-31
 
 ### 中文
