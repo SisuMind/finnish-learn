@@ -2368,6 +2368,426 @@
     "ft-aekkiae": {
       "prompt": "Running to a bus as the doors start to close. Illustrate Finnish \"äkkiä\" (quickly). Scene: Quick, the bus is leaving! Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
       "example": "Äkkiä, bussi lähtee!"
+    },
+    "ft-etenkin": {
+      "prompt": "Bundled up traveler shivering under starry night. Illustrate Finnish \"etenkin\" (especially). Scene: It's cold here especially at night. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Täällä on kylmä etenkin öisin."
+    },
+    "ft-esille": {
+      "prompt": "Raising hand with folder at meeting. Illustrate Finnish \"esille\" (up). Scene: I'll bring the matter up tomorrow. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Otan asian esille huomenna."
+    },
+    "ft-sittenkin": {
+      "prompt": "Unexpectedly joining friends on hike. Illustrate Finnish \"sittenkin\" (after all). Scene: I will come along after all. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tulen sittenkin mukaan."
+    },
+    "ft-kauemmin": {
+      "prompt": "Winding long road through hills with surprised driver. Illustrate Finnish \"kauemmin\" (longer). Scene: The journey took longer than I expected. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Matka kesti kauemmin kuin odotin."
+    },
+    "ft-taesmaelleen": {
+      "prompt": "Two identical price tags on balanced scale. Illustrate Finnish \"täsmälleen\" (exactly). Scene: The price is exactly the same. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hinta on täsmälleen sama."
+    },
+    "ft-virallisesti": {
+      "prompt": "Cutting ribbon in front of lecture hall. Illustrate Finnish \"virallisesti\" (officially). Scene: The course officially starts today. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kurssi alkaa virallisesti tänään."
+    },
+    "ft-tarkemmin": {
+      "prompt": "Magnifying glass shows finer details. Illustrate Finnish \"tarkemmin\" (in more detail). Scene: Tell me more about it! One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kerro tarkemmin!"
+    },
+    "ft-ensiksi": {
+      "prompt": "Washing hands before preparing food. Illustrate Finnish \"ensiksi\" (first). Scene: First we wash our hands. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Ensiksi pesemme kädet."
+    },
+    "ft-myoetae": {
+      "prompt": "Young tree becoming mature tree as seasons change. Illustrate Finnish \"myötä\" (with). Scene: Everything changes with time. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Ajan myötä kaikki muuttuu."
+    },
+    "ft-toisinaan": {
+      "prompt": "Busy worker imagining peaceful lake. Illustrate Finnish \"toisinaan\" (sometimes). Scene: Sometimes I long for peace. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Toisinaan kaipaan rauhaa."
+    },
+    "ft-taatusti": {
+      "prompt": "Perfectly working appliance with green check. Illustrate Finnish \"taatusti\" (for sure). Scene: This works for sure. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä toimii taatusti."
+    },
+    "ft-keskelle": {
+      "prompt": "Two people moving table into center of room. Illustrate Finnish \"keskelle\" (into the middle of). Scene: Move the table to the middle of the room. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Siirrä pöytä keskelle huonetta."
+    },
+    "ft-kauaa": {
+      "prompt": "Guest wearing coat for short visit. Illustrate Finnish \"kauaa\" (long). Scene: I won't stay long. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "En viivy kauaa."
+    },
+    "ft-ohitse": {
+      "prompt": "Man walking past person waving without noticing. Illustrate Finnish \"ohitse\" (past). Scene: He walked past without looking at me. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän käveli ohitse katsomatta minuun."
+    },
+    "ft-edellae": {
+      "prompt": "Leading hiker on trail with another following behind. Illustrate Finnish \"edellä\" (ahead). Scene: You go first. I'll follow. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kulje sinä edellä. Minä seuraan."
+    },
+    "ft-vaehintaeaen": {
+      "prompt": "One full hourglass and extra sand beside. Illustrate Finnish \"vähintään\" (at least). Scene: We need at least an hour. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tarvitsemme vähintään tunnin."
+    },
+    "ft-parhaiten": {
+      "prompt": "Engrossed learner reading. Illustrate Finnish \"parhaiten\" (best). Scene: I learn best by reading. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Opin parhaiten lukemalla."
+    },
+    "ft-varsin": {
+      "prompt": "Child solving easy puzzle. Illustrate Finnish \"varsin\" (quite). Scene: This is quite easy. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä on varsin helppoa."
+    },
+    "ft-lisae": {
+      "prompt": "An extra colorful musical performance added to a concert programme. Illustrate Finnish \"lisä\" (addition). Scene: It was a good addition to the programme. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Se oli hyvä lisä ohjelmaan."
+    },
+    "ft-ilmi": {
+      "prompt": "Flashlight illuminating a clue. Illustrate Finnish \"ilmi\" (to light). Scene: The matter came to light yesterday. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Asia tuli ilmi eilen."
+    },
+    "ft-etukaeteen": {
+      "prompt": "Reserved theater seat ahead of show. Illustrate Finnish \"etukäteen\" (in advance). Scene: Reserve a seat in advance. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Varaa paikka etukäteen."
+    },
+    "ft-taelloein": {
+      "prompt": "Occasional cafe visits scattered across calendar. Illustrate Finnish \"tällöin\" (then, in that case (silloin tällöin = now and then)). Scene: I go there now and then. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Käyn siellä silloin tällöin."
+    },
+    "ft-kaikkialta": {
+      "prompt": "Guests arriving from every direction. Illustrate Finnish \"kaikkialta\" (from everywhere). Scene: Guests came from everywhere. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Vieraita tuli kaikkialta."
+    },
+    "ft-alkaen": {
+      "prompt": "Upward price arrow on next calendar page. Illustrate Finnish \"alkaen\" (starting from). Scene: The price goes up starting tomorrow. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Huomisesta alkaen hinta nousee."
+    },
+    "ft-paeinvastoin": {
+      "prompt": "Two arrows in opposite directions. Illustrate Finnish \"päinvastoin\" (the other way round). Scene: It's the other way round. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Asia on päinvastoin."
+    },
+    "ft-rennosti": {
+      "prompt": "Relaxed conversation in lounge chair. Illustrate Finnish \"rennosti\" (casually). Scene: Sit back and speak freely. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Istukaa rennosti ja puhukaa vapaasti."
+    },
+    "ft-loistavasti": {
+      "prompt": "Glowing successful celebration with stars. Illustrate Finnish \"loistavasti\" (brilliantly). Scene: Everything went brilliantly. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kaikki sujui loistavasti."
+    },
+    "ft-nimittaein": {
+      "prompt": "Worker declining invitation on phone gesturing to busy desk. Illustrate Finnish \"nimittäin\" (namely, you see). Scene: I can't make it today. You see, I'm working. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "En pääse tänään. Olen nimittäin töissä."
+    },
+    "ft-yksinkertaisesti": {
+      "prompt": "Shrug with blank thought bubble. Illustrate Finnish \"yksinkertaisesti\" (simply). Scene: I simply don't know. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "En yksinkertaisesti tiedä."
+    },
+    "ft-vaeli": {
+      "prompt": "Two adjacent wooden houses with a very narrow visible gap, measurement arrow across the gap. Illustrate Finnish \"väli\" (gap). Scene: The gap between the houses is only two metres. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Talojen väli on vain kaksi metriä."
+    },
+    "ft-tarve": {
+      "prompt": "An increasing number of raised hands asking a single volunteer for help. Illustrate Finnish \"tarve\" (need). Scene: The need for help is growing. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Avun tarve kasvaa."
+    },
+    "ft-totuus": {
+      "prompt": "Child admitting honestly he broke vase. Illustrate Finnish \"totuus\" (truth). Scene: This is the truth, not a lie. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä on totuus, ei vale."
+    },
+    "ft-vale": {
+      "prompt": "Child denying responsibility while hiding broken vase pieces behind back. Illustrate Finnish \"vale\" (lie). Scene: This is the truth, not a lie. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä on totuus, ei vale."
+    },
+    "ft-pelkkae": {
+      "prompt": "Someone offering words but no helping hands to a person carrying a heavy box. Illustrate Finnish \"pelkkä\" (mere). Scene: Words alone aren't enough. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Pelkkä sana ei riitä."
+    },
+    "ft-huomio": {
+      "prompt": "Students distracted by a red bird flying past window. Illustrate Finnish \"huomio\" (attention). Scene: Attention shifted elsewhere. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Huomio siirtyi muualle."
+    },
+    "ft-tila": {
+      "prompt": "Friends making space for another diner at a large round table. Illustrate Finnish \"tila\" (space). Scene: There's room here for everyone. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tässä on tilaa kaikille."
+    },
+    "ft-merkki": {
+      "prompt": "Happy welcoming smile with green check mark. Illustrate Finnish \"merkki\" (sign). Scene: A smile is a good sign. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hymy on hyvä merkki."
+    },
+    "ft-toimi": {
+      "prompt": "Illustrate Finnish \"toimi\" (post). Scene: He got a permanent position at the library. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän sai vakituisen toimen kirjastosta."
+    },
+    "ft-humala": {
+      "prompt": "Unsteady adult man with flushed cheeks putting down glass of wine. Illustrate Finnish \"humala\" (intoxication). Scene: He's drunk. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän on humalassa."
+    },
+    "ft-kaenni": {
+      "prompt": "Very drunk adult being helped home by a sober friend. Illustrate Finnish \"känni\" (drunkenness). Scene: He was very drunk. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän oli kovassa kännissä."
+    },
+    "ft-omia": {
+      "prompt": "Illustrate Finnish \"omia\" (to claim). Scene: He doesn't want to take all the credit. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän ei halua omia kaikkea kunniaa."
+    },
+    "ft-naida": {
+      "prompt": "Original fairy tale bride in tiny crown marrying simple fisherman with fishing net. Illustrate Finnish \"naida\" (to marry (also has a vulgar sense)). Scene: In the fairy tale, the princess married a poor fisherman. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Sadussa prinsessa nai köyhän kalastajan."
+    },
+    "ft-kirottu": {
+      "prompt": "Illustrate Finnish \"kirottu\" (cursed). Scene: It was a cursed place. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Se oli kirottu paikka."
+    },
+    "ft-otettu": {
+      "prompt": "Illustrate Finnish \"otettu\" (touched). Scene: I'm very touched by the gift. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Olen aivan otettu lahjasta."
+    },
+    "ft-tulevaisuus": {
+      "prompt": "Graduate looking down sunlit path towards a bright horizon. Illustrate Finnish \"tulevaisuus\" (future). Scene: The future looks bright. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tulevaisuus näyttää valoisalta."
+    },
+    "ft-sanottu": {
+      "prompt": "Illustrate Finnish \"sanottu\" (spoken). Scene: A spoken word stays in the mind. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Sanottu sana jää mieleen."
+    },
+    "ft-syoepae": {
+      "prompt": "Adult cancer patient wearing headscarf with supportive friend in hospital garden. Illustrate Finnish \"syöpä\" (cancer). Scene: Cancer changed his life. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Syöpä muutti hänen elämänsä."
+    },
+    "ft-tuska": {
+      "prompt": "Illustrate Finnish \"tuska\" (agony). Scene: The pain gradually eased. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tuska helpotti vähitellen."
+    },
+    "ft-haekae": {
+      "prompt": "White carbon monoxide alarm with red light near Finnish fireplace, gas invisible, no smoke. Illustrate Finnish \"häkä\" (carbon monoxide). Scene: Carbon monoxide is an odourless gas. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Häkä on hajuton kaasu."
+    },
+    "ft-seksi": {
+      "prompt": "Two clothed adults discussing sexual health with nurse using heart symbol and closed educational brochure. No nudity. Illustrate Finnish \"seksi\" (sex). Scene: We discuss sex and health. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Puhumme seksistä ja terveydestä."
+    },
+    "ft-jaerki": {
+      "prompt": "Puzzled person piecing a puzzle together. Illustrate Finnish \"järki\" (sense). Scene: Does that make sense? One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Onko siinä järkeä?"
+    },
+    "ft-keino": {
+      "prompt": "Shortcut saves time on winding path, stopwatch. Illustrate Finnish \"keino\" (means). Scene: This is the best way to save time. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä on paras keino säästää aikaa."
+    },
+    "ft-hyoety": {
+      "prompt": "Scales balancing benefit and harm, healthy plant versus wilted plant. Illustrate Finnish \"hyöty\" (benefit). Scene: What benefit or harm does it bring? One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Mitä hyötyä tai haittaa siitä on?"
+    },
+    "ft-sija": {
+      "prompt": "Close friend in treasured heart shaped photo frame. Illustrate Finnish \"sija\" (place). Scene: He has an important place in my life. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hänellä on tärkeä sija elämässäni."
+    },
+    "ft-valtio": {
+      "prompt": "Illustrate Finnish \"valtio\" (state). Scene: The state supports education. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Valtio tukee koulutusta."
+    },
+    "ft-sanoma": {
+      "prompt": "Open picture book with heart appearing between pages. Illustrate Finnish \"sanoma\" (message). Scene: The message of the story is clear. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tarinan sanoma on selvä."
+    },
+    "ft-kansa": {
+      "prompt": "Citizens casting votes in ballot box. Illustrate Finnish \"kansa\" (people). Scene: The people elect the president. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kansa valitsee presidentin."
+    },
+    "ft-valta": {
+      "prompt": "Leader weighing responsibility on scales. Illustrate Finnish \"valta\" (power). Scene: Power brings responsibility. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Valta tuo vastuuta."
+    },
+    "ft-elaeke": {
+      "prompt": "Retired man enjoying free time at a lake. Illustrate Finnish \"eläke\" (pension). Scene: He retired last year. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän jäi eläkkeelle viime vuonna."
+    },
+    "ft-lakimies": {
+      "prompt": "Lawyer with briefcase meeting company directors. Illustrate Finnish \"lakimies\" (lawyer). Scene: The company hired a lawyer. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Yhtiö palkkasi lakimiehen."
+    },
+    "ft-varoitus": {
+      "prompt": "Yellow triangular warning sign alerting hiker of falling rocks. Illustrate Finnish \"varoitus\" (warning). Scene: This is a warning, not a threat. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä on varoitus, ei uhka."
+    },
+    "ft-vaelein": {
+      "prompt": "Departing train and three clocks exactly one hour apart. Illustrate Finnish \"välein\" (at intervals). Scene: The train runs every hour. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Juna kulkee tunnin välein."
+    },
+    "ft-piilo": {
+      "prompt": "Tucking a secret box under loose floorboard. Illustrate Finnish \"piilo\" (hiding place). Scene: I keep it hidden. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Pidän sen piilossa."
+    },
+    "ft-tekeminen": {
+      "prompt": "Busy homeowner holding long list of tasks. Illustrate Finnish \"tekeminen\" (things to do). Scene: There's a lot to do today. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tänään on paljon tekemistä."
+    },
+    "ft-meno": {
+      "prompt": "Outbound leg of trip, route leaving home, analog clock. Illustrate Finnish \"meno\" (outward journey). Scene: The outward journey takes an hour, but the return trip takes only half an hour. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Meno kestää tunnin, mutta paluu vain puoli tuntia."
+    },
+    "ft-pula": {
+      "prompt": "Hourglass with the last grains falling, anxious worker. Illustrate Finnish \"pula\" (shortage). Scene: We're short of time. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Meillä on pula ajasta."
+    },
+    "ft-aavistus": {
+      "prompt": "Detective with a hunch examining footprints. Illustrate Finnish \"aavistus\" (hunch). Scene: I have a hunch about the cause. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Minulla on aavistus syystä."
+    },
+    "ft-kanta": {
+      "prompt": "Citizen speaking up at community debate. Illustrate Finnish \"kanta\" (position). Scene: What's your position on this? One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Mikä on sinun kantasi tähän?"
+    },
+    "ft-tietty": {
+      "prompt": "Same bus at stop with three identical clocks above. Illustrate Finnish \"tietty\" (certain). Scene: The bus leaves at a set time every morning. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Bussi lähtee joka aamu tiettyyn aikaan."
+    },
+    "ft-arvo": {
+      "prompt": "Relaxing by a lake free of work. Illustrate Finnish \"arvo\" (value). Scene: Free time has value too. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Myös vapaa-ajalla on arvoa."
+    },
+    "ft-kaeytaentoe": {
+      "prompt": "A neat blueprint and a wobbly constructed chair side by side. Illustrate Finnish \"käytäntö\" (practice). Scene: Theory and practice differ. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Teoria ja käytäntö eroavat."
+    },
+    "ft-urhea": {
+      "prompt": "Courageous rescuer approaching a frightened kitten in a tree. Illustrate Finnish \"urhea\" (brave). Scene: That was a brave act. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Se oli urhea teko."
+    },
+    "ft-teko": {
+      "prompt": "Close up of helping hands pulling someone to safety. Illustrate Finnish \"teko\" (act). Scene: That was a brave act. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Se oli urhea teko."
+    },
+    "ft-kaeytoes": {
+      "prompt": "Young adult politely giving up seat to older person. Illustrate Finnish \"käytös\" (behaviour). Scene: Behaviour says a lot. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Käytös kertoo paljon."
+    },
+    "ft-katse": {
+      "prompt": "Group turning their gaze toward an opening door. Illustrate Finnish \"katse\" (gaze). Scene: Everyone turned to look at the door. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kaikkien katse kääntyi ovea kohti."
+    },
+    "ft-huominen": {
+      "prompt": "Today busy, tomorrow blank on a two page planner. Illustrate Finnish \"huominen\" (tomorrow). Scene: Tomorrow's schedule is still open. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Huomisen ohjelma on vielä avoin."
+    },
+    "ft-eraes": {
+      "prompt": "Receiving unexpected phone call from an old friend. Illustrate Finnish \"eräs\" (a certain). Scene: A friend of mine called. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Eräs ystäväni soitti."
+    },
+    "ft-pystyssae": {
+      "prompt": "Upright proud posture, chin high. Illustrate Finnish \"pystyssä\" (upright). Scene: He walked with his head held high. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän käveli pää pystyssä."
+    },
+    "ft-toiminta": {
+      "prompt": "Busy factory with moving conveyor belt. Illustrate Finnish \"toiminta\" (operation). Scene: The factory continues to operate. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tehtaan toiminta jatkuu."
+    },
+    "ft-johto": {
+      "prompt": "Handover of executive office keys. Illustrate Finnish \"johto\" (management). Scene: The company's management changed. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Yrityksen johto vaihtui."
+    },
+    "ft-hallinta": {
+      "prompt": "Dividing a day into tasks around a clock. Illustrate Finnish \"hallinta\" (control). Scene: Managing time takes practice. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Ajankäytön hallinta vaatii harjoittelua."
+    },
+    "ft-sekaisin": {
+      "prompt": "Gust of wind blowing loose papers out of a moving box. Illustrate Finnish \"sekaisin\" (mixed up). Scene: The papers got mixed up during the move. Emphasize the one central action or emotional cue for the target meaning; clear visual story. Omit lettering.",
+      "example": "Paperit menivät muutossa sekaisin."
+    },
+    "ft-ainakaan": {
+      "prompt": "Person walking decisively away from long queue. Illustrate Finnish \"ainakaan\" (at least (in negative statements)). Scene: I for one won't wait forever. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Minä en ainakaan odota ikuisesti."
+    },
+    "ft-ikuisesti": {
+      "prompt": "Absurdly long wait in chair, cobwebs and long beard. Illustrate Finnish \"ikuisesti\" (forever). Scene: I for one won't wait forever. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Minä en ainakaan odota ikuisesti."
+    },
+    "ft-ainoastaan": {
+      "prompt": "Admission by membership card only. Illustrate Finnish \"ainoastaan\" (only). Scene: This applies only to members. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tämä koskee ainoastaan jäseniä."
+    },
+    "ft-tavallaan": {
+      "prompt": "Thoughtful listener half agreeing. Illustrate Finnish \"tavallaan\" (in a way). Scene: In a way you're right. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Olet tavallaan oikeassa."
+    },
+    "ft-laehes": {
+      "prompt": "Confidence meter almost full. Illustrate Finnish \"lähes\" (nearly). Scene: I'm nearly certain. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Olen lähes varma."
+    },
+    "ft-vaelittoemaesti": {
+      "prompt": "Hurrying through an exit. Illustrate Finnish \"välittömästi\" (immediately). Scene: Leave immediately! One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Poistu välittömästi!"
+    },
+    "ft-ehdottomasti": {
+      "prompt": "Friends waving enthusiastically to beckon somebody along. Illustrate Finnish \"ehdottomasti\" (definitely). Scene: Do come along! One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tule ehdottomasti mukaan!"
+    },
+    "ft-kunpa": {
+      "prompt": "Opening party invitation a day too late. Illustrate Finnish \"kunpa\" (if only). Scene: If only I'd known earlier! One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kunpa olisin tiennyt aiemmin!"
+    },
+    "ft-toisin": {
+      "prompt": "Revising approach to a painting. Illustrate Finnish \"toisin\" (differently). Scene: I'd do it differently now. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Tekisin sen nyt toisin."
+    },
+    "ft-poikki": {
+      "prompt": "Closeup of snapped rope frayed in two pieces. Illustrate Finnish \"poikki\" (in two). Scene: The rope snapped in two. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Köysi meni poikki."
+    },
+    "ft-jolloin": {
+      "prompt": "Older couple remembering first meeting in old photo. Illustrate Finnish \"jolloin\" (when). Scene: I remember the day we met. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Muistan päivän, jolloin tapasimme."
+    },
+    "ft-mitenkaeaen": {
+      "prompt": "Person with arms completely full cannot help carry another parcel. Illustrate Finnish \"mitenkään\" (possibly). Scene: I can't possibly help. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "En voi mitenkään auttaa."
+    },
+    "ft-parhaillaan": {
+      "prompt": "Fixing bicycle right now. Illustrate Finnish \"parhaillaan\" (currently). Scene: We're dealing with the matter right now. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Käsittelemme asiaa parhaillaan."
+    },
+    "ft-meneillaeaen": {
+      "prompt": "Stopping a visitor at door to ongoing meeting. Illustrate Finnish \"meneillään\" (in progress). Scene: Don't go in. There's a meeting in progress. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Älä mene sisään. Siellä on kokous meneillään."
+    },
+    "ft-kuitenkaan": {
+      "prompt": "Lonely diner at table with one empty chair. Illustrate Finnish \"kuitenkaan\" (however). Scene: However, he didn't come. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän ei kuitenkaan tullut."
+    },
+    "ft-pahasti": {
+      "prompt": "Bandaged injured athlete determined expression, no blood. Illustrate Finnish \"pahasti\" (badly). Scene: He was badly hurt but didn't give up. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän loukkaantui pahasti, muttei luovuttanut."
+    },
+    "ft-muttei": {
+      "prompt": "Runner with arm in sling crosses finish line. Illustrate Finnish \"muttei\" (but not). Scene: He was badly hurt but didn't give up. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Hän loukkaantui pahasti, muttei luovuttanut."
+    },
+    "ft-kenties": {
+      "prompt": "Uncertain listener with tilted head and confused look. Illustrate Finnish \"kenties\" (perhaps). Scene: Perhaps I misunderstood completely. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kenties ymmärsin kokonaan väärin."
+    },
+    "ft-kokonaan": {
+      "prompt": "Two people with thought bubbles showing entirely different objects. Illustrate Finnish \"kokonaan\" (entirely). Scene: Perhaps I misunderstood completely. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Kenties ymmärsin kokonaan väärin."
+    },
+    "ft-tosin": {
+      "prompt": "Expensive but sturdy boots still in good shape. Illustrate Finnish \"tosin\" (though). Scene: It's expensive, though durable. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Se on kallis, tosin kestävä."
+    },
+    "ft-jatkuvasti": {
+      "prompt": "Phone ringing repeatedly. Illustrate Finnish \"jatkuvasti\" (constantly). Scene: The phone rings constantly. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Puhelin soi jatkuvasti."
+    },
+    "ft-tarkalleen": {
+      "prompt": "Listener recalling precise details. Illustrate Finnish \"tarkalleen\" (exactly). Scene: I remember exactly what you said. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Muistan tarkalleen, mitä sanoit."
+    },
+    "ft-karkuun": {
+      "prompt": "Dog running off leaving empty leash. Illustrate Finnish \"karkuun\" (away). Scene: The dog got away. One simple concrete visual cue, gesture or action. No writing.",
+      "example": "Koira pääsi karkuun."
     }
   }
 }

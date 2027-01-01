@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.9 · 2027-01-01
+
+### 中文
+
+- 补齐最后 105 张 B1 插画。全部 820 个 B1 词条均已配图，并提供离线缩略图。
+
+### English
+
+- Add the final 105 B1 illustrations and offline thumbnails for complete coverage of all 820 B1 entries.
+
 ## v1.4.8 · 2027-01-01
 
 ### 中文
