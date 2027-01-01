@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.8 · 2027-01-01
+
+### 中文
+
+- 继续为 B1 词卡补充情境插画，通过动作和环境区分抽象词义。
+
+### English
+
+- Add B1 scene illustrations that distinguish abstract vocabulary through actions and context.
+
 ## v1.4.7 · 2027-01-01
 
 ### 中文
