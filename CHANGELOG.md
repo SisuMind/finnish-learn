@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.10 · 2027-01-02
+
+### 中文
+
+- 补齐 B2 至 C2 的 77 张插画。全部 2,241 个词条均有独立配图和离线缩略图。
+
+### English
+
+- Add the final 77 B2–C2 illustrations. All 2,241 entries now have distinct artwork and offline thumbnails.
+
 ## v1.4.9 · 2027-01-01
 
 ### 中文

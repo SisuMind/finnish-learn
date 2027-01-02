@@ -2788,6 +2788,314 @@
     "ft-karkuun": {
       "prompt": "Dog running off leaving empty leash. Illustrate Finnish \"karkuun\" (away). Scene: The dog got away. One simple concrete visual cue, gesture or action. No writing.",
       "example": "Koira pääsi karkuun."
+    },
+    "ft-kera": {
+      "prompt": "Vocabulary cue for Finnish \"kera\". Finnish restaurant meal with a glass of red wine served together on one tray.",
+      "example": "Ateria tarjoillaan viinin kera."
+    },
+    "ft-myoeten": {
+      "prompt": "Vocabulary cue for Finnish \"myöten\". Storage shed tightly packed with boxes right up to the ceiling.",
+      "example": "Varasto oli kattoa myöten täynnä laatikoita."
+    },
+    "ft-lana": {
+      "prompt": "Vocabulary cue for Finnish \"lana\". Large yellow motor grader leveling a gravel road with its long low middle blade.",
+      "example": "Lana tasoitti tien."
+    },
+    "ft-tietaevae": {
+      "prompt": "Vocabulary cue for Finnish \"tietävä\". Close up of a knowing smile with one raised eyebrow, person sharing a secret.",
+      "example": "Tietävä hymy levisi kasvoille."
+    },
+    "ft-neitsyt": {
+      "prompt": "Vocabulary cue for Finnish \"neitsyt\". Adult maiden in Nordic folk dress lowering a rope to rescue a prince from a dungeon in a fairy tale.",
+      "example": "Tarinan neitsyt pelasti prinssin."
+    },
+    "ft-piru": {
+      "prompt": "Vocabulary cue for Finnish \"piru\". Little mischievous horned trickster bargaining with a miller at an old watermill.",
+      "example": "Vanhassa sadussa piru yrittää huijata mylläriä."
+    },
+    "ft-pahus": {
+      "prompt": "Vocabulary cue for Finnish \"pahus\". Irritated person patting empty pockets at a locked front door, keys visible through window.",
+      "example": "Pahus, unohdin avaimet!"
+    },
+    "ft-hitto": {
+      "prompt": "Vocabulary cue for Finnish \"hitto\". Frustrated traveler reaching bus stop just after bus pulls away.",
+      "example": "Hitto, bussi meni jo!"
+    },
+    "ft-hemmetti": {
+      "prompt": "Vocabulary cue for Finnish \"hemmetti\". Disappointed hiker opening umbrella as rain starts again.",
+      "example": "Hemmetti, taas sataa!"
+    },
+    "ft-perhana": {
+      "prompt": "Vocabulary cue for Finnish \"perhana\". Dismayed morning coffee lover shaking last crumbs out of empty coffee tin.",
+      "example": "Perhana, kahvi loppui!"
+    },
+    "ft-kyttae": {
+      "prompt": "Vocabulary cue for Finnish \"kyttä\". Noir movie still of a retired plainclothes policeman studying his old badge.",
+      "example": "Elokuvan päähenkilö on entinen kyttä."
+    },
+    "ft-aeaelioe": {
+      "prompt": "Vocabulary cue for Finnish \"ääliö\". Friend gently intervening to stop an insulting outburst, stopping jagged speech bubble.",
+      "example": "Älä kutsu ketään ääliöksi."
+    },
+    "ft-lukien": {
+      "prompt": "Vocabulary cue for Finnish \"lukien\". Entire extended family arriving for reunion, children prominently included in group.",
+      "example": "Kaikki tulivat, lapset mukaan lukien."
+    },
+    "ft-seksikaes": {
+      "prompt": "Vocabulary cue for Finnish \"seksikäs\". Elegant fitted crimson evening gown on a tailor's mannequin under boutique spotlight, modest and fully covered.",
+      "example": "Se on seksikäs asu."
+    },
+    "ft-suoda": {
+      "prompt": "Vocabulary cue for Finnish \"suoda\". Busy colleague granting one minute of attention to a visitor, holding up a finger by a clock.",
+      "example": "Voitko suoda minulle hetken aikaa?"
+    },
+    "ft-toistaiseksi": {
+      "prompt": "Vocabulary cue for Finnish \"toistaiseksi\". Library temporarily closed behind striped renovation barrier, ladders and bookshelves beyond.",
+      "example": "Kirjasto on suljettu toistaiseksi remontin vuoksi."
+    },
+    "ft-vuota": {
+      "prompt": "Vocabulary cue for Finnish \"vuota\". Traditional Nordic tanned hide stretched flat on wooden drying frame outdoors, clean dry leather.",
+      "example": "Vuota levitettiin kuivumaan."
+    },
+    "ft-sara": {
+      "prompt": "Vocabulary cue for Finnish \"sara\". Close up of Nordic sedge growing in a bog, slender triangular stems, narrow leaves and brown spiked seed heads.",
+      "example": "Suoalueella kasvaa saraa."
+    },
+    "ft-normaalistaa": {
+      "prompt": "Vocabulary cue for Finnish \"normaalistaa\". After disruption, repair workers gradually restoring normal tram service.",
+      "example": "Voimme normaalistaa tilanteen vähitellen."
+    },
+    "ft-kerroin": {
+      "prompt": "Vocabulary cue for Finnish \"kerroin\". Mathematics teacher pointing to highlighted coefficient two in simple 2x on chalkboard. Only formula 2x.",
+      "example": "Kerroin on tässä yhtälössä kaksi."
+    },
+    "ft-senaattori": {
+      "prompt": "Vocabulary cue for Finnish \"senaattori\". Focus on a woman senator coming from a legislative chamber with semicircular seats, waving to meet state governor.",
+      "example": "Senaattori tapasi kuvernöörin."
+    },
+    "ft-kuvernoeoeri": {
+      "prompt": "Vocabulary cue for Finnish \"kuvernööri\". Focus on a governor in front of a state capitol desk with state flag greeting a visiting senator.",
+      "example": "Senaattori tapasi kuvernöörin."
+    },
+    "ft-osavaltio": {
+      "prompt": "Vocabulary cue for Finnish \"osavaltio\". Map made of many interlocking regions, only ONE brightly colored individual state lifted from map.",
+      "example": "Osavaltio on osa liittovaltiota."
+    },
+    "ft-kuoliaaksi": {
+      "prompt": "Vocabulary cue for Finnish \"kuoliaaksi\". Startled man jumping in fright at a tiny mouse, humorous figurative scare.",
+      "example": "Hän pelästyi kuoliaaksi."
+    },
+    "ft-liittovaltio": {
+      "prompt": "Vocabulary cue for Finnish \"liittovaltio\". Multiple differently colored interlocking regions joining as a single federation beneath one shared flag.",
+      "example": "Osavaltio on osa liittovaltiota."
+    },
+    "ft-ylikonstaapeli": {
+      "prompt": "Vocabulary cue for Finnish \"ylikonstaapeli\". Senior Finnish police patrol officer in navy uniform arriving on scene, stepping from police car.",
+      "example": "Ylikonstaapeli saapui paikalle."
+    },
+    "ft-huijari": {
+      "prompt": "Vocabulary cue for Finnish \"huijari\". Card trick swindler caught hiding extra playing cards up sleeve by attentive spectator.",
+      "example": "Huijari jäi kiinni."
+    },
+    "ft-murhaaja": {
+      "prompt": "Vocabulary cue for Finnish \"murhaaja\". Fictional murder mystery silhouette of unidentified culprit disappearing in fog with detective holding a question mark portrait, no violence.",
+      "example": "Murhaaja jäi tuntemattomaksi."
+    },
+    "ft-murhata": {
+      "prompt": "Vocabulary cue for Finnish \"murhata\". Detective examining fallen crown by empty royal throne with magnifying glass, mysterious death of king, no person injured.",
+      "example": "Kuka murhasi kuninkaan?"
+    },
+    "ft-ruumis": {
+      "prompt": "Vocabulary cue for Finnish \"ruumis\". Distant rescuer discovers fully covered human form beneath white sheet on deserted beach, somber and non graphic, no visible body parts.",
+      "example": "Hän löysi ruumiin rannalta."
+    },
+    "ft-vihollinen": {
+      "prompt": "Vocabulary cue for Finnish \"vihollinen\". Fantasy defeated opposing soldiers holding a white flag in distance behind opposing colors, no violence.",
+      "example": "Taistelu päättyi vihollisen tappioon."
+    },
+    "ft-hyoekkaeys": {
+      "prompt": "Vocabulary cue for Finnish \"hyökkäys\". Aftermath of an attack on a historical fortress, breached stone wall and broken gate, no people.",
+      "example": "Hyökkäys aiheutti tuhoa."
+    },
+    "ft-isku": {
+      "prompt": "Vocabulary cue for Finnish \"isku\". Devastated villagers looking at shuttered local factory, a hard economic blow.",
+      "example": "Yrityksen konkurssi oli kova isku koko kylälle."
+    },
+    "ft-upseeri": {
+      "prompt": "Vocabulary cue for Finnish \"upseeri\". A uniformed officer in charge briefing team of rescue workers at map table.",
+      "example": "Upseeri johti operaatiota."
+    },
+    "ft-niinku": {
+      "prompt": "Vocabulary cue for Finnish \"niinku\". A dreamlike scene of a sleepy adult floating on a cloud over Helsinki.",
+      "example": "Se oli niinku unta."
+    },
+    "ft-operaatio": {
+      "prompt": "Vocabulary cue for Finnish \"operaatio\". Organized search and rescue operation, overhead view of helicopter and rescue boat working together.",
+      "example": "Upseeri johti operaatiota."
+    },
+    "ft-kenraali": {
+      "prompt": "Vocabulary cue for Finnish \"kenraali\". Fictional general, senior officer with ornate shoulder boards and several stars, leading discussions at table.",
+      "example": "Kenraali ja eversti neuvottelivat."
+    },
+    "ft-eversti": {
+      "prompt": "Vocabulary cue for Finnish \"eversti\". Fictional colonel in simple field uniform with three small insignia on collar, consulting higher ranking general, colonel in foreground.",
+      "example": "Kenraali ja eversti neuvottelivat."
+    },
+    "ft-majuri": {
+      "prompt": "Vocabulary cue for Finnish \"majuri\". Fictional major in formal uniform returning salute of junior lieutenant, focus on seasoned officer with single large collar rosette.",
+      "example": "Majuri tervehti luutnanttia."
+    },
+    "ft-luutnantti": {
+      "prompt": "Vocabulary cue for Finnish \"luutnantti\". Fictional young lieutenant saluting older major, focus on young officer and two small collar rosettes.",
+      "example": "Majuri tervehti luutnanttia."
+    },
+    "ft-kersantti": {
+      "prompt": "Vocabulary cue for Finnish \"kersantti\". Fictional sergeant in plain uniform with chevrons on sleeve reporting to commander.",
+      "example": "Kersantti ilmoittautui komentajalle."
+    },
+    "ft-amiraali": {
+      "prompt": "Vocabulary cue for Finnish \"amiraali\". Admiral with peaked white naval cap and gold braid walking up gangplank onto naval ship.",
+      "example": "Amiraali nousi alukseen."
+    },
+    "ft-huume": {
+      "prompt": "Vocabulary cue for Finnish \"huume\". School substance abuse prevention discussion, teacher showing a prominent red prohibition symbol over pills, no consumption.",
+      "example": "Koulussa keskusteltiin huumeiden käytön ehkäisystä."
+    },
+    "ft-itsemurha": {
+      "prompt": "Vocabulary cue for Finnish \"itsemurha\". Sensitive discussion of suicide prevention: caring counselor listening to a grieving adult with a supportive hand and lit remembrance candle; no methods, injury or death.",
+      "example": "Itsemurha on vaikea puheenaihe."
+    },
+    "ft-lordi": {
+      "prompt": "Vocabulary cue for Finnish \"lordi\". Medieval lord in fine velvet robes standing in his castle hall.",
+      "example": "Lordi asui linnassa."
+    },
+    "ft-hyvaenen": {
+      "prompt": "Vocabulary cue for Finnish \"hyvänen\". Woman exclaiming in surprise at a round clock showing exactly six, hour hand down minute hand up.",
+      "example": "Hyvänen aika, joko kello on kuusi?"
+    },
+    "ft-seriffi": {
+      "prompt": "Vocabulary cue for Finnish \"seriffi\". Old west sheriff with prominent star badge searching for clues at dusty crossroads.",
+      "example": "Seriffi etsi tappajaa."
+    },
+    "ft-tappaja": {
+      "prompt": "In an original wild west mystery, focus on an anonymous fictional outlaw in a dark cloak fleeing on a black horse, face hidden by wide hat, tense expression looking back over his shoulder at a tiny distant pursuing sheriff. Horse and outlaw fill the frame. No star badge on outlaw. No visible violence or weapons.",
+      "example": "Seriffi etsi tappajaa."
+    },
+    "ft-demoni": {
+      "prompt": "Vocabulary cue for Finnish \"demoni\". Original supernatural demon with horns and wings emerging in mist from an old folk tale book.",
+      "example": "Demoni esiintyy vanhassa tarussa."
+    },
+    "ft-elo": {
+      "prompt": "Vocabulary cue for Finnish \"elo\". Quiet Finnish lakeside life, adult reading on cabin porch with cat and calm water.",
+      "example": "Elo täällä on rauhallista."
+    },
+    "ft-kate": {
+      "prompt": "Vocabulary cue for Finnish \"kate\". Shopkeeper looking worried at shrinking profit margin, small amount of coins left over beside large expense pile, cash register.",
+      "example": "Liikkeen kate pieneni."
+    },
+    "ft-riitti": {
+      "prompt": "Vocabulary cue for Finnish \"riitti\". Ancient ceremonial rite at midsummer festival, villagers in folk dress placing floral garland on wooden pole.",
+      "example": "Juhlaan kuuluu vanha riitti."
+    },
+    "ft-narttu": {
+      "prompt": "Vocabulary cue for Finnish \"narttu\". Mother dog lying peacefully in a basket nursing a litter of puppies.",
+      "example": "Narttu ruokkii pentujaan."
+    },
+    "ft-ohja": {
+      "prompt": "Vocabulary cue for Finnish \"ohja\". Close up rider taking two leather reins into gloved hands, horse neck and ears visible.",
+      "example": "Ratsastaja otti ohjat käsiinsä."
+    },
+    "ft-pieli": {
+      "prompt": "Vocabulary cue for Finnish \"pieli\". Man waiting leaning his shoulder against vertical wooden door jamb, visibly emphasize frame.",
+      "example": "Hän nojasi oven pieleen ja odotti."
+    },
+    "ft-turpa": {
+      "prompt": "Vocabulary cue for Finnish \"turpa\". Close-up of happy dog's muzzle coated in fresh snow, nose peeking through.",
+      "example": "Koiran turpa oli täynnä lunta."
+    },
+    "ft-jestas": {
+      "prompt": "Vocabulary cue for Finnish \"jestas\". Man covering ears at tremendous noise from a marching band.",
+      "example": "Jestas, mikä meteli!"
+    },
+    "ft-taala": {
+      "prompt": "Vocabulary cue for Finnish \"taala\". Shopper adding one green dollar bill to payment for a price increase.",
+      "example": "Hinta nousi yhden taalan."
+    },
+    "ft-pitaevae": {
+      "prompt": "Vocabulary cue for Finnish \"pitävä\". Investigator looking for solid evidence, incomplete chain with missing link under magnifying glass.",
+      "example": "Väitteen tueksi ei löytynyt pitävää näyttöä."
+    },
+    "ft-puhuva": {
+      "prompt": "Vocabulary cue for Finnish \"puhuva\". Local guide speaking to tour group with small Finnish flag in hand in Helsinki.",
+      "example": "Suomea puhuva opas liittyi ryhmäämme."
+    },
+    "ft-kuuluva": {
+      "prompt": "Vocabulary cue for Finnish \"kuuluva\". Aerial view of Finnish house and its own yard, picket fence enclosing part of plot.",
+      "example": "Osa taloon kuuluvasta pihasta on aidattu."
+    },
+    "ft-ylikomisario": {
+      "prompt": "Vocabulary cue for Finnish \"ylikomisario\". Senior Finnish police official in navy dress uniform answering reporters at microphones.",
+      "example": "Ylikomisario vastasi toimittajien kysymyksiin."
+    },
+    "course-aloite": {
+      "prompt": "Vocabulary cue for Finnish \"aloite\". Residents proposing a new playground, hands holding sketch of slide in front of playground being built.",
+      "example": "Asukkaiden aloite johti uuden leikkipaikan rakentamiseen."
+    },
+    "course-lausunto": {
+      "prompt": "Vocabulary cue for Finnish \"lausunto\". Expert handing a formal sealed opinion to deliberating committee before vote.",
+      "example": "Lautakunta pyysi asiasta lausunnon ennen päätöstä."
+    },
+    "course-esityslista": {
+      "prompt": "Vocabulary cue for Finnish \"esityslista\". Meeting organizer distributing agenda in advance by email, list of icons sent from laptop to attendees.",
+      "example": "Kokouksen esityslista lähetettiin osallistujille etukäteen."
+    },
+    "course-poeytaekirja": {
+      "prompt": "Vocabulary cue for Finnish \"pöytäkirja\". Secretary recording meeting minutes on paper as one dissenting member raises a hand.",
+      "example": "Eriävä mielipide kirjattiin pöytäkirjaan."
+    },
+    "course-yhdenvertaisuus": {
+      "prompt": "Vocabulary cue for Finnish \"yhdenvertaisuus\". Equal treatment, different applicants waiting at identical service desks under balanced scales, one person facing an unexpected barrier.",
+      "example": "Yhdenvertaisuus ei aina toteudu, vaikka säännöt olisivat kaikille samat."
+    },
+    "ft-aamen": {
+      "prompt": "Vocabulary cue for Finnish \"aamen\". Congregation with hands clasped ending a prayer together in a wooden church.",
+      "example": "Rukouksen lopuksi kaikki sanoivat aamen."
+    },
+    "course-saavutettavuus": {
+      "prompt": "Vocabulary cue for Finnish \"saavutettavuus\". Accessible web design, designer planning a high contrast interface with large controls and screen reader speaker icon beside computer.",
+      "example": "Verkkopalvelun saavutettavuus otettiin huomioon jo suunnitteluvaiheessa."
+    },
+    "course-edustavuus": {
+      "prompt": "Vocabulary cue for Finnish \"edustavuus\". Survey sample underrepresenting youth, many older adults raising survey cards and few young adults responding.",
+      "example": "Otoksen edustavuus kärsi, sillä nuoret vastasivat harvoin."
+    },
+    "course-vivahde": {
+      "prompt": "Vocabulary cue for Finnish \"vivahde\". Subtle ironic nuance lost in translation, a speaker with sly wink and a translator conveying a straight expression, two nearly identical speech shapes.",
+      "example": "Käännöksestä katosi se ironinen vivahde, joka teki repliikistä niin osuvan."
+    },
+    "course-kiertoilmaus": {
+      "prompt": "Vocabulary cue for Finnish \"kiertoilmaus\". Euphemism, a speaker disguises a thorny subject by wrapping a prickly cactus in pink ribbon, listener notices spines.",
+      "example": "Puhujan valitsema kiertoilmaus pikemminkin korosti kuin peitti asian arkaluonteisuutta."
+    },
+    "course-sanavalinta": {
+      "prompt": "Vocabulary cue for Finnish \"sanavalinta\". Choosing words carefully, writer selecting between two speech shapes, smooth green with olive branch or jagged red with pointing finger.",
+      "example": "Yksikin harkitsematon sanavalinta voi muuttaa sovittelevan viestin syyttäväksi."
+    },
+    "course-rinnastus": {
+      "prompt": "Vocabulary cue for Finnish \"rinnastus\". Poetic juxtaposition, everyday porcelain teacup holding a stormy ocean with miniature sailing ship, book beside it.",
+      "example": "Runon yllättävä rinnastus saa arkisen esineen näyttäytymään vieraana."
+    },
+    "course-monitulkintaisuus": {
+      "prompt": "Vocabulary cue for Finnish \"monitulkintaisuus\". Ambiguous ending, reader with open book imagining two diverging paths from last page to two plausible different endings.",
+      "example": "Loppuratkaisun monitulkintaisuus pakottaa lukijan arvioimaan kertojan luotettavuutta uudelleen."
+    },
+    "ft-salaa": {
+      "prompt": "Vocabulary cue for Finnish \"salaa\". Woman secretly practicing singing alone behind a partly closed door.",
+      "example": "Hän harjoitteli laulua salaa."
+    },
+    "ft-poju": {
+      "prompt": "Vocabulary cue for Finnish \"poju\". Parent beckons an energetic lad to come over.",
+      "example": "Poju, tule tänne!"
     }
   }
 }
