@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import subprocess
 from pathlib import Path
 
 from PIL import Image
@@ -61,6 +62,8 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    # Reuse exactly the thumbnails learners see, including newly drawn replacements.
+    subprocess.run(["node", str(ROOT / "scripts/build-illustration-review.mjs")], check=True)
     print(f"app/card-thumbs.js: {len(thumbs)} thumbnails, {OUT_JS.stat().st_size / 1024 / 1024:.2f} MiB")
     if missing:
         print(f"missing artwork for {len(missing)} word(s): {', '.join(missing[:10])}")

@@ -48,8 +48,12 @@ for (const row of wordRows) {
   assert.ok(thumbnails[row.id]?.startsWith('data:image/webp;base64,'), 'Missing share thumbnail: ' + row.id)
   if (row.image_source === 'generated') {
     assert.ok(originals[row.id]?.prompt, 'Missing image prompt: '+row.id)
+    // A changed example may teach a different sense of the same lemma.
+    assert.equal(originals[row.id].example, row.example_fi, 'Recheck image context: '+row.id)
+    assert.ok(!art.has(row.id) && !atlas[row.id], 'Conflicting image sources: '+row.id)
     assert.equal(row.image_license, 'own')
   } else if (row.image_source === 'word-atlas') {
+    assert.ok(!originals[row.id], 'Unexpected original image: '+row.id)
     assert.equal(row.image_license, 'CC-BY-4.0')
     assert.equal(art.get(row.id)?.sha256,digest,'Atlas image drift: '+row.id)
     if (atlas[row.id]) assert.equal(art.get(row.id).source,atlas[row.id]+'.webp')

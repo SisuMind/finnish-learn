@@ -988,6 +988,11 @@
   // A picture must be identifiable without a caption. Only use reviewed
   // concrete cues; a WebP path alone is insufficient for abstract words.
   const visualWords = new Set(('talo kauppa katu kirja auto bussi juna polkupyörä kissa koira hevonen kala lintu puu metsä järvi aurinko lumi kukka omena banaani leipä muna kahvi maito pöytä tuoli sänky sohva ovi ikkuna lamppu avain jääkaappi puhelin tietokone vene lentokone koulu sairaala kello pullo laukku kakku viini kirkko linna apina käärme sika rotta ambulanssi robotti kruunu sormus pallo miekka enkeli nukkua laulaa juosta uida kävellä tanssia hypätä leikata kaivaa lentää heittää työntää vetää itkeä palaveri hostelli matkustaa muuttaa kenkä olut herätä puku kävely tanssi häiritä yläkerta baari tupakka kuollut vapauttaa prinsessa keisari pommi kahvila pannu tarjotin ruokalista leipomo leipuri sämpylä ruisleipä korvapuusti ilmoitustaulu äänestys soida kippis tyhjä auki kilo ääni maata haista liikkua tylsä rakkaus laulu nappi jumi kasvattaa tv kärsä ampuja').split(' '))
+  // Keep this list narrow. Each image must identify the intended meaning
+  // without its caption. A scene that merely illustrates an example sentence
+  // (e.g. booking a doctor's appointment) is insufficient for picture quizzes.
+  for (const lemma of ['paita','liikennevalo','vasemmalle','oikealle','näppäimistö',
+    'karhu','mikroaaltouuni','lasi','bussipysäkki']) visualWords.add(lemma)
   const positions = {yllä:[60,15], yläpuolella:[60,15], alla:[60,85], vieressä:[102,50],
     keskellä:[60,50], vasemmalla:[16,50], oikealla:[104,50], sisällä:[60,50]}
   const frequency = {aina:5, usein:4, joskus:2, harvoin:1, 'ei koskaan':0}

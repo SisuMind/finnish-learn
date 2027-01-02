@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>词汇插画审阅 · SisuMind</title>
+<style>
+*{box-sizing:border-box}body{max-width:1260px;margin:auto;padding:clamp(12px,3vw,36px);background:#f5f5ef;color:#173742;font:16px/1.5 system-ui,sans-serif}
+h1,h2,p{margin:0 0 8px}h1{font-size:26px}h2{font-size:20px;overflow-wrap:anywhere}
+small,footer{color:#46626a;font-size:13px}nav,section,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+input,select,button{font:inherit;color:inherit;background:white;padding:9px;border:1px solid #becdc7;border-radius:10px;min-height:44px;max-width:100%}
+input{flex:1;min-width:min(100%,265px)}button{cursor:pointer}button:disabled{opacity:.5;cursor:auto}button[aria-pressed=true],#export{background:#145a51;color:white}
+main,aside{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+aside:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;background:#dbebe1;border-radius:20px;margin-bottom:16px}
+article{border-radius:16px;background:white;border:1px solid #dde4de;padding:14px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+img{width:min(100%,180px);height:auto;aspect-ratio:1;align-self:center;border-radius:12px;margin:8px 0 12px}details{margin-bottom:10px}summary{cursor:pointer}
+.actions{margin:auto 0 0;gap:4px}.actions button{font-size:14px;padding:7px}footer{margin-top:22px}
+@media(max-width:540px){aside:not(:empty){gap:6px;padding:5px}aside article{font-size:14px;padding:8px}aside h2{font-size:17px}}
+</style>
+<h1>词汇插画审阅</h1>
+<p>对照例句检查词义。固定两张图可跨页比较，标记保存在当前浏览器，不更改词库。</p>
+<nav aria-label="筛选">
+<input type="search" id="q" placeholder="搜索词汇、释义、例句或源文件" aria-label="搜索">
+<select id="level" aria-label="级别"><option value="">全部级别</option></select>
+<select id="source" aria-label="来源"><option value="">全部来源</option><option value="generated">原创</option><option value="atlas">Word Atlas</option></select>
+<select id="method" aria-label="匹配方式"><option value="">全部匹配方式</option></select>
+<select id="state" aria-label="审阅状态"><option value="">全部状态</option><option value="queue">待优化候选</option><option value="new">未标记</option><option value="fix">需修改</option><option value="ok">符合词义</option></select>
+<button id="clear">清除筛选</button><button id="export">导出标记</button>
+</nav>
+<p role="alert" id="warning"></p>
+<aside aria-label="固定对比"></aside>
+<section><span id="total" aria-live="polite"></span><button id="prev">上一页</button><button id="next">下一页</button></section>
+<main></main>
+<section><button id="back">上一页</button><button id="forward">下一页</button></section>
+<footer>Word Atlas contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原图按词条重新命名，缩略图已缩放。原创插画单独标注。</footer>
+<script>
+const cards = [
+/* CARDS */
+]
+const $ = selector => document.querySelector(selector)
+const fields = ['#q','#level','#source','#method','#state'].map($)
+const storageKey = 'fi.art.review.v1'
+const pinned = new Set()
+const size = 36
+let page = 0
+let marks = {}
+function warn(){ $('#warning').textContent = '无法保存本机标记，请在关闭页面前导出。' }
+try { marks = JSON.parse(localStorage.getItem(storageKey)) || {} } catch { warn() }
+function status(c){ return marks[c.id]?.key === c.key ? marks[c.id].status : 'new' }
+for(const key of ['level','method']){
+  for(const v of [...new Set(cards.map(c=>c[key]))].sort()) $('#'+key).add(new Option(v,v))
+}
+// Search only editorial metadata, never the large embedded WebP payloads.
+const searchable = cards.map(({src,key,proposal,...fields}) => Object.values(fields).join(' ').toLowerCase())
+function element(tag,text){
+  const el = document.createElement(tag)
+  el.textContent = text
+  return el
+}
+function card(c){
+  const box = element('article','')
+  const img = new Image(180,180)
+  img.alt = c.lemma
+  img.src = c.src
+  const examples = element('details','')
+  examples.append(element('summary','例句译文'),element('p',c.translation),element('p',c.english))
+  if(c.proposal) examples.append(element('p','待优化候选 · '+c.proposal))
+  const actions = element('div','')
+  actions.className = 'actions'
+  box.append(element('small',c.level+' · '+c.source+' · '+c.method),img,element('h2',c.lemma),
+    element('p',c.zh+' · '+c.en),element('p',c.fi),examples,actions)
+  for(const [value,label] of [['pin','固定对比'],['fix','需修改'],['ok','符合词义']]){
+    const pin = value === 'pin'
+    const active = pin ? pinned.has(c) : status(c) === value
+    const button = element('button',pin && active ? '取消固定' : label)
+    button.setAttribute('aria-pressed',String(active))
+    button.disabled = pin && !active && pinned.size === 2
+    button.onclick = () => {
+      if(pin){
+        if(active) pinned.delete(c)
+        else pinned.add(c)
+      }else{
+        if(active) delete marks[c.id]
+        else marks[c.id] = {key:c.key,status:value}
+        try{localStorage.setItem(storageKey,JSON.stringify(marks))}catch{warn()}
+      }
+      draw()
+    }
+    actions.append(button)
+  }
+  return box
+}
+function draw(){
+  const [q,level,source,method,state] = fields.map(f=>f.value.trim().toLowerCase())
+  const rows = cards.filter((c,i)=>searchable[i].includes(q) && (!level || c.level.toLowerCase()===level)
+    && (!source || (c.method==='generated'?'generated':'atlas')===source)
+    && (!method || method===c.method) && (!state || (state==='queue' ? c.proposal : status(c)===state)))
+  const pages = Math.max(1,Math.ceil(rows.length/size))
+  page = Math.min(page,pages-1)
+  $('#total').textContent = rows.length+' / '+cards.length+' 张 · 第 '+(page+1)+' / '+pages+' 页'
+  $('#back').disabled = $('#prev').disabled = page===0
+  $('#forward').disabled = $('#next').disabled = page===pages-1
+  $('aside').replaceChildren(...Array.from(pinned,card))
+  $('main').replaceChildren(...rows.slice(page*size,(page+1)*size).map(card))
+  if(!rows.length) $('main').textContent = '没有符合条件的插画，请调整筛选。'
+}
+for(const field of fields) field.oninput = () => { page=0; draw() }
+$('#clear').onclick = () => { for(const f of fields) f.value=''; page=0; draw() }
+$('#prev').onclick = () => { page--; draw() }
+$('#next').onclick = () => { page++; draw() }
+$('#back').onclick = () => { $('#prev').click(); $('#total').scrollIntoView() }
+$('#forward').onclick = () => { $('#next').click(); $('#total').scrollIntoView() }
+$('#export').onclick = () => {
+  const data = cards.filter(c=>status(c)!=='new').map(({id,lemma,key})=>({id,lemma,key,status:marks[id].status}))
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  a.download = 'illustration-review.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+draw()
+</script>
+</html>

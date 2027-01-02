@@ -3096,6 +3096,254 @@
     "ft-poju": {
       "prompt": "Vocabulary cue for Finnish \"poju\". Parent beckons an energetic lad to come over.",
       "example": "Poju, tule tänne!"
+    },
+    "ft-miekka": {
+      "prompt": "Large gleaming medieval sword and small shield held by a friendly knight, sword upright and central, no fighting.",
+      "example": "Soturilla on miekka ja kilpi."
+    },
+    "ft-pommi": {
+      "prompt": "An old unexploded rounded metal bomb with tail fins partly buried in open farmland, yellow caution tape in foreground. Distant, no people.",
+      "example": "Pommi löytyi pellolta."
+    },
+    "monitulkintainen": {
+      "prompt": "An intriguing ambiguous optical illusion, two dark human profile silhouettes facing inward form the outline of a white vase in negative space, perfectly symmetrical.",
+      "example": "Vastaus on monitulkintainen."
+    },
+    "xw-etunimi": {
+      "prompt": "A new student writing their first name on a name tag beside a portrait, pen tip touching first of two blank lines.",
+      "example": "Kirjoita tähän etunimesi."
+    },
+    "xw-yksitoista": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"11\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative pine forest hills below the sign.",
+      "example": "Lähdemme kotoa yhdeltätoista."
+    },
+    "xw-kaksitoista": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"12\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative snowy fir trees below the sign.",
+      "example": "Lounastauko alkaa kello kaksitoista."
+    },
+    "xw-tuhat": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"1 000\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative pine forest hills below the sign.",
+      "example": "Uusi puhelin maksaa melkein tuhat euroa."
+    },
+    "xw-miljoona": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"1 000 000\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative snowy fir trees below the sign.",
+      "example": "Tässä kaupungissa asuu yli miljoona ihmistä."
+    },
+    "xw-vaalea": {
+      "prompt": "A pale cream woven rug on a dark floor, warm pale color clearly the focal point.",
+      "example": "Vaalea matto sopii tähän huoneeseen."
+    },
+    "xw-bussipysakki": {
+      "prompt": "A prominent blue bus stop sign with a white bus pictogram next to shelter and waiting passenger. City bus approaching.",
+      "example": "Missä bussipysäkki on?"
+    },
+    "xw-cv": {
+      "prompt": "A recruiter examines a prominent curriculum vitae on paper, portrait photo at top left, skill icons and career timeline in neat rows. Laptop showing job application.",
+      "example": "Lähetin CV:n ja hakemuksen työnantajalle."
+    },
+    "xw-varata": {
+      "prompt": "Patient on the phone booking a doctor's appointment, finger selecting calendar square, stethoscope visible with doctor on other end.",
+      "example": "Haluaisin varata ajan lääkärille."
+    },
+    "xw-oikeus": {
+      "prompt": "A caring teacher welcoming children of diverse backgrounds to a school protected by a large shield, equal right to safe education.",
+      "example": "Jokaisella lapsella on oikeus turvalliseen koulupäivään."
+    },
+    "xw-sovellus": {
+      "prompt": "A smartphone with a grid of colorful app icons, finger tapping highlighted bus app, real bus waiting behind.",
+      "example": "Tällä sovelluksella voi seurata bussien aikatauluja."
+    },
+    "xw-matkakohde": {
+      "prompt": "Choosing a travel destination on a map, bright red map pin over a picturesque coastal town with a little plane and suitcase.",
+      "example": "Valitsimme matkakohteeksi kaupungin, jossa emme olleet ennen käyneet."
+    },
+    "xw-varaus": {
+      "prompt": "Confirmed online hotel reservation, laptop showing a hotel bed, calendar and a bold green confirmation tick.",
+      "example": "Varaus kannattaa tehdä verkossa ennen viikonloppua."
+    },
+    "xw-matkavakuutus": {
+      "prompt": "Travel insurance for vacation. An open passport and suitcase with a plane overhead protected by a large teal shield with a white checkmark.",
+      "example": "Tarkista, että matkavakuutus on voimassa koko loman ajan."
+    },
+    "xw-terminaali": {
+      "prompt": "Inside a busy ferry passenger terminal, suitcase travelers by huge windows with a large white ferry moored outside.",
+      "example": "Lauttaterminaaliin pääsee bussilla keskustasta."
+    },
+    "xw-lepo": {
+      "prompt": "Worker resting with eyes closed stretched out on a park bench, bag put aside, peaceful lunch break.",
+      "example": "Pieni lepo auttaa keskittymään iltapäivällä."
+    },
+    "xw-kevyt": {
+      "prompt": "A woman effortlessly lifting a lightweight summer jacket on a single finger, soft feather floating next to it, sun.",
+      "example": "Valitsin kevyen takin, koska sää lämpeni."
+    },
+    "xw-korostaa": {
+      "prompt": "A teacher emphasizing an important line on a document with a bright yellow highlighter, close up on hand and paper.",
+      "example": "Opettaja korosti, että lähteet pitää merkitä työhön."
+    },
+    "xw-pyrkia": {
+      "prompt": "Family striving to reduce food waste by carefully putting leftovers in reusable containers instead of throwing them away.",
+      "example": "Pyrimme vähentämään ruokahävikkiä kotona."
+    },
+    "xw-maaliskuu": {
+      "prompt": "March in Finland. A melting snowbank, willow catkins and a long bright late winter day, a single large calendar page with the sole numeral 3.",
+      "example": "Maaliskuussa päivät alkavat olla pidempiä."
+    },
+    "xw-passiivinen": {
+      "prompt": "Passive person slumped on sofa with remote and snacks watching television instead of walking, running shoes unused by sofa.",
+      "example": "Passiivinen istuminen kannattaa keskeyttää pienellä kävelyllä."
+    },
+    "xw-venytella": {
+      "prompt": "A runner stretching their calf after a run on forest trail. Both hands against a tree, back leg extended.",
+      "example": "Venyttele kevyesti lenkin jälkeen."
+    },
+    "xw-matala": {
+      "prompt": "A very shallow lake in summer. A fully dressed wader standing ankle deep far from shore, stones visible on almost dry lake bottom.",
+      "example": "Järven vedenpinta on tänä kesänä tavallista matalampi."
+    },
+    "ft-ase": {
+      "prompt": "A police officer's dark gloved hand holding a sealed transparent evidence bag with a single pistol visible inside, no other weapon, nonviolent.",
+      "example": "Poliisi löysi aseen."
+    },
+    "xw-oljy": {
+      "prompt": "Olive oil pouring in golden stream from oil bottle into pan of vegetables.",
+      "example": "Paista kasvikset pienessä määrässä oliiviöljyä."
+    },
+    "xw-paita": {
+      "prompt": "A neatly pressed blue long sleeve collared shirt with white buttons hanging on a wooden hanger.",
+      "example": "Tämä paita on mukava ja helppo pestä."
+    },
+    "xw-liikennevalo": {
+      "prompt": "Large vertical traffic light with three lights red amber green, green lit, at a Finnish pedestrian crossing.",
+      "example": "Odota vihreää valoa liikennevaloissa."
+    },
+    "xw-vasemmalle": {
+      "prompt": "A single very bold WHITE LEFT ARROW pointing LEFT on a blue round road sign, at a simple intersection.",
+      "example": "Käänny risteyksestä vasemmalle."
+    },
+    "ft-kuollut": {
+      "prompt": "A bare dead tree with grey cracked trunk, broken leafless branches, contrasted against green living trees in summer.",
+      "example": "Puu on kuollut."
+    },
+    "xw-radio": {
+      "prompt": "Vintage radio with large speaker, antenna, tuning dial and music waves at breakfast table.",
+      "example": "Kuuntelin radiosta liikennetiedot ennen lähtöä."
+    },
+    "xw-peruutus": {
+      "prompt": "Cancelled rail ticket with large red cross stamped across the train pictogram.",
+      "example": "Lipun peruutus onnistuu ilman lisämaksua huomiseen asti."
+    },
+    "xw-nivel": {
+      "prompt": "Simple anatomy teaching diagram: side view of a bent knee, knee joint highlighted gold between leg bones.",
+      "example": "Polven nivel tuntuu jäykältä pitkän automatkan jälkeen."
+    },
+    "xw-ehkaista": {
+      "prompt": "Hands being washed with soap and bubbles under a faucet, small shield symbol.",
+      "example": "Säännöllinen käsienpesu voi ehkäistä tartuntoja."
+    },
+    "xw-kolmetoista": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"13\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative Finnish lakeside cottages below the sign.",
+      "example": "Kello on nyt kolmetoista yli kaksi."
+    },
+    "xw-neljatoista": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"14\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative sunlit archipelago below the sign.",
+      "example": "Kokous alkaa neljätoista kolmekymmentä."
+    },
+    "xw-viisitoista": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"15\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative pine forest hills below the sign.",
+      "example": "Kävelymatka asemalle kestää viisitoista minuuttia."
+    },
+    "xw-kaksikymmenta": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"20\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative snowy fir trees below the sign.",
+      "example": "Matka keskustaan maksaa kaksikymmentä euroa."
+    },
+    "xw-kolmekymmenta": {
+      "prompt": "Numeral learning card. Override no-numbers rule. A single large cream rectangular sign bearing exactly \"30\" in huge bold navy sans-serif digits taking the whole width, absolutely no other writing. Tiny decorative Finnish lakeside cottages below the sign.",
+      "example": "Bussi tulee noin kolmenkymmenen minuutin kuluttua."
+    },
+    "ft-kuulo": {
+      "prompt": "Prominent human ear listening to curved sound waves from a speaker.",
+      "example": "Melu voi vahingoittaa kuuloa."
+    },
+    "ft-aivot": {
+      "prompt": "Beautiful scientific illustration of a single pink human brain in profile, the characteristic folds clearly visible.",
+      "example": "Aivot tarvitsevat lepoa."
+    },
+    "ft-virta": {
+      "prompt": "Fast flowing Finnish river rushing around rocks through white rapids.",
+      "example": "Joessa on vahva virta ja suuri koski."
+    },
+    "ft-lasta": {
+      "prompt": "An injured wrist supported in a clear medical wrist splint with straps, at clinic.",
+      "example": "Lasta pitää ranteen paikallaan."
+    },
+    "xw-aurinko": {
+      "prompt": "Radiant yellow sun with bold golden rays centered high over a windy Finnish lake with bent grasses. Sun dominates.",
+      "example": "Aurinko paistaa, mutta tuuli on kylmä."
+    },
+    "ft-pullo": {
+      "prompt": "One prominent clear empty glass bottle upright with narrow neck and a cork next to it on a plain tabletop.",
+      "example": "Tämä pullo on tyhjä."
+    },
+    "xw-oikealle": {
+      "prompt": "A single very bold WHITE RIGHT ARROW pointing RIGHT on a blue round road sign, at a simple intersection.",
+      "example": "Mene suoraan ja käänny oikealle."
+    },
+    "ft-puku": {
+      "prompt": "An elegant navy suit on a tailor's hanger with jacket, trousers, white shirt and tie, clear front view.",
+      "example": "Onpa nätti puku!"
+    },
+    "xw-rehtori": {
+      "prompt": "A female school principal speaking at a podium welcoming students in school assembly hall, blackboard and schoolbags.",
+      "example": "Rehtori toivotti uudet opiskelijat tervetulleiksi."
+    },
+    "xw-nappaimisto": {
+      "prompt": "Large desktop computer keyboard close-up, neat rows of keys, spacebar, pair of hands typing.",
+      "example": "Tietokoneen näppäimistö ei toimi kunnolla."
+    },
+    "xw-kirjain": {
+      "prompt": "Exception to no letters rule: a prominent single capital T and lowercase t printed together on a classroom blackboard, teacher pointing at the two letterforms.",
+      "example": "En muista, tuleeko tähän sanaan yksi vai kaksi t-kirjainta."
+    },
+    "xw-ansioluettelo": {
+      "prompt": "Writing a resume at a desk. Large CV sheet with portrait, tidy career timeline and degree icons, pencil in hand.",
+      "example": "Päivitä ansioluettelo ennen uuden työpaikan hakemista."
+    },
+    "xw-lomake": {
+      "prompt": "Printed application form with checkboxes and rows of empty boxes, hand signing bottom line with pen.",
+      "example": "Palauta allekirjoitettu lomake vastaanottoon."
+    },
+    "xw-tauko": {
+      "prompt": "A worker taking a short coffee break by the window, eyes closed, steaming cup, desk with closed laptop and small clock.",
+      "example": "Pidetään pieni tauko ennen seuraavaa tehtävää."
+    },
+    "xw-hakea": {
+      "prompt": "Applying for a job at a library, young person handing resume with portrait icon over library counter to hiring manager.",
+      "example": "Aion hakea kesätöitä kaupungin kirjastosta."
+    },
+    "xw-suunnitella": {
+      "prompt": "Couple planning summer train trip together at table with map, miniature train and route marked by dotted lines.",
+      "example": "Suunnittelemme lomamatkaa junalla ensi kesäksi."
+    },
+    "xw-luottokortti": {
+      "prompt": "Hand holding a large bank credit card with gold chip and contactless symbol over payment terminal at hotel.",
+      "example": "Maksoin hotellivarauksen luottokortilla."
+    },
+    "xw-karhu": {
+      "prompt": "Large brown bear walking in a Finnish pine forest leaving clear paw prints in mud.",
+      "example": "Näimme metsässä karhun jälkiä."
+    },
+    "xw-mikroaaltouuni": {
+      "prompt": "Large microwave oven with lit bowl of steaming leftovers visible through glass door and control panel on right.",
+      "example": "Lämmitän eilisen ruoan mikroaaltouunissa."
+    },
+    "xw-lasi": {
+      "prompt": "A single clear cylindrical drinking glass of water half full, on a wooden kitchen table.",
+      "example": "Voinko saada lasin vettä?"
+    },
+    "xw-silittaa": {
+      "prompt": "Hand pressing a steaming clothes iron on sleeve of shirt on ironing board.",
+      "example": "Silitän paidan ennen työhaastattelua."
     }
   }
 }

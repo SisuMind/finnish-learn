@@ -176,34 +176,28 @@ node scripts/build-content.mjs && node scripts/build-groups.mjs && node scripts/
 
 图片与音频元数据都写在 CSV，不要写进 `app/*.js` 或 `data/content-source.mjs`——CSV 是权威编辑层，从种子重建时也会覆盖回去。素材齐了以后前端会自动优先播放预录文件，无需改代码。
 
-### 词库配图（1,467 张 Word Atlas WebP 插画）
+### 词库配图
 
-另有 774 张用内置 imagegen 生成的原创插画。提示词和例句见 [原创配图清单](data/import/original-illustrations.json)。下文的图库授权和导入流程仅适用于 Word Atlas。
+2,241 个词条各有一张独立的 512 × 512 WebP 插画，其中 1,405 张来自 Word Atlas，836 张由 imagegen 生成。[原创配图清单](data/import/original-illustrations.json) 记录了提示词和对应例句。
 
-新增词条使用 Word Atlas 时，只导入 `data/import/atlas-extension.json` 中明确指定的图片。未配图的词条保留默认图形，不加入找图题库。已有插画沿用发布记录中的映射，修改释义不会改变配图。
-
-`assets/illustrations/` 里已配图的词条各有一张 `<id>.webp`（共 1,467 张、互不重复），来自兄弟项目 **Word Atlas** 的 `word-atlas-main/public/atlas/img/`（**CC BY 4.0**），全部由 `scripts/import-atlas-images.mjs` 按词义映射并复制，**不调用任何生图服务、不消耗积分**。这批 512 × 512 全彩插画比之前的矢量图标质量更高、画面更丰富：
-
-导入脚本会依次在 `../word-atlas-main`、`../../word-atlas-main` 查找 Word Atlas 目录（项目目录移到 `SisuMind/` 下后由第二条命中），也可用 `FI_WORD_ATLAS=/path/to/word-atlas-main` 显式指定，无需改代码。
+导入脚本依次在 `../word-atlas-main`、`../../word-atlas-main` 查找图库，也可设置 `FI_WORD_ATLAS`。已发布的配图固定保留，扩展词条需在 `data/import/atlas-extension.json` 明确指定来源。找不到可用匹配时停止导入，避免按主题或级别随意补图。
 
 ```bash
-node scripts/import-atlas-images.mjs          # 按词义替换全部配图 + 回写 CSV + 报告 + 审阅页
-node scripts/import-atlas-images.mjs --check  # 只校验（唯一性 / 文件存在 / 字节漂移），不写文件
+node scripts/import-atlas-images.mjs
+node scripts/build-content.mjs
+node scripts/build-groups.mjs
+python3 scripts/build-card-thumbs.py
+node scripts/import-atlas-images.mjs --check
+node scripts/build-illustration-review.mjs --check
 ```
-
-| 要求 | 实现 |
-| --- | --- |
-| 图不重复 | 1,467/1,467 张 WebP 的 SHA-256 都不同。词义首选图片被同义词占用时，按人工维护的 `ALTERNATES` → Word Atlas 词族 / 同义词 → 同主题同等级的顺序挑一张未占用的图，保证一条一词一画 |
-| 大小一致 | 源图统一 512 × 512，复制后按 `<id>.webp` 命名；前端所有图片盒统一 `object-fit:cover`，背词 / 选词 / 填空 / 听写用方形画框，听选与找图选项卡同样保持 1:1，桌面和手机只缩放不裁切出不同比例 |
-| 简明反映词义 | 匹配链为「人工 override（101 个无对应图片的数字 / 代词 / 功能词）→ 英文释义精确匹配 → 去 to / 单数 / 去括号变体 → 中文释义对应 Word Atlas 词义」。数字、代词、语法术语用最接近的具象图（如 `kaksi`→一双、`kolme`→三角形、`minä`→自己） |
 
 **主题处理**：WebP 是自带背景的完整画作，浅色 / 暗色主题下**原样显示**，不再做 `.dark.svg` 变体替换。`app/main.js` 的 `picture()` 直接使用 CSV 声明的路径，主题切换不再改动图片 URL。
 
 **版式适配**：替换 WebP 后重新调整了图片相关的全部练习界面：背词 / 选词 / 填空 / 听写的画框放大到统一的方形；听选的四个选项是「整幅插画 + 中英释义」；找图的四个选项仍是纯文字，选对后整幅插画铺满 1:1 卡片并显示词名。桌面把四张卡放在一行，手机（≤640px）改成 2×2，卡片只等比缩放，不出现竖长条、留白小图或逐字竖排。
 
-**来源与署名**：插画取自 [Word Atlas](../../word-atlas-main)（内容 CC BY 4.0），署名 **Word Atlas contributors — CC BY 4.0**（授权链接 https://creativecommons.org/licenses/by/4.0/）；原图仅复制并按芬兰语词 id 重命名，未做视觉修改。许可与来源也记在 `data/sources.json` 与 `data/import/atlas-image-report.json`。映射表含每张图的源文件名、匹配方式与 SHA-256；**打开 `tools/illustration-review.html`** 可按芬兰语 / 中文 / 英文 / 源图名搜索并按匹配方式筛选，逐张人工复核（当前全部 `image_reviewStatus=pending`）。审阅页把 1,467 张 WebP 的 256px 缩略图以 base64 内嵌（成品仍是 512 × 512），完全自包含，`file://` 打开或只发布单个 HTML 也能显示。
+[Word Atlas 来源报告](data/import/atlas-image-report.json) 记录了源文件名、匹配方式和 SHA-256。署名为 Word Atlas contributors，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。原图按词条 ID 重命名，缩略图按比例缩小。
 
-输出是确定性的：没有时间戳、没有随机数，输入不变时连跑两遍 1,467 张 WebP、CSV、报告与审阅页都字节一致。重跑 `import-a1-b1.mjs` 会把导入行的图片列重置为 `pending`，所以重建链路里必须紧接着执行本脚本。旧的 SVG 生成器 `generate-illustrations.mjs` 仅作后备保留，默认构建链不再调用它。
+离线打开 `tools/illustration-review.html`，可按来源、匹配方式和等级筛选，搜索三语例句，固定两张图对比。标记仅保存在本机，可导出 JSON，不会改变词库的审核状态。运行 `python3 scripts/build-card-thumbs.py` 可同时重建内嵌的 180px 缩略图和审阅页，需要 Pillow 和 Node.js。
 
 ## 验证
 
@@ -213,7 +207,7 @@ node scripts/validate-content.mjs --self-test  # 内容结构与分级校验
 node scripts/csv-pack.mjs --self-test          # CSV 往返与反例
 node scripts/import-a1-b1.mjs --dry-run        # 只出报告、不写文件
 node scripts/test-flow.mjs                     # 领域流程与练习行为测试
-node scripts/import-atlas-images.mjs --check # 1,467 张 WebP 的唯一性 / 文件存在 / 字节漂移
+node scripts/import-atlas-images.mjs --check # 1,405 张 WebP 的唯一性 / 文件存在 / 字节漂移
 node scripts/build-examples.mjs --check       # 2,241 条例句的来源 / 目标词 / 确定性
 node scripts/test-mobile.mjs --release --full-flow  # 完整桌面浏览器流程
 node scripts/test-mobile.mjs --release --reader     # 自测、按需加载、断网重开和音频范围请求
@@ -275,7 +269,7 @@ data/import/                  原始 XLSX、六份 CSV 快照、英文缓存、K
 assets/illustrations/         成品插画（2,241 张 WebP，一词一画）
 assets/ui/                    界面配图（开屏湖夜极光、短文占位插画，AI 生成）
 assets/audio/                 词条、例句与句库录音（由 Google Cloud TTS 生成）
-tools/illustration-review.html  1,467 张 WebP 的可搜索自包含审阅页
+tools/illustration-review.html  2,241 张 WebP 的可搜索自包含审阅页
 scripts/xlsx-read.mjs         零依赖 XLSX 解析（inlineStr / sharedStrings）
 scripts/export-sheets.mjs     工作簿 → 六份 CSV 快照
 scripts/build-en-glosses.mjs  中文 → 英文翻译缓存
@@ -296,7 +290,7 @@ tests/webkit-find-image.swift WKWebView 几何探针（由 test-webkit.mjs 编�
 
 ## 已知限制
 
-- 2,241 条配图含 1,467 张 Word Atlas 和 774 张原创 WebP（512 × 512 全彩插画，一词一画）。**全部 `image_reviewStatus` 仍是 `pending`**，需用 `tools/illustration-review.html` 逐张人工复核语义与观感后才能标记为 `human-verified`。数字、代词、功能词用最接近的近似图（语义可能不精确，审阅页可按匹配方式 `override` / `topic` 筛选重点复核）。
+- 2,241 条配图含 1,405 张 Word Atlas 和 836 张原创 WebP（512 × 512 全彩插画，一词一画）。**全部 `image_reviewStatus` 仍是 `pending`**，需用 `tools/illustration-review.html` 逐张人工复核语义与观感后才能标记为 `human-verified`。数字、代词、功能词用最接近的近似图（语义可能不精确，审阅页可按匹配方式 `override` / `topic` 筛选重点复核）。
 - 当前词包引用 4,633 条 Google Cloud TTS 录音（2,241 个词条、2,241 条例句、151 个句子），文件均已随仓库提供，但 `audio_reviewStatus` 全部仍为 `pending`，需要逐条听审后才能标记为 `human-verified`。未声明录音的内容仍回退到浏览器语音合成。
 - **导入行的 IPA、英文释义、词干、6 个基本格、动词主干形式全部是 `auto-derived` 规则推导，未经芬兰语专家校对，不可直接当教材发布。** 800/930 个词条有 Kotus 类号，其余按词形猜测或标 `paradigm pending`。工作簿的等级只是建议值，CEFR / YKI 并无官方词表。
 - 句子目前只提供逐词 chip，没有 `senseId` / 格标注（工作簿未给逐词注解），因此句子的 CEFR 门槛不会由 gloss 反推。
@@ -311,7 +305,7 @@ tests/webkit-find-image.swift WKWebView 几何探针（由 test-webkit.mjs 编�
 
 ## 许可
 
-项目源码为 MIT License，详见 [LICENSE](LICENSE)。第三方素材另有许可：**1,467 张词汇插画来自 Word Atlas，内容 CC BY 4.0，署名 Word Atlas contributors**（授权链接 https://creativecommons.org/licenses/by/4.0/；原图仅复制并按词 id 重命名）；**`assets/ui/` 里的开屏与短文配图是 AI 生成的原创图**（生成后裁掉了角标并转成 WebP，仅用于本项目界面）；旧版 Lucide Icons v1.74.0 为 ISC（见 `data/import/LUCIDE-NOTICE.txt`，仅作后备生成器的图标源），Kotus / Yle 词表为 CC BY 4.0（见 `data/import/KOTUS-NOTICE.txt`），用户提供的 A1–B1 工作簿按项目所有者授权使用。完整来源清单见 `data/sources.json`。
+项目源码为 MIT License，详见 [LICENSE](LICENSE)。第三方素材另有许可：**1,405 张词汇插画来自 Word Atlas，内容 CC BY 4.0，署名 Word Atlas contributors**（授权链接 https://creativecommons.org/licenses/by/4.0/；原图仅复制并按词 id 重命名）；**`assets/ui/` 里的开屏与短文配图是 AI 生成的原创图**（生成后裁掉了角标并转成 WebP，仅用于本项目界面）；旧版 Lucide Icons v1.74.0 为 ISC（见 `data/import/LUCIDE-NOTICE.txt`，仅作后备生成器的图标源），Kotus / Yle 词表为 CC BY 4.0（见 `data/import/KOTUS-NOTICE.txt`），用户提供的 A1–B1 工作簿按项目所有者授权使用。完整来源清单见 `data/sources.json`。
 
 [成长等级、成就与课程里程碑设计](docs/rewards.md)
 

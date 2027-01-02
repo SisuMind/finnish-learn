@@ -13,7 +13,7 @@
  *   4. motif fallback
  *   5. Chinese gloss -> exact Word Atlas Chinese sense -> its English id
  *
- * The original 980 words receive a distinct WebP (function words, numerals and
+ * Atlas-backed words receive a distinct WebP (function words, numerals and
  * grammatical terms use the closest available image), each file is copied to
  * assets/illustrations/<word-id>.webp so the runtime path pattern is stable,
  * and words.csv is rewritten with the new provenance columns.
@@ -44,12 +44,10 @@ const atlasCandidates = [
 const ATLAS_ROOT = process.env.FI_WORD_ATLAS || atlasCandidates
   .find((p) => existsSync(join(p, 'public', 'atlas', 'img'))) || atlasCandidates[0]
 const ATLAS_IMG = join(ATLAS_ROOT, 'public', 'atlas', 'img')
-const ATLAS_THUMB = join(ATLAS_ROOT, 'public', 'atlas', 'thumb')
 const ATLAS_DATA = join(ATLAS_ROOT, 'data', 'word-atlas.json')
 const OUT_DIR = join(root, 'assets', 'illustrations')
 const IMAGE_DIR = 'assets/illustrations/'
 const REPORT = join(root, 'data', 'import', 'atlas-image-report.json')
-const REVIEW = join(root, 'tools', 'illustration-review.html')
 
 const argv = process.argv.slice(2)
 const CHECK_ONLY = argv.includes('--check')
@@ -311,10 +309,9 @@ function resolve(row, index) {
   throw new Error(`No image mapping for ${row.id} (${row.lemma})`)
 }
 
-function verifyFiles(wordRows, mappings, shared = []) {
+function verifyFiles(wordRows, mappings) {
   const problems = []
   const used = new Map()
-  for (const s of shared) problems.push(`shared image ${s.name}: ${s.id}`)
   for (const row of wordRows) {
     const m = mappings.get(row.id)
     const src = join(ATLAS_IMG, `${m.name}.webp`)
@@ -330,57 +327,6 @@ function verifyFiles(wordRows, mappings, shared = []) {
     }
   }
   return { count: used.size, problems }
-}
-
-function renderReview(wordRows, mappings) {
-  const items = wordRows.map((row) => {
-    const m = mappings.get(row.id)
-    // The review gallery only needs to show meaning, so inline the 256px
-    // thumbnails: a full-res gallery would be ~33MB of base64 and render
-    // slowly in preview panels. Shipped art stays 512x512.
-    const data = readFileSync(join(ATLAS_THUMB, `${m.name}.webp`)).toString('base64')
-    return { id: row.id, lemma: row.lemma, zh: row.sense_zh, en: row.sense_en,
-      source: m.name, method: m.method, src: `data:image/webp;base64,${data}` }
-  })
-  const counts = {}
-  items.forEach((i) => { counts[i.method] = (counts[i.method] ?? 0) + 1 })
-  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WebP 插画审阅 · Word Atlas CC BY 4.0</title>
-<style>
-:root{--bg:#f4f7fa;--surface:#fff;--line:#e1e8ef;--text:#1c2b3a;--muted:#6b7c8d}
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-h1{font-size:20px;margin:0 0 6px}
-.note{font-size:12px;color:var(--muted);max-width:900px;margin:0 0 12px}
-.count{color:var(--muted);font-size:12px;margin:0 0 10px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px}
-input{flex:1;min-width:220px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--bg)}
-.fi{font-family:ui-monospace,Menlo,monospace;font-weight:600;margin-top:7px;word-break:break-word}
-.zh{font-size:13px}.en{font-size:11px;color:var(--muted)}
-.meta{font-size:10px;color:var(--muted);margin-top:4px;word-break:break-word}
-</style></head><body>
-<h1>WebP 插画审阅 / Illustration review</h1>
-<p class="note">${wordRows.length} 张图全部来自 <b>Word Atlas</b> (<code>word-atlas-main/public/atlas/img</code>)，512×512 WebP，按词义匹配芬兰语词条。许可：<b>CC BY 4.0</b>，署名 Word Atlas contributors；原图复制并按芬兰语词 id 重命名，未做视觉修改。每个词条一张、互不重复；数字 / 功能词使用最接近的近似图。图片以 base64 内嵌，本页完全自包含，可离线 / <code>file://</code> 打开。匹配统计：${esc(JSON.stringify(counts))}。</p>
-<div class="bar"><input id="q" type="search" placeholder="搜索芬兰语 / 中文 / English / 源图名…" aria-label="search">
-<select id="m"><option value="">全部匹配方式</option></select><span class="count" id="c"></span></div>
-<div class="grid" id="grid"></div>
-<script>
-const DATA=${JSON.stringify(items).replace(/</g, '\\u003c')};
-const m=document.getElementById('m');
-[...new Set(DATA.map(d=>d.method))].sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;m.appendChild(o)});
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function draw(){const q=document.getElementById('q').value.trim().toLowerCase(),mv=m.value;
-  const list=DATA.filter(d=>(!mv||d.method===mv)&&(!q||[d.lemma,d.zh,d.en,d.source,d.id].join(' ').toLowerCase().includes(q)));
-  document.getElementById('c').textContent='显示 '+list.length+' / '+DATA.length;
-  document.getElementById('grid').innerHTML=list.map(d=>'<div class="card"><img src="'+d.src+'" alt="'+esc(d.lemma)+'"><div class="fi">'+esc(d.lemma)+'</div><div class="zh">'+esc(d.zh)+'</div><div class="en">'+esc(d.en)+'</div><div class="meta">'+esc(d.source)+' · '+esc(d.method)+'</div></div>').join('');
-}
-document.getElementById('q').addEventListener('input',draw);m.addEventListener('change',draw);draw();
-</script></body></html>\n`
 }
 
 /* ── main ───────────────────────────────────────────────────────────────── */
@@ -400,9 +346,21 @@ const extension = new Map(Object.entries(JSON.parse(
 const excluded = JSON.parse(readFileSync(join(root, 'data', 'import', 'atlas-excluded.json'), 'utf8'))
 // An editorial match may replace a retired image, but must not reuse
 // that word's rejected source. Original art is maintained independently.
-const wordRows = allRows.filter(r => extension.has(r.id) ||
-  (r.image_source !== 'generated' && !r.id.startsWith('course-') &&
-   !(r.id in excluded) && !r.id.startsWith('ft-')))
+// A workbook reimport can reset image_source. Use the original art manifest
+// as the authority and restore the local path without copying Atlas art over it.
+const originals = JSON.parse(readFileSync(join(root, 'data/import/original-illustrations.json'), 'utf8')).illustrations
+for (const row of allRows) {
+  if (!originals[row.id]) continue
+  const path = IMAGE_DIR + row.id + '.webp'
+  if (extension.has(row.id) || !existsSync(join(root, path))) throw Error('Check original art: ' + row.id)
+  if (row.image_source !== 'generated') {
+    if (CHECK_ONLY) throw Error('Original art metadata drift: ' + row.id)
+    Object.assign(row, { image_path:path, image_status:'ready', image_source:'generated',
+      image_license:'own', image_reviewStatus:'pending' })
+  }
+}
+const wordRows = allRows.filter(r => r.image_source !== 'generated' && (extension.has(r.id) ||
+  (!r.id.startsWith('course-') && !(r.id in excluded) && !r.id.startsWith('ft-'))))
 const ids = new Set(wordRows.map(r => r.id))
 for (const id of extension.keys()) {
   if (excluded[id] === extension.get(id)+'.webp') throw new Error('Rejected artwork: ' + id)
@@ -421,7 +379,6 @@ const published = new Map((existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, 
   .map(row => [row.id, { name: row.source.replace(/\.webp$/, ''), method: row.method }]))
 const mappings = new Map()
 const usedNames = new Set()
-const shared = []
 for (const r of wordRows) {
   if (extension.has(r.id)) {
     const name = extension.get(r.id)
@@ -449,23 +406,16 @@ for (const r of wordRows) {
       if (pool.length) {
         chosen = { name: pool[0], method: 'related' }
       } else {
-        // Final fallbacks narrow from same topic+level, to same level, to any
-        // free image. Atlas order is fixed, so this stays deterministic and
-        // guarantees all 980 words receive a distinct picture.
-        const pick = (pred) => atlas.find((w) => pred(w)
-          && index.enNames.has(w.id) && !usedNames.has(w.id))?.id
-        const name = pick((w) => w.topic === r.topicId && w.cefr === r.cefr)
-          ?? pick((w) => w.cefr === r.cefr)
-          ?? pick(() => true)
-        if (name) chosen = { name, method: 'topic' }
-        else shared.push({ id: r.id, name: primary.name })
+        // Neither a shared topic nor a CEFR level establishes meaning.
+        // Stop before writing files so a curator can choose an exact match.
+        throw new Error('Choose a distinct illustration for ' + r.id + ' (already used: ' + primary.name + ')')
       }
     }
   }
   mappings.set(r.id, chosen)
   usedNames.add(chosen.name)
 }
-const stats = verifyFiles(wordRows, mappings, shared)
+const stats = verifyFiles(wordRows, mappings)
 const methodCounts = {}
 mappings.forEach((m) => { methodCounts[m.method] = (methodCounts[m.method] ?? 0) + 1 })
 const hashes = {}
@@ -522,10 +472,9 @@ if (CHECK_ONLY) {
   }
   writeFileSync(WORDS_CSV, serializeCSV(WORD_COLS, allRows.map((r) => WORD_COLS.map((c) => r[c] ?? ''))), 'utf8')
   writeFileSync(REPORT, reportText, 'utf8')
-  writeFileSync(REVIEW, renderReview(wordRows, mappings), 'utf8')
   console.log(`Imported ${stats.count} unique WebP illustrations for ${wordRows.length} words`)
   console.log(`  methods: ${JSON.stringify(methodCounts)}`)
   console.log(`  problems: ${stats.problems.length}`)
-  console.log(`  wrote ${WORDS_CSV}, ${REPORT}, ${REVIEW}`)
+  console.log(`  wrote ${WORDS_CSV}, ${REPORT} (rebuild share thumbnails and the review page next)`)
   if (stats.problems.length) { for (const p of stats.problems) console.error('  ERROR ' + p); process.exitCode = 1 }
 }

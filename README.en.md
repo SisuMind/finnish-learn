@@ -162,34 +162,28 @@ Audio convention: put files at `assets/audio/<id>.mp3` (`ogg` / `m4a` / `wav` / 
 
 Keep image and audio metadata in the CSV, not in `app/*.js` or `data/content-source.mjs`: the CSV is the authoritative editing layer and overrides the seed on every rebuild. Once clips are present the UI plays them automatically — no code changes needed.
 
-### Illustrations (1,467 Word Atlas WebP paintings)
+### Vocabulary illustrations
 
-774 additional illustrations were created with built-in imagegen. See the [prompts and examples](data/import/original-illustrations.json). The following attribution and import process apply only to Word Atlas.
+Each of the 2,241 headwords has a distinct 512 × 512 WebP image. The collection includes 1,405 images from Word Atlas and 836 originals created with imagegen. See the [original prompts and examples](data/import/original-illustrations.json).
 
-Only explicit mappings in `data/import/atlas-extension.json` enable Word Atlas images for extension words. Unillustrated entries keep their placeholders and stay out of image quizzes. Existing artwork stays pinned to published mappings across gloss edits.
-
-Each of the 1,467 illustrated headwords has one `<id>.webp` (1,467 files, all distinct) sourced from the sibling **Word Atlas** project's `word-atlas-main/public/atlas/img/` (**CC BY 4.0**), mapped and copied by `scripts/import-atlas-images.mjs`. **No image-generation service is called and no credits are spent.** These 512 x 512 full-colour paintings are richer and higher-quality than the previous vector icons:
-
-The importer looks for Word Atlas in `../word-atlas-main` and then `../../word-atlas-main` (the latter matches after moving the project under `SisuMind/`), or at an explicit `FI_WORD_ATLAS=/path/to/word-atlas-main` — no code changes needed.
+The importer looks for Word Atlas in `../word-atlas-main` and `../../word-atlas-main` or uses `FI_WORD_ATLAS`. Published matches are pinned. Extension words require an explicit entry in `data/import/atlas-extension.json`. When no distinct match is available the importer stops instead of using unrelated images from the same topic or level.
 
 ```bash
-node scripts/import-atlas-images.mjs          # replace all art by meaning + rewrite CSV + report + review page
-node scripts/import-atlas-images.mjs --check  # verify only (uniqueness / files / byte drift)
+node scripts/import-atlas-images.mjs
+node scripts/build-content.mjs
+node scripts/build-groups.mjs
+python3 scripts/build-card-thumbs.py
+node scripts/import-atlas-images.mjs --check
+node scripts/build-illustration-review.mjs --check
 ```
-
-| Requirement | How it is met |
-| --- | --- |
-| No repeated pictures | 1,467/1,467 WebP files have distinct SHA-256 hashes. When a synonym already owns the best image, the importer tries curated `ALTERNATES`, then Word Atlas synonym / family words, then same-topic same-level words — so one word gets one distinct picture |
-| Uniform size | All source art is 512 x 512, copied as `<id>.webp`; the UI uses `object-fit: cover` for every image box, with square frames in memorize / choice / cloze / dictation and 1:1 option cards in listen / find-picture |
-| Concisely reflects meaning | Resolution chain: curated override (101 numbers / pronouns / function words with no literal image) → exact English gloss → de-"to" / singular / de-parenthesis variants → Chinese gloss mapped to a Word Atlas sense. Function words and numerals use the closest concrete image (e.g. `kaksi` → a pair, `kolme` → a triangle, `minä` → oneself) |
 
 **Themes:** WebP art carries its own background, so it is shown **as-is** in both light and dark themes; there is no `.dark.svg` swap. `picture()` in `app/main.js` uses the CSV path directly and theme changes no longer touch the image URL.
 
 **Layout:** the WebP replacement also drove a responsive relayout of every image-bearing screen. Memorize / choice / cloze / dictation now use larger square art frames; the four listen options pair a full-bleed square painting with the Chinese/English meaning; find-picture still shows four text-only words until a correct pick, then fills the 1:1 card with the illustration and a legible word strip. Desktop keeps four cards in one row, phones (≤640px) use a 2×2 grid, and cards only scale down — no portrait strips, tiny letterboxed thumbnails or one-glyph-per-line labels.
 
-**Provenance and attribution:** art comes from [Word Atlas](../../word-atlas-main) (content CC BY 4.0), credited as **Word Atlas contributors — CC BY 4.0** (licence: https://creativecommons.org/licenses/by/4.0/); images were only copied and renamed to Finnish word IDs, with no visual edits. This is recorded in `data/sources.json` and `data/import/atlas-image-report.json`. The report lists each image's source name, match method and SHA-256; **open `tools/illustration-review.html`** to filter by Finnish / Chinese / English / source name and by match method, and review each card (all are still `image_reviewStatus: pending`). All 1,467 WebP thumbnails (256px; shipped art is 512x512) are base64-inlined, so the page is fully self-contained: it works over `file://` or when only the single HTML file is published.
+The [Word Atlas report](data/import/atlas-image-report.json) records the source filename, method and SHA-256. Credit goes to Word Atlas contributors under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images are renamed to Finnish word IDs and resized for thumbnails.
 
-Output is deterministic: no timestamps, no randomness. With unchanged input, two consecutive runs produce byte-identical WebP files (1,467), CSV, report and review page. Re-running `import-a1-b1.mjs` resets imported image columns to `pending`, so this importer must always follow it in the rebuild chain. The legacy SVG generator `generate-illustrations.mjs` is kept only as a fallback and is no longer part of the default chain.
+Open `tools/illustration-review.html` offline to compare two cards, filter by source, match method or CEFR level and search examples in three languages. Local decisions can be exported as JSON. They never change the published review status. Rebuild the sheet and its embedded 180px thumbnails with `python3 scripts/build-card-thumbs.py` (Pillow and Node.js).
 
 ## Validation
 
@@ -199,7 +193,7 @@ node scripts/validate-content.mjs --self-test  # content structure and level che
 node scripts/csv-pack.mjs --self-test          # CSV round-trip and negative cases
 node scripts/import-a1-b1.mjs --dry-run        # report only, writes nothing
 node scripts/test-flow.mjs                     # domain and practice-behavior tests
-node scripts/import-atlas-images.mjs --check # 1,467 WebP: uniqueness / files / byte drift
+node scripts/import-atlas-images.mjs --check # 1,405 WebP: uniqueness / files / byte drift
 node scripts/build-examples.mjs --check       # 2,241 examples: source / target token / determinism
 node scripts/test-mobile.mjs --release --full-flow  # full desktop browser flow
 node scripts/test-mobile.mjs --release --reader     # checkpoint, network loss and offline audio
@@ -266,7 +260,7 @@ data/import/                  source XLSX, six CSV snapshots, en cache, Kotus li
 assets/illustrations/         finished illustrations (2,241 WebP, one per word)
 assets/ui/                    interface artwork (splash lakeside aurora, article placeholder — AI-generated)
 assets/audio/                 word, example and sentence clips (Google Cloud TTS)
-tools/illustration-review.html  searchable self-contained review page for all 1,467 WebP images
+tools/illustration-review.html  searchable self-contained review page for all 2,241 WebP images
 scripts/xlsx-read.mjs         dependency-free XLSX reader (inlineStr / sharedStrings)
 scripts/export-sheets.mjs     workbook -> six CSV snapshots
 scripts/build-en-glosses.mjs  zh -> en translation cache
@@ -287,7 +281,7 @@ tests/webkit-find-image.swift WKWebView geometry probe (compiled by test-webkit.
 
 ## Known limitations
 
-- The 2,241 illustrations include 1,467 Word Atlas images and 774 original WebP paintings (512 x 512 full-colour, one distinct image per word). **All are still `image_reviewStatus: pending`** and need a human pass in `tools/illustration-review.html` before being marked `human-verified`. Numbers, pronouns and function words use the closest approximation (filter the review page by `override` / `topic` to focus on those), so their semantics may be imprecise.
+- The 2,241 illustrations include 1,405 Word Atlas images and 836 original WebP paintings (512 x 512 full-colour, one distinct image per word). **All are still `image_reviewStatus: pending`** and need a human pass in `tools/illustration-review.html` before being marked `human-verified`. Numbers, pronouns and function words use the closest approximation (filter the review page by `override` / `topic` to focus on those), so their semantics may be imprecise.
 - Original story clips live in `assets/audio/kuppi/`. Preview changes with `python3 scripts/build-library.py --dry-run`. With `google-cloud-texttospeech` installed and Google Application Default Credentials configured outside the repo, run `python3 scripts/build-library.py --generate-audio` to synthesize missing or damaged clips (billable). Text, voice or rate changes produce new filenames. Review old files and new recordings before publishing. The regular build validates clips offline.
 - The current pack references 4,633 Google Cloud TTS clips (2,241 words, 2,241 examples and 151 sentences). The files ship with the repository, but every clip is still marked `audio_reviewStatus: pending` and needs a listening review before it can be marked `human-verified`. Items without a declared recording fall back to browser speech synthesis.
 - **On imported rows the IPA, English glosses, stems, six basic cases and verb principal parts are all `auto-derived` rule output and have NOT been checked by a Finnish linguist — do not publish them as teaching material.** 800/930 imported lemmas had a Kotus class; the rest were inferred from word shape or marked `paradigm pending`. The workbook's levels are suggestions only.
@@ -303,7 +297,7 @@ tests/webkit-find-image.swift WKWebView geometry probe (compiled by test-webkit.
 
 ## License
 
-Project source is MIT License — see [LICENSE](LICENSE). Third-party assets carry their own licences: **1,467 vocabulary illustrations come from Word Atlas, content CC BY 4.0, credited to Word Atlas contributors** (licence: https://creativecommons.org/licenses/by/4.0/; images were only copied and renamed to word IDs). **The two interface images in `assets/ui/` (the splash scene and the article placeholder) are AI-generated originals**, cropped and converted to WebP for this project only. Legacy Lucide Icons v1.74.0 is ISC (`data/import/LUCIDE-NOTICE.txt`, only the fallback generator's glyph source), Kotus / Yle word lists are CC BY 4.0 (`data/import/KOTUS-NOTICE.txt`), and the user-provided A1–B1 workbook is used with the project owner's permission. Full inventory: `data/sources.json`.
+Project source is MIT License — see [LICENSE](LICENSE). Third-party assets carry their own licences: **1,405 vocabulary illustrations come from Word Atlas, content CC BY 4.0, credited to Word Atlas contributors** (licence: https://creativecommons.org/licenses/by/4.0/; images were only copied and renamed to word IDs). **The two interface images in `assets/ui/` (the splash scene and the article placeholder) are AI-generated originals**, cropped and converted to WebP for this project only. Legacy Lucide Icons v1.74.0 is ISC (`data/import/LUCIDE-NOTICE.txt`, only the fallback generator's glyph source), Kotus / Yle word lists are CC BY 4.0 (`data/import/KOTUS-NOTICE.txt`), and the user-provided A1–B1 workbook is used with the project owner's permission. Full inventory: `data/sources.json`.
 
 ### Graded short reads
 

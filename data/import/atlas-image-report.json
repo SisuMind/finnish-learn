@@ -7,16 +7,16 @@
     "modifications": "Images copied and renamed to <finnish-word-id>.webp; no visual edits."
   },
   "matching": {
-    "words": 1467,
+    "words": 1405,
     "sourceImages": 7298,
-    "mappedImages": 1467,
+    "mappedImages": 1405,
     "unique": true,
     "methods": {
-      "en-gloss": 742,
-      "alternate": 41,
-      "zh-sense": 41,
-      "override": 589,
-      "related": 54
+      "en-gloss": 718,
+      "alternate": 32,
+      "zh-sense": 37,
+      "override": 571,
+      "related": 47
     },
     "note": "English gloss exact/variant -> Word Atlas Chinese sense -> curated override. Function words and numerals use the closest available image."
   },
@@ -437,15 +437,6 @@
       "sha256": "edd8de5a4001d9485bd34c173f43f6ec40022743ae2b4aaef5a0a797b184f5b4"
     },
     {
-      "id": "monitulkintainen",
-      "lemma": "monitulkintainen",
-      "zh": "可作多种解读的",
-      "image": "assets/illustrations/monitulkintainen.webp",
-      "source": "eyesight.webp",
-      "method": "alternate",
-      "sha256": "4b028ba07804ba40e9aa420611a209a1ade576444b9936dca6be662bcc1dfcc0"
-    },
-    {
       "id": "yhteisymmarrys",
       "lemma": "yhteisymmärrys",
       "zh": "共识；相互理解",
@@ -633,15 +624,6 @@
       "source": "name.webp",
       "method": "en-gloss",
       "sha256": "1a818bc286d9d240ab80b0ec7dd0f4c7c11dd0f96a104aa7f393cc040effe341"
-    },
-    {
-      "id": "xw-etunimi",
-      "lemma": "etunimi",
-      "zh": "名",
-      "image": "assets/illustrations/xw-etunimi.webp",
-      "source": "nameless.webp",
-      "method": "alternate",
-      "sha256": "aaaab864a566628b98e7f97b767403d2b9ddc6f23dc8aaa9b5974bbe588a1e5e"
     },
     {
       "id": "xw-sukunimi",
@@ -932,15 +914,6 @@
       "sha256": "e754cc311cd9e2921ac249ab5b378755b5fcbb60962bb7ad0245b6955d6fa313"
     },
     {
-      "id": "xw-maaliskuu",
-      "lemma": "maaliskuu",
-      "zh": "三月",
-      "image": "assets/illustrations/xw-maaliskuu.webp",
-      "source": "march.webp",
-      "method": "en-gloss",
-      "sha256": "74c0a99bd902af1e0cb809c33ae9f6162f7f5fc2343326cf0162fc4544502df2"
-    },
-    {
       "id": "xw-huhtikuu",
       "lemma": "huhtikuu",
       "zh": "四月",
@@ -1121,69 +1094,6 @@
       "sha256": "7c04df9025bc22a8ea0646a887f5de6925108d1df862ec1e5eeedeadec43141f"
     },
     {
-      "id": "xw-yksitoista",
-      "lemma": "yksitoista",
-      "zh": "十一",
-      "image": "assets/illustrations/xw-yksitoista.webp",
-      "source": "dozen.webp",
-      "method": "override",
-      "sha256": "c51ca3671c4adca9268aeaaeebeb90642e3a6be69744a9ebd48b558949d8ea82"
-    },
-    {
-      "id": "xw-kaksitoista",
-      "lemma": "kaksitoista",
-      "zh": "十二",
-      "image": "assets/illustrations/xw-kaksitoista.webp",
-      "source": "twelve.webp",
-      "method": "en-gloss",
-      "sha256": "b850c77a8fb1c625d1b88d05ff8bd2c76061db991c20edb44027a1878c1abb3a"
-    },
-    {
-      "id": "xw-kolmetoista",
-      "lemma": "kolmetoista",
-      "zh": "十三",
-      "image": "assets/illustrations/xw-kolmetoista.webp",
-      "source": "teenager.webp",
-      "method": "override",
-      "sha256": "77c3b009f16d196bb5ad166dc490ca53b039566db3dfba537a7d285f17d94abc"
-    },
-    {
-      "id": "xw-neljatoista",
-      "lemma": "neljätoista",
-      "zh": "十四",
-      "image": "assets/illustrations/xw-neljatoista.webp",
-      "source": "fortnight.webp",
-      "method": "override",
-      "sha256": "392428bf1d1c1ed6e21e78946ddbb82dd22492c3593221936775330482570540"
-    },
-    {
-      "id": "xw-viisitoista",
-      "lemma": "viisitoista",
-      "zh": "十五",
-      "image": "assets/illustrations/xw-viisitoista.webp",
-      "source": "quarter.webp",
-      "method": "override",
-      "sha256": "e53837f04dc1a9986b9ebbd0e7b13fbe05c00613137f00039524bbdcf3cf8637"
-    },
-    {
-      "id": "xw-kaksikymmenta",
-      "lemma": "kaksikymmentä",
-      "zh": "二十",
-      "image": "assets/illustrations/xw-kaksikymmenta.webp",
-      "source": "score.webp",
-      "method": "override",
-      "sha256": "a76d8c738af04c5758ee1522525289d4c53ca1afddc9f23d9391053d78a71aa3"
-    },
-    {
-      "id": "xw-kolmekymmenta",
-      "lemma": "kolmekymmentä",
-      "zh": "三十",
-      "image": "assets/illustrations/xw-kolmekymmenta.webp",
-      "source": "thirty.webp",
-      "method": "en-gloss",
-      "sha256": "6f97fe02ccf08629c19accbe3c33a6e5a673cb6fe2fca9a18f70f3a82c17a030"
-    },
-    {
       "id": "xw-sata",
       "lemma": "sata",
       "zh": "一百",
@@ -1191,24 +1101,6 @@
       "source": "hundred.webp",
       "method": "zh-sense",
       "sha256": "9c6d2355619f78367b4f427a5f76ffce0cd3bfa64da436cfc8ef8fdd1672112a"
-    },
-    {
-      "id": "xw-tuhat",
-      "lemma": "tuhat",
-      "zh": "一千",
-      "image": "assets/illustrations/xw-tuhat.webp",
-      "source": "thousand.webp",
-      "method": "zh-sense",
-      "sha256": "e5a14f008841d0d7683a152829bb3ad9ee6235c3122b625436e04ae9ddafcbb7"
-    },
-    {
-      "id": "xw-miljoona",
-      "lemma": "miljoona",
-      "zh": "一百万",
-      "image": "assets/illustrations/xw-miljoona.webp",
-      "source": "million.webp",
-      "method": "zh-sense",
-      "sha256": "431d1cb17b9afba9212d4dd9e8052d6a6ef769f783ec4469eb5f3faef1108fad"
     },
     {
       "id": "xw-ensimmainen",
@@ -1805,15 +1697,6 @@
       "sha256": "ef0c285096ee450c0e42e1ed34bdcace542107872fb6c039ca6eadcb7ecce743"
     },
     {
-      "id": "xw-oljy",
-      "lemma": "öljy",
-      "zh": "油",
-      "image": "assets/illustrations/xw-oljy.webp",
-      "source": "oil.webp",
-      "method": "en-gloss",
-      "sha256": "d3a2d32a2a2496992807f73db1401924fbb1da6e8c0acd3eb91c40524078fbaa"
-    },
-    {
       "id": "xw-aamiainen",
       "lemma": "aamiainen",
       "zh": "早餐",
@@ -1884,15 +1767,6 @@
       "source": "clothes.webp",
       "method": "en-gloss",
       "sha256": "19bf238407a6406c99e404671790ec82fe12b711bf7f21c120ebe28d4a1cee0f"
-    },
-    {
-      "id": "xw-paita",
-      "lemma": "paita",
-      "zh": "上衣",
-      "image": "assets/illustrations/xw-paita.webp",
-      "source": "top.webp",
-      "method": "en-gloss",
-      "sha256": "9d5818b63a118be1b064987e7922b7e077d38577a0c5f455b750b3be8facc9dc"
     },
     {
       "id": "xw-t-paita",
@@ -2109,15 +1983,6 @@
       "source": "purple.webp",
       "method": "en-gloss",
       "sha256": "fe71a653f1506f8213432e4ae60cde631a26e3983788ba52bcebf4ba1f3945fa"
-    },
-    {
-      "id": "xw-vaalea",
-      "lemma": "vaalea",
-      "zh": "浅色的",
-      "image": "assets/illustrations/xw-vaalea.webp",
-      "source": "lamp.webp",
-      "method": "alternate",
-      "sha256": "15e115c9236f0947fee5c1f2cd133f9bc55eb00f9a8021bf955e187e55d0a7c0"
     },
     {
       "id": "xw-tumma",
@@ -2876,15 +2741,6 @@
       "sha256": "7dcba06d2ee63158cdbf96c5da8442ca261cae3a9b44807b978e5b5962182063"
     },
     {
-      "id": "xw-bussipysakki",
-      "lemma": "bussipysäkki",
-      "zh": "公交站点",
-      "image": "assets/illustrations/xw-bussipysakki.webp",
-      "source": "halt.webp",
-      "method": "alternate",
-      "sha256": "ee2f2b746350f4173bbb9b4a6be4c2950efa956c84c0f30d40169302b41be88b"
-    },
-    {
       "id": "xw-lentokentta",
       "lemma": "lentokenttä",
       "zh": "机场",
@@ -3038,15 +2894,6 @@
       "sha256": "ec2b55817363db0f7ac380f57e97ee39f956035073280d27f818353d8df586c5"
     },
     {
-      "id": "xw-liikennevalo",
-      "lemma": "liikennevalo",
-      "zh": "红绿灯",
-      "image": "assets/illustrations/xw-liikennevalo.webp",
-      "source": "traffic.webp",
-      "method": "override",
-      "sha256": "8306fa58b31e13f52b9c7658afefd74ac34b2ffa14401938e8b9f05e218ff619"
-    },
-    {
       "id": "xw-risteys",
       "lemma": "risteys",
       "zh": "十字路口",
@@ -3090,24 +2937,6 @@
       "source": "ahead.webp",
       "method": "override",
       "sha256": "c448d8a215f542bc983afe65d91314b195d33199ae6f29048cb4e5b02d8f7ce2"
-    },
-    {
-      "id": "xw-vasemmalle",
-      "lemma": "vasemmalle",
-      "zh": "向左",
-      "image": "assets/illustrations/xw-vasemmalle.webp",
-      "source": "left.webp",
-      "method": "en-gloss",
-      "sha256": "f153ec18954d54bd4a2532fdf4e4ae8a76ba393f9952a3927ca22d966cd11b1c"
-    },
-    {
-      "id": "xw-oikealle",
-      "lemma": "oikealle",
-      "zh": "向右",
-      "image": "assets/illustrations/xw-oikealle.webp",
-      "source": "right.webp",
-      "method": "en-gloss",
-      "sha256": "eff941d41f9891c151125d054560f379ca06956906e7132bc57cfbb599f0fe48"
     },
     {
       "id": "xw-mina",
@@ -3479,15 +3308,6 @@
       "sha256": "419aa41c69ee53c2c33735e2076be0551eed205d9535b1d7a1ce5b8186c1cfcd"
     },
     {
-      "id": "xw-rehtori",
-      "lemma": "rehtori",
-      "zh": "校长",
-      "image": "assets/illustrations/xw-rehtori.webp",
-      "source": "principal.webp",
-      "method": "en-gloss",
-      "sha256": "4f633ae0952154136680de27d588c6de760968685b86cda09975c60ed2698191"
-    },
-    {
       "id": "xw-koe",
       "lemma": "koe",
       "zh": "考试",
@@ -3569,15 +3389,6 @@
       "sha256": "4885a95de3286589363f1d9bdc7b8426339a0db655275db3bf6b23ebda59327b"
     },
     {
-      "id": "xw-nappaimisto",
-      "lemma": "näppäimistö",
-      "zh": "键盘",
-      "image": "assets/illustrations/xw-nappaimisto.webp",
-      "source": "keyboard.webp",
-      "method": "en-gloss",
-      "sha256": "dbf73ed6c531393b6b23fb1b9194e564c261921d34796833662144782c08f6d7"
-    },
-    {
       "id": "xw-naytto",
       "lemma": "näyttö",
       "zh": "屏幕",
@@ -3648,15 +3459,6 @@
       "source": "spelling.webp",
       "method": "override",
       "sha256": "5862a3edb9bd5d6536d0499d189a6bb2b81cdd8e4fda103e23c08e9226192845"
-    },
-    {
-      "id": "xw-kirjain",
-      "lemma": "kirjain",
-      "zh": "字母",
-      "image": "assets/illustrations/xw-kirjain.webp",
-      "source": "letter.webp",
-      "method": "en-gloss",
-      "sha256": "38288dd0632c6b04abffc9e97cb526ffce6881bcdbfed071dbe763d15a9ecd1d"
     },
     {
       "id": "xw-arvosana",
@@ -3893,42 +3695,6 @@
       "sha256": "5eaafe724832dd8fc7098199a6238b03173f3bb5e0db8c8998fd95c27bfdd6b9"
     },
     {
-      "id": "xw-ansioluettelo",
-      "lemma": "ansioluettelo",
-      "zh": "简历",
-      "image": "assets/illustrations/xw-ansioluettelo.webp",
-      "source": "resume.webp",
-      "method": "en-gloss",
-      "sha256": "4b2d5ad0501ab01a9011a7ba52117b7763c6dfe794718c9e4959d0a4ff5eab45"
-    },
-    {
-      "id": "xw-cv",
-      "lemma": "CV",
-      "zh": "简历",
-      "image": "assets/illustrations/xw-cv.webp",
-      "source": "continue.webp",
-      "method": "related",
-      "sha256": "cf97a15b0517bea07570e7000ada3049499478364c0f46763ba51e4fa0eb94f4"
-    },
-    {
-      "id": "xw-lomake",
-      "lemma": "lomake",
-      "zh": "表格",
-      "image": "assets/illustrations/xw-lomake.webp",
-      "source": "form.webp",
-      "method": "en-gloss",
-      "sha256": "82bdd1987a7056408b4d24fc26295e9108270ad3017300c297dd10942da885cb"
-    },
-    {
-      "id": "xw-tauko",
-      "lemma": "tauko",
-      "zh": "休息",
-      "image": "assets/illustrations/xw-tauko.webp",
-      "source": "break.webp",
-      "method": "en-gloss",
-      "sha256": "9ebcb5dcc57aac6eb41a3bd434d8f1ca7825c62182677b814ffd878ea8c0b644"
-    },
-    {
       "id": "xw-loma",
       "lemma": "loma",
       "zh": "假期",
@@ -4046,15 +3812,6 @@
       "sha256": "5d6fc43ca7dbcc54c9183a580abaf12bbf09b1670e5d3a761e48ef7b8be55506"
     },
     {
-      "id": "xw-hakea",
-      "lemma": "hakea",
-      "zh": "申请；寻找；去取或接",
-      "image": "assets/illustrations/xw-hakea.webp",
-      "source": "fetch.webp",
-      "method": "en-gloss",
-      "sha256": "37649142eeb8c8b8e83a78387ab20478a79bd59de2b80b72b5c37ab4d66f3ede"
-    },
-    {
       "id": "xw-palkata",
       "lemma": "palkata",
       "zh": "雇用",
@@ -4089,15 +3846,6 @@
       "source": "arrange.webp",
       "method": "en-gloss",
       "sha256": "5edcc640a81acd4ba34d93d0f26a6b47948b4b1c88ba50b08b0b263953bc88a2"
-    },
-    {
-      "id": "xw-suunnitella",
-      "lemma": "suunnitella",
-      "zh": "计划",
-      "image": "assets/illustrations/xw-suunnitella.webp",
-      "source": "plan.webp",
-      "method": "en-gloss",
-      "sha256": "126b5ebd556e04f9520827665d068d45cd9fe5fbe447db3f5deff9277440d605"
     },
     {
       "id": "xw-osallistua",
@@ -4316,15 +4064,6 @@
       "sha256": "b20aa9db5b4fa3584b19eeb6b23e2b7a5b0b1aa5a11c43723f9b91e119f496db"
     },
     {
-      "id": "xw-luottokortti",
-      "lemma": "luottokortti",
-      "zh": "信用卡",
-      "image": "assets/illustrations/xw-luottokortti.webp",
-      "source": "credit.webp",
-      "method": "override",
-      "sha256": "f0884889ceb9cece3201a4d00d7a5deb75f656a8a75357b7b288e1e0e6b1c009"
-    },
-    {
       "id": "xw-lasku",
       "lemma": "lasku",
       "zh": "账单",
@@ -4406,15 +4145,6 @@
       "sha256": "59b8757c4ce308d0d4417dfe6c345aa6815a9b98c5fe852f7579213dc34c58fc"
     },
     {
-      "id": "xw-varata",
-      "lemma": "varata",
-      "zh": "预订",
-      "image": "assets/illustrations/xw-varata.webp",
-      "source": "bookshop.webp",
-      "method": "alternate",
-      "sha256": "92bc24167c6e558208f3c79c7b8a085739578af2d49944ece02d929b87929d66"
-    },
-    {
       "id": "xw-tilata",
       "lemma": "tilata",
       "zh": "订购",
@@ -4485,15 +4215,6 @@
       "source": "weather.webp",
       "method": "en-gloss",
       "sha256": "cad791d46da0e6d614d7de86b96039a255233d0447e08b7f49cb259cf896f70d"
-    },
-    {
-      "id": "xw-aurinko",
-      "lemma": "aurinko",
-      "zh": "太阳",
-      "image": "assets/illustrations/xw-aurinko.webp",
-      "source": "sun.webp",
-      "method": "en-gloss",
-      "sha256": "06b0772d5486d3d5421a591fa643b165bc08cf7935b774d0b39516943d893709"
     },
     {
       "id": "xw-kuu",
@@ -4818,15 +4539,6 @@
       "source": "sheep.webp",
       "method": "en-gloss",
       "sha256": "bb8b1d3171779c78c5d2ec4ee141c58540e3480d89a0d7c1f48bab43e6b3412a"
-    },
-    {
-      "id": "xw-karhu",
-      "lemma": "karhu",
-      "zh": "熊",
-      "image": "assets/illustrations/xw-karhu.webp",
-      "source": "bear.webp",
-      "method": "en-gloss",
-      "sha256": "5571c0f72d0891a30d3e6730c23f41cd4edb1c474c0df5b6e3a3e7a30d60e8ba"
     },
     {
       "id": "xw-susi",
@@ -5396,15 +5108,6 @@
       "sha256": "12e48a22e334e23dd0d2062c2456592ee144ca9a4b097958552395ad0188b5f4"
     },
     {
-      "id": "xw-mikroaaltouuni",
-      "lemma": "mikroaaltouuni",
-      "zh": "微波炉",
-      "image": "assets/illustrations/xw-mikroaaltouuni.webp",
-      "source": "microwave.webp",
-      "method": "en-gloss",
-      "sha256": "dfcbdfe6d16ccf8dad4cc13814a909a4b6220ffdcdca6d3229a97c47887d55fe"
-    },
-    {
       "id": "xw-pakastin",
       "lemma": "pakastin",
       "zh": "冷冻柜",
@@ -5448,15 +5151,6 @@
       "source": "bowl.webp",
       "method": "en-gloss",
       "sha256": "8eabd8ab53d1c5d8afb1fcf4b2e38354c92841f1e217d7d9e57ba65f20f6552b"
-    },
-    {
-      "id": "xw-lasi",
-      "lemma": "lasi",
-      "zh": "玻璃杯",
-      "image": "assets/illustrations/xw-lasi.webp",
-      "source": "glass.webp",
-      "method": "en-gloss",
-      "sha256": "6580376a0d5630686e86aca204311044367bb6be51a05f437575ba35ec6aafa8"
     },
     {
       "id": "xw-kuppi",
@@ -5556,15 +5250,6 @@
       "source": "dry.webp",
       "method": "en-gloss",
       "sha256": "b45248c7968e3e049574e17481064a78ae8c5ff49a25f64f73a0adf3b9d683bb"
-    },
-    {
-      "id": "xw-silittaa",
-      "lemma": "silittää",
-      "zh": "熨烫",
-      "image": "assets/illustrations/xw-silittaa.webp",
-      "source": "iron.webp",
-      "method": "en-gloss",
-      "sha256": "3ecb2c6d17f01c19a41b94de2d01bac993a07bfd656f442cde7ca6ff6587a2e4"
     },
     {
       "id": "xw-tyhjentaa",
@@ -5889,15 +5574,6 @@
       "source": "regulation.webp",
       "method": "en-gloss",
       "sha256": "bb7e6d62eba3c8c4b486ba2b2a31f5200f3a58de8e27fc9aa0545f5e60a5517a"
-    },
-    {
-      "id": "xw-oikeus",
-      "lemma": "oikeus",
-      "zh": "权利/法院",
-      "image": "assets/illustrations/xw-oikeus.webp",
-      "source": "correct.webp",
-      "method": "related",
-      "sha256": "6f4704353c0c070795bbb547501a5871fa39d91987c5930f19a32e9eaffddf62"
     },
     {
       "id": "xw-velvollisuus",
@@ -6530,15 +6206,6 @@
       "sha256": "6dbadf3cfb6bc0567407bcf63c6cdb9403eb10095f8119605c3221dccdb72eff"
     },
     {
-      "id": "xw-radio",
-      "lemma": "radio",
-      "zh": "广播",
-      "image": "assets/illustrations/xw-radio.webp",
-      "source": "radio.webp",
-      "method": "en-gloss",
-      "sha256": "d06c9e45141832f1f0a88a4bae44cee51e367d8ff39ae86e20f4eaccde9c833f"
-    },
-    {
       "id": "xw-ohjelma",
       "lemma": "ohjelma",
       "zh": "节目/程序",
@@ -6600,15 +6267,6 @@
       "source": "software.webp",
       "method": "en-gloss",
       "sha256": "291fab87e86fda16d4ebbf53c1cd7e18b585a4a85e730988581116c03c1daf79"
-    },
-    {
-      "id": "xw-sovellus",
-      "lemma": "sovellus",
-      "zh": "应用程序",
-      "image": "assets/illustrations/xw-sovellus.webp",
-      "source": "applicant.webp",
-      "method": "related",
-      "sha256": "64f0146af98c81ee06c559dc3c224eb2954d43640ca18dd8d2034795e019083e"
     },
     {
       "id": "xw-verkkosivu",
@@ -6809,15 +6467,6 @@
       "sha256": "fba7f9fad5071cde68ff4a1106dc16701a77b2731b5703e4f231dfa61aba8f5e"
     },
     {
-      "id": "xw-matkakohde",
-      "lemma": "matkakohde",
-      "zh": "旅游目的地",
-      "image": "assets/illustrations/xw-matkakohde.webp",
-      "source": "aim.webp",
-      "method": "related",
-      "sha256": "dfbc35e964d4ccfa10c23677834d325585412c4f035a131bd3efbae1955fce89"
-    },
-    {
       "id": "xw-matkaopas",
       "lemma": "matkaopas",
       "zh": "旅行指南",
@@ -6834,15 +6483,6 @@
       "source": "guide.webp",
       "method": "en-gloss",
       "sha256": "838752f6b2f477e6141fdbc2d6b27e3c7274e79628f1451d1a7bea9e87a44971"
-    },
-    {
-      "id": "xw-varaus",
-      "lemma": "varaus",
-      "zh": "预订；预约",
-      "image": "assets/illustrations/xw-varaus.webp",
-      "source": "reading.webp",
-      "method": "alternate",
-      "sha256": "8d51692efaeeefe62e86a2c15e8c1925eeb54f63e23760a135331110b397919d"
     },
     {
       "id": "xw-majoitus",
@@ -6935,24 +6575,6 @@
       "sha256": "df1615993563194dbe7a682d5c918cba446426a51bcbf963081f45c9a55264b0"
     },
     {
-      "id": "xw-matkavakuutus",
-      "lemma": "matkavakuutus",
-      "zh": "旅行保险",
-      "image": "assets/illustrations/xw-matkavakuutus.webp",
-      "source": "journey.webp",
-      "method": "alternate",
-      "sha256": "1459f8c28ebfa1edb6bc28af486b5664f3842cc65c7ea26aac1dfcf4bef1cfdb"
-    },
-    {
-      "id": "xw-peruutus",
-      "lemma": "peruutus",
-      "zh": "取消",
-      "image": "assets/illustrations/xw-peruutus.webp",
-      "source": "cancel.webp",
-      "method": "zh-sense",
-      "sha256": "c86039636238d2ed540abf9974dd10f3d1ae65167f0c6946feff7122c74fb718"
-    },
-    {
       "id": "xw-viivastys",
       "lemma": "viivästys",
       "zh": "延误",
@@ -7023,15 +6645,6 @@
       "source": "gate.webp",
       "method": "en-gloss",
       "sha256": "5ccb53e5b4cd163497b1ca240af8a07e197970675201b7ebf1b5e13ac66088b7"
-    },
-    {
-      "id": "xw-terminaali",
-      "lemma": "terminaali",
-      "zh": "航站楼",
-      "image": "assets/illustrations/xw-terminaali.webp",
-      "source": "terminate.webp",
-      "method": "related",
-      "sha256": "30665cb83b65ed6f9fc8a1f0cc07486b55858dbd45d90869f12a4eb692e529bb"
     },
     {
       "id": "xw-tulli",
@@ -7142,15 +6755,6 @@
       "sha256": "a1d8310fc298905d008b7243398401f3b67f80a43a2335fc340b9275059ffc16"
     },
     {
-      "id": "xw-nivel",
-      "lemma": "nivel",
-      "zh": "关节",
-      "image": "assets/illustrations/xw-nivel.webp",
-      "source": "joint.webp",
-      "method": "en-gloss",
-      "sha256": "6159823bb2b306b2afd3989e6801d5514d585de559cf906f582a2eda2fd3a1b4"
-    },
-    {
       "id": "xw-hengitys",
       "lemma": "hengitys",
       "zh": "呼吸",
@@ -7176,15 +6780,6 @@
       "source": "insomnia.webp",
       "method": "en-gloss",
       "sha256": "3cbe5ddd9bd776f90ac434018ad8abd717e75fbfa0d417767c8078bb0528b15d"
-    },
-    {
-      "id": "xw-lepo",
-      "lemma": "lepo",
-      "zh": "休息；休养",
-      "image": "assets/illustrations/xw-lepo.webp",
-      "source": "crack.webp",
-      "method": "alternate",
-      "sha256": "c8b7350dd85b0fdfb928800f9bc13415ee7b8f4ced89377ab96b6a9f62910549"
     },
     {
       "id": "xw-palautuminen",
@@ -7331,15 +6926,6 @@
       "sha256": "6e3c5cd41bc0be0b887237252142482cd9c92299d9e503901faea0ed4992f72e"
     },
     {
-      "id": "xw-passiivinen",
-      "lemma": "passiivinen",
-      "zh": "被动的",
-      "image": "assets/illustrations/xw-passiivinen.webp",
-      "source": "idle.webp",
-      "method": "override",
-      "sha256": "ec2a46e4ae17d3c150dbe11c1a8f23c59cc799732d15c6228a9d6222ea9febce"
-    },
-    {
       "id": "xw-hengittaa",
       "lemma": "hengittää",
       "zh": "呼吸",
@@ -7349,15 +6935,6 @@
       "sha256": "af55c90180532dcecf289ac1a33ad689461cfe714b14d025538922fd297a847d"
     },
     {
-      "id": "xw-venytella",
-      "lemma": "venytellä",
-      "zh": "伸展",
-      "image": "assets/illustrations/xw-venytella.webp",
-      "source": "extend.webp",
-      "method": "zh-sense",
-      "sha256": "3768a589d0be0bb94819baa2e874b07df8690b439b10a5a40ad497f90514e136"
-    },
-    {
       "id": "xw-toipua",
       "lemma": "toipua",
       "zh": "康复",
@@ -7365,15 +6942,6 @@
       "source": "recover.webp",
       "method": "en-gloss",
       "sha256": "05ef843d3092093b46cffb3c070898bc398f4fca03a8de8e53b67803be832585"
-    },
-    {
-      "id": "xw-ehkaista",
-      "lemma": "ehkäistä",
-      "zh": "预防",
-      "image": "assets/illustrations/xw-ehkaista.webp",
-      "source": "prevent.webp",
-      "method": "en-gloss",
-      "sha256": "b3a44545fb9b047ba92d70578d84a736d7123bc8db93c9081eca000182d2d6be"
     },
     {
       "id": "xw-tutkia",
@@ -7781,15 +7349,6 @@
       "sha256": "d68efc8a9779d567dc10035da0ee33ba3b565cec0f80933a709f399b81ab4792"
     },
     {
-      "id": "xw-matala",
-      "lemma": "matala",
-      "zh": "低的；浅的",
-      "image": "assets/illustrations/xw-matala.webp",
-      "source": "short.webp",
-      "method": "en-gloss",
-      "sha256": "d544b33a74191d84175eaa0f63edc16a05ae2bfe7952c292e122f5f9d4e300b9"
-    },
-    {
       "id": "xw-pitka",
       "lemma": "pitkä",
       "zh": "长的/高的",
@@ -7860,15 +7419,6 @@
       "source": "heavy.webp",
       "method": "en-gloss",
       "sha256": "81f3639b0ceda5304770c443dc144afc9a5ee510bc0ab1c616aa37aa774b786d"
-    },
-    {
-      "id": "xw-kevyt",
-      "lemma": "kevyt",
-      "zh": "轻的",
-      "image": "assets/illustrations/xw-kevyt.webp",
-      "source": "lighting.webp",
-      "method": "alternate",
-      "sha256": "7cd7f9223ffaeeebbd7394533cdd0da1ef8454358d8f3466bd86febc7f12ea5c"
     },
     {
       "id": "xw-vahva",
@@ -8258,15 +7808,6 @@
       "sha256": "83c00e8293de2ef9dc76e62c36771db2f6a77a5fb45ebe274972d56ec7aa8175"
     },
     {
-      "id": "xw-korostaa",
-      "lemma": "korostaa",
-      "zh": "强调",
-      "image": "assets/illustrations/xw-korostaa.webp",
-      "source": "strain.webp",
-      "method": "related",
-      "sha256": "63d4869e9353f87b9d289f468eac616759b69344b4d54cedfd03bbe13f0af63f"
-    },
-    {
       "id": "xw-vaittaa",
       "lemma": "väittää",
       "zh": "声称",
@@ -8355,15 +7896,6 @@
       "source": "proceed.webp",
       "method": "related",
       "sha256": "7c24759cb56ffdc5d23dd752b5f0ddc3dc044096ba67ca25416902d2d5864c24"
-    },
-    {
-      "id": "xw-pyrkia",
-      "lemma": "pyrkiä",
-      "zh": "力求",
-      "image": "assets/illustrations/xw-pyrkia.webp",
-      "source": "aimless.webp",
-      "method": "related",
-      "sha256": "769b377ced8d35de16f79fab91ff7e883de44302e9e6373920be99b2d48ed976"
     },
     {
       "id": "xw-saavuttaa",
@@ -9093,15 +8625,6 @@
       "source": "village.webp",
       "method": "override",
       "sha256": "11b5e98c45ccbb1b9f77a0b293cd9769fdbdadf34ae194162486a0b031a5a7e7"
-    },
-    {
-      "id": "ft-pullo",
-      "lemma": "pullo",
-      "zh": "瓶子",
-      "image": "assets/illustrations/ft-pullo.webp",
-      "source": "bottle.webp",
-      "method": "override",
-      "sha256": "31770f1fcc8beb67eb420be1ff15766a815d464dbfcc539f637e3981ffd098a5"
     },
     {
       "id": "ft-laukku",
@@ -10218,15 +9741,6 @@
       "source": "pretty.webp",
       "method": "override",
       "sha256": "ccde5a79a1120bf54fb766bbe4351a3a342252aac2e95befee6eabb945ff93e7"
-    },
-    {
-      "id": "ft-puku",
-      "lemma": "puku",
-      "zh": "套装",
-      "image": "assets/illustrations/ft-puku.webp",
-      "source": "suit.webp",
-      "method": "override",
-      "sha256": "2c0f451fe3ec5eac3cbecb24f22277e6146581844e5175ef91684106e507896e"
     },
     {
       "id": "ft-tapetti",
@@ -11957,15 +11471,6 @@
       "sha256": "cdd487ce9617c73509db15831c23f1fda4f40b6d30ffa51d3c03478285afb7ce"
     },
     {
-      "id": "ft-kuollut",
-      "lemma": "kuollut",
-      "zh": "枯死的",
-      "image": "assets/illustrations/ft-kuollut.webp",
-      "source": "dead.webp",
-      "method": "override",
-      "sha256": "5fdd084b024ce5c7152107b8041009ae7e7e795f5ca215f52e51f3530ca894b0"
-    },
-    {
       "id": "ft-kuolla",
       "lemma": "kuolla",
       "zh": "死亡",
@@ -12245,15 +11750,6 @@
       "sha256": "a555786814c118d99b5c3bbaaf12f5ddbfdfabb860c76a8992f57868d6baca01"
     },
     {
-      "id": "ft-kuulo",
-      "lemma": "kuulo",
-      "zh": "听力",
-      "image": "assets/illustrations/ft-kuulo.webp",
-      "source": "hearing.webp",
-      "method": "override",
-      "sha256": "986e088534172f398c1530f582536749b54a69c4e8a0315fd5dd37885d8263e8"
-    },
-    {
       "id": "ft-napata",
       "lemma": "napata",
       "zh": "抓住",
@@ -12396,15 +11892,6 @@
       "source": "virus.webp",
       "method": "override",
       "sha256": "95608224214a52e3488d6251ca053d11e466a06a1d427b66e63ad6e310adee44"
-    },
-    {
-      "id": "ft-aivot",
-      "lemma": "aivot",
-      "zh": "大脑",
-      "image": "assets/illustrations/ft-aivot.webp",
-      "source": "brain.webp",
-      "method": "override",
-      "sha256": "0cab66aca32085b6636b91776df750ed2cbc1d56c0e6a5e468f401e374f2cc7e"
     },
     {
       "id": "ft-taju",
@@ -12594,15 +12081,6 @@
       "source": "warrior.webp",
       "method": "override",
       "sha256": "474e370bac3c3ddedd698ccec744d614a164740955e49d65de1f2d2709a78cc0"
-    },
-    {
-      "id": "ft-miekka",
-      "lemma": "miekka",
-      "zh": "剑",
-      "image": "assets/illustrations/ft-miekka.webp",
-      "source": "sword.webp",
-      "method": "override",
-      "sha256": "b363e95a201805de21655671549988baca42d541e6752b70b7889d32d444847f"
     },
     {
       "id": "ft-keisari",
@@ -12803,15 +12281,6 @@
       "sha256": "d119739c96f5c654b3bc39e386758d48c20c6d56d333136aea93867819727d6a"
     },
     {
-      "id": "ft-ase",
-      "lemma": "ase",
-      "zh": "武器",
-      "image": "assets/illustrations/ft-ase.webp",
-      "source": "arms.webp",
-      "method": "override",
-      "sha256": "1bf7293443863d52ac762f78eba61c686729a935ab9c31b77138d3bd62fc5517"
-    },
-    {
       "id": "ft-etsivae",
       "lemma": "etsivä",
       "zh": "侦探",
@@ -12938,15 +12407,6 @@
       "sha256": "131e97ff9b8db0e9e82d4730a72d05608c2aecc2132877c2a2272e32529b6d3b"
     },
     {
-      "id": "ft-virta",
-      "lemma": "virta",
-      "zh": "水流",
-      "image": "assets/illustrations/ft-virta.webp",
-      "source": "current.webp",
-      "method": "override",
-      "sha256": "aabdeb512413917b2315c2cc5937cee955d06b9303b707c106379b5773545332"
-    },
-    {
       "id": "ft-hanki",
       "lemma": "hanki",
       "zh": "地上的积雪",
@@ -13001,15 +12461,6 @@
       "sha256": "e34e14f589ac1b794645ca23a1b3ed6ea755753a82f55d5c6dc9cd5e1f9a8603"
     },
     {
-      "id": "ft-lasta",
-      "lemma": "lasta",
-      "zh": "夹板；刮板",
-      "image": "assets/illustrations/ft-lasta.webp",
-      "source": "splint.webp",
-      "method": "override",
-      "sha256": "d536709152ec5d912a8072c013f9fdf32663a9ed2aa18e99b8e6b0a4bedb4cf5"
-    },
-    {
       "id": "ft-helvetti",
       "lemma": "helvetti",
       "zh": "地狱",
@@ -13062,15 +12513,6 @@
       "source": "destruction.webp",
       "method": "override",
       "sha256": "5139e416d36c546bcc8e2e7bb2de1d060b022a135d61d7310212573711af190f"
-    },
-    {
-      "id": "ft-pommi",
-      "lemma": "pommi",
-      "zh": "炸弹",
-      "image": "assets/illustrations/ft-pommi.webp",
-      "source": "bomb.webp",
-      "method": "override",
-      "sha256": "3c31ebd56da05048f4e63187f77e9c0b4a2b031fd774e6e6c91d3b8d19426aa7"
     },
     {
       "id": "ft-ampuja",

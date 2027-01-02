@@ -1808,6 +1808,9 @@ ok('content migration notice is shown only once',
   ok('visual clues: concrete actions and objects can use either artwork source',
     ['soida','kippis','tyhjä','auki','maata','nappi','jumi','tv'].every(lemma=>
       cue(lemma).kind==='art' && cue(lemma).path.endsWith('.webp')))
+  ok('visual clues: use reviewed concrete subjects and keep context-dependent scenes out',
+    ['paita','liikennevalo','vasemmalle','oikealle','näppäimistö','karhu','mikroaaltouuni','lasi','bussipysäkki']
+      .every(lemma => cue(lemma)?.kind === 'art') && cue('varata')?.kind !== 'art')
   ok('visual clues: contrast spatial direction and frequency', cue('alla').point[1] > cue('yllä').point[1] &&
     cue('usein').count > cue('harvoin').count)
   ok('visual clues: hide inflected target', cue('täytyä').line === 'Minun ____ viedä lapsi kouluun.')

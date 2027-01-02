@@ -1,5 +1,15 @@
 # Finnish Learn 更新日志
 
+## v1.4.11 · 2027-01-02
+
+### 中文
+
+- 按芬兰语例句修正容易混淆的插画，新增九个找图练习词，离线审图工具覆盖全部词条并支持并排对比和导出标记。
+
+### English
+
+- Correct misleading illustrations using Finnish examples, add nine picture prompts and enable side-by-side comparison and export in the complete offline gallery.
+
 ## v1.4.10 · 2027-01-02
 
 ### 中文

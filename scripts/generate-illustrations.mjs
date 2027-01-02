@@ -40,7 +40,7 @@ const WORDS_CSV = join(root, 'data', 'words.csv')
 const SENTENCES_CSV = join(root, 'data', 'sentences.csv')
 const OUT_DIR = join(root, 'assets', 'illustrations')
 const REPORT = join(root, 'data', 'import', 'illustration-report.json')
-const SHEET = join(root, 'tools', 'illustration-review.html')
+const SHEET = join(root, 'tools', 'legacy-illustration-review.html')
 const IMAGE_DIR = 'assets/illustrations/'
 
 const argv = process.argv.slice(2)
